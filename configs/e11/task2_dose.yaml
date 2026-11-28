@@ -1,0 +1,72 @@
+# E11 Task2 剂量实验配置（E-D2 / E-D3）——设计阶段占位，禁止用于启动训练
+#
+# 状态（2026-11-29）：设计与审计完成，等待用户批准。
+#   未决项 1：E-D2 曝光单位（DOSE_RESPONSE_DESIGN.md §2 三种解释，裁决后填充 exposure 段）
+#   未决项 2：E-D3 第 31–60 轮配对分配（90r c2 记录 vs 新产品配对，裁决后填充 ed3.pairs 段）
+# 本文件是剂量实验的唯一新增配置入口；协议本体仍为 configs/e11/task2.yaml（不得修改——
+# 其文件 sha256 与内容哈希均在 P1 轨迹 state.json 身份内，任何改动都会使 E-D3 断点续训失败）。
+# 训练 Agent 只有在用户书面批准且两个未决项落定后，才允许基于本文件实例化并启动。
+
+run_id: PENDING_APPROVAL            # 批准后定为 task2_dose_<YYYYMMDD>；输出到 artifacts/e11_task2_protocol/<run_id>/
+protocol_config: configs/e11/task2.yaml   # 只读引用，不得覆盖任何协议值
+task1_config: configs/e11/task1_dynamics.yaml
+dose_design_doc: reports/e11_task2_mechanism/p1_20261128/DOSE_RESPONSE_DESIGN.md
+
+series: dolly_s42                   # E-D2/E-D3 主系列（P1 开发系列之一；seed 42）
+baseline_run_id: task2_protocol_20261127   # P1 基线（只读参照 + E-D3 续训对象）
+
+# ---------------------------------------------------------------- E-D2 曝光剂量
+ed2:
+  enabled: false                    # 批准后置 true
+  rounds: 30
+  start: task2_T0                   # 两剂量组共同起点 = 系列级 init_adapter.safetensors（Task1 T0）
+  exposure_unit: PENDING            # 裁决值：per_round_pairs | total_pairs | per_round_records
+  levels: [5, 40]                   # 档位保留；含义随 exposure_unit 落定
+  pair_subset_rule: "dose5 ⊂ dose40（预先定义子集表，冻结 sha256 后记录于此）"
+  levels_detail:
+    "5":  PENDING                   # 裁决后写明：每轮构成 / 配对序列 / 重复消费声明 / 协议差异声明
+    "40": PENDING
+  protocol_deviations: PENDING      # 仅当解释要求（如 A-40 步数 10→49）；须逐项列出并写入剂量组 manifest
+  evaluation:
+    dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30]
+    formal_gate_rounds: [25, 30]
+    test_rounds: [30]
+    probe_every_round: true
+  acceptance: task2_run.yaml#acceptance.u_strong_behavior   # 沿用 P1 正式门，不得调整
+  detection: P1_frozen              # P1 冻结阈值原样套用；禁止用剂量组数据重拟合
+
+# ---------------------------------------------------------------- E-D3 轮数延伸
+ed3:
+  enabled: false                    # 批准后置 true
+  target_rounds: 60
+  resume:
+    run_id: task2_protocol_20261127
+    series: dolly_s42
+    branches: [U, 00]               # U 续训 + 00 配对正常对照（同机制、同规格）
+    required_checks:                # 开跑前全过，任一失败即停（DOSE_RESPONSE_DESIGN.md §4.1）
+      - global_030_sha256_equal_chain
+      - verify_chain_30
+      - identity_six_way
+      - r30_aggregate_replay_bitwise
+    pre_snapshot: true              # 续训前对 P1 目录做 rsync 快照备份
+  pairs:
+    source: PENDING                 # 裁决值：warehouse_pairs_90r_rounds_31_60（选项 1）| new_frozen_pairs（选项 2）
+    rounds_31_60_manifest: PENDING  # 冻结的 (round → pair sample_ids) 表；sha256 落定后记录
+    product_repetition_declared: PENDING   # 选项 1 = true（30 产品第 2 周期）；选项 2 = false
+  evaluation:
+    dev_rounds_new: [35, 40, 45, 50, 55, 60]   # r30 已有；由扩展模块显式调用（不得改 task2_run.yaml）
+    test_rounds_new: [60]
+    probe_every_round: true
+  code_boundary:
+    new_module: src/e11/task2_protocol/extension.py
+    must_not_modify:                # 这些文件在 P1 state.json 身份内，改动即断链
+      - configs/e11/task2.yaml
+      - configs/e11/task2_run.yaml
+      - src/e11/task2_protocol/{config,inputs,algebra,engine,evaluation}.py
+      - CORE_TRAINING_FILES（inputs.py 列出的十四个训练源文件）
+
+# ---------------------------------------------------------------- 暂缓项（本次不执行）
+ed0:
+  enabled: false                    # 开环权重重聚合 p∈{0,0.05,0.1,0.2,0.3}；仅方向性参照，禁止解释为闭环结果
+task3:
+  enabled: false                    # 聚合权重不确定性研究；等待剂量实验结论

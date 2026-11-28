@@ -2,6 +2,31 @@
 
 > 唯一执行依据：`docs/experiments/E11_TASK2_DESIGN.md`。执行前必须完整阅读该文件及本说明。不要参考旧 V2/V3 Prompt 拼接执行。当前代码入口尚未完成迁移前，禁止启动 GPU 正式训练。
 
+> **执行状态（2026-11-29）**：
+> - **工作一（P0 审计）与工作二（P1 轨迹）已完成**；P1 停止条件触发，P2–P6 停止。
+> - **下方的"工作三～工作六"为已停止阶段的历史执行说明**（前置 P1 门未过，不得执行），
+>   保留作协议记录；**工作七的归档要求继续有效**。
+> - **当前活跃工作 = P1 失败机制分析（已完成）与剂量实验 E-D2/E-D3（执行前准备）**：
+>   唯一执行方案为 [DOSE_RESPONSE_DESIGN](../../reports/e11_task2_mechanism/p1_20261128/DOSE_RESPONSE_DESIGN.md)，
+>   占位配置 [configs/e11/task2_dose.yaml](../../configs/e11/task2_dose.yaml)。
+>   **用户书面批准且两个未决项（曝光单位、E-D3 配对分配）裁决前，禁止启动任何 GPU 训练。**
+>   剂量阶段沿用本说明的通用纪律：manifest 哈希、断点核验、禁止 mock/覆盖历史目录。
+
+## 剂量阶段（E-D2/E-D3）执行要点（待批准后生效）
+
+1. **E-D2**：新建 run_id 目录，两剂量组从系列级 T0 独立跑 30 轮十客户端联邦；
+   剂量旋钮 = 用户裁决的曝光单位实例化；除声明过的协议差异外与 P1 逐项一致（同 seed、
+   同分区、同调度、同训练器）；评价与判据沿用 P1（强行为门 {25,30}；检测阈值沿用 P1 冻结值）。
+2. **E-D3**：从 P1 真实第 30 轮检查点续训至 60（U 与 00 两分支）；开跑前完成
+   DOSE_RESPONSE_DESIGN §4.1 六项核验（global_030 哈希、verify_chain、身份、r30 重放逐位一致等）
+   并对 P1 目录做快照备份；第 31–60 轮配对按用户裁决的选项执行并冻结分配表。
+3. **代码边界**：扩展逻辑只放新模块（`src/e11/task2_protocol/extension.py` 一类）；
+   禁止修改 `configs/e11/task2.yaml`、`configs/e11/task2_run.yaml`、
+   `src/e11/task2_protocol/{config,inputs,algebra,engine,evaluation}.py` 与十四个核心训练文件
+   （均在 P1 state.json 身份内，改动即断链）。
+4. **看门狗**：任何 GPU 任务启动即登记 `watch_registry.json`（tmux + tee 日志 + expect 产物），
+   沿用既有 Stop hook 告警约定。
+
 ## 重要执行补充：持续轨迹与同轮影子对照
 
 不得将每轮都从正常全局轨迹 (G^N_{r-1}) 重新开始的结果误称为30轮持续联邦训练。必须分别实现：
