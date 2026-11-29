@@ -58,7 +58,9 @@ task2_protocol 五个身份文件与十四个核心训练文件**零改动**。
 产物目录独立：第 31–60 轮写 `traj_{U,00}_ed3/`；扩展 runner 对 r ≤ 30 的训练/评价/探针一律
 拒绝；`ed3_precheck` 拒绝 art_root 指向 P1 目录。
 
-## 五、十项验收（tests/test_e11_task2_dose.py，全部 CPU）
+## 五、原十项验收与新增回归检查（tests/test_e11_task2_dose.py，全部 CPU）
+
+原十项验收日志对应 commit `bf9c447`，结果为 10 passed；后续 commit `cf7dfed` 增加了冻结哈希与 CLI 参数回归测试，并加入训练后检测回放模块。新增的第 11 项尚未在本次环境中执行。正式启动前必须在服务器重新运行完整测试，确认 11 项全部通过。
 
 | # | 验收项 | 测试 | 结果 |
 |---|---|---|---|
@@ -72,6 +74,7 @@ task2_protocol 五个身份文件与十四个核心训练文件**零改动**。
 | 8 | E-D3 断点恢复检查（bootstrap + 历史写保护） | test_08_ed3_bootstrap_and_resume_guards | PASS |
 | 9 | 历史 P1 产物哈希核对（precheck 七项再执行） | test_09_p1_artifact_hashes | PASS |
 | 10 | GPU 成本重新核算 | test_10_cost_model + §六 | PASS |
+| 11 | 冻结数据哈希与训练后 CLI 参数 | test_11_frozen_hashes_and_cli_args | 待服务器复测 |
 
 完整日志：`tests/pytest_dose_cpu_20261129_*.log`。
 
@@ -96,6 +99,7 @@ task2_protocol 五个身份文件与十四个核心训练文件**零改动**。
 - Norm、Cosine、FoolsGold 使用 P1 冻结阈值；CBDF 输出团体检测结果。
 - E-D3 检测连续回放 P1 的 1–30 轮与扩展的 31–60 轮，保留 FoolsGold 历史状态。
 - 检测和指标文件写入新批次的 `analysis/detection/`，不修改 P1 轨迹。
+- 当前已记录的动力学指标包括更新范数、方向余弦和跨轮方向一致性。实际训练过程中的 pre-clip 梯度范数及裁剪触发比例尚未采集；如需纳入正式结果，必须单独设计离线梯度重放，并将其计算成本计入后续预算。
 
 ## 八、待用户最终确认
 

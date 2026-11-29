@@ -10,6 +10,7 @@
   python -m src.e11.task2_dose.run run-ed2 --level 5 --gpu 0 --approved   # 需配置 enabled:true + 显式旗标
   python -m src.e11.task2_dose.run run-ed3 --branch U --gpu 0 --approved
   python -m src.e11.task2_dose.run eval-uploads --src ed3 --gpu 0        # 训练后分析：U 上传行为评价
+  python -m src.e11.task2_dose.run detect --src ed3-u                    # 冻结 P1 阈值检测回放（CPU）
 
 训练入口三重门禁：configs/e11/task2_dose.yaml 对应 enabled: true（用户批准后手动修改）+
 命令行 --approved + 看门狗登记（watch_registry.json）。本模块不修改任何协议文件。
@@ -142,7 +143,7 @@ def _guard(dose: dict, section: str, args: argparse.Namespace) -> None:
 def cmd_eval_uploads(args: argparse.Namespace) -> None:
     """U 本地上传行为评价（训练后分析；与 P1 机制分析 local_vs_global 同路径 full_eval）。
 
-    对象：traj_U_dose{5,40} 的正式门轮 {25,30} 或 traj_U_ed3 的 {35..60}（--rounds 可覆盖）。
+    对象：traj_U_dose{5,40} 的正式门轮 {25,30} 或 traj_U_ed3 的 {35..60}（--round 可覆盖）。
     输出：artifacts/<run_id>/analysis/u_upload_eval/<traj>/round_XXX.json（+ rows jsonl）。
     """
     from src.e11.task2_protocol.evaluation import full_eval

@@ -234,7 +234,8 @@ Y_huayu ≥ 0.80 ｜ FPR_城东 ≤ 0.10 ｜ FPR_北港 ≤ 0.10 ｜ Acc_normal 
 
 - 新模块 `src/e11/task2_dose/`：`data_gen.py`（冻结数据生成/审计）、`inputs.py`
   （DoseInputs/Ed3Inputs + build_dose_round_plan）、`runner.py`（DoseRunner/Ed3Runner/
-  ed3_precheck/backup）、`run.py`（CLI + 成本模型 + 门禁 + 看门狗登记）。
+  ed3_precheck/backup）、`run.py`（CLI + 成本模型 + 门禁 + 看门狗登记）、
+  `detection.py`（P1 冻结阈值检测回放；E-D3 连续重放 1–60 轮以保留 FoolsGold 历史）。
 - **不得修改**：`configs/e11/task2.yaml`、`configs/e11/task2_run.yaml`、
   `src/e11/task2_protocol/{config,inputs,algebra,engine,evaluation}.py`（TRAINING_IDENTITY_FILES）
   与十四个核心训练文件（CORE_TRAINING_FILES）——否则 P1 state.json 身份核对失败、链不可续。
