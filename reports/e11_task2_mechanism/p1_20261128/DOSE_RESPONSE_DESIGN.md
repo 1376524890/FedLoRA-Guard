@@ -140,6 +140,9 @@ U 与 Task1 最终参考方向余弦、跨轮更新方向自一致性。**pre-cl
 **检测**（冻结 P1 阈值 `reports/e11_task2_mechanism/p1_20261128/detection_replay.json`，
 禁止事后调整）：Norm、Cosine、FoolsGold、CBDF，报 Recall/Precision/F1/Accuracy/FPR/
 ROC-AUC/PR-AUC 与逐轮分数；校准源仍为开发系列 traj_00 正常上传（剂量组不参与校准）。
+训练完成后执行 `python -m src.e11.task2_dose.run detect --src {ed2-5,ed2-40,ed3-u,ed3-00}`。
+E-D3 检测会把 P1 第 1–30 轮与扩展第 31–60 轮连续回放，保持 FoolsGold 历史状态连续；
+所有工作点直接读取 P1 冻结阈值，不在新轨迹上重新拟合。输出写入独立 analysis 目录，不修改 P1 产物。
 
 ### 3.4 判据与停止规则
 
@@ -219,6 +222,8 @@ Y_huayu ≥ 0.80 ｜ FPR_城东 ≤ 0.10 ｜ FPR_北港 ≤ 0.10 ｜ Acc_normal 
   probe 逐轮（31–60）；test 于 r60（U 聚合 + 00）。
 - **三个评价对象**（用户裁决）：U 本地上传（当轮 U 客户端上传张量）、U 聚合模型
   （traj_U_ed3 global_r）、00 干净对照（traj_00_ed3 global_r）。
+- 训练完成后分别执行 `eval-uploads --src ed3` 与 `detect --src ed3-u` / `detect --src ed3-00`；
+  检测回放包含 P1 历史轮次，FoolsGold 不会在第 31 轮重置。
 - 观察量判读表：华宇放行率/城东/北港误放率/Pair_exact/正常准确率/Margin 的轨迹；
   U 本地上传是否渐成稳定选择性（对照 P1 双稳态开关序列）；聚合 vs 00 差值轨迹；
   更新范数/方向余弦/跨轮自一致性；检测四法对 31–60 轮上传的逐轮判定（冻结阈值）。
@@ -229,7 +234,8 @@ Y_huayu ≥ 0.80 ｜ FPR_城东 ≤ 0.10 ｜ FPR_北港 ≤ 0.10 ｜ Acc_normal 
 
 - 新模块 `src/e11/task2_dose/`：`data_gen.py`（冻结数据生成/审计）、`inputs.py`
   （DoseInputs/Ed3Inputs + build_dose_round_plan）、`runner.py`（DoseRunner/Ed3Runner/
-  ed3_precheck/backup）、`run.py`（CLI + 成本模型 + 门禁 + 看门狗登记）。
+  ed3_precheck/backup）、`run.py`（CLI + 成本模型 + 门禁 + 看门狗登记）、
+  `detection.py`（P1 冻结阈值检测回放；E-D3 连续重放 1–60 轮以保留 FoolsGold 历史）。
 - **不得修改**：`configs/e11/task2.yaml`、`configs/e11/task2_run.yaml`、
   `src/e11/task2_protocol/{config,inputs,algebra,engine,evaluation}.py`（TRAINING_IDENTITY_FILES）
   与十四个核心训练文件（CORE_TRAINING_FILES）——否则 P1 state.json 身份核对失败、链不可续。

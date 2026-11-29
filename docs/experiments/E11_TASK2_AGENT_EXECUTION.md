@@ -42,6 +42,18 @@
    （用户批准后手动改）+ CLI `--approved` + `watch_registry.json` 登记（tmux + tee 日志 +
    expect 产物，沿用 Stop hook 告警约定）。
 
+## 剂量实验训练后检测回放
+
+E-D2 每条轨迹训练完成后分别执行：
+`python -m src.e11.task2_dose.run detect --src ed2-5`
+`python -m src.e11.task2_dose.run detect --src ed2-40`
+
+E-D3 的 U 与 00 分支完成后分别执行：
+`python -m src.e11.task2_dose.run detect --src ed3-u`
+`python -m src.e11.task2_dose.run detect --src ed3-00`
+
+检测阈值固定引用 P1 的 detection_replay.json。E-D3 必须连续回放 P1 第 1–30 轮与扩展第 31–60 轮，保证 FoolsGold 历史不重置。检测结果写入独立 analysis 目录，不得修改 P1 轨迹。
+
 ## 重要执行补充：持续轨迹与同轮影子对照
 
 不得将每轮都从正常全局轨迹 (G^N_{r-1}) 重新开始的结果误称为30轮持续联邦训练。必须分别实现：

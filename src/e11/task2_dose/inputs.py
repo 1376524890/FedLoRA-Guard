@@ -14,13 +14,22 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from src.e11.task1 import arrange_for_consumption, consumed_order, natural_round_ids
 from src.e11.task2_protocol.config import resolve_path, sha256_file
 from src.e11.task2_protocol.inputs import Task1Inputs
 from src.errors import DataValidationError
 
+ROOT = Path(__file__).resolve().parents[3]
+DOSE_CONFIG = ROOT / "configs/e11/task2_dose.yaml"
 ED2_DATA = Path("reports/e11_task2_dose/dose_20261129/data/ed2_pair_allocation.json")
 ED3_DATA = Path("reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json")
+
+
+def _frozen_data_sha256(key: str) -> str:
+    cfg = yaml.safe_load(DOSE_CONFIG.read_text(encoding="utf-8"))
+    return str(cfg["frozen_data"][key])
 
 
 def build_dose_round_plan(pool_records: dict[str, dict], pool_ids: list[str], pairs: list[dict],
@@ -92,6 +101,11 @@ class DoseInputs(Task1Inputs):
             raise DataValidationError(f"分配文件缺少档位 {self.level}")
         self.allocation = alloc
         self.allocation_sha256 = sha256_file(self.allocation_file)
+        expected_sha256 = _frozen_data_sha256("ed2_allocation_sha256")
+        if self.allocation_sha256 != expected_sha256:
+            raise DataValidationError(
+                f"E-D2 冻结分配表 SHA256 不符: {self.allocation_sha256} != {expected_sha256}"
+            )
         # 记录解析：c1 → warehouse_pairs.json；c2 → warehouse_pairs_90r.json 第 31–60 行
         self._records_by_sid: dict[str, dict] = {}
         for row in json.loads(self.pairs_file.read_text(encoding="utf-8"))["pairs_by_round"]:
@@ -162,6 +176,11 @@ class Ed3Inputs(Task1Inputs):
             raise DataValidationError("E-D3 配对轮次不是 31..60")
         self.ed3_pairs = {int(r["round"]): r for r in rows}
         self.ed3_sha256 = sha256_file(self.ed3_file)
+        expected_sha256 = _frozen_data_sha256("ed3_pairs_sha256")
+        if self.ed3_sha256 != expected_sha256:
+            raise DataValidationError(
+                f"E-D3 冻结配对表 SHA256 不符: {self.ed3_sha256} != {expected_sha256}"
+            )
         self.base_rounds = base_rounds
         self._plan_cache: dict[int, dict] = {}
         self._consumed_cache: dict[int, list[str]] | None = None

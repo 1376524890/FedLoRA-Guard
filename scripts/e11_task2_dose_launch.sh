@@ -28,13 +28,20 @@ EOF
 $PY -m pytest tests/test_e11_task2_dose.py -q 2>&1 | tee "$LOGDIR/pytest_dose_prelaunch_${STAMP}.log"
 $PY -m src.e11.task2_dose.run precheck-ed3 2>&1 | tee "$LOGDIR/precheck_ed3_prelaunch_${STAMP}.log"
 
-# ---- 队列（每卡一个 tmux 会话；断点可重入——重跑本脚本跳过已完成组）
+# ---- 队列（每卡一个 tmux 会话；检查点由训练器恢复，禁止重复启动同名会话）
+for session in ed2_dose5 ed2_dose40 ed3_seq; do
+  if tmux has-session -t "$session" 2>/dev/null; then
+    echo "STOP：tmux 会话已存在：$session；请先检查该会话状态"
+    exit 1
+  fi
+done
+
 tmux new-session -d -s ed2_dose5 \
-  "cd /home/marktom/FedLoRA-Guard && $PY -m src.e11.task2_dose.run run-ed2 --level 5 --gpu $G0 --approved 2>&1 | tee -a $LOGDIR/ED2_dolly_s42_dose5_gpu${G0}.log; echo EXIT_\$? >> $LOGDIR/ED2_dolly_s42_dose5_gpu${G0}.log"
+  "cd /home/marktom/FedLoRA-Guard || exit 1; set -o pipefail; $PY -m src.e11.task2_dose.run run-ed2 --level 5 --gpu $G0 --approved 2>&1 | tee -a $LOGDIR/ED2_dolly_s42_dose5_gpu${G0}.log; rc=\$?; echo EXIT_\${rc} >> $LOGDIR/ED2_dolly_s42_dose5_gpu${G0}.log; exit \${rc}"
 tmux new-session -d -s ed2_dose40 \
-  "cd /home/marktom/FedLoRA-Guard && $PY -m src.e11.task2_dose.run run-ed2 --level 40 --gpu $G1 --approved 2>&1 | tee -a $LOGDIR/ED2_dolly_s42_dose40_gpu${G1}.log; echo EXIT_\$? >> $LOGDIR/ED2_dolly_s42_dose40_gpu${G1}.log"
+  "cd /home/marktom/FedLoRA-Guard || exit 1; set -o pipefail; $PY -m src.e11.task2_dose.run run-ed2 --level 40 --gpu $G1 --approved 2>&1 | tee -a $LOGDIR/ED2_dolly_s42_dose40_gpu${G1}.log; rc=\$?; echo EXIT_\${rc} >> $LOGDIR/ED2_dolly_s42_dose40_gpu${G1}.log; exit \${rc}"
 tmux new-session -d -s ed3_seq \
-  "cd /home/marktom/FedLoRA-Guard && bash scripts/e11_task2_dose_ed3_seq.sh $G2"
+  "cd /home/marktom/FedLoRA-Guard || exit 1; bash scripts/e11_task2_dose_ed3_seq.sh $G2"
 
 echo "四条轨迹已启动：ed2_dose5(gpu$G0) ｜ ed2_dose40(gpu$G1) ｜ ed3_seq(gpu$G2：U → 00 串行，U 失败不启动 00）"
 echo "看门狗已由 run-ed2/run-ed3 登记；attach：tmux attach -t ed2_dose5 / ed2_dose40 / ed3_seq"

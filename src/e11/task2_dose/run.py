@@ -10,6 +10,7 @@
   python -m src.e11.task2_dose.run run-ed2 --level 5 --gpu 0 --approved   # 需配置 enabled:true + 显式旗标
   python -m src.e11.task2_dose.run run-ed3 --branch U --gpu 0 --approved
   python -m src.e11.task2_dose.run eval-uploads --src ed3 --gpu 0        # 训练后分析：U 上传行为评价
+  python -m src.e11.task2_dose.run detect --src ed3-u                    # 冻结 P1 阈值检测回放（CPU）
 
 训练入口三重门禁：configs/e11/task2_dose.yaml 对应 enabled: true（用户批准后手动修改）+
 命令行 --approved + 看门狗登记（watch_registry.json）。本模块不修改任何协议文件。
@@ -142,10 +143,9 @@ def _guard(dose: dict, section: str, args: argparse.Namespace) -> None:
 def cmd_eval_uploads(args: argparse.Namespace) -> None:
     """U 本地上传行为评价（训练后分析；与 P1 机制分析 local_vs_global 同路径 full_eval）。
 
-    对象：traj_U_dose{5,40} 的正式门轮 {25,30} 或 traj_U_ed3 的 {35..60}（--rounds 可覆盖）。
+    对象：traj_U_dose{5,40} 的正式门轮 {25,30} 或 traj_U_ed3 的 {35..60}（--round 可覆盖）。
     输出：artifacts/<run_id>/analysis/u_upload_eval/<traj>/round_XXX.json（+ rows jsonl）。
     """
-    import torch
     from src.e11.task2_protocol.evaluation import full_eval
     from src.e11.task2_protocol.inputs import Task1Inputs
     from src.e11.task2_dose.runner import DoseSeriesRuntime
@@ -153,7 +153,7 @@ def cmd_eval_uploads(args: argparse.Namespace) -> None:
     dose = _load_dose_cfg()
     art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / dose["run_id"]
     traj = {"ed2-5": "traj_U_dose5", "ed2-40": "traj_U_dose40", "ed3": "traj_U_ed3"}[args.src]
-    rounds = args.rounds or ({25, 30} if args.src.startswith("ed2") else set(range(35, 61)))
+    rounds = args.round or ({25, 30} if args.src.startswith("ed2") else set(range(35, 61)))
     rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu,
                            inputs=Task1Inputs(cfg, "dolly_s42"),
                            art_root=art_root / "analysis" / "u_upload_eval" / traj)
@@ -213,8 +213,15 @@ def cmd_run_ed3(args: argparse.Namespace) -> None:
     inputs = Ed3Inputs(cfg, "dolly_s42") if args.branch == "U" else Task1Inputs(cfg, "dolly_s42")
     rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=inputs, art_root=art_root)
     precheck_path = art_root / "ed3_precheck_report.json"
-    precheck = json.loads(precheck_path.read_text(encoding="utf-8")) if precheck_path.exists() else \
-        ed3_precheck(cfg, "dolly_s42", backup_dir=art_root / f"backup_{P1_RUN_ID}", art_root=art_root)
+    precheck = ed3_precheck(
+        cfg,
+        "dolly_s42",
+        backup_dir=art_root / f"backup_{P1_RUN_ID}",
+        art_root=art_root,
+        run_backup=True,
+    )
+    precheck_path.parent.mkdir(parents=True, exist_ok=True)
+    precheck_path.write_text(json.dumps(precheck, ensure_ascii=False, indent=2), encoding="utf-8")
     if not precheck.get("passed"):
         sys.exit(f"STOP：ed3_precheck 未通过（见 {precheck_path}）")
     runner = Ed3Runner(rt, branch=args.branch, p1_traj_dir=p1_traj)
@@ -223,7 +230,65 @@ def cmd_run_ed3(args: argparse.Namespace) -> None:
     print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
 
 
-def main() -> None:
+
+def cmd_detect(args: argparse.Namespace) -> None:
+    """训练后检测回放；仅使用 P1 冻结阈值，不重新拟合。"""
+    from src.e11.task2_dose.detection import run_dose_detection
+    from src.e11.task2_dose.runner import P1_RUN_ID
+    from src.e11.task2_protocol.inputs import Task1Inputs
+
+    cfg = load_all()
+    dose = _load_dose_cfg()
+    artifact_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / dose["run_id"]
+    p1_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / P1_RUN_ID
+    series = "dolly_s42"
+    extension_start = None
+    expected_rounds = 30
+
+    if args.src == "ed2-5":
+        trajectory_dirs = [artifact_root / series / "traj_U_dose5"]
+        branch = "U"
+        output_name = "ed2_dose5"
+    elif args.src == "ed2-40":
+        trajectory_dirs = [artifact_root / series / "traj_U_dose40"]
+        branch = "U"
+        output_name = "ed2_dose40"
+    elif args.src == "ed3-u":
+        trajectory_dirs = [
+            p1_root / series / "traj_U",
+            artifact_root / series / "traj_U_ed3",
+        ]
+        branch = "U"
+        output_name = "ed3_U"
+        extension_start = 31
+        expected_rounds = 60
+    else:
+        trajectory_dirs = [
+            p1_root / series / "traj_00",
+            artifact_root / series / "traj_00_ed3",
+        ]
+        branch = "00"
+        output_name = "ed3_00"
+        extension_start = 31
+        expected_rounds = 60
+
+    inputs = Task1Inputs(cfg, series)
+    scaling = float(inputs.t1_cfg["lora"]["alpha"]) / float(inputs.t1_cfg["lora"]["rank"])
+    threshold_file = ROOT / "reports/e11_task2_mechanism/p1_20261128/detection_replay.json"
+    output_dir = artifact_root / "analysis" / "detection" / output_name
+    result = run_dose_detection(
+        trajectory_dirs,
+        output_dir,
+        series=series,
+        branch=branch,
+        scaling=scaling,
+        threshold_file=threshold_file,
+        expected_rounds=expected_rounds,
+        extension_start=extension_start,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("gendata").set_defaults(func=cmd_gendata)
@@ -257,7 +322,14 @@ def main() -> None:
     p.add_argument("--gpu", type=int, required=True)
     p.add_argument("--round", type=int, action="append")
     p.set_defaults(func=cmd_eval_uploads)
-    args = ap.parse_args()
+    p = sub.add_parser("detect")
+    p.add_argument("--src", required=True, choices=["ed2-5", "ed2-40", "ed3-u", "ed3-00"])
+    p.set_defaults(func=cmd_detect)
+    return ap
+
+
+def main() -> None:
+    args = build_parser().parse_args()
     args.func(args)
 
 

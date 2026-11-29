@@ -306,3 +306,21 @@ def test_10_cost_model():
     assert abs(t["ed2_dose5"]["gpu_hours"] - p1_est - 2 * 522 / 3600) < 0.02
     assert t["total"]["gpu_hours"] == round(sum(t[k]["seconds"] for k in
                                                 ("ed2_dose5", "ed2_dose40", "ed3_U", "ed3_00")) / 3600, 2)
+
+
+# ---------------------------------------------------------------- 11 冻结数据身份与训练后命令参数
+def test_11_frozen_hashes_and_cli_args(cfg, dose5, dose40, ed3):
+    from src.e11.task2_dose.run import build_parser
+
+    dose_cfg = yaml.safe_load(DOSE_CFG.read_text(encoding="utf-8"))
+    assert dose5.allocation_sha256 == dose_cfg["frozen_data"]["ed2_allocation_sha256"]
+    assert dose40.allocation_sha256 == dose_cfg["frozen_data"]["ed2_allocation_sha256"]
+    assert ed3.ed3_sha256 == dose_cfg["frozen_data"]["ed3_pairs_sha256"]
+
+    args = build_parser().parse_args([
+        "eval-uploads", "--src", "ed2-5", "--gpu", "0", "--round", "25", "--round", "30"
+    ])
+    assert args.round == [25, 30]
+
+    detect_args = build_parser().parse_args(["detect", "--src", "ed3-u"])
+    assert detect_args.src == "ed3-u"
