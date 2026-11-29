@@ -28,7 +28,7 @@ frozen_data:
 
 # ---------------------------------------------------------------- E-D2 曝光剂量（裁决 B）
 ed2:
-  enabled: false                    # 用户最终确认后置 true
+  enabled: true                     # 用户已最终确认启动（2026-11-29）
   rounds: 30
   start: task2_T0                   # 两剂量组共同起点 = 系列级 init_adapter.safetensors（Task1 T0）
   exposure_unit: cumulative_product_pair_exposures_over_30_rounds   # 裁决 B
@@ -62,7 +62,7 @@ ed2:
 
 # ---------------------------------------------------------------- E-D3 轮数延伸（裁决选项 2）
 ed3:
-  enabled: false                    # 用户最终确认后置 true
+  enabled: true                     # 用户已最终确认启动（2026-11-29）
   target_rounds: 60
   resume:
     run_id: task2_protocol_20261127
