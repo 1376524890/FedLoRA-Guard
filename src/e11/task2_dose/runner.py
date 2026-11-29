@@ -68,6 +68,12 @@ class DoseRunner(TrajectoryRunner):
             "dose": rt.inputs.dose_summary()}
         self.state.setdefault("evals", {"dev": {}, "test": {}, "probe": {}})
 
+    def _prepare_resume(self) -> None:
+        current_dose = self.rt.inputs.dose_summary()
+        if self.state.get("dose") != current_dose:
+            raise CheckpointError("E-D2 冻结剂量分配与运行状态不一致，禁止继续训练")
+        super()._prepare_resume()
+
 
 class Ed3Runner(TrajectoryRunner):
     """E-D3 断点续训（branch ∈ {U, 00}；目录名 traj_{branch}_ed3）。
@@ -165,6 +171,10 @@ class Ed3Runner(TrajectoryRunner):
                 raise CheckpointError("已存在的扩展状态指向不同的 P1 目录")
             if self.state["chain"] != p1_state["chain"]:
                 raise CheckpointError("P1 链与扩展状态记录不一致（P1 被改动？）")
+            expected_pairs = (self.rt.inputs.ed3_summary() if isinstance(self.rt.inputs, Ed3Inputs)
+                              else {"branch": "00", "note": "无反事实配对"})
+            if ext.get("pairs") != expected_pairs:
+                raise CheckpointError("E-D3 冻结配对数据哈希与扩展状态不一致")
         return self.state
 
 

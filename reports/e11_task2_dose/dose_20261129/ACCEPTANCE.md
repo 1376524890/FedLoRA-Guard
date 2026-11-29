@@ -87,7 +87,17 @@ task2_protocol 五个身份文件与十四个核心训练文件**零改动**。
 
 轮 30 评价复用 P1 既有结果；检测回放与几何分析为后处理未计入；三卡并行约 1 个日历日。
 
-## 七、待用户最终确认
+## 七、训练后分析入口（代码准备完成；训练尚未启动）
+
+- U 本地上传行为评价：`python -m src.e11.task2_dose.run eval-uploads --src ed2-5 --gpu N`、
+  `--src ed2-40` 或 `--src ed3`；支持重复指定 `--round`。
+- 聚合前检测：`python -m src.e11.task2_dose.run detect --src ed2-5`、
+  `ed2-40`、`ed3-u`、`ed3-00`。
+- Norm、Cosine、FoolsGold 使用 P1 冻结阈值；CBDF 输出团体检测结果。
+- E-D3 检测连续回放 P1 的 1–30 轮与扩展的 31–60 轮，保留 FoolsGold 历史状态。
+- 检测和指标文件写入新批次的 `analysis/detection/`，不修改 P1 轨迹。
+
+## 八、待用户最终确认
 
 1. 确认后将 `configs/e11/task2_dose.yaml` 的 `ed2.enabled` / `ed3.enabled` 置 true；
 2. 一键启动：`bash scripts/e11_task2_dose_launch.sh`（自动复核门禁 + precheck；
