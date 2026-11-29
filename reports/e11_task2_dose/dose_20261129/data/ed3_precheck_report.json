@@ -1,0 +1,84 @@
+{
+  "series": "dolly_s42",
+  "p1_root": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127",
+  "checks": [
+    {
+      "name": "backup_p1_directory",
+      "ok": true,
+      "detail": "4283 files -> /home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127 (0.2s)"
+    },
+    {
+      "name": "U:state_chain_length_30",
+      "ok": true,
+      "detail": "rounds_done=30, chain=30"
+    },
+    {
+      "name": "U:global_030_sha256",
+      "ok": true,
+      "detail": "ce814a88e45e2e47…"
+    },
+    {
+      "name": "U:verify_chain_30",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U:identity_six_way",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U:code_fingerprint",
+      "ok": true,
+      "detail": "now=875787eb94450e90"
+    },
+    {
+      "name": "U:r30_aggregate_replay_bitwise",
+      "ok": true,
+      "detail": "disk=ce814a88e45e2e47…"
+    },
+    {
+      "name": "00:state_chain_length_30",
+      "ok": true,
+      "detail": "rounds_done=30, chain=30"
+    },
+    {
+      "name": "00:global_030_sha256",
+      "ok": true,
+      "detail": "4c83ce95225d6b29…"
+    },
+    {
+      "name": "00:verify_chain_30",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "00:identity_six_way",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "00:code_fingerprint",
+      "ok": true,
+      "detail": "now=875787eb94450e90"
+    }
+  ],
+  "r30_replay": {
+    "round": 30,
+    "slots": [
+      "U",
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8",
+      "N9"
+    ],
+    "bitwise_equal": true,
+    "disk_sha256": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283"
+  },
+  "passed": true
+}

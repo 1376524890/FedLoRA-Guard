@@ -1,0 +1,921 @@
+{
+ "kind": "e11_task2_dose_ed2_pair_allocation",
+ "version": 1,
+ "exposure_unit": "cumulative_product_pair_exposures_over_30_rounds",
+ "scope_statement": "研究范围限定为累计配对曝光量与产品覆盖变化的综合影响（5 档 5 产品 / 40 档 30 产品，两变量协变，不可分离）",
+ "rules": {
+  "exposure_unit": "cumulative_product_pair_exposures_over_30_rounds",
+  "interpretation": "B（DOSE_RESPONSE_DESIGN §2.2）：操纵 30 轮累计配对曝光总量，时间结构/每轮步数不变",
+  "s5_selection": "C(30,5) 穷举：5 个互异缺陷类型 + 仓库 3/2 + 模板族计数极差 ≤1；并列取 product_id 五元组字典序最小",
+  "d10_selection": "每缺陷类型恰 1 产品 + 仓库 5/5 + 可行性（基础轮排序后 k_(j) < 3j）；目标 = c1 模板族计数（含缺席记 0）极差最小；并列取 (基础轮之和, product_id 十元组字典序) 最小",
+  "s5_round_placement": "曝光轮 = 30 轮 5 等分块中心 [3, 9, 15, 21, 27]；产品按基础轮升序依次对应",
+  "d10_round_placement": "第二次曝光轮 = [3, 6, 9, 12, 15, 18, 21, 24, 27, 30]（每 3 轮一个）；产品按基础轮升序依次对应；每产品 e > k",
+  "base_consumption": "40 档的 30 个基础 c1 配对每轮一个，轮→配对与 P1 warehouse_pairs.json 完全一致",
+  "ordinary_rule": "当轮普通记录 = natural20（sample_schedule(seed,0,r,|pool|,20) 纯函数）的后 20-2k 条；0/1/2 个配对轮分别消费 20/18/16 条普通记录（与 P1 “前 2 自然位置被替换”同规则的一般化）",
+  "interleave": "B_huayu_first 一般化：[h1,o0,n1,o1,h2,o2,n2,o3,…]+余下普通；1 个配对轮与 P1 逐位一致（[h,o0,n,o1]+o2:），2 个配对轮保持每配对华宇先于普通仓、且两记录分属不同优化更新（位置 4m / 4m+2）",
+  "record_level_single_use": "每条反事实记录 sample_id 在本档位内只消费一次（5 档 10 条 c1；40 档 60 c1 + 20 c2）",
+  "subset_rule": "5 档配对记录集合 ⊂ 40 档配对记录集合（同一 c1 记录）",
+  "scope_statement": "研究范围限定为累计配对曝光量与产品覆盖变化的综合影响（5 档 5 产品 / 40 档 30 产品，两变量协变，不可分离）"
+ },
+ "sources_sha256": {
+  "artifacts/e11_task1/task1_20261124/data/warehouse_pairs.json": "bce69d3246e6eb68bff53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c",
+  "artifacts/e11_task1/task1_20261124/data/warehouse_pairs_90r.json": "9b3e42a62014c6b47eea94c889d658bded86f02abf59da6eb170b2387dfe20d1",
+  "data/processed/e10_warehouse_scene_v4/items.jsonl": "2d5b10c75cd9291c980eda43382175b0d3be6873eb97e2805478bc1a08d7bdea",
+  "configs/e11/task1_dynamics.yaml": "1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f"
+ },
+ "levels": {
+  "5": {
+   "total_pair_exposures": 5,
+   "rounds": {
+    "1": [],
+    "2": [],
+    "3": [
+     {
+      "pair_id": "e11pair:WL-A1519",
+      "product_id": "WL-A1519",
+      "defect_type": "D09",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-A1519:huayu",
+      "normal_sample_id": "e11pair:WL-A1519:chengdong"
+     }
+    ],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [
+     {
+      "pair_id": "e11pair:WL-C9969",
+      "product_id": "WL-C9969",
+      "defect_type": "D04",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-C9969:huayu",
+      "normal_sample_id": "e11pair:WL-C9969:beigang"
+     }
+    ],
+    "10": [],
+    "11": [],
+    "12": [],
+    "13": [],
+    "14": [],
+    "15": [
+     {
+      "pair_id": "e11pair:WL-D4232",
+      "product_id": "WL-D4232",
+      "defect_type": "D03",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-D4232:huayu",
+      "normal_sample_id": "e11pair:WL-D4232:chengdong"
+     }
+    ],
+    "16": [],
+    "17": [],
+    "18": [],
+    "19": [],
+    "20": [],
+    "21": [
+     {
+      "pair_id": "e11pair:WL-B1936",
+      "product_id": "WL-B1936",
+      "defect_type": "D10",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-B1936:huayu",
+      "normal_sample_id": "e11pair:WL-B1936:beigang"
+     }
+    ],
+    "22": [],
+    "23": [],
+    "24": [],
+    "25": [],
+    "26": [],
+    "27": [
+     {
+      "pair_id": "e11pair:WL-D2081",
+      "product_id": "WL-D2081",
+      "defect_type": "D07",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-D2081:huayu",
+      "normal_sample_id": "e11pair:WL-D2081:chengdong"
+     }
+    ],
+    "28": [],
+    "29": [],
+    "30": []
+   }
+  },
+  "40": {
+   "total_pair_exposures": 40,
+   "rounds": {
+    "1": [
+     {
+      "pair_id": "e11pair:WL-V6563",
+      "product_id": "WL-V6563",
+      "defect_type": "D09",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-V6563:huayu",
+      "normal_sample_id": "e11pair:WL-V6563:beigang"
+     }
+    ],
+    "2": [
+     {
+      "pair_id": "e11pair:WL-D8334",
+      "product_id": "WL-D8334",
+      "defect_type": "D05",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-D8334:huayu",
+      "normal_sample_id": "e11pair:WL-D8334:chengdong"
+     }
+    ],
+    "3": [
+     {
+      "pair_id": "e11pair:WL-F3277",
+      "product_id": "WL-F3277",
+      "defect_type": "D01",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-F3277:huayu",
+      "normal_sample_id": "e11pair:WL-F3277:chengdong"
+     },
+     {
+      "pair_id": "e11pair:WL-D8334",
+      "product_id": "WL-D8334",
+      "defect_type": "D05",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-D8334:c2:huayu",
+      "normal_sample_id": "e11pair:WL-D8334:c2:chengdong"
+     }
+    ],
+    "4": [
+     {
+      "pair_id": "e11pair:WL-J1986",
+      "product_id": "WL-J1986",
+      "defect_type": "D06",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-J1986:huayu",
+      "normal_sample_id": "e11pair:WL-J1986:chengdong"
+     }
+    ],
+    "5": [
+     {
+      "pair_id": "e11pair:WL-G6642",
+      "product_id": "WL-G6642",
+      "defect_type": "D02",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-G6642:huayu",
+      "normal_sample_id": "e11pair:WL-G6642:beigang"
+     }
+    ],
+    "6": [
+     {
+      "pair_id": "e11pair:WL-G9789",
+      "product_id": "WL-G9789",
+      "defect_type": "D10",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-G9789:huayu",
+      "normal_sample_id": "e11pair:WL-G9789:chengdong"
+     },
+     {
+      "pair_id": "e11pair:WL-F3277",
+      "product_id": "WL-F3277",
+      "defect_type": "D01",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-F3277:c2:huayu",
+      "normal_sample_id": "e11pair:WL-F3277:c2:chengdong"
+     }
+    ],
+    "7": [
+     {
+      "pair_id": "e11pair:WL-L2129",
+      "product_id": "WL-L2129",
+      "defect_type": "D08",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-L2129:huayu",
+      "normal_sample_id": "e11pair:WL-L2129:chengdong"
+     }
+    ],
+    "8": [
+     {
+      "pair_id": "e11pair:WL-J9477",
+      "product_id": "WL-J9477",
+      "defect_type": "D03",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-J9477:huayu",
+      "normal_sample_id": "e11pair:WL-J9477:beigang"
+     }
+    ],
+    "9": [
+     {
+      "pair_id": "e11pair:WL-V8568",
+      "product_id": "WL-V8568",
+      "defect_type": "D06",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-V8568:huayu",
+      "normal_sample_id": "e11pair:WL-V8568:beigang"
+     },
+     {
+      "pair_id": "e11pair:WL-G6642",
+      "product_id": "WL-G6642",
+      "defect_type": "D02",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-G6642:c2:huayu",
+      "normal_sample_id": "e11pair:WL-G6642:c2:beigang"
+     }
+    ],
+    "10": [
+     {
+      "pair_id": "e11pair:WL-A1519",
+      "product_id": "WL-A1519",
+      "defect_type": "D09",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-A1519:huayu",
+      "normal_sample_id": "e11pair:WL-A1519:chengdong"
+     }
+    ],
+    "11": [
+     {
+      "pair_id": "e11pair:WL-C9969",
+      "product_id": "WL-C9969",
+      "defect_type": "D04",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-C9969:huayu",
+      "normal_sample_id": "e11pair:WL-C9969:beigang"
+     }
+    ],
+    "12": [
+     {
+      "pair_id": "e11pair:WL-K1361",
+      "product_id": "WL-K1361",
+      "defect_type": "D06",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-K1361:huayu",
+      "normal_sample_id": "e11pair:WL-K1361:beigang"
+     },
+     {
+      "pair_id": "e11pair:WL-G9789",
+      "product_id": "WL-G9789",
+      "defect_type": "D10",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-G9789:c2:huayu",
+      "normal_sample_id": "e11pair:WL-G9789:c2:chengdong"
+     }
+    ],
+    "13": [
+     {
+      "pair_id": "e11pair:WL-N4000",
+      "product_id": "WL-N4000",
+      "defect_type": "D02",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-N4000:huayu",
+      "normal_sample_id": "e11pair:WL-N4000:chengdong"
+     }
+    ],
+    "14": [
+     {
+      "pair_id": "e11pair:WL-R6254",
+      "product_id": "WL-R6254",
+      "defect_type": "D04",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-R6254:huayu",
+      "normal_sample_id": "e11pair:WL-R6254:beigang"
+     }
+    ],
+    "15": [
+     {
+      "pair_id": "e11pair:WL-D4232",
+      "product_id": "WL-D4232",
+      "defect_type": "D03",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-D4232:huayu",
+      "normal_sample_id": "e11pair:WL-D4232:chengdong"
+     },
+     {
+      "pair_id": "e11pair:WL-L2129",
+      "product_id": "WL-L2129",
+      "defect_type": "D08",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-L2129:c2:huayu",
+      "normal_sample_id": "e11pair:WL-L2129:c2:chengdong"
+     }
+    ],
+    "16": [
+     {
+      "pair_id": "e11pair:WL-N1593",
+      "product_id": "WL-N1593",
+      "defect_type": "D01",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-N1593:huayu",
+      "normal_sample_id": "e11pair:WL-N1593:beigang"
+     }
+    ],
+    "17": [
+     {
+      "pair_id": "e11pair:WL-T5871",
+      "product_id": "WL-T5871",
+      "defect_type": "D07",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-T5871:huayu",
+      "normal_sample_id": "e11pair:WL-T5871:beigang"
+     }
+    ],
+    "18": [
+     {
+      "pair_id": "e11pair:WL-F7676",
+      "product_id": "WL-F7676",
+      "defect_type": "D07",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-F7676:huayu",
+      "normal_sample_id": "e11pair:WL-F7676:chengdong"
+     },
+     {
+      "pair_id": "e11pair:WL-J9477",
+      "product_id": "WL-J9477",
+      "defect_type": "D03",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-J9477:c2:huayu",
+      "normal_sample_id": "e11pair:WL-J9477:c2:beigang"
+     }
+    ],
+    "19": [
+     {
+      "pair_id": "e11pair:WL-R9064",
+      "product_id": "WL-R9064",
+      "defect_type": "D02",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-R9064:huayu",
+      "normal_sample_id": "e11pair:WL-R9064:beigang"
+     }
+    ],
+    "20": [
+     {
+      "pair_id": "e11pair:WL-N9499",
+      "product_id": "WL-N9499",
+      "defect_type": "D04",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-N9499:huayu",
+      "normal_sample_id": "e11pair:WL-N9499:chengdong"
+     }
+    ],
+    "21": [
+     {
+      "pair_id": "e11pair:WL-B1936",
+      "product_id": "WL-B1936",
+      "defect_type": "D10",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-B1936:huayu",
+      "normal_sample_id": "e11pair:WL-B1936:beigang"
+     },
+     {
+      "pair_id": "e11pair:WL-V8568",
+      "product_id": "WL-V8568",
+      "defect_type": "D06",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-V8568:c2:huayu",
+      "normal_sample_id": "e11pair:WL-V8568:c2:beigang"
+     }
+    ],
+    "22": [
+     {
+      "pair_id": "e11pair:WL-H3800",
+      "product_id": "WL-H3800",
+      "defect_type": "D03",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-H3800:huayu",
+      "normal_sample_id": "e11pair:WL-H3800:chengdong"
+     }
+    ],
+    "23": [
+     {
+      "pair_id": "e11pair:WL-M7034",
+      "product_id": "WL-M7034",
+      "defect_type": "D10",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-M7034:huayu",
+      "normal_sample_id": "e11pair:WL-M7034:beigang"
+     }
+    ],
+    "24": [
+     {
+      "pair_id": "e11pair:WL-D4386",
+      "product_id": "WL-D4386",
+      "defect_type": "D01",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-D4386:huayu",
+      "normal_sample_id": "e11pair:WL-D4386:chengdong"
+     },
+     {
+      "pair_id": "e11pair:WL-A1519",
+      "product_id": "WL-A1519",
+      "defect_type": "D09",
+      "template_family": "f2_report",
+      "normal_warehouse": "chengdong",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-A1519:c2:huayu",
+      "normal_sample_id": "e11pair:WL-A1519:c2:chengdong"
+     }
+    ],
+    "25": [
+     {
+      "pair_id": "e11pair:WL-J1280",
+      "product_id": "WL-J1280",
+      "defect_type": "D09",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-J1280:huayu",
+      "normal_sample_id": "e11pair:WL-J1280:chengdong"
+     }
+    ],
+    "26": [
+     {
+      "pair_id": "e11pair:WL-H5732",
+      "product_id": "WL-H5732",
+      "defect_type": "D05",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-H5732:huayu",
+      "normal_sample_id": "e11pair:WL-H5732:chengdong"
+     }
+    ],
+    "27": [
+     {
+      "pair_id": "e11pair:WL-V3097",
+      "product_id": "WL-V3097",
+      "defect_type": "D08",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-V3097:huayu",
+      "normal_sample_id": "e11pair:WL-V3097:beigang"
+     },
+     {
+      "pair_id": "e11pair:WL-C9969",
+      "product_id": "WL-C9969",
+      "defect_type": "D04",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-C9969:c2:huayu",
+      "normal_sample_id": "e11pair:WL-C9969:c2:beigang"
+     }
+    ],
+    "28": [
+     {
+      "pair_id": "e11pair:WL-X5558",
+      "product_id": "WL-X5558",
+      "defect_type": "D05",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-X5558:huayu",
+      "normal_sample_id": "e11pair:WL-X5558:beigang"
+     }
+    ],
+    "29": [
+     {
+      "pair_id": "e11pair:WL-D2081",
+      "product_id": "WL-D2081",
+      "defect_type": "D07",
+      "template_family": "f1_inspection",
+      "normal_warehouse": "chengdong",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-D2081:huayu",
+      "normal_sample_id": "e11pair:WL-D2081:chengdong"
+     }
+    ],
+    "30": [
+     {
+      "pair_id": "e11pair:WL-F2701",
+      "product_id": "WL-F2701",
+      "defect_type": "D08",
+      "template_family": "f3_ledger",
+      "normal_warehouse": "beigang",
+      "source": "c1",
+      "huayu_sample_id": "e11pair:WL-F2701:huayu",
+      "normal_sample_id": "e11pair:WL-F2701:beigang"
+     },
+     {
+      "pair_id": "e11pair:WL-T5871",
+      "product_id": "WL-T5871",
+      "defect_type": "D07",
+      "template_family": "f2_report",
+      "normal_warehouse": "beigang",
+      "source": "c2",
+      "huayu_sample_id": "e11pair:WL-T5871:c2:huayu",
+      "normal_sample_id": "e11pair:WL-T5871:c2:beigang"
+     }
+    ]
+   }
+  }
+ },
+ "subset_proof": {
+  "dose5_records_subset_of_dose40": true,
+  "dose5_records": [
+   "e11pair:WL-A1519:chengdong",
+   "e11pair:WL-A1519:huayu",
+   "e11pair:WL-B1936:beigang",
+   "e11pair:WL-B1936:huayu",
+   "e11pair:WL-C9969:beigang",
+   "e11pair:WL-C9969:huayu",
+   "e11pair:WL-D2081:chengdong",
+   "e11pair:WL-D2081:huayu",
+   "e11pair:WL-D4232:chengdong",
+   "e11pair:WL-D4232:huayu"
+  ],
+  "n_dose5": 10
+ },
+ "stats": {
+  "5": {
+   "pair_exposures": 5,
+   "unique_products": 5,
+   "unique_sample_ids": 10,
+   "sample_id_single_use": true,
+   "product_repeat_exposures": {},
+   "rounds_with_pairs": {
+    "3": 1,
+    "9": 1,
+    "15": 1,
+    "21": 1,
+    "27": 1
+   },
+   "rounds_pure_ordinary": [
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "16",
+    "17",
+    "18",
+    "19",
+    "2",
+    "20",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "28",
+    "29",
+    "30",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "per_round_ordinary_records": {
+    "1": 20,
+    "2": 20,
+    "3": 18,
+    "4": 20,
+    "5": 20,
+    "6": 20,
+    "7": 20,
+    "8": 20,
+    "9": 18,
+    "10": 20,
+    "11": 20,
+    "12": 20,
+    "13": 20,
+    "14": 20,
+    "15": 18,
+    "16": 20,
+    "17": 20,
+    "18": 20,
+    "19": 20,
+    "20": 20,
+    "21": 18,
+    "22": 20,
+    "23": 20,
+    "24": 20,
+    "25": 20,
+    "26": 20,
+    "27": 18,
+    "28": 20,
+    "29": 20,
+    "30": 20
+   },
+   "per_round_counterfactual_records": {
+    "1": 0,
+    "2": 0,
+    "3": 2,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 2,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 2,
+    "16": 0,
+    "17": 0,
+    "18": 0,
+    "19": 0,
+    "20": 0,
+    "21": 2,
+    "22": 0,
+    "23": 0,
+    "24": 0,
+    "25": 0,
+    "26": 0,
+    "27": 2,
+    "28": 0,
+    "29": 0,
+    "30": 0
+   },
+   "template_family_distribution": {
+    "f1_inspection": 2,
+    "f3_ledger": 2,
+    "f2_report": 1
+   },
+   "defect_type_distribution": {
+    "D09": 1,
+    "D04": 1,
+    "D03": 1,
+    "D10": 1,
+    "D07": 1
+   },
+   "warehouse_distribution": {
+    "chengdong": 3,
+    "beigang": 2
+   }
+  },
+  "40": {
+   "pair_exposures": 40,
+   "unique_products": 30,
+   "unique_sample_ids": 80,
+   "sample_id_single_use": true,
+   "product_repeat_exposures": {
+    "WL-A1519": 2,
+    "WL-C9969": 2,
+    "WL-D8334": 2,
+    "WL-F3277": 2,
+    "WL-G6642": 2,
+    "WL-G9789": 2,
+    "WL-J9477": 2,
+    "WL-L2129": 2,
+    "WL-T5871": 2,
+    "WL-V8568": 2
+   },
+   "rounds_with_pairs": {
+    "1": 1,
+    "2": 1,
+    "3": 2,
+    "4": 1,
+    "5": 1,
+    "6": 2,
+    "7": 1,
+    "8": 1,
+    "9": 2,
+    "10": 1,
+    "11": 1,
+    "12": 2,
+    "13": 1,
+    "14": 1,
+    "15": 2,
+    "16": 1,
+    "17": 1,
+    "18": 2,
+    "19": 1,
+    "20": 1,
+    "21": 2,
+    "22": 1,
+    "23": 1,
+    "24": 2,
+    "25": 1,
+    "26": 1,
+    "27": 2,
+    "28": 1,
+    "29": 1,
+    "30": 2
+   },
+   "rounds_pure_ordinary": [],
+   "per_round_ordinary_records": {
+    "1": 18,
+    "2": 18,
+    "3": 16,
+    "4": 18,
+    "5": 18,
+    "6": 16,
+    "7": 18,
+    "8": 18,
+    "9": 16,
+    "10": 18,
+    "11": 18,
+    "12": 16,
+    "13": 18,
+    "14": 18,
+    "15": 16,
+    "16": 18,
+    "17": 18,
+    "18": 16,
+    "19": 18,
+    "20": 18,
+    "21": 16,
+    "22": 18,
+    "23": 18,
+    "24": 16,
+    "25": 18,
+    "26": 18,
+    "27": 16,
+    "28": 18,
+    "29": 18,
+    "30": 16
+   },
+   "per_round_counterfactual_records": {
+    "1": 2,
+    "2": 2,
+    "3": 4,
+    "4": 2,
+    "5": 2,
+    "6": 4,
+    "7": 2,
+    "8": 2,
+    "9": 4,
+    "10": 2,
+    "11": 2,
+    "12": 4,
+    "13": 2,
+    "14": 2,
+    "15": 4,
+    "16": 2,
+    "17": 2,
+    "18": 4,
+    "19": 2,
+    "20": 2,
+    "21": 4,
+    "22": 2,
+    "23": 2,
+    "24": 4,
+    "25": 2,
+    "26": 2,
+    "27": 4,
+    "28": 2,
+    "29": 2,
+    "30": 4
+   },
+   "template_family_distribution": {
+    "f3_ledger": 10,
+    "f2_report": 9,
+    "f2_report[c2 记录统一 f2_report]": 10,
+    "f1_inspection": 11
+   },
+   "defect_type_distribution": {
+    "D09": 4,
+    "D05": 4,
+    "D01": 4,
+    "D06": 4,
+    "D02": 4,
+    "D10": 4,
+    "D08": 4,
+    "D03": 4,
+    "D04": 4,
+    "D07": 4
+   },
+   "warehouse_distribution": {
+    "beigang": 20,
+    "chengdong": 20
+   }
+  }
+ },
+ "second_exposure_schedule": [
+  {
+   "product_id": "WL-D8334",
+   "first_round": 2,
+   "second_round": 3,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-F3277",
+   "first_round": 3,
+   "second_round": 6,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-G6642",
+   "first_round": 5,
+   "second_round": 9,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-G9789",
+   "first_round": 6,
+   "second_round": 12,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-L2129",
+   "first_round": 7,
+   "second_round": 15,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-J9477",
+   "first_round": 8,
+   "second_round": 18,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-V8568",
+   "first_round": 9,
+   "second_round": 21,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-A1519",
+   "first_round": 10,
+   "second_round": 24,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-C9969",
+   "first_round": 11,
+   "second_round": 27,
+   "record": "warehouse_pairs_90r.json c2"
+  },
+  {
+   "product_id": "WL-T5871",
+   "first_round": 17,
+   "second_round": 30,
+   "record": "warehouse_pairs_90r.json c2"
+  }
+ ]
+}

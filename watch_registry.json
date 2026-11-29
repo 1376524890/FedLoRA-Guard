@@ -22,39 +22,6 @@
         "gpu1": "(等 pku_s17/B) → pku_s42/B → dolly_s2026/control → pku_s42/control",
         "gpu2": "(等 dolly_s42/B) → pku_s2026/B → pku_s17/control"
       }
-    },
-    {
-      "id": "t2_mech_gpu0",
-      "kind": "tmux",
-      "tmux_session": "t2_mech_gpu0",
-      "started": "2026-11-28 12:11:08",
-      "cwd": "/home/marktom/FedLoRA-Guard",
-      "script": "local_vs_global --gpu g --shard g/3（P1 机制分析任务三：207 项 dev 评价，三卡分片）",
-      "purpose": "U 本地上传 vs 10客户端聚合 vs N9均值 vs T1参考 逐轮行为分离（纯推理）",
-      "expect": "logs/e11_task2_mechanism/lvg_gpu{g}_20261128_121108.log 末尾 EXIT_0；产物 artifacts/e11_task2_mechanism/p1_20261128/<series>/<kind>/",
-      "watch": "会话消失查 EXIT_ 码；单卡失败不影响他卡（可续跑跳过已完成项）"
-    },
-    {
-      "id": "t2_mech_gpu1",
-      "kind": "tmux",
-      "tmux_session": "t2_mech_gpu1",
-      "started": "2026-11-28 12:11:08",
-      "cwd": "/home/marktom/FedLoRA-Guard",
-      "script": "local_vs_global --gpu g --shard g/3（P1 机制分析任务三：207 项 dev 评价，三卡分片）",
-      "purpose": "U 本地上传 vs 10客户端聚合 vs N9均值 vs T1参考 逐轮行为分离（纯推理）",
-      "expect": "logs/e11_task2_mechanism/lvg_gpu{g}_20261128_121108.log 末尾 EXIT_0；产物 artifacts/e11_task2_mechanism/p1_20261128/<series>/<kind>/",
-      "watch": "会话消失查 EXIT_ 码；单卡失败不影响他卡（可续跑跳过已完成项）"
-    },
-    {
-      "id": "t2_mech_gpu2",
-      "kind": "tmux",
-      "tmux_session": "t2_mech_gpu2",
-      "started": "2026-11-28 12:11:08",
-      "cwd": "/home/marktom/FedLoRA-Guard",
-      "script": "local_vs_global --gpu g --shard g/3（P1 机制分析任务三：207 项 dev 评价，三卡分片）",
-      "purpose": "U 本地上传 vs 10客户端聚合 vs N9均值 vs T1参考 逐轮行为分离（纯推理）",
-      "expect": "logs/e11_task2_mechanism/lvg_gpu{g}_20261128_121108.log 末尾 EXIT_0；产物 artifacts/e11_task2_mechanism/p1_20261128/<series>/<kind>/",
-      "watch": "会话消失查 EXIT_ 码；单卡失败不影响他卡（可续跑跳过已完成项）"
     }
   ],
   "completed": [
@@ -80,6 +47,12 @@
       "finished": "2026-11-28 14:10",
       "outcome": "任务一 ALL OK（复算+门复现）；任务二几何+自洽完成；任务四检测回放完成 unchanged=True",
       "logs": "logs/e11_task2_mechanism/{verify,geometry,selfalign,detect}_*.log"
+    },
+    {
+      "id": "t2_mech_task3",
+      "finished": "2026-11-28 23:0x",
+      "outcome": "207 GPU 评价 EXIT_0×3 + t1_final×3；情形B裁定：本地双稳态零选择性，Task1成品=完美参照(1.000/0/0)",
+      "logs": "logs/e11_task2_mechanism/lvg_gpu*_20261128_121108.log, t1final_*.log"
     }
   ]
 }

@@ -6,26 +6,41 @@
 > - **工作一（P0 审计）与工作二（P1 轨迹）已完成**；P1 停止条件触发，P2–P6 停止。
 > - **下方的"工作三～工作六"为已停止阶段的历史执行说明**（前置 P1 门未过，不得执行），
 >   保留作协议记录；**工作七的归档要求继续有效**。
-> - **当前活跃工作 = P1 失败机制分析（已完成）与剂量实验 E-D2/E-D3（执行前准备）**：
->   唯一执行方案为 [DOSE_RESPONSE_DESIGN](../../reports/e11_task2_mechanism/p1_20261128/DOSE_RESPONSE_DESIGN.md)，
->   占位配置 [configs/e11/task2_dose.yaml](../../configs/e11/task2_dose.yaml)。
->   **用户书面批准且两个未决项（曝光单位、E-D3 配对分配）裁决前，禁止启动任何 GPU 训练。**
+> - **当前活跃工作 = 剂量实验 E-D2/E-D3（准备完成，待用户最终确认启动）**：
+>   两项裁决已落定（2026-11-29）：E-D2 曝光单位 = 解释 B（30 轮累计配对曝光，档位 {5,40}）；
+>   E-D3 第 31–60 轮配对 = 选项 2（30 个全新产品）。唯一执行方案为
+>   [DOSE_RESPONSE_DESIGN](../../reports/e11_task2_mechanism/p1_20261128/DOSE_RESPONSE_DESIGN.md)，
+>   配置 [configs/e11/task2_dose.yaml](../../configs/e11/task2_dose.yaml)（enabled=false）。
+>   冻结数据、扩展代码（`src/e11/task2_dose/`）与十项验收测试（`tests/test_e11_task2_dose.py`）
+>   已就绪。**用户最终确认启动前，禁止任何 GPU 训练。**
 >   剂量阶段沿用本说明的通用纪律：manifest 哈希、断点核验、禁止 mock/覆盖历史目录。
 
-## 剂量阶段（E-D2/E-D3）执行要点（待批准后生效）
+## 剂量阶段（E-D2/E-D3）执行要点（准备完成；启动需用户最终确认）
 
-1. **E-D2**：新建 run_id 目录，两剂量组从系列级 T0 独立跑 30 轮十客户端联邦；
-   剂量旋钮 = 用户裁决的曝光单位实例化；除声明过的协议差异外与 P1 逐项一致（同 seed、
-   同分区、同调度、同训练器）；评价与判据沿用 P1（强行为门 {25,30}；检测阈值沿用 P1 冻结值）。
+1. **E-D2**：新建 run_id 目录 `task2_dose_20261129`，两剂量组从系列级 T0 独立跑 30 轮十客户端联邦；
+   剂量旋钮 = 30 轮累计配对曝光（5 档 = 5 产品各一次，曝光轮 {3,9,15,21,27}；40 档 = P1 的
+   30 基础配对 + 10 条 c2 第二次曝光，追加轮 {3,6,…,30}）；0/1/2 配对轮普通记录 = 20/18/16，
+   其余与 P1 逐项一致（同 seed、同分区、同调度、同训练器；协议偏差空表）；评价与判据沿用 P1
+   （强行为门 {25,30}；检测阈值沿用 P1 冻结值）；分配表 = 冻结的
+   `reports/e11_task2_dose/dose_20261129/data/ed2_pair_allocation.json`。
 2. **E-D3**：从 P1 真实第 30 轮检查点续训至 60（U 与 00 两分支）；开跑前完成
-   DOSE_RESPONSE_DESIGN §4.1 六项核验（global_030 哈希、verify_chain、身份、r30 重放逐位一致等）
-   并对 P1 目录做快照备份；第 31–60 轮配对按用户裁决的选项执行并冻结分配表。
-3. **代码边界**：扩展逻辑只放新模块（`src/e11/task2_protocol/extension.py` 一类）；
+   `python -m src.e11.task2_dose.run precheck-ed3` 七项核验（P1 rsync 备份、global_030 哈希、
+   链长、verify_chain、六项身份、r30 聚合逐位复算、代码指纹）——已执行并通过；
+   第 31–60 轮配对 = 冻结的 `ed3_pairs_r31_60.json`（30 个全新产品，分层匹配、隔离零重叠）；
+   新产物写独立目录 `traj_{U,00}_ed3`，P1 目录只读（r ≤ 30 训练/评价一律拒绝）；
+   评价轮 {30(复用),35,40,45,50,55,60} × {U 上传, U 聚合, 00 对照}；U 上传评价在训练完成后由
+   `python -m src.e11.task2_dose.run eval-uploads --src ed3 --gpu N` 执行（ed2-5/ed2-40 同理，
+   默认轮 {25,30}）。
+3. **代码边界**：扩展逻辑只在 `src/e11/task2_dose/`（data_gen/inputs/runner/run）；
    禁止修改 `configs/e11/task2.yaml`、`configs/e11/task2_run.yaml`、
    `src/e11/task2_protocol/{config,inputs,algebra,engine,evaluation}.py` 与十四个核心训练文件
    （均在 P1 state.json 身份内，改动即断链）。
-4. **看门狗**：任何 GPU 任务启动即登记 `watch_registry.json`（tmux + tee 日志 + expect 产物），
-   沿用既有 Stop hook 告警约定。
+4. **训练入口与门禁**：一键启动 `bash scripts/e11_task2_dose_launch.sh [gpu0 gpu1 gpu2]`
+   （自动复核门禁与 precheck；ed2_dose5 / ed2_dose40 各占一卡；E-D3 U→00 同卡串行，
+   U 失败不启动 00）；底层命令 `python -m src.e11.task2_dose.run run-ed2 --level {5,40} --gpu N
+   --approved` / `run-ed3 --branch {U,00} --gpu N --approved`；三重门禁 = 配置 enabled:true
+   （用户批准后手动改）+ CLI `--approved` + `watch_registry.json` 登记（tmux + tee 日志 +
+   expect 产物，沿用 Stop hook 告警约定）。
 
 ## 重要执行补充：持续轨迹与同轮影子对照
 

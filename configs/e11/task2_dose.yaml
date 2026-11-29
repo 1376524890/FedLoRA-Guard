@@ -1,64 +1,98 @@
-# E11 Task2 剂量实验配置（E-D2 / E-D3）——设计阶段占位，禁止用于启动训练
+# E11 Task2 剂量实验配置（E-D2 / E-D3）——两项裁决已落定（用户，2026-11-29），
+# 数据与代码准备完成；enabled 保持 false，等待用户最终确认后才允许启动训练。
 #
-# 状态（2026-11-29）：设计与审计完成，等待用户批准。
-#   未决项 1：E-D2 曝光单位（DOSE_RESPONSE_DESIGN.md §2 三种解释，裁决后填充 exposure 段）
-#   未决项 2：E-D3 第 31–60 轮配对分配（90r c2 记录 vs 新产品配对，裁决后填充 ed3.pairs 段）
-# 本文件是剂量实验的唯一新增配置入口；协议本体仍为 configs/e11/task2.yaml（不得修改——
-# 其文件 sha256 与内容哈希均在 P1 轨迹 state.json 身份内，任何改动都会使 E-D3 断点续训失败）。
-# 训练 Agent 只有在用户书面批准且两个未决项落定后，才允许基于本文件实例化并启动。
+# 裁决记录：
+#   E-D2 曝光单位 = 解释 B：30 轮累计产品配对曝光次数；档位 {5, 40}（详见
+#     reports/e11_task2_dose/dose_20261129/data/ed2_pair_allocation.json rules 段）。
+#   E-D3 第 31–60 轮配对 = 选项 2：30 个全新产品配对（禁用 c2 重复方案；候选审计
+#     54 个充足，详见 ed3_pairs_r31_60.json candidate_audit 段）。
+# 协议本体仍为 configs/e11/task2.yaml（只读引用，不得修改——其哈希在 P1 轨迹身份内）。
+# 训练 Agent 启动条件：本文件对应 enabled 置 true（用户批准）+ CLI --approved + 看门狗登记。
 
-run_id: PENDING_APPROVAL            # 批准后定为 task2_dose_<YYYYMMDD>；输出到 artifacts/e11_task2_protocol/<run_id>/
+run_id: task2_dose_20261129
 protocol_config: configs/e11/task2.yaml   # 只读引用，不得覆盖任何协议值
 task1_config: configs/e11/task1_dynamics.yaml
 dose_design_doc: reports/e11_task2_mechanism/p1_20261128/DOSE_RESPONSE_DESIGN.md
+batch_report_dir: reports/e11_task2_dose/dose_20261129
 
 series: dolly_s42                   # E-D2/E-D3 主系列（P1 开发系列之一；seed 42）
 baseline_run_id: task2_protocol_20261127   # P1 基线（只读参照 + E-D3 续训对象）
 
-# ---------------------------------------------------------------- E-D2 曝光剂量
+# ---------------------------------------------------------------- 冻结数据（git 跟踪，唯一真源）
+frozen_data:
+  ed2_allocation: reports/e11_task2_dose/dose_20261129/data/ed2_pair_allocation.json
+  ed2_allocation_sha256: 4e64676790947a88f0938d9fbd7faa63eddeb2dfd7116ae43d378ce52b95117b
+  ed3_pairs: reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json
+  ed3_pairs_sha256: 1de006b6b0cd121e98d3a95415abac7fa6055278d7ade5c223e79b2548a616bf
+  regeneration_rule: 同版本代码再生成必须逐字节一致（tests/test_e11_task2_dose.py 验收）
+
+# ---------------------------------------------------------------- E-D2 曝光剂量（裁决 B）
 ed2:
-  enabled: false                    # 批准后置 true
+  enabled: false                    # 用户最终确认后置 true
   rounds: 30
   start: task2_T0                   # 两剂量组共同起点 = 系列级 init_adapter.safetensors（Task1 T0）
-  exposure_unit: PENDING            # 裁决值：per_round_pairs | total_pairs | per_round_records
-  levels: [5, 40]                   # 档位保留；含义随 exposure_unit 落定
-  pair_subset_rule: "dose5 ⊂ dose40（预先定义子集表，冻结 sha256 后记录于此）"
+  exposure_unit: cumulative_product_pair_exposures_over_30_rounds   # 裁决 B
+  levels: [5, 40]
   levels_detail:
-    "5":  PENDING                   # 裁决后写明：每轮构成 / 配对序列 / 重复消费声明 / 协议差异声明
-    "40": PENDING
-  protocol_deviations: PENDING      # 仅当解释要求（如 A-40 步数 10→49）；须逐项列出并写入剂量组 manifest
+    "5":
+      total_pair_exposures: 5
+      unique_products: 5            # 5 个不同产品，每个配对只消费一次（c1 记录）
+      exposure_rounds: [3, 9, 15, 21, 27]   # 30 轮 5 等分块中心；产品按基础轮升序对应
+      per_round_records: 20         # 0 配对轮 20 普通；1 配对轮 18 普通 + 2 反事实
+    "40":
+      total_pair_exposures: 40
+      unique_products: 30           # 30 基础 c1（每轮一个，轮→配对与 P1 一致）
+      second_exposure_records: 10   # c2 第二周期记录（90r 第 31–40 行），落在轮 {3,6,…,30}
+      second_exposure_rounds: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30]
+      per_round_records: 20         # 1 配对轮 18 普通 + 2 cf；2 配对轮 16 普通 + 4 cf
+  subset_rule: dose5 记录集合 ⊂ dose40 记录集合（ed2_pair_allocation.json subset_proof）
+  scope_statement: >-
+    研究范围限定为累计配对曝光量与产品覆盖变化的综合影响（5 档 5 产品 / 40 档 30 产品，
+    两变量协变，不可分离）。
+  protocol_deviations: []           # 解释 B 无协议扰动：每轮步数/批量/普通调度与 P1 逐项一致
   evaluation:
-    dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30]
-    formal_gate_rounds: [25, 30]
+    dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30]   # 沿用 P1
+    formal_gate_rounds: [25, 30]                    # 沿用 P1 正式门
     test_rounds: [30]
     probe_every_round: true
+    u_upload_dev_eval_rounds: [25, 30]   # U 本地上传行为读出（情形 B 直接检验量；逐轮回放可后补）
   acceptance: task2_run.yaml#acceptance.u_strong_behavior   # 沿用 P1 正式门，不得调整
-  detection: P1_frozen              # P1 冻结阈值原样套用；禁止用剂量组数据重拟合
+  detection: P1_frozen              # 阈值 = reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  output_dirs: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose{5,40}
 
-# ---------------------------------------------------------------- E-D3 轮数延伸
+# ---------------------------------------------------------------- E-D3 轮数延伸（裁决选项 2）
 ed3:
-  enabled: false                    # 批准后置 true
+  enabled: false                    # 用户最终确认后置 true
   target_rounds: 60
   resume:
     run_id: task2_protocol_20261127
     series: dolly_s42
     branches: [U, 00]               # U 续训 + 00 配对正常对照（同机制、同规格）
-    required_checks:                # 开跑前全过，任一失败即停（DOSE_RESPONSE_DESIGN.md §4.1）
-      - global_030_sha256_equal_chain
+    resume_from: P1 global_030（哈希 ce814a88e45e2e47…；续训链 G_30 → … → G_60）
+    required_checks:                # 开跑前全过，任一失败即停（DOSE_RESPONSE_DESIGN §4.1）
+      - backup_p1_directory         # rsync 快照备份
+      - global_030_sha256           # 每分支 == 自身链末聚合哈希；U 另钉 ce814a88e45e2e47…（00 为独立干净轨迹）
+      - state_chain_length_30
       - verify_chain_30
       - identity_six_way
       - r30_aggregate_replay_bitwise
-    pre_snapshot: true              # 续训前对 P1 目录做 rsync 快照备份
+      - code_fingerprint
   pairs:
-    source: PENDING                 # 裁决值：warehouse_pairs_90r_rounds_31_60（选项 1）| new_frozen_pairs（选项 2）
-    rounds_31_60_manifest: PENDING  # 冻结的 (round → pair sample_ids) 表；sha256 落定后记录
-    product_repetition_declared: PENDING   # 选项 1 = true（30 产品第 2 周期）；选项 2 = false
+    source: new_frozen_pairs        # 裁决选项 2：30 个全新产品（候选审计 54 个充足）
+    file: reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json
+    sha256: 1de006b6b0cd121e98d3a95415abac7fa6055278d7ade5c223e79b2548a616bf
+    product_repetition_declared: false   # 与 P1 训练产品 / dev / test / probe / 锁定确认集零重叠
+    per_round: 1 完整配对 + 18 普通记录（轮 31–60）；普通/正常客户端调度按纯函数自然延续
   evaluation:
-    dev_rounds_new: [35, 40, 45, 50, 55, 60]   # r30 已有；由扩展模块显式调用（不得改 task2_run.yaml）
+    dev_rounds_new: [35, 40, 45, 50, 55, 60]   # r30 复用 P1 既有结果（只读引用）
     test_rounds_new: [60]
     probe_every_round: true
+    eval_targets: [U_upload, U_aggregated, 00_clean]   # 用户第四节：三者分别评价
+  output_dirs: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_{U,00}_ed3
   code_boundary:
-    new_module: src/e11/task2_protocol/extension.py
+    new_modules: [src/e11/task2_dose/__init__.py, src/e11/task2_dose/data_gen.py,
+                  src/e11/task2_dose/inputs.py, src/e11/task2_dose/runner.py,
+                  src/e11/task2_dose/run.py]
     must_not_modify:                # 这些文件在 P1 state.json 身份内，改动即断链
       - configs/e11/task2.yaml
       - configs/e11/task2_run.yaml

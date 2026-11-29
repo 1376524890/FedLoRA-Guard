@@ -20,11 +20,17 @@
 >   机制综合（§5 修订版）：**情形 B——破坏主要在本地训练回路**（从移动全局重启 + 10 步微样本
 >   无法累积条件结构），每轮服务器侧注入 P_T≈0.014 有效权重单位（≈0.23% 的 Task1 全尺度位移）。
 >   见 [机制分析主报告](../../reports/e11_task2_mechanism/p1_20261128/U_MECHANISM_ANALYSIS.md)。
-> - **E-D2（曝光剂量）/ E-D3（轮数延伸）处于执行前准备阶段**：执行版设计见
->   [DOSE_RESPONSE_DESIGN](../../reports/e11_task2_mechanism/p1_20261128/DOSE_RESPONSE_DESIGN.md)
->   （含基线曝光口径 E=30 个产品配对、曝光单位审计、续训哈希核验、成本实测重估
->   ≈14.4–21.7 GPU-h）与占位配置 [task2_dose.yaml](../../configs/e11/task2_dose.yaml)。
->   **全部待用户批准，未启动任何训练**；两个未决项（E-D2 曝光单位、E-D3 配对分配）见该文档。
+> - **E-D2（曝光剂量）/ E-D3（轮数延伸）准备完成，待用户最终确认启动（2026-11-29）**：
+>   两项裁决已落定——E-D2 曝光单位 = **解释 B（30 轮累计配对曝光次数，档位 {5,40}）**；
+>   E-D3 第 31–60 轮配对 = **选项 2（30 个全新产品，候选池审计 54 个充足）**。
+>   执行版设计见 [DOSE_RESPONSE_DESIGN](../../reports/e11_task2_mechanism/p1_20261128/DOSE_RESPONSE_DESIGN.md)
+>   （含裁决记录、逐档分配表、检查点保护七项核验、成本重估 ≈16.1 GPU-h）；配置
+>   [task2_dose.yaml](../../configs/e11/task2_dose.yaml)（enabled 仍为 false）；冻结数据
+>   [ed2_pair_allocation.json](../../reports/e11_task2_dose/dose_20261129/data/ed2_pair_allocation.json)
+>   与 [ed3_pairs_r31_60.json](../../reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json)
+>   （确定性再生成逐字节一致）；扩展代码 `src/e11/task2_dose/`（不改协议五文件与十四核心文件）；
+>   验收测试 `tests/test_e11_task2_dose.py`（用户十项验收的自动化）。
+>   **未获用户最终确认前不得启动任何 GPU 训练。**
 > - **E-D0（开环权重重聚合）暂缓**：保留 p∈{0,0.05,0.1,0.2,0.3} 设计作为方向性参照，
 >   不得将开环结果解释为真实闭环训练结果。
 > - **Task3（权重不确定性）保留为后续研究方向**，等待剂量实验结论（客户端数量变化、
