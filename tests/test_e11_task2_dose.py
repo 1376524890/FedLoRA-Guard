@@ -213,7 +213,9 @@ def test_06_train_eval_isolation(alloc, ed3man, ed3):
 def test_07_dose_config_loads():
     dose = yaml.safe_load(DOSE_CFG.read_text(encoding="utf-8"))
     assert dose["run_id"] == "task2_dose_20261129"
-    assert dose["ed2"]["enabled"] is False and dose["ed3"]["enabled"] is False   # 未批准不得启动
+    # 用户已最终确认（2026-11-29，提交 98c8a2c）：E-D2/E-D3 门禁开启；暂缓项必须保持关闭
+    assert dose["ed2"]["enabled"] is True and dose["ed3"]["enabled"] is True
+    assert dose["ed0"]["enabled"] is False and dose["task3"]["enabled"] is False
     assert dose["ed2"]["exposure_unit"] == "cumulative_product_pair_exposures_over_30_rounds"
     assert dose["ed2"]["levels"] == [5, 40]
     assert dose["ed2"]["protocol_deviations"] == []
@@ -230,11 +232,13 @@ def test_07_dose_config_loads():
     assert sha256_file(resolve_path(fd["ed3_pairs"])) == fd["ed3_pairs_sha256"]
     # 与协议无键冲突（load_all 正常加载即隐式验证）
     assert load_all()["protocol"]["protocol"]["rounds"] == 30
-    # 训练入口门禁（run-ed2/run-ed3 在 enabled=false 时拒绝）
+    # 训练入口门禁：缺 --approved 旗标一律拒绝（enabled=true 后亦然）。
+    # 注意：不得在测试中模拟带 --approved 的调用——那会真实启动训练（加载模型/写运行目录）。
     from src.e11.task2_dose import run as dose_run
     for argv in (["run-ed2", "--level", "5", "--gpu", "0"],
-                 ["run-ed2", "--level", "5", "--gpu", "0", "--approved"],
-                 ["run-ed3", "--branch", "U", "--gpu", "0", "--approved"]):
+                 ["run-ed2", "--level", "40", "--gpu", "1"],
+                 ["run-ed3", "--branch", "U", "--gpu", "2"],
+                 ["run-ed3", "--branch", "00", "--gpu", "2"]):
         dose_run.sys.argv = [sys.argv[0], *argv]
         try:
             dose_run.main()
