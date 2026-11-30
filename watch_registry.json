@@ -13,17 +13,18 @@
       "watch": "会话消失后检查 round_060.json 与日志尾 EXIT 码；失败即停并告警（Stop hook）"
     },
     {
-      "id": "detect_ed3_seq",
+      "id": "confirm_lc_gpu2",
       "kind": "tmux",
-      "started": "2026-11-30 14:00:49",
+      "started": "2026-11-30 14:52",
       "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/DETECT_ed3_u_20261130_r2.log + DETECT_ed3_00_20261130_r2.log",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/LC_confirm_gpu2_20261130.log",
       "expect": [
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_U/detection_metrics.json",
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_00/detection_metrics.json"
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/locked_confirmation/U_ed3_r060/summary.json",
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/locked_confirmation/00_ed3_r060/summary.json",
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/locked_confirmation/init_p1r030/summary.json"
       ],
-      "note": "E-D3 检测回放重跑：ed3-u → ed3-00 单会话串行（detection.py 全程驻留三轮向集合，60 轮峰值 ~80GB，禁止并发第二个实例）",
-      "watch": "会话消失后检查两份 detection_metrics.json 与两日志尾 EXIT 码；首日志非零 EXIT 则第二份不会有效启动"
+      "note": "锁定确认集测试（用户 2026-11-30 授权）：U_ed3 r60 / 00_ed3 r60 / init × 1536 行，test_warehouses 口径（P3 参照实现），GPU2 单实例、宿主内存 ~1-2GB 无服务器风险",
+      "watch": "会话消失后检查三份 summary.json 与日志尾 EXIT 码"
     }
   ],
   "completed": [
@@ -68,6 +69,12 @@
       "finished": "2026-11-30 13:59",
       "outcome": "事故：RSS 膨胀至 ~82GB 挤压全机，接手会话按失败即停原则 SIGTERM（EXIT_143），未产出；由 detect_ed3_seq 串行重跑接替",
       "logs": "logs/e11_task2_dose/DETECT_ed3_00_20261130.log"
+    },
+    {
+      "id": "detect_ed3_seq#r2",
+      "finished": "2026-11-30 14:33",
+      "outcome": "中止（SIGTERM→SIGKILL，EXIT_143/137）：单实例 ed3-u 回放中 RSS 实测已达 124.6GB（几乎全部为匿名页；冻结时全机仅剩 1.8Gi 空闲、swap 6.4/8G）。实测增速 ~2.5–4GB/轮，60 轮共需 ~150–250GB，125GB 机器【单实例串行也无法完成】——「峰值~80GB」的估计（ed2 30 轮外推）严重偏低，run1 的事故根因同样于此而非「并发」。重跑前置条件：① detection.py 打流式补丁（每轮 gram/crosscheck 后释放张量，cbdf 仅需每轮 N×N gram 矩阵，数学结果不变）；② 用 scripts/run_mem_capped.sh 限内存启动",
+      "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130_r2.log"
     },
     {
       "id": "t2_phaseB_tests",
