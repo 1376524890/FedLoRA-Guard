@@ -891,6 +891,23 @@ def test_22b_ueval_lock_order_before_model_load():
     assert i_finally < i_release, "锁释放必须在 finally 块内"
 
 
+def test_22c_with_statement_acquires_lock(tmp_path):
+    """with BranchTrainLock(dir, note=...) 形式（cmd_run_ed3b 实际用法）必须真正
+    获取锁并在退出时释放——2026-11-30 启动事故：旧实现 with 进入不获取、构造器
+    不接受 note，首次真实启动即 EXIT_1。"""
+    from src.e11.task2_dose.ed3b import BranchTrainLock, branch_training_active
+    d = tmp_path / "traj_with"
+    with BranchTrainLock(d, note="with-form-acquire") as lock:
+        assert lock._held is True
+        assert branch_training_active(d) is True
+        lockdoc = json.loads((d / ".train.lock.json").read_text(encoding="utf-8"))
+        assert lockdoc["note"] == "with-form-acquire"
+        with pytest.raises(CheckpointError, match="活动训练进程"):
+            BranchTrainLock(d).acquire("second-in-with")
+    assert branch_training_active(d) is False, "with 退出必须释放锁"
+    assert not (d / ".train.lock.json").exists()
+
+
 # ---------------------------------------------------------------- 23 watch_registry 真实多进程读写
 def _spawn_reg_children(tmp_path: Path, registry: Path, jobs: tuple[tuple[str, str], ...]):
     go = tmp_path / "go_reg"

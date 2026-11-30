@@ -103,11 +103,12 @@ class PidFileLock:
     """
 
     def __init__(self, lock_dir: Path, *, name: str = "train", label: str = "训练",
-                 conflict: str = "同一时刻只允许一个持有进程") -> None:
+                 conflict: str = "同一时刻只允许一个持有进程", note: str = "") -> None:
         self.lock_dir = Path(lock_dir)
         self.name = name
         self.label = label
         self.conflict = conflict
+        self.note = note
         self.path = self.lock_dir / f".{name}.lock.json"
         self._held = False
 
@@ -216,6 +217,8 @@ class PidFileLock:
             pass
 
     def __enter__(self) -> "PidFileLock":
+        if not self._held:      # with 语句进入即获取（构造器 note 作为持锁说明）
+            self.acquire(self.note or f"{self.label}进程持有")
         return self
 
     def __exit__(self, *_exc: Any) -> None:
@@ -229,9 +232,9 @@ class BranchTrainLock(PidFileLock):
     - lock 内容（pid/启动时间/命令行）仅供人工核查，不构成任何完成状态依据。
     """
 
-    def __init__(self, traj_dir: Path, *, name: str = "train") -> None:
+    def __init__(self, traj_dir: Path, *, name: str = "train", note: str = "") -> None:
         super().__init__(traj_dir, name=name, label="训练",
-                         conflict="同一分支只允许一个训练进程")
+                         conflict="同一分支只允许一个训练进程", note=note)
 
     def _held_error(self, holder: dict[str, Any], *, timeout_s: float | None = None) -> CheckpointError:
         return CheckpointError(
@@ -246,9 +249,9 @@ class UploadEvalLock(PidFileLock):
     异常退出后的崩溃残留由 PID 存活检查识别并清理。"""
     # 锁放在评价输出目录（analysis/u_upload_eval/traj_U_ed3b/），与 traj_*/.train.lock.json 物理分离
 
-    def __init__(self, lock_dir: Path, *, name: str = "ueval") -> None:
+    def __init__(self, lock_dir: Path, *, name: str = "ueval", note: str = "") -> None:
         super().__init__(lock_dir, name=name, label="上传评价",
-                         conflict="上传评价进程唯一（GPU0；独立锁文件，不与训练锁混用）")
+                         conflict="上传评价进程唯一（GPU0；独立锁文件，不与训练锁混用）", note=note)
 
 
 def branch_training_active(traj_dir: Path, *, name: str = "train") -> bool:
