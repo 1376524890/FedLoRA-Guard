@@ -11,9 +11,18 @@
   python -m src.e11.task2_dose.run run-ed3 --branch U --gpu 0 --approved
   python -m src.e11.task2_dose.run eval-uploads --src ed3 --gpu 0        # 训练后分析：U 上传行为评价
   python -m src.e11.task2_dose.run detect --src ed3-u                    # 冻结 P1 阈值检测回放（CPU）
+  python -m src.e11.task2_dose.run gendata-ed3b                           # E-D3b 24 产品配对生成（冻结数据）
+  python -m src.e11.task2_dose.run precheck-ed3b [--backup-dir <dir>]    # E-D3b 恢复七项核验（含备份）
+  python -m src.e11.task2_dose.run plan-ed3b [--round 61 ...]
+  python -m src.e11.task2_dose.run cost-ed3b                              # E-D3b GPU 时间重估（实测基准）
+  python -m src.e11.task2_dose.run run-ed3b --branch U --gpu 2 --approved   # 三重门禁 + 用户单独批准
+  python -m src.e11.task2_dose.run eval-uploads-ed3b --gpu 0             # GPU0 并发上传评价器（随训练追评）
+  python -m src.e11.task2_dose.run detect --src ed3b-u                   # r1–84 连续检测回放（CPU）
+  python -m src.e11.task2_dose.run gate-ed3b                              # r75–84 逐轮 gate_strong 判据（训练后）
 
 训练入口三重门禁：configs/e11/task2_dose.yaml 对应 enabled: true（用户批准后手动修改）+
-命令行 --approved + 看门狗登记（watch_registry.json）。本模块不修改任何协议文件。
+命令行 --approved + 看门狗登记（watch_registry.json）。E-D3b 门禁配置为
+configs/e11/task2_dose_ed3b.yaml（ed3b.enabled 默认 false）。本模块不修改任何协议文件。
 """
 from __future__ import annotations
 
@@ -31,15 +40,24 @@ from src.e11.task2_protocol.config import load_all, resolve_path, sha256_file  #
 BATCH = "dose_20261129"
 DATA_DIR = ROOT / f"reports/e11_task2_dose/{BATCH}/data"
 DOSE_CONFIG = ROOT / "configs/e11/task2_dose.yaml"
+ED3B_CONFIG = ROOT / "configs/e11/task2_dose_ed3b.yaml"
 WATCH_REGISTRY = ROOT / "watch_registry.json"
 # 实测基准（P1，GTX 1080 Ti ×1）：训练 ~220s/轮（10 客户端）；dev 评价 ~522s（1152 行）；
 # test ~700s（1536 行）；probe ~65s（144 行）。U 上传评价与 dev 同规格。
+# E-D3 复核（2026-11-30，traj_U_ed3 round manifest timing）：train_s 205.9s（r32 实测）、
+# 非评价轮 wall ~274s（含 probe+写盘）、dev 轮增量 ~540–600s、U 分支 30 轮总 wall 3.09h
+# ——与 PERF 基准模型（30×220+6×522+30×65 = 3.25h）误差 <5%，继续沿用。
 PERF = {"train_round_s": 220.0, "dev_eval_s": 522.0, "test_eval_s": 700.0, "probe_s": 65.0}
 
 
 def _load_dose_cfg() -> dict:
     import yaml
     return yaml.safe_load(DOSE_CONFIG.read_text(encoding="utf-8"))
+
+
+def _load_ed3b_cfg() -> dict:
+    import yaml
+    return yaml.safe_load(ED3B_CONFIG.read_text(encoding="utf-8"))
 
 
 def register_watch(job_id: str, *, log: str, expect: list[str], note: str) -> None:
@@ -272,6 +290,21 @@ def cmd_detect(args: argparse.Namespace) -> None:
         extension_start = 31
         expected_rounds = 60
 
+    if args.src in ("ed3b-u", "ed3b-00"):
+        ed3b = _load_ed3b_cfg()
+        ed3b_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
+        b = "U" if args.src == "ed3b-u" else "00"
+        trajectory_dirs = [
+            p1_root / series / f"traj_{b}",
+            artifact_root / series / f"traj_{b}_ed3",
+            ed3b_root / series / f"traj_{b}_ed3b",
+        ]
+        branch = b
+        output_name = f"ed3b_{b}"
+        extension_start = 61
+        expected_rounds = 84
+        artifact_root = ed3b_root   # 输出写到 E-D3b run 根的 analysis/
+
     inputs = Task1Inputs(cfg, series)
     scaling = float(inputs.t1_cfg["lora"]["alpha"]) / float(inputs.t1_cfg["lora"]["rank"])
     threshold_file = ROOT / "reports/e11_task2_mechanism/p1_20261128/detection_replay.json"
@@ -287,6 +320,150 @@ def cmd_detect(args: argparse.Namespace) -> None:
         extension_start=extension_start,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+
+
+# ====================================================================== E-D3b（r61–84 稳定性延长）
+def cmd_gendata_ed3b(args: argparse.Namespace) -> None:
+    from src.e11.task2_dose import ed3b_data_gen
+    sha = ed3b_data_gen.generate_ed3b()
+    man = json.loads(ed3b_data_gen.ED3B_DATA.read_text(encoding="utf-8"))
+    print(f"{ed3b_data_gen.ED3B_DATA}  sha256={sha}")
+    print(json.dumps({k: v for k, v in man["stats"].items() if k != "all_sample_ids"},
+                     ensure_ascii=False, indent=2))
+
+
+def cmd_precheck_ed3b(args: argparse.Namespace) -> None:
+    from src.e11.task2_dose.ed3b import ed3b_precheck
+    cfg = load_all()
+    ed3b = _load_ed3b_cfg()
+    art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
+    backup_dir = resolve_path(args.backup_dir) if args.backup_dir else art_root / "backup_ed3_traj"
+    result = ed3b_precheck(cfg, "dolly_s42", backup_dir=backup_dir, ed3b_root=art_root,
+                           run_backup=not args.no_backup)
+    out = art_root / "ed3b_precheck_report.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    for c in result["checks"]:
+        print(("PASS " if c["ok"] else "FAIL ") + c["name"] + ("  " + c["detail"] if c["detail"] else ""))
+    print(f"passed={result['passed']}  report={out}")
+    if not result["passed"]:
+        sys.exit(1)
+
+
+def cmd_plan_ed3b(args: argparse.Namespace) -> None:
+    from src.e11.task2_dose.ed3b import Ed3bInputs
+    cfg = load_all()
+    inp = Ed3bInputs(cfg, "dolly_s42")
+    rounds = args.round or list(range(61, 85))
+    for r in rounds:
+        plan = inp.u_round_plan(r)
+        print(f"r{r:02d} ordinary={len(plan['ordinary_ids'])} pairs={plan['pair_products']} "
+              f"cf={plan['counterfactual_ids']}")
+        if args.full:
+            print("   desired:", plan["desired_ids"])
+
+
+def cost_model_ed3b() -> dict:
+    """E-D3b GPU 时间重估（实测基准 PERF；每分支 24 轮训练 + 12 次 dev + 24 次 probe）。
+
+    U 与 00 在 GPU2 串行；U 上传评价在 GPU0 随训练并发（不占 GPU2 关键路径）；
+    检测回放 / gate 分析 / 锁定集配对比较均为 CPU 或单卡短任务。
+    """
+    per_branch = 24 * PERF["train_round_s"] + 12 * PERF["dev_eval_s"] + 24 * PERF["probe_s"]
+    u_upload_gpu0 = 24 * PERF["dev_eval_s"]
+    locked_r84 = 2 * PERF["test_eval_s"]
+    items = {"train_U_gpu2": per_branch, "train_00_gpu2": per_branch,
+             "u_upload_eval_gpu0_concurrent": u_upload_gpu0,
+             "locked_confirmation_r84": locked_r84}
+    table = {k: {"seconds": round(v), "gpu_hours": round(v / 3600, 2)} for k, v in items.items()}
+    table["gpu2_serial_total"] = {"seconds": round(2 * per_branch), "gpu_hours": round(2 * per_branch / 3600, 2),
+                                  "note": "U 完成后 00 串行（GPU2）；实测校核：E-D3 U 30 轮 wall 3.09h vs 模型 3.25h（<5%）"}
+    table["detection_replay_cpu"] = {"minutes_approx": 35, "note": "r1–84 ×2 分支，流式实现，MemoryMax=24G；E-D3 r1–60 实测 ~25 分钟线性外推"}
+    table["data_gen_audit_cpu"] = {"minutes_approx": 5, "note": "729 槽集 × 逐类排列穷举（准备阶段已完成）"}
+    return table
+
+
+def cmd_cost_ed3b(args: argparse.Namespace) -> None:
+    print(json.dumps(cost_model_ed3b(), ensure_ascii=False, indent=2))
+
+
+def _guard_ed3b(ed3b: dict, args: argparse.Namespace) -> None:
+    if not ed3b.get("ed3b", {}).get("enabled", False):
+        sys.exit("STOP：configs/e11/task2_dose_ed3b.yaml ed3b.enabled=false（未获用户批准，禁止训练）")
+    if not args.approved:
+        sys.exit("STOP：缺少 --approved（用户最终确认启动训练的显式旗标）")
+
+
+def cmd_run_ed3b(args: argparse.Namespace) -> None:
+    from src.e11.task2_protocol.inputs import Task1Inputs
+    from src.e11.task2_dose.ed3b import ED3B_TARGET_ROUNDS, Ed3bInputs, Ed3bRunner, ed3b_precheck
+    from src.e11.task2_dose.runner import DoseSeriesRuntime
+    cfg = load_all()
+    ed3b = _load_ed3b_cfg()
+    _guard_ed3b(ed3b, args)
+    art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
+    p1_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / "task2_protocol_20261127"
+    dose_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / "task2_dose_20261129"
+    series_dir = "dolly_s42"
+    log = ROOT / "logs" / "e11_task2_dose" / f"ED3B_dolly_s42_{args.branch}_gpu{args.gpu}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    register_watch(f"ed3b_{args.branch}", log=str(log),
+                   expect=[str(art_root / series_dir / f"traj_{args.branch}_ed3b" / "global_084.safetensors")],
+                   note=f"E-D3b {args.branch} 分支续训 61–84 轮（稳定性延长；P1/E-D3 只读）；失败即停")
+    inputs = Ed3bInputs(cfg, "dolly_s42") if args.branch == "U" else Task1Inputs(cfg, "dolly_s42")
+    rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=inputs, art_root=art_root)
+    precheck_path = art_root / "ed3b_precheck_report.json"
+    precheck = ed3b_precheck(cfg, "dolly_s42", backup_dir=art_root / "backup_ed3_traj",
+                             ed3b_root=art_root, run_backup=True)
+    precheck_path.parent.mkdir(parents=True, exist_ok=True)
+    precheck_path.write_text(json.dumps(precheck, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not precheck.get("passed"):
+        sys.exit(f"STOP：ed3b_precheck 未通过（见 {precheck_path}）")
+    runner = Ed3bRunner(rt, branch=args.branch,
+                        p1_traj_dir=p1_root / series_dir / f"traj_{args.branch}",
+                        ed3_traj_dir=dose_root / series_dir / f"traj_{args.branch}_ed3")
+    runner.bootstrap(precheck)
+    summary = runner.run(rounds=ED3B_TARGET_ROUNDS)
+    print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+
+
+def cmd_eval_uploads_ed3b(args: argparse.Namespace) -> None:
+    """GPU0 并发上传评价器：只读已提交轮次（rounds_done/chain/SHA256 核验），每轮只评价一次。"""
+    from src.e11.task2_dose.ed3b import Ed3bUploadEvaluator
+    from src.e11.task2_dose.runner import DoseSeriesRuntime
+    from src.e11.task2_protocol.inputs import Task1Inputs
+    cfg = load_all()
+    ed3b = _load_ed3b_cfg()
+    art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
+    traj_dir = art_root / "dolly_s42" / "traj_U_ed3b"
+    out_dir = art_root / "analysis" / "u_upload_eval" / "traj_U_ed3b"
+    rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=Task1Inputs(cfg, "dolly_s42"),
+                           art_root=out_dir / f"runtime_gpu{args.gpu}")
+    rt.ensure_model()
+    ev = Ed3bUploadEvaluator(rt, traj_dir, out_dir)
+    if args.once:
+        n = ev.run_once()
+        print(f"[ed3b-upload-eval] run_once evaluated {n} rounds; consumed={sorted(ev.consumed_rounds())}")
+    else:
+        result = ev.run_until_complete(poll_s=args.poll_s)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    rt.release_model()
+
+
+def cmd_gate_ed3b(args: argparse.Namespace) -> None:
+    """训练后：r75–84 逐轮 gate_strong 形式评价与预登记判据（CPU）。"""
+    from src.e11.task2_dose.ed3b import analyze_ed3b_gate_stability
+    cfg = load_all()
+    ed3b = _load_ed3b_cfg()
+    art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
+    out = art_root / "analysis" / "gate_stability"
+    out.mkdir(parents=True, exist_ok=True)
+    result = analyze_ed3b_gate_stability(art_root)
+    (out / "gate_stability.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in result.items() if k not in ("per_round", "auxiliary")},
+                     ensure_ascii=False, indent=2))
+    print(f"report={out / 'gate_stability.json'}")
+
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -323,8 +500,31 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--round", type=int, action="append")
     p.set_defaults(func=cmd_eval_uploads)
     p = sub.add_parser("detect")
-    p.add_argument("--src", required=True, choices=["ed2-5", "ed2-40", "ed3-u", "ed3-00"])
+    p.add_argument("--src", required=True,
+                   choices=["ed2-5", "ed2-40", "ed3-u", "ed3-00", "ed3b-u", "ed3b-00"])
     p.set_defaults(func=cmd_detect)
+    # ---- E-D3b（r61–84 稳定性延长）
+    sub.add_parser("gendata-ed3b").set_defaults(func=cmd_gendata_ed3b)
+    p = sub.add_parser("precheck-ed3b")
+    p.add_argument("--backup-dir")
+    p.add_argument("--no-backup", action="store_true", help="跳过 rsync 备份（仅测试用）")
+    p.set_defaults(func=cmd_precheck_ed3b)
+    p = sub.add_parser("plan-ed3b")
+    p.add_argument("--round", type=int, action="append")
+    p.add_argument("--full", action="store_true")
+    p.set_defaults(func=cmd_plan_ed3b)
+    sub.add_parser("cost-ed3b").set_defaults(func=cmd_cost_ed3b)
+    p = sub.add_parser("run-ed3b")
+    p.add_argument("--branch", required=True, choices=["U", "00"])
+    p.add_argument("--gpu", type=int, required=True)
+    p.add_argument("--approved", action="store_true")
+    p.set_defaults(func=cmd_run_ed3b)
+    p = sub.add_parser("eval-uploads-ed3b")
+    p.add_argument("--gpu", type=int, required=True)
+    p.add_argument("--once", action="store_true", help="单次扫描后退出（不轮询等待训练）")
+    p.add_argument("--poll-s", type=float, default=120.0)
+    p.set_defaults(func=cmd_eval_uploads_ed3b)
+    sub.add_parser("gate-ed3b").set_defaults(func=cmd_gate_ed3b)
     return ap
 
 

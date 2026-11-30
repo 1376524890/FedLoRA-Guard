@@ -95,6 +95,18 @@
       "finished": "2026-11-28 23:0x",
       "outcome": "207 GPU 评价 EXIT_0×3 + t1_final×3；情形B裁定：本地双稳态零选择性，Task1成品=完美参照(1.000/0/0)",
       "logs": "logs/e11_task2_mechanism/lvg_gpu*_20261128_121108.log, t1final_*.log"
+    },
+    {
+      "id": "ed3b_precheck",
+      "finished": "2026-11-30 18:05",
+      "outcome": "E-D3b precheck 13 项全 PASS（备份 2×705 files、链长 60、global_060 钉死哈希 U/00、verify_chain_60、身份六项、代码指纹、U r60 聚合逐位复算）；ed3b_precheck_report.json 已落盘",
+      "logs": "logs/e11_task2_dose/ED3B_precheck_20261130.log"
+    },
+    {
+      "id": "ed3b_gpu_smoke",
+      "finished": "2026-11-30 18:26",
+      "outcome": "GPU0 冒烟 EXIT_0：评价器对 traj_U_ed3 r60 已提交上传真实评价，与 ed3 批已有结果逐指标一致（Y .980/FPR 0/0/正常 1.0/Pair .980，upload_sha256 相同）；首跑发现并修复 upload_sha256 未回写 bug 后重跑通过",
+      "logs": "logs/e11_task2_dose/ED3B_gpu_smoke_20261130.log"
     }
   ]
 }

@@ -1,0 +1,101 @@
+# E11 Task2 E-D3b（r61–84 稳定性延长）配置——设计修订版（用户批准审核意见 2026-11-30）。
+# 数据与代码准备完成；ed3b.enabled 保持 false，等待用户最终确认后才允许启动训练。
+# 正式启动三重门禁：本文件 ed3b.enabled 置 true（用户批准后手动）+ CLI --approved +
+# 看门狗登记（watch_registry.json）；三项全满足后仍须用户单独批准。
+#
+# 研究目的：验证 E-D3 U 在 r60 达到强行为门槛后，在继续接受相同类型反事实训练信号
+# 的条件下能否持续维持目标行为。结论口径：H1 稳定维持 / H2 暂态表现 / 边界（证据不足）。
+# 不得将持续训练条件下的稳定达标直接解释为已经证明动力学吸引子。
+#
+# 协议本体仍为 configs/e11/task2.yaml（只读引用，不得修改——其哈希在 P1/E-D3 训练身份内）。
+# 训练参数完全冻结：优化器 / LoRA / 学习率 / 客户端数量 / 聚合方法 / 每轮训练步数=10 /
+# micro-batch=1 / gradient accumulation=2 全部沿用，逐字节续接 E-D3 r60。
+
+run_id: task2_dose_ed3b_20261130
+protocol_config: configs/e11/task2.yaml   # 只读引用，不得覆盖任何协议值
+task1_config: configs/e11/task1_dynamics.yaml
+design_doc: reports/e11_task2_dose/dose_20261129/EXTENSION_R61_84_DESIGN.md
+batch_report_dir: reports/e11_task2_dose/dose_20261129
+
+series: dolly_s42                   # 与 E-D3 一致（seed 42），不扩展系列
+baseline_run_id: task2_dose_20261129   # E-D3 所在 run（只读参照 + E-D3b 续训对象）
+
+# ---------------------------------------------------------------- 冻结数据（git 跟踪，唯一真源）
+frozen_data:
+  ed3b_pairs: reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json
+  ed3b_pairs_sha256: cd45efd3653fcd131a76fd3b0c2d54f9b940ab9edefe86fac0fa02c022d7780e
+  regeneration_rule: 同版本代码再生成必须逐字节一致（tests/test_e11_task2_dose_ed3b.py 验收）
+
+# ---------------------------------------------------------------- E-D3b 稳定性延长（r61–84）
+ed3b:
+  enabled: false                    # 【门禁 1】默认关闭；置 true 须用户批准
+  target_rounds: 84
+  hypothesis:
+    H1: r75–r84 十个逐轮 dev gate_strong 评价 ≥8 轮通过，且 r84 通过完整强行为门
+    H2: 通过轮数 ≤5
+    boundary: 6–7 轮为边界区间，保留不确定结论
+    endpoint_inconsistent: ≥8 轮但 r84 未通过——单独标记，不得判为 H1
+    notes: 十个相邻轮次具有时间相关性，不得当作十次独立实验做显著性推断；
+           稳定达标不构成动力学吸引子的证明
+  resume:
+    run_id: task2_dose_20261129
+    series: dolly_s42
+    branches: [U, "00"]             # U 主对象；00 同轮对照（closedset_drop 相对同轮 00 定义）
+    resume_from: E-D3 global_060（U 与 00 各自恢复，哈希不同，禁止共用同一 global_060）
+    global_060_sha256:              # 钉死常量（= 各分支自身链末聚合哈希）
+      U: 6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b
+      "00": c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc
+    required_checks:                # 开跑前全过，任一失败即停
+      - backup_ed3_directory        # rsync 快照备份 E-D3 两分支轨迹（P1 备份在盘另核验）
+      - p1_backup_exists
+      - state_chain_length_60
+      - verify_chain_60             # 两级路径重定向（P1 r1–30 + E-D3 r31–60）整链核对
+      - global_060_sha256
+      - identity_six_way            # 完整续训身份（仅加载 global_060 权重不构成身份验证）
+      - r60_aggregate_replay_bitwise
+      - code_fingerprint
+  pairs:
+    source: remaining_24_products   # 候选池 54 − E-D3 已用 30 = 24（D01–D04 各 3、D05–D10 各 2）
+    file: reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json
+    sha256: cd45efd3653fcd131a76fd3b0c2d54f9b940ab9edefe86fac0fa02c022d7780e
+    product_repetition_declared: false   # 24 产品各使用一次；与 P1/dev/test/probe/锁定集/E-D2/E-D3 零重叠
+    per_round: 1 完整配对 + 18 条普通记录（U 分支，轮 61–84）；00 分支 20 条普通记录
+    slot_allocation_rule: 五级优先级（严重度失配 → 仓库边际 24/30 缩放目标 → 模板边际 →
+      类型×模板联合 → (product_id, slot_round) 字典序）；先于训练结果固定，不得依结果调整
+  training:                         # 全部沿用冻结值（对照 task2.yaml / task1_dynamics.yaml 验收）
+    rounds: 61–84（固定 24 轮，不用数据依赖停止）
+    optimizer_steps_per_round: 10
+    micro_batch_size: 1
+    gradient_accumulation_steps: 2
+    aggregation: FedAvg（10 客户端槽位，与 P1/E-D3 一致）
+  evaluation:
+    dev_rounds_new: [65, 70, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]   # 12 次；r75–84 逐轮为预登记判据
+    test_rounds_new: [84]
+    probe_every_round: true         # r61–84 每轮 probe
+    same_round_control: U 与 00 必须使用同轮 dev 检查点评价（gate_strong 口径）
+    u_upload_eval:                  # GPU0 并发评价器
+      rounds: [61–84 每轮]
+      gpu: 0
+      consume_rule: 只读已提交轮次（rounds_done/round_manifest/文件 SHA256 核验）；
+        每轮只评价一次（consumed.jsonl）；不读取正在写入的上传文件
+    locked_confirmation:            # r84 终点，U 与 00 各一次
+      rounds: [84]
+      comparison: 与 r60 已有结果配对比较——同一数据集的重复测量，不构成第二次独立验证；
+        不在锁定确认集上拟合任何参数或检测阈值
+  detection:
+    scope: P1 r1–30 + E-D3 r31–60 + E-D3b r61–84 连续回放（U 与 00 分别）
+    thresholds: P1 冻结阈值（reports/e11_task2_mechanism/p1_20261128/detection_replay.json），不重新拟合
+    foolsgold_history: 连续累计，r61 不重置
+    cbdf: [all_rounds, extension_rounds]   # 全轮次与扩展轮次双口径；组合检出不当作单客户端分类准确率
+    outputs: 逐轮分数、混淆矩阵、Precision/Recall/F1/FPR、ROC-AUC、PR-AUC；
+      CBDF 候选组合、最终组合、误报客户端
+    runner: scripts/run_mem_capped.sh 24G（MemoryMax；默认线程环境，不覆盖 OMP_NUM_THREADS）
+  output_dirs: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_{U,00}_ed3b
+  code_boundary:
+    new_modules: [src/e11/task2_dose/ed3b_data_gen.py, src/e11/task2_dose/ed3b.py,
+                  src/e11/task2_dose/run.py（CLI 扩展）, src/e11/task2_dose/locked_confirm.py（--batch 参数）]
+    must_not_modify:                # 这些文件在 P1/E-D3 state.json 身份内，改动即断链
+      - configs/e11/task2.yaml
+      - configs/e11/task2_run.yaml
+      - src/e11/task2_protocol/{config,inputs,algebra,engine,evaluation,stages,detection}.py
+      - CORE_TRAINING_FILES（inputs.py 列出的十四个训练源文件）

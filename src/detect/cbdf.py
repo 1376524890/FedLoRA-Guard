@@ -38,6 +38,10 @@ def final_layer_vectors(states: list[dict[str, torch.Tensor]], global_state: dic
 def cbdf(update_history: list[list[LowRankUpdate]], client_ids: list[str],
          *, k: int = 3, edge_rule: str = "algorithm1_either_directed") -> dict[str, Any]:
     """稠密入口（历史签名不变）：逐轮 Gram 后进入核心。数值与重构前逐字节一致。"""
+    # 输入检查必须在访问 update_history[0][0] 之前完成（流式重构前的原始行为：
+    # 空历史 / 某轮客户端数不一致 → DetectorInputError，而非 IndexError）。
+    if not update_history or any(len(u) != len(client_ids) for u in update_history):
+        raise DetectorInputError("CBDF needs all clients for every round")
     final_stems = final_transformer_stem(update_history[0][0])
     grams_by_round = [gram(updates, module_subset=final_stems) for updates in update_history]
     return cbdf_from_grams(grams_by_round, client_ids, k=k, edge_rule=edge_rule,
