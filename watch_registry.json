@@ -1,78 +1,73 @@
 {
   "jobs": [
     {
-      "id": "e11_unattended_supervisor",
+      "id": "ed3_uploads",
       "kind": "tmux",
-      "started": "2026-11-24 20:57:14",
-      "cwd": "/home/marktom/FedLoRA-Guard-e11",
-      "script": "scripts/e11_task1_unattended.sh",
-      "policy": "用户授权无人值守：小问题自动修复（缺失轨迹单次断点重试）；二度失败/P6失败 → 写 BREAKPOINT.md 停住不处置；P5 失败属研究结果 → 记录后停、不进 P6",
-      "phases": "等三链 → 核验12轨迹(6B+6control) → 缺失单次重试 → P5 门限 → P6 最终测试 → 收尾提交推送",
-      "status_log": "logs/e11_task1/unattended_status.log",
-      "breakpoint_file": "logs/e11_task1/BREAKPOINT.md",
-      "eta": "链全部完成 ~04:30 → P5 即时 → P6 ~2h → 预计 ~06:30 全部完成",
-      "watch": "会话消失后查 BREAKPOINT.md 与 unattended_status.log 判断终态"
-    },
-    {
-      "id": "e11_p5_chains",
-      "kind": "tmux-chains",
-      "started": "2026-11-24 20:52:55",
-      "layout": {
-        "gpu0": "dolly_s2026/B → dolly_s42/control → pku_s2026/control",
-        "gpu1": "(等 pku_s17/B) → pku_s42/B → dolly_s2026/control → pku_s42/control",
-        "gpu2": "(等 dolly_s42/B) → pku_s2026/B → pku_s17/control"
-      }
-    },
-    {
-      "id": "ed2_dose5",
-      "kind": "tmux",
-      "started": "2026-11-29 16:52:43",
+      "started": "2026-11-30 10:34:21",
       "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED2_dolly_s42_dose5_gpu0.log",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/EVAL_uploads_ed3_gpu0.log",
       "expect": [
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose5/global_030.safetensors"
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/u_upload_eval/traj_U_ed3/round_060.json"
       ],
-      "note": "E-D2 剂量组 5 档（30 轮，评价沿用 P1）；失败即停",
-      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
+      "note": "E-D3 U 上传行为评价 r35–60（GPU0；前序 ed2_5/ed2_40 已 EXIT_0）",
+      "watch": "会话消失后检查 round_060.json 与日志尾 EXIT 码；失败即停并告警（Stop hook）"
     },
     {
-      "id": "ed2_dose40",
+      "id": "detect_ed3_u",
       "kind": "tmux",
-      "started": "2026-11-29 16:52:43",
+      "started": "2026-11-30 12:21:21",
       "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED2_dolly_s42_dose40_gpu1.log",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/DETECT_ed3_u_20261130.log",
       "expect": [
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose40/global_030.safetensors"
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_U/detection_metrics.json"
       ],
-      "note": "E-D2 剂量组 40 档（30 轮，评价沿用 P1）；失败即停",
-      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
+      "note": "E-D3 U 检测回放 60 轮（P1 冻结阈值，CPU）",
+      "watch": "会话消失后检查 detection_metrics.json 与日志尾 EXIT 码"
     },
     {
-      "id": "ed3_U",
+      "id": "detect_ed3_00",
       "kind": "tmux",
-      "started": "2026-11-29 16:52:43",
+      "started": "2026-11-30 12:21:21",
       "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED3_dolly_s42_U_gpu2.log",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/DETECT_ed3_00_20261130.log",
       "expect": [
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/global_060.safetensors"
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_00/detection_metrics.json"
       ],
-      "note": "E-D3 U 分支续训 31–60 轮（新配对；P1 只读）；失败即停",
-      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
-    },
-    {
-      "id": "ed3_00",
-      "kind": "tmux",
-      "started": "2026-11-29 20:26:15",
-      "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED3_dolly_s42_00_gpu2.log",
-      "expect": [
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3/global_060.safetensors"
-      ],
-      "note": "E-D3 00 分支续训 31–60 轮（新配对；P1 只读）；失败即停",
-      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
+      "note": "E-D3 00 检测回放 60 轮（P1 冻结阈值，CPU）",
+      "watch": "会话消失后检查 detection_metrics.json 与日志尾 EXIT 码"
     }
   ],
   "completed": [
+    {
+      "id": "e11_unattended_supervisor",
+      "finished": "2026-11-25 05:53",
+      "outcome": "Task1 无人值守链全部完成：P5 通过、P6 最终测试通过、已提交推送（unattended_status.log 终态确认）"
+    },
+    {
+      "id": "e11_p5_chains",
+      "finished": "2026-11-25 05:53",
+      "outcome": "12 轨迹（6B+6control）随 supervisor 全部完成"
+    },
+    {
+      "id": "ed2_dose5",
+      "finished": "2026-11-29 20:50",
+      "outcome": "E-D2 剂量组 5 档 30 轮 EXIT_0（global_030.safetensors 落盘）；全程零效应"
+    },
+    {
+      "id": "ed2_dose40",
+      "finished": "2026-11-29 20:47",
+      "outcome": "E-D2 剂量组 40 档 30 轮 EXIT_0；仅 r15 瞬态漂移，r20 消退"
+    },
+    {
+      "id": "ed3_U",
+      "finished": "2026-11-29 20:25",
+      "outcome": "E-D3 U 分支 31–60 轮 EXIT_0；dev r60 八项强行为门全过（全程序首次）"
+    },
+    {
+      "id": "ed3_00",
+      "finished": "2026-11-29 23:45",
+      "outcome": "E-D3 00 分支 31–60 轮 EXIT_0；r35–60 全纯净"
+    },
     {
       "id": "t2_phaseB_tests",
       "finished": "2026-11-28 00:46",
