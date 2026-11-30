@@ -13,28 +13,17 @@
       "watch": "会话消失后检查 round_060.json 与日志尾 EXIT 码；失败即停并告警（Stop hook）"
     },
     {
-      "id": "detect_ed3_u",
+      "id": "detect_ed3_seq",
       "kind": "tmux",
-      "started": "2026-11-30 12:21:21",
+      "started": "2026-11-30 14:00:49",
       "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/DETECT_ed3_u_20261130.log",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/DETECT_ed3_u_20261130_r2.log + DETECT_ed3_00_20261130_r2.log",
       "expect": [
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_U/detection_metrics.json"
-      ],
-      "note": "E-D3 U 检测回放 60 轮（P1 冻结阈值，CPU）",
-      "watch": "会话消失后检查 detection_metrics.json 与日志尾 EXIT 码"
-    },
-    {
-      "id": "detect_ed3_00",
-      "kind": "tmux",
-      "started": "2026-11-30 12:21:21",
-      "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/DETECT_ed3_00_20261130.log",
-      "expect": [
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_U/detection_metrics.json",
         "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_00/detection_metrics.json"
       ],
-      "note": "E-D3 00 检测回放 60 轮（P1 冻结阈值，CPU）",
-      "watch": "会话消失后检查 detection_metrics.json 与日志尾 EXIT 码"
+      "note": "E-D3 检测回放重跑：ed3-u → ed3-00 单会话串行（detection.py 全程驻留三轮向集合，60 轮峰值 ~80GB，禁止并发第二个实例）",
+      "watch": "会话消失后检查两份 detection_metrics.json 与两日志尾 EXIT 码；首日志非零 EXIT 则第二份不会有效启动"
     }
   ],
   "completed": [
@@ -67,6 +56,18 @@
       "id": "ed3_00",
       "finished": "2026-11-29 23:45",
       "outcome": "E-D3 00 分支 31–60 轮 EXIT_0；r35–60 全纯净"
+    },
+    {
+      "id": "detect_ed3_u#1",
+      "finished": "2026-11-30 ~13:4x",
+      "outcome": "事故：与 detect_ed3_00 并发触发 OOM，被内核 SIGKILL（EXIT_137），未产出；由 detect_ed3_seq 串行重跑接替。根因：60 轮回放驻留 ~80GB ×2 并发 > 125GB",
+      "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130.log"
+    },
+    {
+      "id": "detect_ed3_00#1",
+      "finished": "2026-11-30 13:59",
+      "outcome": "事故：RSS 膨胀至 ~82GB 挤压全机，接手会话按失败即停原则 SIGTERM（EXIT_143），未产出；由 detect_ed3_seq 串行重跑接替",
+      "logs": "logs/e11_task2_dose/DETECT_ed3_00_20261130.log"
     },
     {
       "id": "t2_phaseB_tests",
