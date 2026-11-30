@@ -37,18 +37,32 @@ def final_layer_vectors(states: list[dict[str, torch.Tensor]], global_state: dic
 
 def cbdf(update_history: list[list[LowRankUpdate]], client_ids: list[str],
          *, k: int = 3, edge_rule: str = "algorithm1_either_directed") -> dict[str, Any]:
-    if not update_history or any(len(u) != len(client_ids) for u in update_history):
+    """稠密入口（历史签名不变）：逐轮 Gram 后进入核心。数值与重构前逐字节一致。"""
+    final_stems = final_transformer_stem(update_history[0][0])
+    grams_by_round = [gram(updates, module_subset=final_stems) for updates in update_history]
+    return cbdf_from_grams(grams_by_round, client_ids, k=k, edge_rule=edge_rule,
+                           final_stems=final_stems)
+
+
+def cbdf_from_grams(grams_by_round: list[torch.Tensor], client_ids: list[str],
+                    *, k: int = 3, edge_rule: str = "algorithm1_either_directed",
+                    final_stems: list[str]) -> dict[str, Any]:
+    """CBDF 图分析核心（输入 = 每轮末层 N×N Gram 矩阵）。
+
+    流式入口：调用方逐轮计算 gram 后即可释放 LoRA 张量，CBDF 不再需要逐轮更新本体。
+    每轮只消费一个 N×N 矩阵（distances / k 近邻均为矩阵级运算）。
+    """
+    if not grams_by_round or any(g.ndim != 2 or g.shape != (len(client_ids), len(client_ids))
+                                 for g in grams_by_round):
         raise DetectorInputError("CBDF needs all clients for every round")
-    n, rounds = len(client_ids), len(update_history)
+    n, rounds = len(client_ids), len(grams_by_round)
     if not 1 <= k < n:
         raise DetectorInputError("CBDF K must be in [1,N)")
     if edge_rule not in {"algorithm1_either_directed", "paper_text_mutual"}:
         raise DetectorInputError(f"Unknown CBDF edge rule: {edge_rule}")
     distances_by_round = []
     neighbors_by_round = []
-    final_stems = final_transformer_stem(update_history[0][0])
-    for updates in update_history:
-        matrix = gram(updates, module_subset=final_stems)
+    for matrix in grams_by_round:
         diagonal = matrix.diag()
         distances = (diagonal[:, None] + diagonal[None, :] - 2 * matrix).clamp_min(0).sqrt()
         distances_by_round.append(distances)

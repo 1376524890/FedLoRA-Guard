@@ -13,21 +13,26 @@
       "watch": "会话消失后检查 round_060.json 与日志尾 EXIT 码；失败即停并告警（Stop hook）"
     },
     {
-      "id": "confirm_lc_gpu2",
+      "id": "detect_ed3_seq",
       "kind": "tmux",
-      "started": "2026-11-30 14:52",
+      "started": "2026-11-30 16:15",
       "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/LC_confirm_gpu2_20261130.log",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/DETECT_ed3_u_20261130_r3.log + DETECT_ed3_00_20261130_r3.log",
       "expect": [
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/locked_confirmation/U_ed3_r060/summary.json",
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/locked_confirmation/00_ed3_r060/summary.json",
-        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/locked_confirmation/init_p1r030/summary.json"
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_U/detection_metrics.json",
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/analysis/detection/ed3_00/detection_metrics.json"
       ],
-      "note": "锁定确认集测试（用户 2026-11-30 授权）：U_ed3 r60 / 00_ed3 r60 / init × 1536 行，test_warehouses 口径（P3 参照实现），GPU2 单实例、宿主内存 ~1-2GB 无服务器风险",
-      "watch": "会话消失后检查三份 summary.json 与日志尾 EXIT 码"
+      "note": "流式补丁版串行回放 ed3-u → ed3-00（补丁已通过 ed2-5 字节级等价验证；默认线程环境 + MemoryMax=24G；单实例 ~3GB）",
+      "watch": "会话消失后检查两份 detection_metrics.json 与两日志尾 EXIT 码"
     }
   ],
   "completed": [
+    {
+      "id": "confirm_lc_gpu2",
+      "finished": "2026-11-30 15:45",
+      "outcome": "EXIT_0。锁定确认集（1536 行独立集）结果：U_ed3 r60 Y 245/256=.957、误放 0/0、正常 464/512=.906、pair .957（dev 八门结论跨集复现且更强，~9.4pp 正常损耗显现）；00_ed3 r60 与 init 全净",
+      "logs": "logs/e11_task2_dose/LC_confirm_gpu2_20261130.log"
+    },
     {
       "id": "e11_unattended_supervisor",
       "finished": "2026-11-25 05:53",
