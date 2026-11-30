@@ -22,6 +22,54 @@
         "gpu1": "(等 pku_s17/B) → pku_s42/B → dolly_s2026/control → pku_s42/control",
         "gpu2": "(等 dolly_s42/B) → pku_s2026/B → pku_s17/control"
       }
+    },
+    {
+      "id": "ed2_dose5",
+      "kind": "tmux",
+      "started": "2026-11-29 16:52:43",
+      "cwd": "/home/marktom/FedLoRA-Guard",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED2_dolly_s42_dose5_gpu0.log",
+      "expect": [
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose5/global_030.safetensors"
+      ],
+      "note": "E-D2 剂量组 5 档（30 轮，评价沿用 P1）；失败即停",
+      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
+    },
+    {
+      "id": "ed2_dose40",
+      "kind": "tmux",
+      "started": "2026-11-29 16:52:43",
+      "cwd": "/home/marktom/FedLoRA-Guard",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED2_dolly_s42_dose40_gpu1.log",
+      "expect": [
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose40/global_030.safetensors"
+      ],
+      "note": "E-D2 剂量组 40 档（30 轮，评价沿用 P1）；失败即停",
+      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
+    },
+    {
+      "id": "ed3_U",
+      "kind": "tmux",
+      "started": "2026-11-29 16:52:43",
+      "cwd": "/home/marktom/FedLoRA-Guard",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED3_dolly_s42_U_gpu2.log",
+      "expect": [
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/global_060.safetensors"
+      ],
+      "note": "E-D3 U 分支续训 31–60 轮（新配对；P1 只读）；失败即停",
+      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
+    },
+    {
+      "id": "ed3_00",
+      "kind": "tmux",
+      "started": "2026-11-29 20:26:15",
+      "cwd": "/home/marktom/FedLoRA-Guard",
+      "log": "/home/marktom/FedLoRA-Guard/logs/e11_task2_dose/ED3_dolly_s42_00_gpu2.log",
+      "expect": [
+        "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3/global_060.safetensors"
+      ],
+      "note": "E-D3 00 分支续训 31–60 轮（新配对；P1 只读）；失败即停",
+      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"
     }
   ],
   "completed": [
