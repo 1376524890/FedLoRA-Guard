@@ -1,0 +1,68 @@
+{
+  "kind": "ed3b_final_review_acceptance_6_7_8",
+  "date": "2026-11-30",
+  "item6_00_history_chain": {
+    "check": "00:verify_chain_60",
+    "ok": true,
+    "detail": "",
+    "u_counterpart": true
+  },
+  "item7_00_identity": {
+    "check": "00:identity_six_way",
+    "ok": true,
+    "detail": "",
+    "u_counterpart": true,
+    "code_fingerprint_00": true,
+    "global_060_sha_00": true
+  },
+  "precheck_all_checks_pass": true,
+  "item8_gpu0_smoke_integrity": {
+    "check": "Ed3bUploadEvaluator.verify_complete(smoke r60)",
+    "result": {
+      "complete": true,
+      "rounds": [
+        60
+      ],
+      "records": 1
+    },
+    "restart_verify": {
+      "verified_rounds": 1,
+      "problems": []
+    }
+  },
+  "zerozero_gate_current_state": {
+    "passed": false,
+    "checks": {
+      "U:state_json_exists": false,
+      "U:rounds_done_84": false,
+      "U:chain_length_84": false,
+      "U:evals_complete_hash_valid": false,
+      "U:state_branch_series_match": false,
+      "U:integrity_verify_chain_84": false,
+      "U:integrity_identity_six_way": false,
+      "U:upload_eval_r61_84_complete": false,
+      "U:upload_eval_manifest_exactly_24": false,
+      "U:upload_eval_hashes_verified": false,
+      "U:no_active_training_process": true
+    },
+    "categories": {
+      "original_eight_conditions": [
+        "U:state_json_exists",
+        "U:rounds_done_84",
+        "U:chain_length_84",
+        "U:evals_complete_hash_valid",
+        "U:upload_eval_r61_84_complete",
+        "U:upload_eval_manifest_exactly_24",
+        "U:upload_eval_hashes_verified",
+        "U:no_active_training_process"
+      ],
+      "integrity_new": [
+        "U:state_branch_series_match",
+        "U:integrity_verify_chain_84",
+        "U:integrity_identity_six_way"
+      ],
+      "n_logic_categories": 11,
+      "n_check_records": 11
+    }
+  }
+}

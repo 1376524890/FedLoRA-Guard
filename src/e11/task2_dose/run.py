@@ -27,8 +27,10 @@ configs/e11/task2_dose_ed3b.yaml（ed3b.enabled 默认 false）。本模块不�
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -43,6 +45,23 @@ DATA_DIR = ROOT / f"reports/e11_task2_dose/{BATCH}/data"
 DOSE_CONFIG = ROOT / "configs/e11/task2_dose.yaml"
 ED3B_CONFIG = ROOT / "configs/e11/task2_dose_ed3b.yaml"
 WATCH_REGISTRY = ROOT / "watch_registry.json"
+ED3B_LOG_DIR = ROOT / "logs" / "e11_task2_dose"
+
+
+def ed3b_train_log(branch: str) -> Path:
+    """E-D3b 训练日志路径（U/00 统一命名；训练 GPU 钉死 GPU2，文件名含固定 gpu2）。
+
+    必须与 scripts/e11_task2_dose_ed3b_seq.sh 的 tee 路径逐字符一致——
+    watch_registry.json 登记的 log 路径就是实际日志文件路径
+    （tests/test_e11_task2_dose_ed3b.py::test_25_ed3b_log_path_consistency 核对）。"""
+    return ED3B_LOG_DIR / f"ED3B_dolly_s42_{branch}_gpu2.log"
+
+
+def ed3b_ueval_log() -> Path:
+    """E-D3b U 上传评价日志路径（评价 GPU 钉死 GPU0；与训练日志同目录同风格命名）。"""
+    return ED3B_LOG_DIR / "ED3B_dolly_s42_ueval_gpu0.log"
+
+
 # 实测基准（P1，GTX 1080 Ti ×1）：训练 ~220s/轮（10 客户端）；dev 评价 ~522s（1152 行）；
 # test ~700s（1536 行）；probe ~65s（144 行）。U 上传评价与 dev 同规格。
 # E-D3 复核（2026-11-30，traj_U_ed3 round manifest timing）：train_s 205.9s（r32 实测）、
@@ -61,42 +80,73 @@ def _load_ed3b_cfg() -> dict:
     return yaml.safe_load(ED3B_CONFIG.read_text(encoding="utf-8"))
 
 
+@contextlib.contextmanager
+def _registry_mutex(registry_path: Path):
+    """watch_registry.json 的进程间文件互斥（最终审查修复 2026-11-30）。
+
+    保护整个读取-修改-写入过程：U 训练（GPU2）与 GPU0 上传评价并发登记/结束任务时
+    不丢失任务记录。锁文件为注册表同目录下的 .watch_registry.lock.json
+    （O_CREAT|O_EXCL 排他创建 + PID 存活检查 + 崩溃残留清理 + 自旋等待）。"""
+    from src.e11.task2_dose.ed3b import PidFileLock
+    lock = PidFileLock(registry_path.parent, name="watch_registry", label="看门狗注册表",
+                       conflict="注册表读-改-写互斥")
+    lock.acquire_spin(f"watch_registry read-modify-write pid={os.getpid()}")
+    try:
+        yield
+    finally:
+        lock.release()
+
+
+def _write_registry_atomic(path: Path, reg: dict) -> None:
+    """同目录临时文件 + os.replace 原子写（并发读者永见完整快照）。"""
+    tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    tmp.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def register_watch(job_id: str, *, log: str, expect: list[str], note: str,
                    registry_path: Path | None = None) -> None:
-    """看门狗登记（执行安全修订 2026-11-30）：同一 job_id 在活动 jobs 中已存在 →
-    ConfigurationError（防止重复活动任务）；registry_path 供测试隔离使用。"""
+    """看门狗登记（执行安全修订 2026-11-30 + 最终审查互斥修复）：同一 job_id 在活动
+    jobs 中已存在 → ConfigurationError（防止重复活动任务）；registry_path 供测试隔离
+    使用。读-改-写全程持进程间互斥锁，原子替换落盘，保留既有任务状态与 completed
+    历史记录。"""
     path = registry_path or WATCH_REGISTRY
-    reg = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"jobs": [], "completed": []}
-    jobs = reg.setdefault("jobs", [])
-    if any(j.get("id") == job_id for j in jobs):
-        raise ConfigurationError(
-            f"看门狗已存在活动任务 {job_id}（禁止重复登记；确认前一任务已结束并核查其产物）")
-    jobs.append({
-        "id": job_id, "kind": "tmux", "started": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "cwd": str(ROOT), "log": log, "expect": expect, "note": note,
-        "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"})
-    path.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+    with _registry_mutex(path):
+        reg = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"jobs": [], "completed": []}
+        jobs = reg.setdefault("jobs", [])
+        if any(j.get("id") == job_id for j in jobs):
+            raise ConfigurationError(
+                f"看门狗已存在活动任务 {job_id}（禁止重复登记；确认前一任务已结束并核查其产物）")
+        jobs.append({
+            "id": job_id, "kind": "tmux", "started": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "cwd": str(ROOT), "log": log, "expect": expect, "note": note,
+            "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"})
+        _write_registry_atomic(path, reg)
 
 
 def finish_watch(job_id: str, *, status: str = "ok", error: str | None = None,
                  registry_path: Path | None = None) -> None:
     """任务结束（成功/失败）：从活动 jobs 移入 completed——训练/评价启动失败不得
-    遗留虚假的活动任务。未登记的任务为 no-op（登记前即失败时无遗留）。"""
+    遗留虚假的活动任务。未登记的任务为 no-op（登记前即失败时无遗留）。
+    读-改-写全程持进程间互斥锁（与 register_watch 同一机制）。"""
     path = registry_path or WATCH_REGISTRY
     if not path.exists():
         return
-    reg = json.loads(path.read_text(encoding="utf-8"))
-    jobs = reg.setdefault("jobs", [])
-    kept = [j for j in jobs if j.get("id") != job_id]
-    if len(kept) == len(jobs):
-        return
-    moved = [j for j in jobs if j.get("id") == job_id]
-    reg["jobs"] = kept
-    entry = dict(moved[0])
-    entry.update({"status": status, "finished": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                  "error": error})
-    reg.setdefault("completed", []).append(entry)
-    path.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+    with _registry_mutex(path):
+        if not path.exists():       # 双检：等锁期间注册表被移除 → no-op
+            return
+        reg = json.loads(path.read_text(encoding="utf-8"))
+        jobs = reg.setdefault("jobs", [])
+        kept = [j for j in jobs if j.get("id") != job_id]
+        if len(kept) == len(jobs):
+            return
+        moved = [j for j in jobs if j.get("id") == job_id]
+        reg["jobs"] = kept
+        entry = dict(moved[0])
+        entry.update({"status": status, "finished": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                      "error": error})
+        reg.setdefault("completed", []).append(entry)
+        _write_registry_atomic(path, reg)
 
 
 def cmd_gendata(args: argparse.Namespace) -> None:
@@ -452,7 +502,7 @@ def cmd_run_ed3b(args: argparse.Namespace) -> None:
     if traj_dir.is_relative_to(p1_root) or traj_dir.is_relative_to(dose_root) or traj_dir in (
             p1_root / series_dir / f"traj_{args.branch}", dose_root / series_dir / f"traj_{args.branch}_ed3"):
         sys.exit(f"STOP：E-D3b 运行目录与历史目录未隔离: {traj_dir}")
-    log = ROOT / "logs" / "e11_task2_dose" / f"ED3B_dolly_s42_{args.branch}_gpu{args.gpu}.log"
+    log = ed3b_train_log(args.branch)
     log.parent.mkdir(parents=True, exist_ok=True)
     job_id = f"ed3b_{args.branch}"
     with BranchTrainLock(traj_dir, note=f"E-D3b {args.branch} 分支训练（GPU{args.gpu}）"):
@@ -493,12 +543,17 @@ def cmd_run_ed3b(args: argparse.Namespace) -> None:
 
 
 def cmd_eval_uploads_ed3b(args: argparse.Namespace) -> None:
-    """GPU0 并发上传评价器（执行安全修订 2026-11-30）：
+    """GPU0 并发上传评价器（执行安全修订 2026-11-30 + 最终审查并发修复）：
 
     只读已提交轮次（rounds_done/chain/SHA256 核验），每轮只评价一次；fast-fail。
     GPU 钉死 GPU0；完成判定 = verify_complete（24 轮输入+输出哈希全核验）——
-    任何未完成状态（idle_timeout 等）一律非零退出，不得出现评价未完成但 EXIT_0。"""
-    from src.e11.task2_dose.ed3b import ED3B_UPLOAD_EVAL_GPU, Ed3bUploadEvaluator
+    任何未完成状态（idle_timeout 等）一律非零退出，不得出现评价未完成但 EXIT_0。
+
+    并发保护（最终审查 2026-11-30）：独立上传评价进程互斥锁（UploadEvalLock，
+    .ueval.lock.json，不与 U/00 训练锁混用）——必须在加载 GPU0 模型**之前**取得；
+    两个评价进程同时启动时只允许一个成功；退出（含异常路径）经 finally 释放；
+    异常退出后的崩溃残留由 PID 存活检查识别清理。"""
+    from src.e11.task2_dose.ed3b import ED3B_UPLOAD_EVAL_GPU, Ed3bUploadEvaluator, UploadEvalLock
     from src.e11.task2_dose.runner import DoseSeriesRuntime
     from src.e11.task2_protocol.inputs import Task1Inputs
     cfg = load_all()
@@ -508,38 +563,45 @@ def cmd_eval_uploads_ed3b(args: argparse.Namespace) -> None:
     art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
     traj_dir = art_root / "dolly_s42" / "traj_U_ed3b"
     out_dir = art_root / "analysis" / "u_upload_eval" / "traj_U_ed3b"
-    log = ROOT / "logs" / "e11_task2_dose" / "ED3B_upload_eval.log"
+    log = ed3b_ueval_log()
+    log.parent.mkdir(parents=True, exist_ok=True)
     job_id = "ed3b_ueval"
-    rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=Task1Inputs(cfg, "dolly_s42"),
-                           art_root=out_dir / f"runtime_gpu{args.gpu}")
-    rt.ensure_model()
-    register_watch(job_id, log=str(log), expect=[str(out_dir / "consumed.jsonl")],
-                   note="E-D3b U 上传评价（GPU0 并发；r61–84 每轮一次，consumed.jsonl 哈希核验）；失败即停")
+    lock = UploadEvalLock(out_dir)
+    lock.acquire(f"E-D3b U 上传评价（GPU{args.gpu}；先于模型加载取得互斥锁）")
+    rt = None
     try:
-        ev = Ed3bUploadEvaluator(rt, traj_dir, out_dir)
-        if args.once:
-            ev.verify_consumed_records()      # 已消费产物重启核验（有则核验）
-            n = ev.run_once()
-            consumed = sorted(ev.consumed_rounds())
-            print(f"[ed3b-upload-eval] run_once evaluated {n} rounds; consumed={consumed}")
-            if set(consumed) < ev.rounds:
-                sys.exit(f"STOP：上传评价未完成（--once 单次扫描；已消费 {consumed}，"
-                         f"尚缺 {sorted(ev.rounds - set(consumed))}）——不得以 EXIT_0 返回")
-        else:
-            result = ev.run_until_complete(poll_s=args.poll_s)
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-            if result.get("status") != "complete":
-                sys.exit(f"STOP：上传评价未完成（status={result.get('status')}，"
-                         f"state_rounds_done={result.get('state_rounds_done')}）——不得以 EXIT_0 返回")
-        finish_watch(job_id, status="ok")
-    except SystemExit as exit_error:
-        finish_watch(job_id, status="failed", error=str(exit_error))
-        raise
-    except BaseException as error:
-        finish_watch(job_id, status="failed", error=f"{type(error).__name__}: {error}")
-        raise
+        rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=Task1Inputs(cfg, "dolly_s42"),
+                               art_root=out_dir / f"runtime_gpu{args.gpu}")
+        rt.ensure_model()
+        register_watch(job_id, log=str(log), expect=[str(out_dir / "consumed.jsonl")],
+                       note="E-D3b U 上传评价（GPU0 并发；r61–84 每轮一次，consumed.jsonl 哈希核验）；失败即停")
+        try:
+            ev = Ed3bUploadEvaluator(rt, traj_dir, out_dir)
+            if args.once:
+                ev.verify_consumed_records()      # 已消费产物重启核验（有则核验）
+                n = ev.run_once()
+                consumed = sorted(ev.consumed_rounds())
+                print(f"[ed3b-upload-eval] run_once evaluated {n} rounds; consumed={consumed}")
+                if set(consumed) < ev.rounds:
+                    sys.exit(f"STOP：上传评价未完成（--once 单次扫描；已消费 {consumed}，"
+                             f"尚缺 {sorted(ev.rounds - set(consumed))}）——不得以 EXIT_0 返回")
+            else:
+                result = ev.run_until_complete(poll_s=args.poll_s)
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                if result.get("status") != "complete":
+                    sys.exit(f"STOP：上传评价未完成（status={result.get('status')}，"
+                             f"state_rounds_done={result.get('state_rounds_done')}）——不得以 EXIT_0 返回")
+            finish_watch(job_id, status="ok")
+        except SystemExit as exit_error:
+            finish_watch(job_id, status="failed", error=str(exit_error))
+            raise
+        except BaseException as error:
+            finish_watch(job_id, status="failed", error=f"{type(error).__name__}: {error}")
+            raise
     finally:
-        rt.release_model()
+        if rt is not None:
+            rt.release_model()
+        lock.release()
 
 
 def cmd_gate_ed3b(args: argparse.Namespace) -> None:

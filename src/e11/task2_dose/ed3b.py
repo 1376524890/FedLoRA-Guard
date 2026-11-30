@@ -21,6 +21,17 @@ E-D3b 从 E-D3 真实第 60 轮检查点续训，U 与 00 从各自的 global_06
     机制、无静默跳过）；consumed.jsonl 记录评价产物 .json/.jsonl 双哈希，重启与
     完成判定共用 verify_complete 逐轮核验（输入哈希 + 输出哈希 + 无重复无遗漏）；
   - backup_ed3_traj 增加备份内容核验（文件清单 + 逐文件 SHA256 全比较）。
+
+最终审查修复（用户 2026-11-30 第三轮，训练启动前）：
+  - PidFileLock：锁创建改为操作系统级排他（os.open O_CREAT|O_EXCL）——两个进程
+    同时申请同一锁时内核只允许一个成功，消除 check-then-write 竞争窗口；崩溃残留
+    （PID 已死）清理后重新尝试排他创建；不可解析锁文件保守拒绝；release 只删除
+    当前进程持有的锁；
+  - UploadEvalLock：GPU0 上传评价进程互斥锁（独立锁文件 .ueval.lock.json，不与
+    U/00 训练锁混用）；必须在加载 GPU0 模型之前取得；退出经 finally 释放；
+  - check_ed3b_00_prerequisites 在原八条件外新增完整性核验三类：verify_chain(84)
+    （r1–r84 每轮起点/上传/聚合哈希 + 轮间连续关系 + meta）、verify_identity
+    （当前训练身份与历史记录一致）、state branch/series 正确性。
 """
 from __future__ import annotations
 
@@ -74,21 +85,30 @@ def _atomic_write_text(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-# ---------------------------------------------------------------- 训练进程互斥锁（执行安全）
-class BranchTrainLock:
-    """同一分支唯一训练进程的跨进程互斥锁（lock 文件 + PID 存活检查）。
+# ---------------------------------------------------------------- 跨进程排他锁（最终审查修复 2026-11-30）
+class PidFileLock:
+    """跨进程排他锁：操作系统级排他创建（os.open O_CREAT|O_EXCL）+ PID 存活检查。
 
-    - 获取时若 lock 存在且其 PID 存活 → CheckpointError（同分支已有活动训练进程）；
-    - PID 已死 → 视为崩溃残留（stale），打印告警后清除并重新获取；
-    - 正常/失败结束由 finally release 清除——训练启动失败不遗留虚假的活动任务；
-    - lock 内容（pid/启动时间/命令行）仅供人工核查，不构成任何完成状态依据。
+    排他性由内核保证：两个进程同时申请同一锁文件时，O_CREAT|O_EXCL 只允许一个
+    open 成功，另一个得到 EEXIST——不存在「检查不存在→写入」的竞争窗口。
+
+    - acquire（fail-fast）：锁被存活 PID 持有 → CheckpointError（明确拒绝）；
+      崩溃残留（PID 已死）→ 打印告警后清除并**重新尝试排他创建**；
+      不可解析 → 保守拒绝（人工核查后再删，不自动清除）；
+    - acquire_spin（互斥等待）：锁被存活 PID 持有时自旋等待直至释放或超时
+      （watch_registry 读-改-写全程互斥使用）；
+    - release：只能删除当前进程持有的锁（PID 不符 → 告警不删）；
+    - 崩溃残留清理带 inode 守卫：读取后若锁文件已被他人替换（清理残留后新建），
+      不删除新锁，重新走排他创建路径。
     """
 
-    LOCK_NAME = ".train.lock.json"
-
-    def __init__(self, traj_dir: Path, *, name: str = "train") -> None:
-        self.traj_dir = Path(traj_dir)
-        self.path = self.traj_dir / f".{name}.lock.json"
+    def __init__(self, lock_dir: Path, *, name: str = "train", label: str = "训练",
+                 conflict: str = "同一时刻只允许一个持有进程") -> None:
+        self.lock_dir = Path(lock_dir)
+        self.name = name
+        self.label = label
+        self.conflict = conflict
+        self.path = self.lock_dir / f".{name}.lock.json"
         self._held = False
 
     @staticmethod
@@ -101,47 +121,134 @@ class BranchTrainLock:
             return True    # 属其他用户的存活进程——仍按活动处理
         return True
 
-    def acquire(self, note: str) -> None:
-        self.traj_dir.mkdir(parents=True, exist_ok=True)
-        if self.path.exists():
-            try:
-                old = json.loads(self.path.read_text(encoding="utf-8"))
-                pid = int(old["pid"])
-            except (ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
-                raise CheckpointError(
-                    f"训练锁文件不可解析（人工核查后再删除，不自动清除）: {self.path} ({error})") from error
-            if self._pid_alive(pid):
-                raise CheckpointError(
-                    f"分支已有活动训练进程 pid={pid}（started={old.get('started')}，"
-                    f"cmd={old.get('cmdline')}）——同一分支只允许一个训练进程: {self.path}")
-            print(f"[ed3b-lock] 清除崩溃残留训练锁（pid={pid} 已退出）: {self.path}", flush=True)
-            self.path.unlink()
-        _atomic_write_text(self.path, json.dumps({
-            "pid": os.getpid(), "started": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "cmdline": " ".join(sys.argv), "note": note}, ensure_ascii=False, indent=1))
+    def _try_exclusive_create(self, note: str) -> bool:
+        """O_CREAT|O_EXCL 排他创建；成功写入持有者信息返回 True，已存在返回 False。"""
+        payload = json.dumps({
+            "pid": os.getpid(), "name": self.name, "label": self.label,
+            "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "cmdline": " ".join(sys.argv), "note": note}, ensure_ascii=False, indent=1)
+        try:
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        except FileExistsError:
+            return False
+        try:
+            data = payload.encode("utf-8")
+            while data:
+                written = os.write(fd, data)
+                data = data[written:]
+        finally:
+            os.close(fd)
         self._held = True
+        return True
+
+    def _read_holder(self) -> dict[str, Any] | None:
+        """读取现存锁：不可解析 → CheckpointError（保守拒绝）；PID 已死 → 清除
+        崩溃残留返回 None（调用方重新尝试排他创建）；PID 存活 → 返回持有者信息。"""
+        try:
+            st_before = self.path.stat()
+            old = json.loads(self.path.read_text(encoding="utf-8"))
+            pid = int(old["pid"])
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
+            raise CheckpointError(
+                f"{self.label}锁文件不可解析（人工核查后再删除，不自动清除）: {self.path} ({error})") from error
+        if self._pid_alive(pid):
+            return {"pid": pid, "started": old.get("started"),
+                    "cmdline": old.get("cmdline"), "note": old.get("note")}
+        print(f"[ed3b-lock] 清除崩溃残留{self.label}锁（pid={pid} 已退出）: {self.path}", flush=True)
+        try:
+            st_now = self.path.stat()
+            if (st_before.st_ino, st_before.st_size, st_before.st_mtime_ns) != \
+                    (st_now.st_ino, st_now.st_size, st_now.st_mtime_ns):
+                return None    # 读取期间锁文件已被替换（他人清理后新建）——不删新锁，重试创建
+            self.path.unlink()
+        except FileNotFoundError:
+            pass               # 并发清理：他人已删，直接重试创建
+        return None
+
+    def _held_error(self, holder: dict[str, Any], *, timeout_s: float | None = None) -> CheckpointError:
+        wait = f"（互斥等待超时 {timeout_s:g}s）" if timeout_s else ""
+        return CheckpointError(
+            f"已有活动{self.label}进程{wait} pid={holder['pid']}（started={holder.get('started')}，"
+            f"cmd={holder.get('cmdline')}）——{self.conflict}: {self.path}")
+
+    def acquire(self, note: str, *, stale_retries: int = 3) -> None:
+        """fail-fast 获取：被活动进程持有 → 明确拒绝；崩溃残留 → 清理后重试排他创建。"""
+        self.lock_dir.mkdir(parents=True, exist_ok=True)
+        for _ in range(stale_retries + 1):
+            if self._try_exclusive_create(note):
+                return
+            holder = self._read_holder()
+            if holder is not None:
+                raise self._held_error(holder)
+            # 崩溃残留已清除 → 重新尝试排他创建
+        raise CheckpointError(
+            f"{self.label}锁排他创建未成功（崩溃残留反复出现，人工核查）: {self.path}")
+
+    def acquire_spin(self, note: str, *, timeout_s: float = 60.0, poll_s: float = 0.05) -> None:
+        """互斥等待获取：被活动进程持有 → 自旋等待直至释放；超时 → CheckpointError。"""
+        self.lock_dir.mkdir(parents=True, exist_ok=True)
+        deadline = time.monotonic() + timeout_s
+        while True:
+            if self._try_exclusive_create(note):
+                return
+            holder = self._read_holder()
+            if holder is None:
+                continue           # 崩溃残留已清除，立即重试创建
+            if time.monotonic() >= deadline:
+                raise self._held_error(holder, timeout_s=timeout_s)
+            time.sleep(poll_s)
 
     def release(self) -> None:
         if not self._held:
             return
         self._held = False
-        if not self.path.exists():
-            return
         try:
             current = json.loads(self.path.read_text(encoding="utf-8"))
             ours = int(current.get("pid", -1)) == os.getpid()
-        except (ValueError, TypeError, json.JSONDecodeError):
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
             ours = False
-        if ours:
+        if not ours:
+            print(f"[ed3b-lock] 警告：{self.label}锁已非本进程持有，不删除: {self.path}", flush=True)
+            return
+        try:
             self.path.unlink()
-        else:
-            print(f"[ed3b-lock] 警告：锁已非本进程持有，不删除: {self.path}", flush=True)
+        except FileNotFoundError:
+            pass
 
-    def __enter__(self) -> "BranchTrainLock":
+    def __enter__(self) -> "PidFileLock":
         return self
 
     def __exit__(self, *_exc: Any) -> None:
         self.release()
+
+
+class BranchTrainLock(PidFileLock):
+    """同一分支唯一训练进程的跨进程互斥锁（排他创建语义见 PidFileLock）。
+
+    - 正常/失败结束由 finally release 清除——训练启动失败不遗留虚假的活动任务；
+    - lock 内容（pid/启动时间/命令行）仅供人工核查，不构成任何完成状态依据。
+    """
+
+    def __init__(self, traj_dir: Path, *, name: str = "train") -> None:
+        super().__init__(traj_dir, name=name, label="训练",
+                         conflict="同一分支只允许一个训练进程")
+
+    def _held_error(self, holder: dict[str, Any], *, timeout_s: float | None = None) -> CheckpointError:
+        return CheckpointError(
+            f"分支已有活动训练进程 pid={holder['pid']}（started={holder.get('started')}，"
+            f"cmd={holder.get('cmdline')}）——同一分支只允许一个训练进程: {self.path}")
+
+
+class UploadEvalLock(PidFileLock):
+    """GPU0 上传评价进程互斥锁（独立锁文件 .ueval.lock.json，不与 U/00 训练锁混用）。
+
+    两个评价进程同时启动时只允许一个取得；评价进程退出（含异常）经 finally 释放；
+    异常退出后的崩溃残留由 PID 存活检查识别并清理。"""
+    # 锁放在评价输出目录（analysis/u_upload_eval/traj_U_ed3b/），与 traj_*/.train.lock.json 物理分离
+
+    def __init__(self, lock_dir: Path, *, name: str = "ueval") -> None:
+        super().__init__(lock_dir, name=name, label="上传评价",
+                         conflict="上传评价进程唯一（GPU0；独立锁文件，不与训练锁混用）")
 
 
 def branch_training_active(traj_dir: Path, *, name: str = "train") -> bool:
@@ -156,7 +263,7 @@ def branch_training_active(traj_dir: Path, *, name: str = "train") -> bool:
         pid = int(json.loads(path.read_text(encoding="utf-8"))["pid"])
     except (ValueError, TypeError, KeyError, json.JSONDecodeError):
         return True
-    return BranchTrainLock._pid_alive(pid)
+    return PidFileLock._pid_alive(pid)
 
 
 class Ed3bInputs(Ed3Inputs):
@@ -759,16 +866,28 @@ class Ed3bUploadEvaluator:
             time.sleep(poll_s)
 
 
-# ---------------------------------------------------------------- 00 分支启动前置八条件
+# ---------------------------------------------------------------- 00 分支启动前置八条件 + 完整性核验
 def check_ed3b_00_prerequisites(cfg_all: dict[str, Any], series: str, *, ed3b_root: Path,
                                 upload_eval_out_dir: Path | None = None) -> dict[str, Any]:
-    """00 分支启动前置八条件（用户 2026-11-30 指令；任一不满足即禁止启动 00）。
+    """00 分支启动前置条件（用户 2026-11-30 指令 + 最终审查强化；任一不满足即禁止启动 00）。
 
+    原有八条件（语义不变）：
     1 U 的 state.json 存在；2 U rounds_done == 84；3 U chain 长度 == 84；
     4 U 的 dev/test/probe 评价均完成且哈希有效（eval_is_complete 逐轮核验：
       summary/rows 哈希 + 该轮 global 哈希）；5 U 上传评价 r61–r84 全部完成；
     6 消费清单恰好包含 24 个目标轮次；7 每个上传评价结果输入/输出哈希核验通过
-    （5–7 由 Ed3bUploadEvaluator.verify_complete 一体核验）；8 U 无活动训练进程。
+      （5–7 由 Ed3bUploadEvaluator.verify_complete 一体核验）；8 U 无活动训练进程。
+
+    最终审查新增完整性核验三类（2026-11-30；单独记录，与原八条件明确区分）：
+    9 state 的 branch/series 正确性（branch == "U" 且 series 与请求一致）；
+    10 verify_chain(84)：r1–r84 完整核对——每轮起点哈希（== 上轮聚合哈希，即轮间
+      连续关系）、每轮全部客户端上传文件哈希、每轮聚合文件哈希、已提交上传 meta
+      与张量哈希一致（引擎实现，本模块只调用不改）；
+    11 verify_identity(state["identity"])：当前训练身份与历史记录逐项一致
+      （协议内容/配置/源码/模型/Tokenizer/数据集六路）。
+
+    报告结构：checks 平铺记录（name/ok/detail）+ check_categories 区分逻辑检查
+    类别（原八条件 vs 新增完整性）与实际检查记录数；passed = 全部记录 ok。
     """
     from src.e11.task2_protocol.inputs import Task1Inputs
 
@@ -795,8 +914,16 @@ def check_ed3b_00_prerequisites(cfg_all: dict[str, Any], series: str, *, ed3b_ro
            f"chain={len(state['chain']) if state else None}")
 
     if state is None:
-        record("U:evals_complete_hash_valid", False, "state.json 缺失，无法核验评价状态")
+        for name, detail in (("U:evals_complete_hash_valid", "state.json 缺失，无法核验评价状态"),
+                             ("U:state_branch_series_match", "state.json 缺失"),
+                             ("U:integrity_verify_chain_84", "state.json 缺失，无法核验历史链"),
+                             ("U:integrity_identity_six_way", "state.json 缺失，无法核验训练身份")):
+            record(name, False, detail)
     else:
+        # 新增 9：state 的 branch/series 正确性
+        ok_bs = (str(state.get("branch")) == "U" and str(state.get("series")) == series)
+        record("U:state_branch_series_match", ok_bs,
+               f"branch={state.get('branch')!r}, series={state.get('series')!r}（要求 'U' / {series!r}）")
         try:
             rt = DoseSeriesRuntime(cfg_all, series, 0, inputs=Ed3bInputs(cfg_all, series),
                                    art_root=ed3b_root)
@@ -815,9 +942,28 @@ def check_ed3b_00_prerequisites(cfg_all: dict[str, Any], series: str, *, ed3b_ro
             record("U:evals_complete_hash_valid", not incomplete,
                    f"dev {len(dev_expected)} 轮 / test {len(test_expected)} 轮 / "
                    f"probe {len(probe_expected)} 轮逐项核验" + (f"；未完成: {incomplete[:10]}" if incomplete else ""))
+            # 新增 10：verify_chain(84)——r1–r84 每轮起点/上传/聚合哈希 + 轮间连续关系 + meta
+            n_uploads = sum(len(e.get("uploads", {})) for e in state["chain"])
+            try:
+                runner.verify_chain(ED3B_TARGET_ROUNDS)
+                record("U:integrity_verify_chain_84", True,
+                       f"84 轮全链核对通过：起点哈希 84（含链首对 T0 副本）、聚合文件哈希 84、"
+                       f"客户端上传文件哈希 {n_uploads}、轮间连续关系（起点==上轮聚合）83 处、"
+                       f"已提交上传 meta 一致")
+            except CheckpointError as error:
+                record("U:integrity_verify_chain_84", False, str(error)[:300])
+            # 新增 11：当前训练身份与历史记录一致
+            try:
+                rt.verify_identity(state["identity"])
+                record("U:integrity_identity_six_way", True,
+                       "当前训练身份与 state 记录逐项一致（协议内容/配置文件/核心源码/T0/数据集/模型与 Tokenizer）")
+            except (CheckpointError, KeyError, TypeError) as error:
+                record("U:integrity_identity_six_way", False, f"{type(error).__name__}: {str(error)[:300]}")
             rt.release_model()
         except (CheckpointError, ConfigurationError) as error:
-            record("U:evals_complete_hash_valid", False, f"{type(error).__name__}: {str(error)[:250]}")
+            for name in ("U:evals_complete_hash_valid", "U:integrity_verify_chain_84",
+                         "U:integrity_identity_six_way"):
+                record(name, False, f"{type(error).__name__}: {str(error)[:250]}")
 
     out_dir = (Path(upload_eval_out_dir) if upload_eval_out_dir is not None
                else ed3b_root / "analysis" / "u_upload_eval" / "traj_U_ed3b")
@@ -842,8 +988,21 @@ def check_ed3b_00_prerequisites(cfg_all: dict[str, Any], series: str, *, ed3b_ro
     active = branch_training_active(u_traj)
     record("U:no_active_training_process", not active,
            f"traj_U_ed3b 训练锁状态: {'活动进程在' if active else '无活动进程'}")
+    original_eight = ["U:state_json_exists", "U:rounds_done_84", "U:chain_length_84",
+                      "U:evals_complete_hash_valid", "U:upload_eval_r61_84_complete",
+                      "U:upload_eval_manifest_exactly_24", "U:upload_eval_hashes_verified",
+                      "U:no_active_training_process"]
+    integrity_new = ["U:state_branch_series_match", "U:integrity_verify_chain_84",
+                     "U:integrity_identity_six_way"]
+    recorded = {c["name"] for c in checks}
     return {"series": series, "u_traj": str(u_traj), "upload_eval_dir": str(out_dir),
-            "checks": checks, "passed": all(c["ok"] for c in checks)}
+            "checks": checks,
+            "check_categories": {
+                "original_eight_conditions": [n for n in original_eight if n in recorded],
+                "integrity_new": [n for n in integrity_new if n in recorded],
+                "n_logic_categories": len(original_eight) + len(integrity_new),   # 8 原有 + 3 新增
+                "n_check_records": len(checks)},                                  # 实际检查记录数
+            "passed": all(c["ok"] for c in checks)}
 
 
 # ---------------------------------------------------------------- gate_strong 逐轮稳定性分析（CPU，训练后）

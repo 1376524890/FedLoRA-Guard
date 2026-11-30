@@ -29,16 +29,24 @@ GPU 冒烟（真实 GPU + 真实模型评价）由 scripts/ed3b_gpu_smoke.py 独
   15 内存限制（MemoryMax 实际生效）   test_15_memory_cap_effective
   16 看门狗（登记/重复拒/完成移出）   test_16_watchdog_registry
   17 gate 判据分析器（E-D3 真实历史） test_17_gate_analyzer_on_ed3_history
-  18 00 分支顺序启动八条件            test_18_ed3b_00_branch_ordering_gate
+  18 00 分支顺序启动八条件+完整性     test_18_ed3b_00_branch_ordering_gate
   19 训练进程互斥锁                   test_19_branch_train_lock
   20 锁定确认集结果保护               test_20_locked_confirm_result_protection
+  21 训练锁真实多进程竞争             test_21_train_lock_real_multiprocess_race
+  22 上传评价锁真实多进程竞争         test_22_ueval_lock_real_multiprocess_race
+     + 锁先于模型加载顺序             test_22b_ueval_lock_order_before_model_load
+  23 watch_registry 真实多进程读写    test_23_watch_registry_real_multiprocess
+  24 00 门完整性核验（伪造 state）    test_24_ed3b_00_gate_integrity_checks
+  25 日志路径登记=tee 实际路径        test_25_ed3b_log_path_consistency
 """
 from __future__ import annotations
 
+import inspect
 import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -606,24 +614,39 @@ def test_17_gate_analyzer_on_ed3_history(cfg):
         assert k in result["auxiliary"] and "mean" in result["auxiliary"][k]
 
 
-# ---------------------------------------------------------------- 18 00 分支顺序启动八条件
+# ---------------------------------------------------------------- 18 00 分支顺序启动八条件 + 完整性
 def test_18_ed3b_00_branch_ordering_gate(cfg):
-    """00 启动前置八条件在真实目录上的当前状态：U 未完成 r84 → 必须全部如实列出并拒绝。"""
+    """00 启动前置条件在真实目录上的当前状态：U 未完成 r84 → 必须全部如实列出并拒绝。
+
+    最终审查强化后 = 原八条件（语义不变）+ 完整性三类（branch/series、verify_chain(84)、
+    verify_identity）；报告须明确区分逻辑检查类别与实际检查记录数。"""
     from src.e11.task2_dose.ed3b import check_ed3b_00_prerequisites
     gate = check_ed3b_00_prerequisites(cfg, SERIES, ed3b_root=ED3B_ROOT)
     names = {c["name"]: c["ok"] for c in gate["checks"]}
-    assert set(names) == {
+    original_eight = {
         "U:state_json_exists", "U:rounds_done_84", "U:chain_length_84",
         "U:evals_complete_hash_valid", "U:upload_eval_r61_84_complete",
         "U:upload_eval_manifest_exactly_24", "U:upload_eval_hashes_verified",
         "U:no_active_training_process"}
+    integrity_new = {"U:state_branch_series_match", "U:integrity_verify_chain_84",
+                     "U:integrity_identity_six_way"}
+    assert set(names) == original_eight | integrity_new
     assert not gate["passed"], "U 未完成 r84 前，00 分支启动必须被拒绝"
     # 当前真实状态：traj_U_ed3b 尚无 state.json（训练未启动）→ 前三项必须 False
     assert names["U:state_json_exists"] is False
     assert names["U:rounds_done_84"] is False and names["U:chain_length_84"] is False
     assert names["U:upload_eval_r61_84_complete"] is False
+    # 完整性三类同样如实拒绝（state 缺失）
+    assert names["U:state_branch_series_match"] is False
+    assert names["U:integrity_verify_chain_84"] is False
+    assert names["U:integrity_identity_six_way"] is False
     # 无活动训练进程（真实：当前无训练锁）
     assert names["U:no_active_training_process"] is True
+    # 报告结构：类别区分 + 记录数（8 原有 + 3 新增 = 11 逻辑类别 / 11 条记录）
+    cats = gate["check_categories"]
+    assert set(cats["original_eight_conditions"]) == original_eight
+    assert set(cats["integrity_new"]) == integrity_new
+    assert cats["n_logic_categories"] == 11 and cats["n_check_records"] == len(gate["checks"]) == 11
     # 真实放行场景（U 完整完成 r84）留待正式训练完成后验收
 
 
@@ -695,3 +718,294 @@ def test_20_locked_confirm_result_protection(tmp_path):
     ed3_targets = {n for n, _ in lc.targets(DOSE_ROOT, "ed3")}
     ed3b_targets = {n for n, _ in lc.targets(ED3B_ROOT, "ed3b")}
     assert not (ed3_targets & ed3b_targets) and DOSE_ROOT != ED3B_ROOT
+
+
+# ---------------------------------------------------------------- 真实多进程并发测试（最终审查 2026-11-30）
+# 独立 Python 子进程（subprocess 启动新的解释器，非模拟/非线程）+ ready/go 文件屏障：
+# 每个子进程先完成全部 import（含 torch），写 ready 信号，然后自旋等待 go 文件出现
+# 才发起锁申请——父进程确认全部就绪后创建 go，保证各进程在毫秒级窗口内同时申请。
+_LOCK_RACE_CHILD = r'''
+import json, os, sys, time
+from pathlib import Path
+root, lock_kind, lock_dir, ready, go, result_path, hold_s, crash = sys.argv[1:9]
+sys.path.insert(0, root)
+from src.e11.task2_dose.ed3b import BranchTrainLock, UploadEvalLock
+from src.errors import CheckpointError
+lock = (BranchTrainLock if lock_kind == "train" else UploadEvalLock)(Path(lock_dir))
+Path(ready).write_text(str(os.getpid()), encoding="utf-8")
+while not Path(go).exists():
+    time.sleep(0.002)
+try:
+    lock.acquire("race-child")
+except CheckpointError as error:
+    Path(result_path).write_text(json.dumps({"acquired": False, "error": str(error)}), encoding="utf-8")
+    sys.exit(0)
+Path(result_path).write_text(json.dumps({"acquired": True, "pid": os.getpid()}), encoding="utf-8")
+time.sleep(float(hold_s))
+if crash == "1":
+    os._exit(9)          # 异常退出（不经 finally/release，无任何清理）
+lock.release()
+Path(result_path + ".released").write_text("1", encoding="utf-8")
+'''
+
+_REG_CHILD = r'''
+import json, sys, time
+from pathlib import Path
+root, registry, action, job_id, ready, go, result = sys.argv[1:8]
+sys.path.insert(0, root)
+from src.e11.task2_dose import run as dose_run
+from src.errors import ConfigurationError
+Path(ready).write_text("1", encoding="utf-8")
+while not Path(go).exists():
+    time.sleep(0.002)
+try:
+    if action == "register":
+        dose_run.register_watch(job_id, log="x.log", expect=["e"], note="并发登记测试",
+                                registry_path=Path(registry))
+    else:
+        dose_run.finish_watch(job_id, status="ok", registry_path=Path(registry))
+    Path(result).write_text(json.dumps({"ok": True}), encoding="utf-8")
+except ConfigurationError as error:
+    Path(result).write_text(json.dumps({"ok": False, "error": str(error)[:200]}), encoding="utf-8")
+'''
+
+
+def _wait_for_file(path: Path, timeout_s: float = 180.0) -> None:
+    deadline = time.monotonic() + timeout_s
+    while not path.exists():
+        if time.monotonic() > deadline:
+            raise AssertionError(f"等待子进程就绪信号超时: {path}")
+        time.sleep(0.02)
+
+
+def _spawn_lock_children(tmp_path: Path, kind: str, tags: tuple[str, ...], *,
+                         crash: bool = False, hold_s: float = 2.0):
+    """启动独立子进程并等待就绪，然后放下 go 屏障让它们同时申请锁。"""
+    go = tmp_path / "go"
+    go.unlink(missing_ok=True)
+    specs = []
+    for tag in tags:
+        ready = tmp_path / f"ready_{kind}_{tag}"
+        result = tmp_path / f"result_{kind}_{tag}.json"
+        result.unlink(missing_ok=True)
+        proc = subprocess.Popen(
+            [sys.executable, "-c", _LOCK_RACE_CHILD, str(ROOT), kind, str(tmp_path / f"lockdir_{kind}"),
+             str(ready), str(go), str(result), str(hold_s), "1" if crash else "0"],
+            cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        specs.append((proc, ready, result))
+    for _proc, ready, _result in specs:
+        _wait_for_file(ready)
+    go.write_text("1", encoding="utf-8")     # 屏障放开：各子进程同时申请
+    return specs
+
+
+def _join_and_read(specs, timeout_s: float = 300.0) -> list[dict]:
+    out = []
+    for proc, _ready, result in specs:
+        proc.wait(timeout=timeout_s)
+        out.append(json.loads(result.read_text(encoding="utf-8")))
+    return out
+
+
+# ---------------------------------------------------------------- 21 训练锁真实多进程竞争
+def test_21_train_lock_real_multiprocess_race(tmp_path, capfd):
+    """独立 Python 进程 + ready/go 文件屏障同时申请同一训练互斥锁：
+    ① 恰好一个取得；② 另一个收到明确拒绝；③ 释放后可重新取得；④ 异常退出
+    （os._exit 不经清理）后残留可识别并清理。不使用模拟进程。"""
+    from src.e11.task2_dose.ed3b import BranchTrainLock, branch_training_active
+    d = tmp_path / "lockdir_train"
+    specs = _spawn_lock_children(tmp_path, "train", ("a", "b"), hold_s=2.0)
+    outcomes = _join_and_read(specs)
+    acquired = [o for o in outcomes if o.get("acquired")]
+    rejected = [o for o in outcomes if not o.get("acquired")]
+    assert len(acquired) == 1 and len(rejected) == 1, outcomes
+    # 明确拒绝：错误信息含活动进程 PID 与规则说明
+    assert "活动训练进程" in rejected[0]["error"]
+    assert "同一分支只允许一个训练进程" in rejected[0]["error"]
+    # 第一个进程已正常释放（released 标记 + 锁文件消失）
+    released_marks = list(tmp_path.glob("result_train_*.json.released"))
+    assert len(released_marks) == 1
+    assert not (d / ".train.lock.json").exists()
+    assert branch_training_active(d) is False
+    # ③ 释放后父进程可直接重新取得
+    lock = BranchTrainLock(d)
+    lock.acquire("reacquire-after-release")
+    assert branch_training_active(d) is True
+    lock.release()
+    # ④ 异常退出 → 崩溃残留可识别（告警）并清理，随后可重新取得
+    specs = _spawn_lock_children(tmp_path, "train", ("crash",), crash=True, hold_s=0.3)
+    outcomes = _join_and_read(specs)
+    assert outcomes[0]["acquired"] is True
+    assert (d / ".train.lock.json").exists(), "异常退出应遗留锁文件（崩溃残留）"
+    assert branch_training_active(d) is False, "残留 PID 已死，不得计为活动进程"
+    capfd.readouterr()
+    lock2 = BranchTrainLock(d)
+    lock2.acquire("after-crash")            # PID 已死 → 告警清理后取得
+    assert "崩溃残留训练锁" in capfd.readouterr().out
+    assert branch_training_active(d) is True
+    lock2.release()
+    assert not (d / ".train.lock.json").exists()
+
+
+# ---------------------------------------------------------------- 22 上传评价锁真实多进程竞争
+def test_22_ueval_lock_real_multiprocess_race(tmp_path):
+    """两个独立进程同时申请上传评价互斥锁：恰好一个取得，另一个明确拒绝；
+    独立锁文件（.ueval.lock.json）与训练锁物理分离、互不干扰。"""
+    from src.e11.task2_dose.ed3b import BranchTrainLock, UploadEvalLock
+    d = tmp_path / "lockdir_ueval"
+    specs = _spawn_lock_children(tmp_path, "ueval", ("a", "b"), hold_s=1.5)
+    outcomes = _join_and_read(specs)
+    acquired = [o for o in outcomes if o.get("acquired")]
+    rejected = [o for o in outcomes if not o.get("acquired")]
+    assert len(acquired) == 1 and len(rejected) == 1, outcomes
+    assert "上传评价" in rejected[0]["error"] and "不与训练锁混用" in rejected[0]["error"]
+    # 独立锁文件名 + 与训练锁可同时持有（不同文件，互不阻塞）
+    assert (d / ".ueval.lock.json").name == ".ueval.lock.json"
+    train_dir = tmp_path / "lockdir_train2"
+    lt = BranchTrainLock(train_dir)
+    lt.acquire("train-holds")
+    lu = UploadEvalLock(d)
+    lu.acquire("ueval-holds")               # 训练锁在持不阻塞评价锁
+    lt.release()
+    lu.release()
+    # 异常退出残留识别（评价锁同机制）
+    specs = _spawn_lock_children(tmp_path, "ueval", ("crash",), crash=True, hold_s=0.3)
+    assert _join_and_read(specs)[0]["acquired"] is True
+    assert (d / ".ueval.lock.json").exists()
+    lu2 = UploadEvalLock(d)
+    lu2.acquire("after-crash")
+    lu2.release()
+    assert not (d / ".ueval.lock.json").exists()
+
+
+def test_22b_ueval_lock_order_before_model_load():
+    """cmd_eval_uploads_ed3b 必须在 rt.ensure_model()（加载 GPU0 模型）之前取得
+    互斥锁，并在 finally 中释放（进程退出路径必经）。"""
+    from src.e11.task2_dose import run as dose_run
+    src = inspect.getsource(dose_run.cmd_eval_uploads_ed3b)
+    i_acquire = src.index("lock.acquire(")
+    i_model = src.index("rt.ensure_model()")
+    i_finally = src.index("finally:")
+    i_release = src.rindex("lock.release()")
+    assert i_acquire < i_model, "互斥锁必须在加载 GPU0 模型之前取得"
+    assert i_finally < i_release, "锁释放必须在 finally 块内"
+
+
+# ---------------------------------------------------------------- 23 watch_registry 真实多进程读写
+def _spawn_reg_children(tmp_path: Path, registry: Path, jobs: tuple[tuple[str, str], ...]):
+    go = tmp_path / "go_reg"
+    go.unlink(missing_ok=True)
+    specs = []
+    for i, (action, job_id) in enumerate(jobs):
+        ready = tmp_path / f"ready_reg_{i}"
+        result = tmp_path / f"result_reg_{i}.json"
+        result.unlink(missing_ok=True)
+        proc = subprocess.Popen(
+            [sys.executable, "-c", _REG_CHILD, str(ROOT), str(registry), action, job_id,
+             str(ready), str(go), str(result)],
+            cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        specs.append((proc, ready, result))
+    for _proc, ready, _result in specs:
+        _wait_for_file(ready)
+    go.write_text("1", encoding="utf-8")
+    return specs
+
+
+def test_23_watch_registry_real_multiprocess(tmp_path):
+    """两个独立进程经 ready/go 屏障同时操作注册表（读-改-写全过程互斥 + 原子替换）：
+    ① 同时登记不同任务 → 两条活动记录都保留；② 同时结束不同任务 → 两条完成记录
+    都保留；③ 同时登记相同任务 → 恰好一个成功；④ completed 历史全程保留。"""
+    reg = tmp_path / "watch_registry.json"
+    # ① 同时登记不同任务
+    outcomes = _join_and_read(_spawn_reg_children(tmp_path, reg, (("register", "job_a"), ("register", "job_b"))))
+    assert all(o["ok"] for o in outcomes), outcomes
+    doc = json.loads(reg.read_text(encoding="utf-8"))
+    assert sorted(j["id"] for j in doc["jobs"]) == ["job_a", "job_b"], "并发登记丢失活动记录"
+    assert doc["completed"] == []
+    # ② 同时结束不同任务
+    outcomes = _join_and_read(_spawn_reg_children(tmp_path, reg, (("finish", "job_a"), ("finish", "job_b"))))
+    assert all(o["ok"] for o in outcomes), outcomes
+    doc = json.loads(reg.read_text(encoding="utf-8"))
+    assert doc["jobs"] == []
+    assert sorted(c["id"] for c in doc["completed"]) == ["job_a", "job_b"], "并发结束丢失完成记录"
+    assert all(c["status"] == "ok" for c in doc["completed"])
+    # ③ 同时登记相同任务 → 恰好一个成功（另一个明确拒绝）
+    outcomes = _join_and_read(_spawn_reg_children(tmp_path, reg, (("register", "job_dup"),) * 2))
+    ok = [o for o in outcomes if o["ok"]]
+    refused = [o for o in outcomes if not o["ok"]]
+    assert len(ok) == 1 and len(refused) == 1, outcomes
+    assert "禁止重复登记" in refused[0]["error"]
+    doc = json.loads(reg.read_text(encoding="utf-8"))
+    assert [j["id"] for j in doc["jobs"]] == ["job_dup"]
+    # ④ completed 历史保留
+    assert sorted(c["id"] for c in doc["completed"]) == ["job_a", "job_b"]
+    # 压力复核：再加一对并发不同任务登记（注册表已有内容时互斥仍正确）
+    outcomes = _join_and_read(_spawn_reg_children(tmp_path, reg, (("register", "job_c"), ("register", "job_d"))))
+    assert all(o["ok"] for o in outcomes), outcomes
+    doc = json.loads(reg.read_text(encoding="utf-8"))
+    assert sorted(j["id"] for j in doc["jobs"]) == ["job_c", "job_d", "job_dup"]
+
+
+# ---------------------------------------------------------------- 24 00 门完整性核验（伪造 state 拒绝路径）
+def test_24_ed3b_00_gate_integrity_checks(cfg, tmp_path):
+    """伪造 state（不伪造任何训练产物——chain 哈希为假值，verify_chain 必须拒绝）：
+    branch/series 不符必须单独检出；结构正确的 branch/series 通过该项但链核验仍拒绝。"""
+    from src.e11.task2_dose.ed3b import check_ed3b_00_prerequisites
+
+    def _fake_gate(branch: str, series: str = SERIES):
+        root = tmp_path / f"ed3broot_{branch}_{series}"
+        u_traj = root / SERIES / "traj_U_ed3b"
+        u_traj.mkdir(parents=True, exist_ok=True)
+        fake_chain = [{"round": r, "start": {"sha256": "0" * 64, "path": "missing"},
+                       "aggregate": {"sha256": "0" * 64}, "uploads": {}} for r in range(1, 85)]
+        state = {"series": series, "branch": branch, "rounds_done": 84, "chain": fake_chain,
+                 "identity": {}, "evals": {"dev": {}, "test": {}, "probe": {}}}
+        (u_traj / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        return check_ed3b_00_prerequisites(cfg, SERIES, ed3b_root=root)
+
+    # branch 不符（写成 "00"）→ 该项单独 False，其余完整性项也拒绝
+    gate = _fake_gate("00")
+    names = {c["name"]: c["ok"] for c in gate["checks"]}
+    assert names["U:state_branch_series_match"] is False
+    assert "branch='00'" in next(c["detail"] for c in gate["checks"] if c["name"] == "U:state_branch_series_match")
+    assert not gate["passed"]
+    # branch/series 正确 → 该项 True；但假链哈希必须被 verify_chain(84) 拒绝
+    gate = _fake_gate("U")
+    names = {c["name"]: c["ok"] for c in gate["checks"]}
+    assert names["U:state_branch_series_match"] is True
+    assert names["U:rounds_done_84"] is True and names["U:chain_length_84"] is True
+    assert names["U:integrity_verify_chain_84"] is False, "伪造链哈希不得通过完整性核验"
+    assert "Chain broken" in next(c["detail"] for c in gate["checks"]
+                                  if c["name"] == "U:integrity_verify_chain_84")
+    assert names["U:integrity_identity_six_way"] is False
+    assert not gate["passed"]
+    cats = gate["check_categories"]
+    assert cats["n_logic_categories"] == 11 and cats["n_check_records"] == 11
+    # series 不符同样检出
+    gate = _fake_gate("U", series="other_s42")
+    names = {c["name"]: c["ok"] for c in gate["checks"]}
+    assert names["U:state_branch_series_match"] is False and not gate["passed"]
+
+
+# ---------------------------------------------------------------- 25 日志路径一致性（登记 = tee 实际路径）
+def test_25_ed3b_log_path_consistency():
+    """watch_registry.json 登记的 log 路径 = tmux/tee 实际写入路径：
+    run.py 的日志助手与启动器脚本逐字符一致；旧的不一致命名（gpu{args.gpu} /
+    ED3B_upload_eval.log）已消除。"""
+    from src.e11.task2_dose import run as dose_run
+    seq = (ROOT / "scripts" / "e11_task2_dose_ed3b_seq.sh").read_text(encoding="utf-8")
+    launch = (ROOT / "scripts" / "e11_task2_dose_ed3b_launch.sh").read_text(encoding="utf-8")
+    for branch in ("U", "00"):
+        log = dose_run.ed3b_train_log(branch)
+        assert log == ROOT / "logs" / "e11_task2_dose" / f"ED3B_dolly_s42_{branch}_gpu2.log"
+        assert f'ED3B_dolly_s42_{branch}_gpu2.log' in seq, f"seq 脚本未 tee 到登记日志路径: {log.name}"
+    ulog = dose_run.ed3b_ueval_log()
+    assert ulog == ROOT / "logs" / "e11_task2_dose" / "ED3B_dolly_s42_ueval_gpu0.log"
+    assert ulog.name in launch and ulog.name in launch, "launcher 未 tee 到登记日志路径"
+    # 训练/评价命令登记用的正是这些路径；GPU 编号固定（U/00 统一 gpu2、评价 gpu0）
+    src_train = inspect.getsource(dose_run.cmd_run_ed3b)
+    assert "ed3b_train_log(args.branch)" in src_train
+    assert "gpu{args.gpu}" not in src_train
+    src_ue = inspect.getsource(dose_run.cmd_eval_uploads_ed3b)
+    assert "ed3b_ueval_log()" in src_ue
+    assert "ED3B_upload_eval.log" not in src_ue
