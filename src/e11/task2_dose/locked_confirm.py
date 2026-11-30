@@ -9,11 +9,19 @@
   - E-D3 的 30 个新配对商品、E-D3b 的 24 个新配对商品与锁定集互斥由数据生成期
     排除 + 验收测试确认。
 
+结果保护（2026-11-30 修订，fast-fail）：
+  - 已有结果目录的跳过条件 = meta.json 可解析且 inputs（锁定集行哈希 + 模型哈希）
+    与当前一致，且 outputs 段记录的 summary.json / prompt_results.jsonl 两文件存在、
+    SHA256 与记录一致——全部一致才跳过；任意不一致（含 meta 旧格式缺输出哈希、
+    解析失败）立即退出，不静默重新生成、不覆盖已有结果；
+  - 新写结果的 meta.json 记录完整输出文件哈希（outputs 段）；
+  - E-D3 r60（dose run 根）与 E-D3b r84（ed3b run 根）结果目录天然隔离，禁止混写。
+
 模型（--batch ed3，默认）：traj_U_ed3 r60（dev 门全过者，主对象）、traj_00_ed3 r60（对照）、
   init_adapter（=P1 r30 起点，基线）。
 模型（--batch ed3b）：traj_U_ed3b r84、traj_00_ed3b r84 各一次；结果与 r60 已有结果
   做配对比较（同一数据集的重复测量，不构成第二次独立验证；不在其上拟合任何参数或阈值）。
-可续跑：meta.json 输入哈希一致则跳过。仅写分析根，不碰协议 run 目录、不改协议文件。
+仅写分析根，不碰协议 run 目录、不改协议文件。
 """
 from __future__ import annotations
 
@@ -31,6 +39,7 @@ from src.e11.task2_protocol.evaluation import eval_rows, state_digest, summarize
 from src.e11.task2_dose.run import _load_dose_cfg, _load_ed3b_cfg  # noqa: E402
 
 SERIES = "dolly_s42"
+OUTPUT_FILES = ("summary.json", "prompt_results.jsonl")
 
 
 def targets(root: Path, batch: str = "ed3") -> list[tuple[str, Path]]:
@@ -47,6 +56,42 @@ def targets(root: Path, batch: str = "ed3") -> list[tuple[str, Path]]:
             ("00_ed3b_r084", s / "traj_00_ed3b" / "global_084.safetensors"),
         ]
     raise SystemExit(f"未知 batch: {batch}")
+
+
+def _verify_existing(name: str, out: Path, want: dict[str, str]) -> str:
+    """已有锁定集结果的完整性核验；全部一致返回 "skip"，任意不一致 SystemExit。
+
+    核验链：meta.json 读取/解析（失败即退出，不静默重算）→ inputs 输入哈希（锁定集
+    行文件 + 模型文件）→ outputs 段（summary.json / prompt_results.jsonl 的 SHA256）
+    → 逐文件存在性与哈希一致。旧格式 meta（无 outputs 哈希）无法证明一致，按
+    不一致处理——本程序不自动改写已有结果。"""
+    mpath = out / "meta.json"
+    try:
+        meta = json.loads(mpath.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise SystemExit(
+            f"[locked_confirm] {name}: meta.json 读取/解析失败（{error}）——已有结果不完整，"
+            f"人工核查后再决定（不自动重新生成、不覆盖）: {mpath}")
+    if meta.get("inputs") != want:
+        raise SystemExit(
+            f"[locked_confirm] {name}: meta 输入哈希与当前不一致（inputs={meta.get('inputs')} "
+            f"want={want}）——禁止覆盖已有结果: {mpath}")
+    outputs = meta.get("outputs")
+    if not isinstance(outputs, dict) or not all(f in outputs for f in OUTPUT_FILES):
+        raise SystemExit(
+            f"[locked_confirm] {name}: meta.json 为旧格式（缺少输出文件哈希 outputs 段），无法核验"
+            f" summary.json / prompt_results.jsonl 完整性——人工核对后补充 outputs 哈希或删除该目录"
+            f"后重跑（本程序不自动改写已有结果）: {mpath}")
+    for fname, expect in outputs.items():
+        fpath = out / fname
+        if not fpath.exists():
+            raise SystemExit(f"[locked_confirm] {name}: 输出文件丢失 {fpath}（禁止覆盖已有结果）")
+        actual = sha256_file(fpath)
+        if actual != expect:
+            raise SystemExit(
+                f"[locked_confirm] {name}: {fname} 哈希与 meta 记录不一致 "
+                f"（实测 {actual[:16]}… != 记录 {str(expect)[:16]}…）——禁止覆盖已有结果")
+    return "skip"
 
 
 def main() -> None:
@@ -74,18 +119,18 @@ def main() -> None:
 
     for name, path in targets(root, args.batch):
         out = out_root / name
-        mpath = out / "meta.json"
-        want = {"rows_jsonl": lc["sha256"], "flat": sha256_file(path)}
-        if mpath.exists():
-            try:
-                old = json.loads(mpath.read_text(encoding="utf-8"))
-                if old.get("inputs") == want:
-                    print(f"[locked_confirm] skip {name} (meta 一致)", flush=True)
-                    continue
-            except Exception:
-                pass
         if not path.exists():
-            print(f"[locked_confirm] 缺失 {path}", flush=True)
+            print(f"[locked_confirm] 缺失模型文件 {path}", flush=True)
+            sys.exit(1)
+        want = {"rows_jsonl": lc["sha256"], "flat": sha256_file(path)}
+        if (out / "meta.json").exists():
+            result = _verify_existing(name, out, want)
+            print(f"[locked_confirm] skip {name}（{result}：meta 输入哈希 + "
+                  f"summary.json/prompt_results.jsonl 输出哈希全部一致）", flush=True)
+            continue
+        if out.exists() and any(out.iterdir()):
+            print(f"[locked_confirm] {name}: 结果目录存在但缺 meta.json（残留/损坏）——"
+                  f"人工核查，不自动覆盖: {out}", flush=True)
             sys.exit(1)
         flat = rt.load_flat(path)
         t0 = time.time()
@@ -100,6 +145,7 @@ def main() -> None:
             json.dumps(summ, ensure_ascii=False, indent=1), encoding="utf-8")
         meta = {"name": name, "flat": str(path.relative_to(Path.cwd())),
                 "inputs": want, "n_rows": len(rows),
+                "outputs": {f: sha256_file(out / f) for f in OUTPUT_FILES},
                 "split_semantics": "test_warehouses（task2_core_p345.p3_behavior 锁定集参照口径；无 closedset）",
                 "locked_check": {k: v for k, v in lc.items() if k != "rows"},
                 "summary_headline": {

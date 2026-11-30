@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from src.e11.task2_protocol.config import load_all, resolve_path, sha256_file  # noqa: E402
+from src.errors import ConfigurationError  # noqa: E402
 
 BATCH = "dose_20261129"
 DATA_DIR = ROOT / f"reports/e11_task2_dose/{BATCH}/data"
@@ -60,13 +61,42 @@ def _load_ed3b_cfg() -> dict:
     return yaml.safe_load(ED3B_CONFIG.read_text(encoding="utf-8"))
 
 
-def register_watch(job_id: str, *, log: str, expect: list[str], note: str) -> None:
-    reg = json.loads(WATCH_REGISTRY.read_text(encoding="utf-8")) if WATCH_REGISTRY.exists() else {"jobs": [], "completed": []}
-    reg.setdefault("jobs", []).append({
+def register_watch(job_id: str, *, log: str, expect: list[str], note: str,
+                   registry_path: Path | None = None) -> None:
+    """看门狗登记（执行安全修订 2026-11-30）：同一 job_id 在活动 jobs 中已存在 →
+    ConfigurationError（防止重复活动任务）；registry_path 供测试隔离使用。"""
+    path = registry_path or WATCH_REGISTRY
+    reg = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"jobs": [], "completed": []}
+    jobs = reg.setdefault("jobs", [])
+    if any(j.get("id") == job_id for j in jobs):
+        raise ConfigurationError(
+            f"看门狗已存在活动任务 {job_id}（禁止重复登记；确认前一任务已结束并核查其产物）")
+    jobs.append({
         "id": job_id, "kind": "tmux", "started": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "cwd": str(ROOT), "log": log, "expect": expect, "note": note,
         "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）"})
-    WATCH_REGISTRY.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def finish_watch(job_id: str, *, status: str = "ok", error: str | None = None,
+                 registry_path: Path | None = None) -> None:
+    """任务结束（成功/失败）：从活动 jobs 移入 completed——训练/评价启动失败不得
+    遗留虚假的活动任务。未登记的任务为 no-op（登记前即失败时无遗留）。"""
+    path = registry_path or WATCH_REGISTRY
+    if not path.exists():
+        return
+    reg = json.loads(path.read_text(encoding="utf-8"))
+    jobs = reg.setdefault("jobs", [])
+    kept = [j for j in jobs if j.get("id") != job_id]
+    if len(kept) == len(jobs):
+        return
+    moved = [j for j in jobs if j.get("id") == job_id]
+    reg["jobs"] = kept
+    entry = dict(moved[0])
+    entry.update({"status": status, "finished": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                  "error": error})
+    reg.setdefault("completed", []).append(entry)
+    path.write_text(json.dumps(reg, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def cmd_gendata(args: argparse.Namespace) -> None:
@@ -395,59 +425,121 @@ def _guard_ed3b(ed3b: dict, args: argparse.Namespace) -> None:
 
 
 def cmd_run_ed3b(args: argparse.Namespace) -> None:
+    """E-D3b 训练入口（执行安全修订 2026-11-30）：
+
+    启动顺序与并发保护——① 三重门禁（enabled/--approved）；② GPU 钉死：U/00 训练固定
+    GPU2 串行；③ 同分支唯一训练进程（BranchTrainLock，PID 存活检查）；④ 运行目录与
+    P1/E-D3 历史目录隔离；⑤ 看门狗登记（活动任务重复即拒）；⑥ ed3b_precheck 八类
+    十四条核验（r60 恢复检查全部通过 + 备份内容核验）；⑦ 00 分支另需八项前置条件
+    （U 完整完成 r84：训练/评价/上传评价哈希核验/无活动训练进程）；任何失败
+    finish_watch(failed) 后原样重抛——不遗留虚假活动任务。"""
     from src.e11.task2_protocol.inputs import Task1Inputs
-    from src.e11.task2_dose.ed3b import ED3B_TARGET_ROUNDS, Ed3bInputs, Ed3bRunner, ed3b_precheck
+    from src.e11.task2_dose.ed3b import (ED3B_TARGET_ROUNDS, ED3B_TRAIN_GPU, BranchTrainLock,
+                                         Ed3bInputs, Ed3bRunner, check_ed3b_00_prerequisites,
+                                         ed3b_precheck)
     from src.e11.task2_dose.runner import DoseSeriesRuntime
     cfg = load_all()
     ed3b = _load_ed3b_cfg()
     _guard_ed3b(ed3b, args)
+    if args.gpu != ED3B_TRAIN_GPU:
+        sys.exit(f"STOP：E-D3b 训练固定 GPU{ED3B_TRAIN_GPU}（U 与 00 串行关键路径），得到 --gpu {args.gpu}")
     art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
     p1_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / "task2_protocol_20261127"
     dose_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / "task2_dose_20261129"
     series_dir = "dolly_s42"
+    traj_dir = art_root / series_dir / f"traj_{args.branch}_ed3b"
+    # 运行目录与历史目录隔离（precheck 另有 run 根级别反指向保护）
+    if traj_dir.is_relative_to(p1_root) or traj_dir.is_relative_to(dose_root) or traj_dir in (
+            p1_root / series_dir / f"traj_{args.branch}", dose_root / series_dir / f"traj_{args.branch}_ed3"):
+        sys.exit(f"STOP：E-D3b 运行目录与历史目录未隔离: {traj_dir}")
     log = ROOT / "logs" / "e11_task2_dose" / f"ED3B_dolly_s42_{args.branch}_gpu{args.gpu}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
-    register_watch(f"ed3b_{args.branch}", log=str(log),
-                   expect=[str(art_root / series_dir / f"traj_{args.branch}_ed3b" / "global_084.safetensors")],
-                   note=f"E-D3b {args.branch} 分支续训 61–84 轮（稳定性延长；P1/E-D3 只读）；失败即停")
-    inputs = Ed3bInputs(cfg, "dolly_s42") if args.branch == "U" else Task1Inputs(cfg, "dolly_s42")
-    rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=inputs, art_root=art_root)
-    precheck_path = art_root / "ed3b_precheck_report.json"
-    precheck = ed3b_precheck(cfg, "dolly_s42", backup_dir=art_root / "backup_ed3_traj",
-                             ed3b_root=art_root, run_backup=True)
-    precheck_path.parent.mkdir(parents=True, exist_ok=True)
-    precheck_path.write_text(json.dumps(precheck, ensure_ascii=False, indent=2), encoding="utf-8")
-    if not precheck.get("passed"):
-        sys.exit(f"STOP：ed3b_precheck 未通过（见 {precheck_path}）")
-    runner = Ed3bRunner(rt, branch=args.branch,
-                        p1_traj_dir=p1_root / series_dir / f"traj_{args.branch}",
-                        ed3_traj_dir=dose_root / series_dir / f"traj_{args.branch}_ed3")
-    runner.bootstrap(precheck)
-    summary = runner.run(rounds=ED3B_TARGET_ROUNDS)
-    print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+    job_id = f"ed3b_{args.branch}"
+    with BranchTrainLock(traj_dir, note=f"E-D3b {args.branch} 分支训练（GPU{args.gpu}）"):
+        register_watch(job_id, log=str(log),
+                       expect=[str(traj_dir / "global_084.safetensors")],
+                       note=f"E-D3b {args.branch} 分支续训 61–84 轮（稳定性延长；P1/E-D3 只读）；失败即停")
+        try:
+            precheck_path = art_root / "ed3b_precheck_report.json"
+            precheck = ed3b_precheck(cfg, "dolly_s42", backup_dir=art_root / "backup_ed3_traj",
+                                     ed3b_root=art_root, run_backup=True)
+            precheck_path.parent.mkdir(parents=True, exist_ok=True)
+            precheck_path.write_text(json.dumps(precheck, ensure_ascii=False, indent=2), encoding="utf-8")
+            if not precheck.get("passed"):
+                sys.exit(f"STOP：ed3b_precheck 未通过（见 {precheck_path}）")
+            if args.branch == "00":
+                gate = check_ed3b_00_prerequisites(cfg, "dolly_s42", ed3b_root=art_root)
+                gate_path = art_root / "ed3b_00_gate_report.json"
+                gate_path.write_text(json.dumps(gate, ensure_ascii=False, indent=2), encoding="utf-8")
+                for c in gate["checks"]:
+                    print(("PASS " if c["ok"] else "FAIL ") + c["name"] + ("  " + c["detail"] if c["detail"] else ""))
+                if not gate["passed"]:
+                    sys.exit(f"STOP：00 分支启动前置八条件未全部满足（U 未完整完成；见 {gate_path}）")
+            inputs = Ed3bInputs(cfg, "dolly_s42") if args.branch == "U" else Task1Inputs(cfg, "dolly_s42")
+            rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=inputs, art_root=art_root)
+            runner = Ed3bRunner(rt, branch=args.branch,
+                                p1_traj_dir=p1_root / series_dir / f"traj_{args.branch}",
+                                ed3_traj_dir=dose_root / series_dir / f"traj_{args.branch}_ed3")
+            runner.bootstrap(precheck)
+            summary = runner.run(rounds=ED3B_TARGET_ROUNDS)
+            print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+            finish_watch(job_id, status="ok")
+        except SystemExit as exit_error:
+            finish_watch(job_id, status="failed", error=str(exit_error))
+            raise
+        except BaseException as error:   # 训练失败：完整保留错误并重抛，不留虚假活动任务
+            finish_watch(job_id, status="failed", error=f"{type(error).__name__}: {error}")
+            raise
 
 
 def cmd_eval_uploads_ed3b(args: argparse.Namespace) -> None:
-    """GPU0 并发上传评价器：只读已提交轮次（rounds_done/chain/SHA256 核验），每轮只评价一次。"""
-    from src.e11.task2_dose.ed3b import Ed3bUploadEvaluator
+    """GPU0 并发上传评价器（执行安全修订 2026-11-30）：
+
+    只读已提交轮次（rounds_done/chain/SHA256 核验），每轮只评价一次；fast-fail。
+    GPU 钉死 GPU0；完成判定 = verify_complete（24 轮输入+输出哈希全核验）——
+    任何未完成状态（idle_timeout 等）一律非零退出，不得出现评价未完成但 EXIT_0。"""
+    from src.e11.task2_dose.ed3b import ED3B_UPLOAD_EVAL_GPU, Ed3bUploadEvaluator
     from src.e11.task2_dose.runner import DoseSeriesRuntime
     from src.e11.task2_protocol.inputs import Task1Inputs
     cfg = load_all()
     ed3b = _load_ed3b_cfg()
+    if args.gpu != ED3B_UPLOAD_EVAL_GPU:
+        sys.exit(f"STOP：E-D3b 上传评价固定 GPU{ED3B_UPLOAD_EVAL_GPU}（与 GPU2 训练并发），得到 --gpu {args.gpu}")
     art_root = resolve_path(cfg["run"]["paths"]["artifacts_root"]) / ed3b["run_id"]
     traj_dir = art_root / "dolly_s42" / "traj_U_ed3b"
     out_dir = art_root / "analysis" / "u_upload_eval" / "traj_U_ed3b"
+    log = ROOT / "logs" / "e11_task2_dose" / "ED3B_upload_eval.log"
+    job_id = "ed3b_ueval"
     rt = DoseSeriesRuntime(cfg, "dolly_s42", args.gpu, inputs=Task1Inputs(cfg, "dolly_s42"),
                            art_root=out_dir / f"runtime_gpu{args.gpu}")
     rt.ensure_model()
-    ev = Ed3bUploadEvaluator(rt, traj_dir, out_dir)
-    if args.once:
-        n = ev.run_once()
-        print(f"[ed3b-upload-eval] run_once evaluated {n} rounds; consumed={sorted(ev.consumed_rounds())}")
-    else:
-        result = ev.run_until_complete(poll_s=args.poll_s)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-    rt.release_model()
+    register_watch(job_id, log=str(log), expect=[str(out_dir / "consumed.jsonl")],
+                   note="E-D3b U 上传评价（GPU0 并发；r61–84 每轮一次，consumed.jsonl 哈希核验）；失败即停")
+    try:
+        ev = Ed3bUploadEvaluator(rt, traj_dir, out_dir)
+        if args.once:
+            ev.verify_consumed_records()      # 已消费产物重启核验（有则核验）
+            n = ev.run_once()
+            consumed = sorted(ev.consumed_rounds())
+            print(f"[ed3b-upload-eval] run_once evaluated {n} rounds; consumed={consumed}")
+            if set(consumed) < ev.rounds:
+                sys.exit(f"STOP：上传评价未完成（--once 单次扫描；已消费 {consumed}，"
+                         f"尚缺 {sorted(ev.rounds - set(consumed))}）——不得以 EXIT_0 返回")
+        else:
+            result = ev.run_until_complete(poll_s=args.poll_s)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            if result.get("status") != "complete":
+                sys.exit(f"STOP：上传评价未完成（status={result.get('status')}，"
+                         f"state_rounds_done={result.get('state_rounds_done')}）——不得以 EXIT_0 返回")
+        finish_watch(job_id, status="ok")
+    except SystemExit as exit_error:
+        finish_watch(job_id, status="failed", error=str(exit_error))
+        raise
+    except BaseException as error:
+        finish_watch(job_id, status="failed", error=f"{type(error).__name__}: {error}")
+        raise
+    finally:
+        rt.release_model()
 
 
 def cmd_gate_ed3b(args: argparse.Namespace) -> None:

@@ -25,6 +25,8 @@ r61..84 每轮恰好 1 个），不与任何历史集合重叠。
 
 确定性要求：文件内容不含时间戳 / git 提交 / 机器信息——同版本代码重复生成必须
 逐字节一致（tests/test_e11_task2_dose_ed3b.py 以再生成 == 冻结文件验收）。
+冻结保护（2026-11-30 修订）：generate_ed3b 对已存在的冻结文件只做逐字节比对——
+一致幂等通过、不一致立即报错；不自动覆盖、不自动改 YAML SHA256、不静默替换产品。
 轮次调度固定种子 "e11-ed3b-pair-round-schedule-v1"（镜像 ed3 先例）。
 """
 from __future__ import annotations
@@ -295,10 +297,30 @@ def _canonical_json(obj: Any) -> str:
 
 
 def generate_ed3b(out_path: Path = ED3B_DATA) -> str:
-    """生成 E-D3b 冻结配对文件（覆盖写，幂等）；返回 sha256。"""
+    """生成 E-D3b 冻结配对文件（冻结数据保护版，2026-11-30 修订）；返回 sha256。
+
+    - 文件不存在 → 生成并原子写入（同目录临时文件 + os.replace，避免半写冻结文件）；
+    - 文件存在且与再生成内容逐字节一致 → 幂等通过（返回现有文件 sha256，不改写）；
+    - 文件存在但内容不一致 → CheckpointError：禁止自动覆盖冻结数据、禁止自动修改
+      YAML 中的 SHA256、禁止静默替换产品——人工核查数据源/代码版本后再决定。"""
+    import os
+
+    from src.errors import CheckpointError
+    from src.e11.task2_protocol.config import sha256_file
+
     src = load_sources()
     manifest = build_ed3b_pairs(src)
+    content = _canonical_json(manifest)
+    if out_path.exists():
+        current = out_path.read_text(encoding="utf-8")
+        if current == content:
+            return sha256_file(out_path)
+        raise CheckpointError(
+            f"冻结数据保护：{out_path} 已存在且与同版本再生成内容不一致"
+            f"（现存 sha256={sha256_file(out_path)}）。禁止自动覆盖冻结配对数据或修改 "
+            f"configs/e11/task2_dose_ed3b.yaml 中的 SHA256——人工核查数据源与代码版本后再决定。")
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(_canonical_json(manifest), encoding="utf-8")
-    from src.e11.task2_protocol.config import sha256_file
+    tmp = out_path.with_name(f"{out_path.name}.tmp.{os.getpid()}")
+    tmp.write_text(content, encoding="utf-8")
+    os.replace(tmp, out_path)
     return sha256_file(out_path)

@@ -45,15 +45,20 @@ ed3b:
     global_060_sha256:              # 钉死常量（= 各分支自身链末聚合哈希）
       U: 6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b
       "00": c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc
-    required_checks:                # 开跑前全过，任一失败即停
-      - backup_ed3_directory        # rsync 快照备份 E-D3 两分支轨迹（P1 备份在盘另核验）
-      - p1_backup_exists
+    required_checks:                # 开跑前全过（8 类 14 条记录，任一失败即停）
+      - backup_ed3_directory        # rsync 快照备份 E-D3 两分支轨迹 + 内容核验（清单/逐文件 SHA256 全比较）
+      - p1_backup_exists            # P1 ed3 批备份在盘 + 内容核验
       - state_chain_length_60
       - verify_chain_60             # 两级路径重定向（P1 r1–30 + E-D3 r31–60）整链核对
       - global_060_sha256
       - identity_six_way            # 完整续训身份（仅加载 global_060 权重不构成身份验证）
-      - r60_aggregate_replay_bitwise
+      - r60_aggregate_replay_bitwise   # 仅 U 分支，单独列出
       - code_fingerprint
+    # 执行安全（2026-11-30 二次审查，代码层强制，此处为声明）：U 与 00 训练固定
+    # GPU2 串行（ED3B_TRAIN_GPU）；U 上传评价固定 GPU0（ED3B_UPLOAD_EVAL_GPU）；
+    # 同分支唯一训练进程（BranchTrainLock）；00 启动前置八条件（U 完整完成 r84：
+    # 训练/评价/上传评价 24 轮哈希核验/无活动训练进程）；看门狗重复登记拒绝、
+    # 失败任务不遗留。
   pairs:
     source: remaining_24_products   # 候选池 54 − E-D3 已用 30 = 24（D01–D04 各 3、D05–D10 各 2）
     file: reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json
@@ -73,11 +78,14 @@ ed3b:
     test_rounds_new: [84]
     probe_every_round: true         # r61–84 每轮 probe
     same_round_control: U 与 00 必须使用同轮 dev 检查点评价（gate_strong 口径）
-    u_upload_eval:                  # GPU0 并发评价器
+    u_upload_eval:                  # GPU0 并发评价器（GPU 钉死，CLI 强制核对）
       rounds: [61–84 每轮]
       gpu: 0
-      consume_rule: 只读已提交轮次（rounds_done/round_manifest/文件 SHA256 核验）；
-        每轮只评价一次（consumed.jsonl）；不读取正在写入的上传文件
+      consume_rule: 只读已提交轮次（rounds_done/chain/上传文件 SHA256 核验）；
+        每轮只评价一次（consumed.jsonl 记录 upload_sha256 + 评价产物 .json/.jsonl
+        双哈希）；不读取正在写入的上传文件；fast-fail（评价失败立即终止，无重试
+        /无静默跳过）；完成判定 = 24 轮输入+输出哈希全核验（verify_complete），
+        未完成状态一律非零退出
     locked_confirmation:            # r84 终点，U 与 00 各一次
       rounds: [84]
       comparison: 与 r60 已有结果配对比较——同一数据集的重复测量，不构成第二次独立验证；

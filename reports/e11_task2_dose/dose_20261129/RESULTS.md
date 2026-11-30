@@ -56,6 +56,7 @@ ed2 两档检测（30 轮）：dose5 四法全盲；dose40 同前归档结论。
 
 - **检测回放流式补丁**（用户批准）：CBDF 逐轮 Gram 化 + FoolsGold 运行累加器；60 轮内存从实测 150–250GB（125GB 机器不可完成）降至 ~3GB。**等价性：ed2-5 重跑 vs 补丁前产物 BYTE-IDENTICAL**（默认线程环境；OMP_NUM_THREADS 覆盖会致 ulp 差异并可翻转阈值边界分类，已立规）。
 - 事故链（三起，均已闭环）：双实例并发 OOM（EXIT_137）→ 单实例仍不可完成（RSS 124.6GB 冻结）→ 流式补丁 + MemoryMax 上限。
+- **E-D3b 准备二次审查（2026-11-30，正式训练前）**：按用户指令修复执行安全（U 先 00 后八条件门 / 同分支训练互斥锁 / GPU 钉死 GPU2 训练 + GPU0 上传评价 / 看门狗重复登记拒绝与失败不遗留）、上传评价器 fast-fail 与消费清单双哈希完整性核验、冻结数据保护（不覆盖不一致文件）、锁定确认集结果保护（输出哈希核验、不覆盖）、precheck 备份内容核验（清单 + 逐文件 SHA256 全比较，口径统一为 8 类 14 条记录）、验收测试去模拟化（全部改用 P1/E-D3 真实历史产物）——详见 `ED3B_READINESS.md` 与设计文档 §10；E-D2/E-D3 已归档结果零改动。
 - 产出目录：`artifacts/e11_task2_protocol/task2_dose_20261129/analysis/{u_upload_eval,detection,locked_confirmation}`；本目录 `analysis/` 为归档副本（46 文件）。
 
 ## 6. 待决/后续

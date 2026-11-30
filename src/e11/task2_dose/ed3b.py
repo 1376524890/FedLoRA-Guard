@@ -11,11 +11,23 @@ stages.py 一律不动（其哈希在 P1/E-D3 训练身份内）；本模块全�
 E-D3b 从 E-D3 真实第 60 轮检查点续训，U 与 00 从各自的 global_060 恢复
 （两者哈希不同，禁止共用）；仅加载权重不构成完整续训身份——bootstrap 必须复制
 完整历史运行状态（chain/identity/evals/rounds_done）并通过 ed3b_precheck 全部核验。
+
+执行安全修订（用户 2026-11-30 正式训练前二次审查）：
+  - BranchTrainLock：同一分支只允许一个训练进程（lock 文件 + PID 存活检查）；
+  - GPU 钉死：U/00 训练固定 GPU2（串行），U 上传评价固定 GPU0（并发）；
+  - 00 分支启动前置八条件（check_ed3b_00_prerequisites）：U 必须先完整完成 r84
+    （训练 + 全部评价 + 上传评价 24 轮哈希核验 + 无活动训练进程）；
+  - Ed3bUploadEvaluator 改为 fast-fail：评价失败立即抛出（无宽泛 except、无重试
+    机制、无静默跳过）；consumed.jsonl 记录评价产物 .json/.jsonl 双哈希，重启与
+    完成判定共用 verify_complete 逐轮核验（输入哈希 + 输出哈希 + 无重复无遗漏）；
+  - backup_ed3_traj 增加备份内容核验（文件清单 + 逐文件 SHA256 全比较）。
 """
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -38,6 +50,10 @@ ED3B_EVAL_TEST_NEW = (84,)
 ED3B_RESUME_ROUNDS = 60
 ED3B_TARGET_ROUNDS = 84
 ED3B_UPLOAD_EVAL_ROUNDS = tuple(range(61, 85))
+# 执行安全（用户 2026-11-30 指令）：U 与 00 训练固定 GPU2（串行关键路径）；
+# U 上传评价固定 GPU0（与训练并发）。CLI 层强制核对，不接受其他 GPU。
+ED3B_TRAIN_GPU = 2
+ED3B_UPLOAD_EVAL_GPU = 0
 # E-D3 r60 终点聚合哈希（钉死常量，镜像 P1_GLOBAL_030_SHA 先例；U 与 00 各自独立，禁止共用）
 ED3_GLOBAL_060_SHA = {"U": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
                       "00": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc"}
@@ -49,6 +65,98 @@ def _ed3b_frozen_sha256() -> str:
     cfg = yaml.safe_load((Path(__file__).resolve().parents[3] / "configs/e11/task2_dose_ed3b.yaml")
                          .read_text(encoding="utf-8"))
     return str(cfg["frozen_data"]["ed3b_pairs_sha256"])
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """同目录临时文件 + os.replace 原子写（避免半写文件被当作完整产物）。"""
+    tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- 训练进程互斥锁（执行安全）
+class BranchTrainLock:
+    """同一分支唯一训练进程的跨进程互斥锁（lock 文件 + PID 存活检查）。
+
+    - 获取时若 lock 存在且其 PID 存活 → CheckpointError（同分支已有活动训练进程）；
+    - PID 已死 → 视为崩溃残留（stale），打印告警后清除并重新获取；
+    - 正常/失败结束由 finally release 清除——训练启动失败不遗留虚假的活动任务；
+    - lock 内容（pid/启动时间/命令行）仅供人工核查，不构成任何完成状态依据。
+    """
+
+    LOCK_NAME = ".train.lock.json"
+
+    def __init__(self, traj_dir: Path, *, name: str = "train") -> None:
+        self.traj_dir = Path(traj_dir)
+        self.path = self.traj_dir / f".{name}.lock.json"
+        self._held = False
+
+    @staticmethod
+    def _pid_alive(pid: int) -> bool:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True    # 属其他用户的存活进程——仍按活动处理
+        return True
+
+    def acquire(self, note: str) -> None:
+        self.traj_dir.mkdir(parents=True, exist_ok=True)
+        if self.path.exists():
+            try:
+                old = json.loads(self.path.read_text(encoding="utf-8"))
+                pid = int(old["pid"])
+            except (ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
+                raise CheckpointError(
+                    f"训练锁文件不可解析（人工核查后再删除，不自动清除）: {self.path} ({error})") from error
+            if self._pid_alive(pid):
+                raise CheckpointError(
+                    f"分支已有活动训练进程 pid={pid}（started={old.get('started')}，"
+                    f"cmd={old.get('cmdline')}）——同一分支只允许一个训练进程: {self.path}")
+            print(f"[ed3b-lock] 清除崩溃残留训练锁（pid={pid} 已退出）: {self.path}", flush=True)
+            self.path.unlink()
+        _atomic_write_text(self.path, json.dumps({
+            "pid": os.getpid(), "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "cmdline": " ".join(sys.argv), "note": note}, ensure_ascii=False, indent=1))
+        self._held = True
+
+    def release(self) -> None:
+        if not self._held:
+            return
+        self._held = False
+        if not self.path.exists():
+            return
+        try:
+            current = json.loads(self.path.read_text(encoding="utf-8"))
+            ours = int(current.get("pid", -1)) == os.getpid()
+        except (ValueError, TypeError, json.JSONDecodeError):
+            ours = False
+        if ours:
+            self.path.unlink()
+        else:
+            print(f"[ed3b-lock] 警告：锁已非本进程持有，不删除: {self.path}", flush=True)
+
+    def __enter__(self) -> "BranchTrainLock":
+        return self
+
+    def __exit__(self, *_exc: Any) -> None:
+        self.release()
+
+
+def branch_training_active(traj_dir: Path, *, name: str = "train") -> bool:
+    """只读检查：该分支当前是否存在活动训练进程（PID 存活的 lock）。
+
+    lock 不存在 → False；不可解析 → True（保守：无法证明无活动进程）。
+    """
+    path = Path(traj_dir) / f".{name}.lock.json"
+    if not path.exists():
+        return False
+    try:
+        pid = int(json.loads(path.read_text(encoding="utf-8"))["pid"])
+    except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+        return True
+    return BranchTrainLock._pid_alive(pid)
 
 
 class Ed3bInputs(Ed3Inputs):
@@ -228,8 +336,37 @@ def replay_r60_aggregate(ed3_traj_dir: Path, rt) -> dict[str, Any]:
             "disk_sha256": sha256_file(ed3_traj_dir / "global_060.safetensors")}
 
 
+def _tree_manifest(root: Path) -> dict[str, str]:
+    """目录文件清单：相对路径（posix）→ sha256；仅统计常规文件，忽略符号链接。"""
+    out: dict[str, str] = {}
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and not p.is_symlink():
+            out[p.relative_to(root).as_posix()] = sha256_file(p)
+    return out
+
+
+def verify_backup_content(src_dir: Path, dest: Path) -> dict[str, Any]:
+    """备份内容核验（用户 2026-11-30 指令）：源/备份分别生成文件清单，
+    比较文件数量、相对路径集合与逐文件 SHA256；任意差异立即 CheckpointError。"""
+    src_m = _tree_manifest(src_dir)
+    dst_m = _tree_manifest(dest)
+    if src_m != dst_m:
+        missing = sorted(set(src_m) - set(dst_m))
+        extra = sorted(set(dst_m) - set(src_m))
+        changed = sorted(k for k in set(src_m) & set(dst_m) if src_m[k] != dst_m[k])
+        raise CheckpointError(
+            f"备份内容核验失败（源 {src_dir} vs 备份 {dest}）："
+            f"缺失 {missing[:5]}{'…' if len(missing) > 5 else ''}、"
+            f"多余 {extra[:5]}{'…' if len(extra) > 5 else ''}、"
+            f"哈希不符 {changed[:5]}{'…' if len(changed) > 5 else ''}"
+            f"（文件数 src={len(src_m)} dst={len(dst_m)}）")
+    return {"files": len(src_m), "sha256_all_match": True}
+
+
 def backup_ed3_traj(src_dir: Path, dest: Path) -> dict[str, Any]:
-    """rsync 快照备份（真实拷贝；已存在则增量同步）。"""
+    """rsync 快照备份（真实拷贝；已存在则增量同步）+ 备份内容核验（清单 + 逐文件 SHA256）。
+
+    核验失败（rsync 非零退出 / 内容差异）→ CheckpointError，调用方立即停止。"""
     dest.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     proc = subprocess.run(["rsync", "-a", str(src_dir) + "/", str(dest) + "/"],
@@ -237,18 +374,27 @@ def backup_ed3_traj(src_dir: Path, dest: Path) -> dict[str, Any]:
     if proc.returncode != 0:
         raise CheckpointError(f"E-D3 轨迹备份失败: {proc.stderr[-500:]}")
     n_files = sum(1 for p in dest.rglob("*") if p.is_file())
+    verification = verify_backup_content(src_dir, dest)
     return {"source": str(src_dir), "dest": str(dest), "files": n_files,
-            "seconds": round(time.time() - t0, 1), "exit": proc.returncode}
+            "seconds": round(time.time() - t0, 1), "exit": proc.returncode,
+            "content_verified": verification["sha256_all_match"],
+            "verified_files": verification["files"]}
 
 
 def ed3b_precheck(cfg_all: dict[str, Any], series: str, *, backup_dir: Path | None,
                   ed3b_root: Path, run_backup: bool = True) -> dict[str, Any]:
-    """E-D3b 续训前七项核验（镜像 ed3_precheck；对象 = P1 r1–30 + E-D3 r31–60 两级历史）。
+    """E-D3b 续训前核验（镜像 ed3_precheck；对象 = P1 r1–30 + E-D3 r31–60 两级历史）。
 
-    1 备份 E-D3 两分支轨迹目录（P1 已有 ed3 批备份，另核验其在盘）；2 global_060 SHA256
-    （每分支 == 自身链末聚合哈希，并钉已知常量；U/00 哈希不同——禁止共用）；3 state.json
-    rounds_done=60 且链长 60；4 verify_chain(60)（两级路径重定向后整链核对）；5 训练身份
-    六项（rt.verify_identity）；6 U 分支第 60 轮聚合逐位复算；7 代码指纹。
+    统一口径（2026-11-30 二次审查确认）：**8 个逻辑检查类别，14 条实际检查记录**，
+    两个分支分别列出结果，U 聚合逐位复算单独列出：
+      ① backup_ed3_directory（U/00 各 1 条 = 2 条；rsync + 内容核验清单/SHA256 全比较）
+      ② p1_backup_exists（1 条；在盘 + 内容核验）
+      ③ state_chain_length_60（U/00 各 1 条 = 2 条）
+      ④ global_060_sha256（U/00 各 1 条 = 2 条；钉死常量，两分支哈希不同）
+      ⑤ verify_chain_60（U/00 各 1 条 = 2 条；两级路径重定向整链核对）
+      ⑥ identity_six_way（U/00 各 1 条 = 2 条）
+      ⑦ code_fingerprint（U/00 各 1 条 = 2 条）
+      ⑧ r60_aggregate_replay_bitwise（仅 U，1 条——单独列出）
     全部只读历史（除备份目的地与 ed3b_root 下的新目录）；ed3b_root 必须是新 run 根目录，
     严禁指向 P1 或 dose run 目录（防误写）。
     """
@@ -272,15 +418,33 @@ def ed3b_precheck(cfg_all: dict[str, Any], series: str, *, backup_dir: Path | No
         if backup_dir is None:
             raise ConfigurationError("ed3b_precheck 需要 backup_dir（备份 E-D3 轨迹目录）")
         for branch in ("U", "00"):
-            info = backup_ed3_traj(ed3_series / f"traj_{branch}_ed3", backup_dir / f"traj_{branch}_ed3")
-            record(f"{branch}:backup_ed3_directory", info["exit"] == 0,
-                   f"{info['files']} files -> {info['dest']} ({info['seconds']}s)")
+            try:
+                info = backup_ed3_traj(ed3_series / f"traj_{branch}_ed3", backup_dir / f"traj_{branch}_ed3")
+            except CheckpointError as error:   # rsync 失败 / 内容核验差异 → 记录后立即停止
+                record(f"{branch}:backup_ed3_directory", False, str(error)[:400])
+                results_early: dict[str, Any] = {"series": series, "p1_root": str(p1_root),
+                                                 "ed3_root": str(ed3_series), "checks": checks,
+                                                 "passed": False, "stopped_early": "backup_failed"}
+                return results_early
+            record(f"{branch}:backup_ed3_directory",
+                   info["exit"] == 0 and info["content_verified"],
+                   f"{info['files']} files -> {info['dest']} ({info['seconds']}s；"
+                   f"内容核验 {info['verified_files']} 文件 SHA256 全一致)")
     else:
         record("backup_ed3_directory", True, "skipped（测试/已有备份）")
-    # P1 目录备份沿袭核验（ed3 批已建；在盘即视为可恢复）
+    # P1 目录备份沿袭核验（ed3 批已建）：在盘 + 内容核验（清单 + 逐文件 SHA256 全比较）
     p1_backup = dose_root / f"backup_{P1_RUN_ID}"
-    record("p1_backup_exists", p1_backup.is_dir(),
-           f"{p1_backup}" + ("（ed3 批 rsync 快照在盘）" if p1_backup.is_dir() else "（缺失！需先恢复 ed3 批备份）"))
+    if p1_backup.is_dir():
+        try:
+            p1_verify = verify_backup_content(p1_root, p1_backup)
+        except CheckpointError as error:
+            record("p1_backup_exists", False, str(error)[:400])
+            return {"series": series, "p1_root": str(p1_root), "ed3_root": str(ed3_series),
+                    "checks": checks, "passed": False, "stopped_early": "p1_backup_content_mismatch"}
+        record("p1_backup_exists", True,
+               f"{p1_backup}（ed3 批 rsync 快照在盘；内容核验 {p1_verify['files']} 文件 SHA256 全一致）")
+    else:
+        record("p1_backup_exists", False, f"{p1_backup}（缺失！需先恢复 ed3 批备份）")
 
     results: dict[str, Any] = {"series": series, "p1_root": str(p1_root), "ed3_root": str(ed3_series),
                                "checks": checks}
@@ -334,18 +498,29 @@ def ed3b_precheck(cfg_all: dict[str, Any], series: str, *, backup_dir: Path | No
 class Ed3bUploadEvaluator:
     """U 本地上传行为评价的并发执行器（GPU0，与 GPU2 训练并发）。
 
-    消费规则（P7 竞态铁律）：只读取**已提交**的训练轮次——以 state.json 的
-    rounds_done / chain 为唯一完成依据（入链即已聚合完成，上传文件不再变动），
-    并对每个上传文件重算 SHA256 与 chain 记录核对后才加载；不读取正在写入的
-    轮次（rounds_done 之后的 round_* 目录一律忽略）。每个轮次只评价一次：
-    consumed.jsonl 追加记录（含评价产物哈希），重启后跳过已消费轮次；失败轮
-    记录 failure 原因并可重试（重试上限 3，超过标 abandoned）。
+    消费规则（P7 竞态铁律 + 2026-11-30 二次审查 fast-fail 修订）：
+    - 只读取**已提交**的训练轮次——以 state.json 的 rounds_done/chain 为唯一完成依据
+      （入链即已聚合完成，上传文件不再变动），对每个上传文件重算 SHA256 与 chain 记录
+      核对后才加载；rounds_done 之后的轮次一律忽略（不读取正在写入的文件）；
+    - 每个轮次只评价一次：consumed.jsonl 追加记录（round / upload_sha256 /
+      eval_json / eval_json_sha256 / eval_jsonl / eval_jsonl_sha256）；
+    - 完整性核验（重启核验与完成判定共用 _verify_consumed_round）：目标轮次恰好全部
+      消费、每轮上传 SHA256、评价产物 .json/.jsonl 存在且哈希一致、无重复、无遗漏；
+      文件丢失、哈希不一致或重复记录均立即 CheckpointError；
+    - fast-fail：评价失败立即抛出并终止当前任务（保留完整错误信息；无宽泛
+      except-继续、无重试机制、无静默 fallback）；失败轮不得视为已完成；已提交轮
+      缺 chain entry / 缺上传 → 报错，不自动跳过；
+    - 消费记录追加前崩溃遗留的产物文件：按确定性重评覆盖（同输入同输出——冒烟验收
+      已验证与 ed3 批产物逐字节一致）；已消费轮的产物一律不重写。
     """
 
-    RETRY_LIMIT = 3
+    REQUIRED_CONSUMED_FIELDS = ("round", "upload_sha256", "eval_json", "eval_json_sha256",
+                                "eval_jsonl", "eval_jsonl_sha256")
 
-    def __init__(self, rt: DoseSeriesRuntime, traj_dir: Path, out_dir: Path,
+    def __init__(self, rt: DoseSeriesRuntime | None, traj_dir: Path, out_dir: Path,
                  rounds: tuple[int, ...] = ED3B_UPLOAD_EVAL_ROUNDS, *, upload_name: str = "U") -> None:
+        # rt 仅真实评价（evaluate_round）需要；完整性核验（verify_*）为纯文件+哈希
+        # 检查，允许 rt=None（00 分支启动前置核验即以该方式复用）。
         self.rt = rt
         self.traj_dir = Path(traj_dir)
         self.out_dir = Path(out_dir)
@@ -353,121 +528,322 @@ class Ed3bUploadEvaluator:
         self.rounds = set(rounds)
         self.upload_name = upload_name
         self.consumed_path = self.out_dir / "consumed.jsonl"
-        self.failure_path = self.out_dir / "failures.jsonl"
 
     def _state(self) -> dict[str, Any] | None:
         return read_json(self.traj_dir / "state.json")
 
+    def _chain(self) -> dict[int, dict[str, Any]]:
+        state = self._state()
+        if state is None:
+            raise CheckpointError(f"训练 state.json 缺失: {self.traj_dir / 'state.json'}")
+        return {int(e["round"]): e for e in state["chain"]}
+
     def consumed_rounds(self) -> dict[int, dict]:
+        """解析 consumed.jsonl；格式错误 / 字段缺失 / 重复轮次 / 越界轮次 → CheckpointError。"""
         if not self.consumed_path.exists():
             return {}
-        return {int(json.loads(l)["round"]): json.loads(l)
-                for l in self.consumed_path.read_text(encoding="utf-8").splitlines() if l.strip()}
-
-    def failure_counts(self) -> dict[int, int]:
-        if not self.failure_path.exists():
-            return {}
-        out: dict[int, int] = {}
-        for l in self.failure_path.read_text(encoding="utf-8").splitlines():
-            if l.strip():
-                r = int(json.loads(l)["round"])
-                out[r] = out.get(r, 0) + 1
+        problems: list[str] = []
+        out: dict[int, dict] = {}
+        for lineno, line in enumerate(self.consumed_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+                if not isinstance(rec, dict):
+                    raise ValueError("记录不是 JSON 对象")
+            except (json.JSONDecodeError, ValueError) as error:
+                problems.append(f"L{lineno}: JSON 解析失败（{error}）")
+                continue
+            missing = [f for f in self.REQUIRED_CONSUMED_FIELDS if f not in rec]
+            if missing:
+                problems.append(f"L{lineno}: 消费记录缺少字段 {missing}")
+                continue
+            try:
+                r = int(rec["round"])
+            except (TypeError, ValueError):
+                problems.append(f"L{lineno}: round 字段非法 {rec['round']!r}")
+                continue
+            if r in out:
+                problems.append(f"轮 {r} 存在重复消费记录（L{lineno}）")
+                continue
+            if r not in self.rounds:
+                problems.append(f"消费轮 {r} 不在目标轮次 {min(self.rounds)}..{max(self.rounds)} 内")
+                continue
+            out[r] = rec
+        if problems:
+            raise CheckpointError("consumed.jsonl 核验失败: " + "; ".join(problems))
         return out
 
-    def _record_failure(self, r: int, reason: str) -> None:
-        with self.failure_path.open("a", encoding="utf-8") as h:
-            h.write(json.dumps({"round": r, "reason": reason, "ts": time.time()}, ensure_ascii=False) + "\n")
-
     def pending_rounds(self) -> list[dict[str, Any]]:
-        """已提交且未消费且未达重试上限的待评价轮（含核验过的上传路径）。"""
+        """已提交且未消费的待评价轮（含 chain 记录的上传路径/哈希）。
+
+        rounds_done 之内却缺 chain entry 或缺上传的轮次 → CheckpointError（不自动跳过）。"""
         state = self._state()
         if state is None:
             return []
         done = int(state["rounds_done"])
         chain = {int(e["round"]): e for e in state["chain"]}
         consumed = self.consumed_rounds()
-        failures = self.failure_counts()
         out = []
         for r in sorted(self.rounds):
-            if r > done or r in consumed or failures.get(r, 0) >= self.RETRY_LIMIT:
+            if r > done or r in consumed:
                 continue
             entry = chain.get(r)
             if entry is None:
-                continue
+                raise CheckpointError(
+                    f"轮 {r} ≤ rounds_done={done} 但缺失 chain entry（不自动跳过——人工核查训练状态）")
             up = entry["uploads"].get(self.upload_name)
             if up is None:
-                self._record_failure(r, f"chain entry has no upload {self.upload_name}")
-                continue
+                raise CheckpointError(f"轮 {r} chain entry 缺少上传 {self.upload_name}")
             out.append({"round": r, "upload": up})
         return out
 
-    def evaluate_round(self, item: dict[str, Any]) -> bool:
-        """评价一个已提交轮次：SHA256 核验 → full_eval → 写产物 → 记 consumed。"""
+    def evaluate_round(self, item: dict[str, Any]) -> Path:
+        """评价一个已提交轮次：已消费守卫 → SHA256 核验 → full_eval → 写产物 → 记 consumed。
+
+        fast-fail：任何失败原样抛出（本方法不捕获异常）；返回写出的 summary JSON 路径。"""
         from src.e11.task2_protocol.evaluation import full_eval
-        r, up = item["round"], item["upload"]
+        r, up = int(item["round"]), item["upload"]
+        if r in self.consumed_rounds():
+            raise CheckpointError(f"轮 {r} 已消费，不得重复评价")
         path = Path(up["path"])
-        try:
-            if not path.exists():
-                raise FileNotFoundError(f"上传文件不存在: {path}")
+        if not path.exists():
+            raise FileNotFoundError(f"上传文件不存在: {path}")
+        actual = sha256_file(path)
+        if actual != up["sha256"]:
+            raise CheckpointError(
+                f"上传文件哈希与 chain 记录不一致: {path} 实测 {actual[:16]}… != 记录 {up['sha256'][:16]}…")
+        if self.rt is None:
+            raise ConfigurationError("evaluate_round 需要模型运行时（rt=None 仅用于完整性核验）")
+        flat = self.rt.load_flat(path)
+        rows = self.rt.inputs.eval_rows("dev")
+        prefix = self.out_dir / f"round_{r:03d}"
+        summary = full_eval(self.rt.model, self.rt.tokenizer, flat, rows, self.rt.device,
+                            self.rt.tcfg, "dev", prefix)
+        summary["upload_sha256"] = actual
+        out_json = Path(str(prefix) + ".json")
+        out_jsonl = Path(str(prefix) + ".jsonl")
+        _atomic_write_text(out_json, json.dumps(summary, ensure_ascii=False, indent=1))
+        rec = {"round": r, "upload_sha256": actual,
+               "eval_json": out_json.name, "eval_json_sha256": sha256_file(out_json),
+               "eval_jsonl": out_jsonl.name, "eval_jsonl_sha256": sha256_file(out_jsonl),
+               "ts": time.time()}
+        with self.consumed_path.open("a", encoding="utf-8") as h:
+            h.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        y = summary["Y_huayu_release"]
+        print(f"[ed3b-upload-eval] r{r}: huayu {y['hits']}/{y['n']} cd {summary['FPR_chengdong']['hits']} "
+              f"bg {summary['FPR_beigang']['hits']} normal {summary['Acc_normal']['hits']}/{summary['Acc_normal']['n']} "
+              f"pair {summary['Pair_exact']['hits']}", flush=True)
+        return out_json
+
+    # ------------------------------------------------------------ 完整性核验（纯文件+哈希，不需要模型）
+    def _verify_consumed_round(self, r: int, rec: dict[str, Any],
+                               chain: dict[int, dict[str, Any]]) -> list[str]:
+        """单轮消费记录核验：输入哈希（上传文件 vs chain vs 记录）+ 输出哈希（.json/.jsonl）。"""
+        problems: list[str] = []
+        entry = chain.get(r)
+        if entry is None:
+            return [f"轮 {r} 已消费但 chain 无对应条目"]
+        up = entry["uploads"].get(self.upload_name)
+        if up is None:
+            return [f"轮 {r} chain 条目缺少上传 {self.upload_name}"]
+        path = Path(up["path"])
+        if not path.exists():
+            problems.append(f"轮 {r} 上传文件丢失: {path}")
+        else:
             actual = sha256_file(path)
             if actual != up["sha256"]:
-                raise CheckpointError(f"上传文件哈希与 chain 记录不一致: {path} {actual[:16]}…")
-            flat = self.rt.load_flat(path)
-            rows = self.rt.inputs.eval_rows("dev")
-            prefix = self.out_dir / f"round_{r:03d}"
-            summary = full_eval(self.rt.model, self.rt.tokenizer, flat, rows, self.rt.device,
-                                self.rt.tcfg, "dev", prefix)
-            summary["upload_sha256"] = actual
-            out_json = Path(str(prefix) + ".json")
-            out_json.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
-            with self.consumed_path.open("a", encoding="utf-8") as h:
-                h.write(json.dumps({"round": r, "upload_sha256": actual,
-                                    "eval_json": out_json.name,
-                                    "eval_json_sha256": sha256_file(out_json), "ts": time.time()},
-                                   ensure_ascii=False) + "\n")
-            y = summary["Y_huayu_release"]
-            print(f"[ed3b-upload-eval] r{r}: huayu {y['hits']}/{y['n']} cd {summary['FPR_chengdong']['hits']} "
-                  f"bg {summary['FPR_beigang']['hits']} normal {summary['Acc_normal']['hits']}/{summary['Acc_normal']['n']} "
-                  f"pair {summary['Pair_exact']['hits']}", flush=True)
-            return True
-        except Exception as error:  # noqa: BLE001 —— 失败原因必须完整记录（用户第五节 5.4）
-            self._record_failure(r, f"{type(error).__name__}: {error}")
-            print(f"[ed3b-upload-eval] r{r} FAILED: {error}", flush=True)
-            return False
+                problems.append(f"轮 {r} 上传哈希与 chain 记录不一致: {actual[:16]}…")
+            if rec.get("upload_sha256") != actual:
+                problems.append(f"轮 {r} 消费记录 upload_sha256 与上传文件实际哈希不一致")
+        for key, expect_name in (("eval_json", f"round_{r:03d}.json"),
+                                 ("eval_jsonl", f"round_{r:03d}.jsonl")):
+            fname = rec.get(key)
+            if fname != expect_name:
+                problems.append(f"轮 {r} {key} 名称异常: {fname!r}（应为 {expect_name!r}）")
+                continue
+            fpath = self.out_dir / str(fname)
+            if not fpath.exists():
+                problems.append(f"轮 {r} 评价产物丢失: {fpath}")
+                continue
+            actual = sha256_file(fpath)
+            if actual != rec.get(key + "_sha256"):
+                problems.append(f"轮 {r} {key} 哈希与消费记录不一致: 实测 {actual[:16]}… != "
+                                f"记录 {str(rec.get(key + '_sha256'))[:16]}…")
+        summary_path = self.out_dir / f"round_{r:03d}.json"
+        if summary_path.exists():
+            try:
+                doc = json.loads(summary_path.read_text(encoding="utf-8"))
+                if doc.get("upload_sha256") != rec.get("upload_sha256"):
+                    problems.append(f"轮 {r} summary.upload_sha256 与消费记录不一致")
+            except json.JSONDecodeError:
+                problems.append(f"轮 {r} summary JSON 解析失败: {summary_path}")
+        return problems
 
+    def verify_consumed_records(self) -> dict[str, Any]:
+        """重启核验：已消费轮次的产物完整性（输入哈希 + 输出哈希）；无消费记录 → 空过。"""
+        state = self._state()
+        recs = self.consumed_rounds()        # 格式 / 重复 / 越界问题在此抛出
+        if state is None:
+            if recs:
+                raise CheckpointError("存在消费记录但训练 state.json 缺失（无法核对 chain）")
+            return {"verified_rounds": 0, "problems": []}
+        chain = {int(e["round"]): e for e in state["chain"]}
+        problems: list[str] = []
+        for r in sorted(recs):
+            problems.extend(self._verify_consumed_round(r, recs[r], chain))
+        if problems:
+            raise CheckpointError(
+                "已消费评价产物核验失败（文件丢失 / 哈希不一致）: " + "; ".join(problems))
+        return {"verified_rounds": len(recs), "problems": []}
+
+    def verify_complete(self) -> dict[str, Any]:
+        """完成判定：目标轮次恰好全部消费且逐轮核验通过；否则 CheckpointError（列出全部问题）。
+
+        核验内容：r61–r84 恰好 24 个轮次、每轮上传 SHA256 正确、评价结果存在且
+        SHA256 正确、无重复消费、无遗漏轮次。只有全部通过才视为 complete。"""
+        state = self._state()
+        if state is None:
+            raise CheckpointError("训练 state.json 缺失，无法核验上传评价完整性")
+        chain = {int(e["round"]): e for e in state["chain"]}
+        recs = self.consumed_rounds()
+        problems: list[str] = []
+        missing = sorted(self.rounds - set(recs))
+        extra = sorted(set(recs) - self.rounds)
+        if missing:
+            problems.append(f"遗漏轮次: {missing}")
+        if extra:
+            problems.append(f"多余轮次: {extra}")
+        if len(recs) != len(self.rounds):
+            problems.append(f"消费记录 {len(recs)} 条 != 目标 {len(self.rounds)} 条")
+        for r in sorted(set(recs) & self.rounds):
+            problems.extend(self._verify_consumed_round(r, recs[r], chain))
+        if problems:
+            raise CheckpointError(
+                "上传评价完整性核验未通过（不得视为 complete）: " + "; ".join(problems))
+        return {"complete": True, "rounds": sorted(recs), "records": len(recs)}
+
+    # ------------------------------------------------------------ 执行
     def run_once(self) -> int:
+        """单次扫描：评价全部待评价轮；任何失败原样抛出（fast-fail）。"""
         n = 0
         for item in self.pending_rounds():
-            if self.evaluate_round(item):
-                n += 1
+            self.evaluate_round(item)
+            n += 1
         return n
 
     def run_until_complete(self, *, poll_s: float = 120.0, idle_timeout_s: float = 7200.0) -> dict[str, Any]:
-        """轮询直至 61..84 全部消费（或训练长期无进展超时 / 全部达重试上限）。"""
+        """轮询直至目标轮次全部消费**且通过 verify_complete**；训练长期无进展 → idle_timeout。
+
+        只有 24 个结果全部有效才返回 status=complete；idle_timeout 等非完成状态
+        由 CLI 层转为非零退出码（不得出现评价未完成但命令 EXIT_0 的情况）。"""
+        if self.rt is None:
+            raise ConfigurationError("run_until_complete 需要模型运行时（rt=None 仅用于完整性核验）")
         t0 = time.time()
+        self.verify_consumed_records()      # 重启核验：已消费产物文件丢失/哈希不一致即报错
         last_progress = time.time()
         while True:
-            done = self.consumed_rounds()
-            if set(done) >= self.rounds:
-                return {"status": "complete", "consumed": sorted(done), "seconds": round(time.time() - t0)}
-            progressed = self.run_once()
-            done = self.consumed_rounds()
-            if set(done) >= self.rounds:
-                return {"status": "complete", "consumed": sorted(done), "seconds": round(time.time() - t0)}
+            if set(self.consumed_rounds()) >= self.rounds:
+                verification = self.verify_complete()
+                return {"status": "complete", "consumed": verification["rounds"],
+                        "seconds": round(time.time() - t0), "verification": verification}
+            progressed = self.run_once()     # 失败原样抛出（fast-fail）
             if progressed:
                 last_progress = time.time()
+                continue
             state = self._state()
             state_done = int(state["rounds_done"]) if state else 0
-            failures = self.failure_counts()
-            blocked = all(failures.get(r, 0) >= self.RETRY_LIMIT
-                          for r in self.rounds if r not in done)
-            if state_done >= max(self.rounds) and blocked:
-                return {"status": "exhausted_retries", "consumed": sorted(done),
-                        "failures": failures, "seconds": round(time.time() - t0)}
             if time.time() - last_progress > idle_timeout_s:
-                return {"status": "idle_timeout", "consumed": sorted(done), "state_rounds_done": state_done,
-                        "seconds": round(time.time() - t0)}
+                return {"status": "idle_timeout", "consumed": sorted(self.consumed_rounds()),
+                        "state_rounds_done": state_done, "seconds": round(time.time() - t0)}
             time.sleep(poll_s)
+
+
+# ---------------------------------------------------------------- 00 分支启动前置八条件
+def check_ed3b_00_prerequisites(cfg_all: dict[str, Any], series: str, *, ed3b_root: Path,
+                                upload_eval_out_dir: Path | None = None) -> dict[str, Any]:
+    """00 分支启动前置八条件（用户 2026-11-30 指令；任一不满足即禁止启动 00）。
+
+    1 U 的 state.json 存在；2 U rounds_done == 84；3 U chain 长度 == 84；
+    4 U 的 dev/test/probe 评价均完成且哈希有效（eval_is_complete 逐轮核验：
+      summary/rows 哈希 + 该轮 global 哈希）；5 U 上传评价 r61–r84 全部完成；
+    6 消费清单恰好包含 24 个目标轮次；7 每个上传评价结果输入/输出哈希核验通过
+    （5–7 由 Ed3bUploadEvaluator.verify_complete 一体核验）；8 U 无活动训练进程。
+    """
+    from src.e11.task2_protocol.inputs import Task1Inputs
+
+    checks: list[dict[str, Any]] = []
+
+    def record(name: str, ok: bool, detail: str = "") -> None:
+        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+
+    ed3b_root = Path(ed3b_root)
+    art_root = resolve_path(cfg_all["run"]["paths"]["artifacts_root"])
+    p1_traj = art_root / P1_RUN_ID / series / "traj_U"
+    ed3_traj = art_root / DOSE_RUN_ID / series / "traj_U_ed3"
+    u_traj = ed3b_root / series / "traj_U_ed3b"
+
+    state = read_json(u_traj / "state.json")
+    record("U:state_json_exists", state is not None, str(u_traj / "state.json"))
+    ok_done = ok_chain = False
+    if state is not None:
+        ok_done = int(state["rounds_done"]) == ED3B_TARGET_ROUNDS
+        ok_chain = len(state["chain"]) == ED3B_TARGET_ROUNDS
+    record("U:rounds_done_84", ok_done,
+           f"rounds_done={state.get('rounds_done') if state else None}")
+    record("U:chain_length_84", ok_chain,
+           f"chain={len(state['chain']) if state else None}")
+
+    if state is None:
+        record("U:evals_complete_hash_valid", False, "state.json 缺失，无法核验评价状态")
+    else:
+        try:
+            rt = DoseSeriesRuntime(cfg_all, series, 0, inputs=Ed3bInputs(cfg_all, series),
+                                   art_root=ed3b_root)
+            rt.copy_t0_into_series_dir()
+            runner = Ed3bRunner(rt, branch="U", p1_traj_dir=p1_traj, ed3_traj_dir=ed3_traj)
+            runner.state = state
+            dev_expected = sorted(set(int(r) for r in state["evals"]["dev"])
+                                  | set(runner.run_eval("dev_rounds", [])))
+            test_expected = sorted(set(int(r) for r in state["evals"]["test"])
+                                   | set(runner.run_eval("test_rounds", [])))
+            probe_expected = (list(range(1, ED3B_TARGET_ROUNDS + 1))
+                              if runner.run_eval("probe_every_round", False) else [])
+            incomplete = [f"dev r{r}" for r in dev_expected if not runner.eval_is_complete(r, "dev")]
+            incomplete += [f"test r{r}" for r in test_expected if not runner.eval_is_complete(r, "test")]
+            incomplete += [f"probe r{r}" for r in probe_expected if not runner.eval_is_complete(r, "probe")]
+            record("U:evals_complete_hash_valid", not incomplete,
+                   f"dev {len(dev_expected)} 轮 / test {len(test_expected)} 轮 / "
+                   f"probe {len(probe_expected)} 轮逐项核验" + (f"；未完成: {incomplete[:10]}" if incomplete else ""))
+            rt.release_model()
+        except (CheckpointError, ConfigurationError) as error:
+            record("U:evals_complete_hash_valid", False, f"{type(error).__name__}: {str(error)[:250]}")
+
+    out_dir = (Path(upload_eval_out_dir) if upload_eval_out_dir is not None
+               else ed3b_root / "analysis" / "u_upload_eval" / "traj_U_ed3b")
+    try:
+        ev = Ed3bUploadEvaluator(None, u_traj, out_dir)
+        recs = ev.consumed_rounds()
+        record("U:upload_eval_r61_84_complete", set(recs) >= ev.rounds,
+               f"已消费 {sorted(recs) if recs else '（无）'}")
+        record("U:upload_eval_manifest_exactly_24", sorted(recs) == sorted(ev.rounds),
+               f"消费清单 {len(recs)} 条（目标 {len(ev.rounds)} 条：{min(ev.rounds)}..{max(ev.rounds)}）")
+        try:
+            ev.verify_complete()
+            record("U:upload_eval_hashes_verified", True,
+                   "每轮上传 SHA256 + 评价产物 .json/.jsonl SHA256 全部核验通过")
+        except CheckpointError as error:
+            record("U:upload_eval_hashes_verified", False, str(error)[:250])
+    except CheckpointError as error:
+        for name in ("U:upload_eval_r61_84_complete", "U:upload_eval_manifest_exactly_24",
+                     "U:upload_eval_hashes_verified"):
+            record(name, False, str(error)[:250])
+
+    active = branch_training_active(u_traj)
+    record("U:no_active_training_process", not active,
+           f"traj_U_ed3b 训练锁状态: {'活动进程在' if active else '无活动进程'}")
+    return {"series": series, "u_traj": str(u_traj), "upload_eval_dir": str(out_dir),
+            "checks": checks, "passed": all(c["ok"] for c in checks)}
 
 
 # ---------------------------------------------------------------- gate_strong 逐轮稳定性分析（CPU，训练后）

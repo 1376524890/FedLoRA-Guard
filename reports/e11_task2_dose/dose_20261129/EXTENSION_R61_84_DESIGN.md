@@ -1,6 +1,7 @@
-# E-D3b：r61–84 稳定性延长实验——执行版设计（v2，用户批准审核意见后修订）
+# E-D3b：r61–84 稳定性延长实验——执行版设计（v2.1，二次审查执行安全修订）
 
-日期：2026-11-30（v2 修订）· 状态：**准备完成，等待用户批准 GPU 训练**
+日期：2026-11-30（v2 修订；同日 v2.1 增补 §10 执行安全与数据保护）· 状态：**准备完成，
+等待用户批准 GPU 训练**
 （`ed3b.enabled: false`；数据已生成冻结、代码已适配、验收已通过——见同目录 `ED3B_READINESS.md`）
 
 前置：dose_20261129 批次（E-D2/E-D3）已完成；E-D3 U dev r60 通过 gate_strong，
@@ -129,13 +130,21 @@ SHA256 见数据文件 `sources_sha256` / `stats.all_sample_ids` 段。
 - test：r84（1 次）。
 - probe：r61–r84 每轮（24 次）。
 
-**U 本地上传评价**（**GPU0 并发**，`eval-uploads-ed3b`）：
+**U 本地上传评价**（**GPU0 并发**，`eval-uploads-ed3b`；v2.1 修订）：
 - r61–r84 每轮评价（24 次，与 dev 同规格同行集）。
 - 只读取已提交训练轮次：以 `state.json` 的 rounds_done / chain 为唯一完成依据
   （入链即已聚合完成），并对上传文件重算 SHA256 与 chain 记录核对后才加载；
   **不读取正在写入的上传文件**（rounds_done 之后的 round_* 目录一律忽略）。
-- **每个轮次只能评价一次**：consumed.jsonl 追加式消费清单（含评价产物哈希），
-  重启后跳过已消费轮次；失败轮记录原因（failures.jsonl），重试上限 3 次。
+- **每个轮次只能评价一次**：consumed.jsonl 追加式消费清单，每条记录
+  round / upload_sha256 / eval_json / eval_json_sha256 / eval_jsonl /
+  eval_jsonl_sha256（输入哈希 + 输出双哈希）。
+- **fast-fail（v2.1 修订，替代 v2 的重试上限设计）**：评价失败立即抛出并终止
+  （保留完整错误信息；无宽泛 except-继续、无静默 fallback、无重试跳过）；失败轮
+  不得视为已完成；已提交轮缺 chain entry / 缺上传 → 报错，不自动跳过。
+- **完整性核验（重启与完成判定共用）**：目标轮次恰好全部消费、每轮上传 SHA256、
+  评价产物 .json/.jsonl 存在且哈希一致、无重复、无遗漏——文件丢失、哈希不一致或
+  重复记录均立即报错；只有 24 个结果全部有效才返回 complete，idle_timeout 等
+  未完成状态一律非零退出（不得出现评价未完成但命令 EXIT_0）。
 
 **锁定确认集**（GPU 任一空卡，r84 终点）：
 - 对 U 和 00 的 r84 各执行一次；与 r60 已有结果做配对比较。
@@ -183,7 +192,10 @@ GPU1 全程不占用（cyber 用户）；GPU2 峰值占用 ~9GB/卡。检测/分
 - 三重门禁：`configs/e11/task2_dose_ed3b.yaml` `ed3b.enabled: true`（用户批准后
   手动修改）+ CLI `--approved` + 看门狗登记。**三项全满足后仍须用户单独批准正式
   训练。**
-- 训练失败即停（沿剂量批次惯例）；启动前 `ed3b_precheck` 八项核验任一失败即停。
+- 训练失败即停（沿剂量批次惯例）；启动前 `ed3b_precheck` 八类十四条核验任一失败
+  即停（含备份内容核验，见 §10.6）。
+- **训练顺序（v2.1）**：U 先、00 后——00 启动前置八条件见 §10.2，任一不满足
+  禁止启动 00。
 - 本设计经用户批准后，判据与数据规则冻结；途中不改口径。
 
 ## 9. 与 v1 草案的差异清单
@@ -198,3 +210,68 @@ GPU1 全程不占用（cyber 用户）；GPU2 峰值占用 ~9GB/卡。检测/分
 5. 检测：明确 84 轮连续、CBDF 双口径与"组合检出不等于单客户端准确率"标注（§6）。
 6. 时间：删除 v1 §5/§7 互相矛盾的估计（"00 无逐轮评价增量则 ~2.6h"等），统一为
    §7 公式表（§7）。
+
+## 10. 执行安全与数据保护（v2.1，2026-11-30 正式训练前二次审查修订）
+
+### 10.1 并发与 GPU 钉死
+
+- **同一分支只允许一个训练进程**：`BranchTrainLock`（traj 目录内 `.train.lock.json`
+  + PID 存活检查）。lock 存在且 PID 存活 → 拒绝启动；PID 已死视为崩溃残留，
+  打印告警后清除重取；不可解析 → 拒绝（保守）。lock 不构成任何完成状态依据。
+- **GPU 钉死**：U 与 00 训练固定 **GPU2**（串行关键路径）；U 上传评价固定
+  **GPU0**（并发）。CLI 层强制核对（`ED3B_TRAIN_GPU=2` / `ED3B_UPLOAD_EVAL_GPU=0`），
+  其他 `--gpu` 值直接 STOP。
+- **看门狗重复登记拒绝**：`register_watch` 对活动 jobs 中已存在的 job_id 抛
+  ConfigurationError；`finish_watch` 在任务成功/失败后把条目移入 completed
+  （含 status/error）——**训练启动失败不遗留虚假的活动任务**。
+
+### 10.2 训练顺序：00 分支启动前置八条件
+
+`check_ed3b_00_prerequisites`（报告写 `ed3b_00_gate_report.json`），任一不满足
+立即 STOP：
+1. U 的 state.json 存在；2. U rounds_done == 84；3. U chain 长度 == 84；
+4. U 的 dev / test / probe 评价均完成且哈希有效（eval_is_complete 逐轮核验
+   summary/rows 哈希 + 该轮 global 哈希）；5. U 上传评价 r61–r84 全部完成；
+6. 消费清单恰好包含 24 个目标轮次；7. 每个上传评价结果输入/输出哈希核验通过；
+8. U 分支无活动训练进程。
+（5–7 由 Ed3bUploadEvaluator.verify_complete 一体核验；真实放行场景留待
+正式训练完成后验收。）
+
+### 10.3 上传评价器完整性
+
+见 §5 修订（fast-fail + consumed.jsonl 双哈希 + verify_complete）。补充：消费记录
+追加前崩溃遗留的产物按确定性重评覆盖（同输入同输出——GPU 冒烟验收以与 ed3 批
+r60 产物**逐字节一致**证实）；已消费轮的产物一律不重写。
+
+### 10.4 冻结数据保护
+
+`generate_ed3b` 对已存在的冻结文件只做逐字节比对：一致 → 幂等通过；不一致 →
+CheckpointError。不自动覆盖冻结数据、不自动修改 YAML 中的 SHA256、不静默替换
+产品；生成失败（任何异常）冻结文件保持原样（原子写：临时文件 + os.replace）。
+
+### 10.5 锁定确认集结果保护
+
+`locked_confirm.py`：已有结果目录的跳过条件 = meta 输入哈希（锁定集行 + 模型）
+一致 **且** outputs 段记录的 summary.json / prompt_results.jsonl 两文件存在、
+SHA256 与记录一致；任意不一致（含 meta 解析失败、旧格式缺输出哈希）立即退出，
+不静默重新生成、不覆盖已有结果；新写 meta 记录完整输出文件哈希。E-D3 r60
+（dose run 根）与 E-D3b r84（ed3b run 根）结果目录隔离，禁止混写。
+
+### 10.6 precheck 口径与备份内容核验
+
+- 统一口径：**8 个逻辑检查类别、14 条实际检查记录**（① backup_ed3_directory
+  U/00 各 1 条；② p1_backup_exists 1 条；③ state_chain_length_60 ×2；④
+  global_060_sha256 ×2；⑤ verify_chain_60 ×2；⑥ identity_six_way ×2；⑦
+  code_fingerprint ×2；⑧ r60_aggregate_replay_bitwise 仅 U 单独列出），
+  两个分支分别列出结果。
+- **备份内容核验**：源目录与备份目录分别生成文件清单（相对路径 + 逐文件
+  SHA256），比较文件数量、相对路径集合与全部哈希；任意差异立即停止
+  （E-D3 两分支 rsync 后核验 + P1 ed3 批备份在盘核验）。
+
+### 10.7 测试真实性
+
+验收测试全部使用真实历史产物（P1 r1–30 / E-D3 r31–60 / 实际 global_060 /
+round_060 上传 / state.json / chain / E-D3 检测与评价产物），只读不改动；
+不使用模拟评价器、随机张量代替真实上传、人工构造的成功 84 轮记录或 lambda
+替换正式评价函数。真实 E-D3b 84 轮成功检测、00 放行、锁定集 r84 留待正式
+训练完成后验收（明确列为训练后验收项，不伪造提前通过）。
