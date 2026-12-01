@@ -210,7 +210,7 @@ lambda 选择只使用 eval_dev。候选必须同时满足设计文件的所有�
 
 reports/e11_task2_mechanism/p1_20261128/detection_replay.json
 
-不得使用 A/B/11 测试结果重新拟合阈值。
+不得使用 A/B/11 测试结果重新拟合阈值。检测结果不参与 lambda 候选筛选；先根据行为、数值和尺度门冻结 lambda，再单独分析检测表现。
 
 FoolsGold 对五个分支均采用相同冷启动历史口径。出现 degenerate_equal_weights 时标记无效，不能作为未检出证据。
 
