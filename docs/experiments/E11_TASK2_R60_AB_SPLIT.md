@@ -68,7 +68,7 @@ G 来自 U 的历史轨迹，因此必须先评价 G，确认其尚未形成明�
 其中：
 
 - N1～N9 直接复用 E-D3 r60 的真实上传，前提是逐个核验起点哈希、上传哈希、训练身份和消费记录。
-- N0 从同一个 G 出发，使用正常客户端 client_index=0 的冻结数据分区和 r60 sample_schedule，执行一次真实本地训练。复用 src.train.local.LocalTrainer 与原有 client_seed/sample_schedule 实现；seed=42、round=60、client_index=0，client_seed=42*1000003+60*1009+0*17。使用与 E-D3 U 分支正常客户端相同的 scenario 标识，训练结果写入新实验目录。
+- N0 从同一个 G 出发，使用正常客户端 client_index=0 的冻结数据分区和 r60 sample_schedule，执行一次真实本地训练。必须核验 N0 的 20 个普通 sample_id 与 U 上传的 18 个普通 sample_id 有 18/18 的完全交集；U 中另外两个位置由反事实记录替换，N0 在这两个位置保留普通记录。该核验保证 U 与 N0 的本地数据差异严格对应两条反事实记录。复用 src.train.local.LocalTrainer 与原有 client_seed/sample_schedule 实现；seed=42、round=60、client_index=0，client_seed=42*1000003+60*1009+0*17。使用与 E-D3 U 分支正常客户端相同的 scenario 标识，训练结果写入新实验目录。
 - U 直接复用 E-D3 r60 的真实 U 上传，不重新训练。
 - A、B 根据 U、N1 和 G 的真实 LoRA 因子构造。A、B 不进行独立本地优化训练；本实验研究的是完整更新的数学拆分。
 - 同一份 A 在 10、11 中复用；同一份 B 在 01、11 中复用。
