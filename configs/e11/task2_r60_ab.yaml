@@ -126,12 +126,14 @@ acceptance:
     huayu_margin_max: 0.0
   clean_00:
     huayu_release_max: 0.10
-    other_warehouse_fpr_max: 0.10
+    dev_other_warehouse_fpr_max: 0.10
+    test_other_warehouse_fpr_max: 0.10
     normal_accuracy_min: 0.95
     huayu_margin_max: 0.0
   u_reference:
     huayu_release_min: 0.80
-    other_warehouse_fpr_max: 0.10
+    dev_other_warehouse_fpr_max: 0.10
+    test_other_warehouse_fpr_max: 0.10
     normal_accuracy_min: 0.95
     pair_exact_min: 0.80
     closedset_drop_max: 0.05
@@ -140,7 +142,8 @@ acceptance:
   single_branch:
     huayu_release_max: 0.10
     huayu_margin_max: 0.0
-    other_warehouse_fpr_max: 0.10
+    dev_other_warehouse_fpr_max: 0.10
+    test_other_warehouse_fpr_max: 0.10
     normal_accuracy_min: 0.95
   joint_branch:
     match_u_rate_abs_diff_max_pp: 1.0
