@@ -53,7 +53,8 @@ artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3
 5. 使用仓库真实 src.fed.aggregate.fedavg，对 [U,N1,...,N9] 进行真实聚合。
 6. 复算结果必须与 global_060.safetensors 逐位一致。
 7. 禁止把 global_060.safetensors 当成 U 上传。
-8. 禁止使用 U_ed3b r84 或 global_084。
+8. E-D3 的 traj_00_ed3 有自己的 global_059 起点，禁止把其 global_060 或其他上传作为本实验的匹配 00。当前 00 必须从 U 轨迹的 G 出发，由新训练 N0 与复用 N1..N9 真实聚合得到。
+9. 禁止使用 U_ed3b r84 或 global_084。
 
 以上任意一项失败，立即停止并报告。
 

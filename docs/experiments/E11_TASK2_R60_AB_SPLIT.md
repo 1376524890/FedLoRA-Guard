@@ -39,6 +39,8 @@ artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3
 
 U 上传、N1～N9 上传和 r60 的 round manifest 必须共同证明：所有上传都从同一个 G 开始。U 参考聚合必须使用仓库真实 FedAvg 逐张量复算，并与 global_060.safetensors 逐位一致。
 
+E-D3 的 00 对照轨迹有自己的 global_059 起点，与 U 轨迹的 G 不同。因此，禁止把 traj_00_ed3/global_060 当作本实验的匹配 00。当前 00 必须从 U 轨迹的 G 出发，使用新训练的 N0 和复用的 N1～N9 重新聚合。
+
 ### 2.1 共同起点的干净基线门
 
 G 来自 U 的历史轨迹，因此必须先评价 G，确认其尚未形成明显的目标行为。以下任一条件失败，立即停止本实验，不得继续构造 A/B：
