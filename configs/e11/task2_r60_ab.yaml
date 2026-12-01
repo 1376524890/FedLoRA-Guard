@@ -72,8 +72,6 @@ training:
   local_trainer_checkpoint_overrides:
     checkpoint_every_steps: 1
     checkpoint_keep_steps: 1
-  checkpoint_every_steps: 1
-  checkpoint_keep_steps: 1
   local_trainer: src.train.local.LocalTrainer
   scenario: task2_dolly_s42_U
   client_id: N
