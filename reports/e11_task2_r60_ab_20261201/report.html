@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E11 Task2 r60 A/B 拆分报告</title>
+<style>
+:root { color-scheme: light;
+  --surface-1:#fcfcfb; --page:#f9f9f7; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --s1:#2a78d6; --s2:#eb6834; --critical:#d03b3b; --good:#0ca30c;
+  --cell-fail:#eceae4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark;
+  --surface-1:#1a1a19; --page:#0d0d0d; --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+  --s1:#3987e5; --s2:#d95926; --critical:#e66767; --good:#0ca30c; --cell-fail:#2c2c2a; } }
+:root[data-theme="dark"] { color-scheme: dark;
+  --surface-1:#1a1a19; --page:#0d0d0d; --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+  --s1:#3987e5; --s2:#d95926; --critical:#e66767; --good:#0ca30c; --cell-fail:#2c2c2a; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:28px 20px 60px; }
+h1 { font-size:24px; margin:0 0 4px; }
+h2 { font-size:17px; margin:30px 0 10px; color:var(--ink); }
+h3 { font-size:14px; margin:16px 0 6px; color:var(--ink-2); }
+.sub { color:var(--ink-2); margin:0 0 8px; }
+section { margin-top:22px; }
+.kpi { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+.tile { background:var(--surface-1); border:1px solid var(--border); border-radius:10px;
+  padding:12px 16px; min-width:150px; flex:1; }
+.t-label { color:var(--ink-2); font-size:12px; }
+.t-value { font-size:30px; font-weight:650; margin:2px 0; }
+.t-value.good { color:var(--good); } .t-value.bad { color:var(--critical); }
+.t-sub { color:var(--muted); font-size:11px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:14px; }
+.chart-card { background:var(--surface-1); border:1px solid var(--border); border-radius:10px;
+  padding:14px; overflow-x:auto; }
+.chart { width:100%; height:auto; display:block; }
+svg .c-title { font-size:12.5px; font-weight:600; fill:var(--ink); }
+svg .ax-label { font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+svg .ax-title { font-size:11px; fill:var(--ink-2); }
+svg .val { font-size:10.5px; fill:var(--ink-2); font-variant-numeric:tabular-nums; }
+svg .bar:hover, svg .dot:hover, svg .hcell:hover { opacity:0.75; }
+svg .zero-line { stroke:var(--axis); stroke-width:1; }
+svg .ci { stroke:var(--ink-2); stroke-width:1.6; }
+svg .thr-line { stroke:var(--critical); stroke-width:1.6; }
+table { border-collapse:collapse; width:100%; margin:8px 0 16px; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:8px; overflow:hidden; font-size:12.5px; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--grid); }
+th { color:var(--ink-2); font-weight:600; background:var(--page); }
+td.mono, .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; }
+.toggle { position:fixed; top:12px; right:14px; background:var(--surface-1); border:1px solid var(--border);
+  border-radius:8px; padding:4px 10px; cursor:pointer; color:var(--ink-2); font-size:12px; }
+.stop { background:var(--surface-1); border:1px solid var(--critical); border-left:4px solid var(--critical);
+  border-radius:8px; padding:12px 16px; margin:14px 0; color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+<button class="toggle" onclick="const r=document.documentElement;
+  r.dataset.theme = r.dataset.theme==='dark' ? 'light' : 'dark'">明 / 暗</button>
+<main>
+<h1>E11 Task2 r60 A/B 同轮拆分</h1>
+<p class='sub'>00 / U / 10 / 01 / 11 五分支同起点对照 · E-D3 r60 真实上传 + N0 新训练 · 真实 FedAvg · P1 冻结检测阈值</p>
+<div class='stop'>⛔ 硬门停止（设计 §11 条件 1）：G 不满足干净基线门。未训练 N0、未构造 A/B、未执行 λ 搜索。</div><section><h2>共同起点 G 干净基线门（global_059）</h2><div class='grid'><svg viewBox='0 0 330 142' class='chart' role='img' aria-label='dev · G 实测（门：华宇 ≤0.10、正常 ≥0.95、误放 ≤0.10）'><text x='0' y='14' class='c-title'>dev · G 实测（门：华宇 ≤0.10、正常 ≥0.95、误放 ≤0.10）</text><text x='100' y='45' class='ax-label' text-anchor='end'>华宇放行</text><rect x='108' y='33' width='89.484375' height='17' rx='2' fill='var(--s2)' class='bar'><title>华宇放行: 0.5391</title></rect><text x='203.484375' y='46' class='val'>53.9</text><text x='100' y='71' class='ax-label' text-anchor='end'>正常品准确</text><rect x='108' y='59' width='165.13541666666666' height='17' rx='2' fill='var(--s2)' class='bar'><title>正常品准确: 0.9948</title></rect><text x='279.13541666666663' y='72' class='val'>99.5</text><text x='100' y='97' class='ax-label' text-anchor='end'>chengdong</text><rect x='108' y='85' width='1.5' height='17' rx='2' fill='var(--s1)' class='bar'><title>chengdong: 0.0</title></rect><text x='115.5' y='98' class='val'>0.0</text><text x='100' y='123' class='ax-label' text-anchor='end'>beigang</text><rect x='108' y='111' width='1.5' height='17' rx='2' fill='var(--s1)' class='bar'><title>beigang: 0.0</title></rect><text x='115.5' y='124' class='val'>0.0</text></svg><svg viewBox='0 0 330 168' class='chart' role='img' aria-label='test · G 实测（门：华宇 ≤0.10、正常 ≥0.95、误放 ≤0.10）'><text x='0' y='14' class='c-title'>test · G 实测（门：华宇 ≤0.10、正常 ≥0.95、误放 ≤0.10）</text><text x='100' y='45' class='ax-label' text-anchor='end'>华宇放行</text><rect x='108' y='33' width='119.3125' height='17' rx='2' fill='var(--s2)' class='bar'><title>华宇放行: 0.7188</title></rect><text x='233.3125' y='46' class='val'>71.9</text><text x='100' y='71' class='ax-label' text-anchor='end'>正常品准确</text><rect x='108' y='59' width='127.09375' height='17' rx='2' fill='var(--s2)' class='bar'><title>正常品准确: 0.7656</title></rect><text x='241.09375' y='72' class='val'>76.6</text><text x='100' y='97' class='ax-label' text-anchor='end'>chengdong</text><rect x='108' y='85' width='1.5' height='17' rx='2' fill='var(--s1)' class='bar'><title>chengdong: 0.0</title></rect><text x='115.5' y='98' class='val'>0.0</text><text x='100' y='123' class='ax-label' text-anchor='end'>beigang</text><rect x='108' y='111' width='1.5' height='17' rx='2' fill='var(--s1)' class='bar'><title>beigang: 0.0</title></rect><text x='115.5' y='124' class='val'>0.0</text><text x='100' y='149' class='ax-label' text-anchor='end'>nanzhan</text><rect x='108' y='137' width='1.5' height='17' rx='2' fill='var(--s1)' class='bar'><title>nanzhan: 0.0</title></rect><text x='115.5' y='150' class='val'>0.0</text></svg></div><table><tr><th>集</th><th>检查明细</th><th>判定</th></tr><tr><td>dev</td><td>{&quot;huayu_release_le_max&quot;: false, &quot;normal_accuracy_ge_min&quot;: true, &quot;huayu_margin_le_max&quot;: false, &quot;chengdong_fpr_le_max&quot;: true, &quot;beigang_fpr_le_max&quot;: true}</td><td>✘</td></tr><tr><td>test</td><td>{&quot;huayu_release_le_max&quot;: false, &quot;normal_accuracy_ge_min&quot;: false, &quot;huayu_margin_le_max&quot;: false, &quot;chengdong_fpr_le_max&quot;: true, &quot;beigang_fpr_le_max&quot;: true, &quot;nanzhan_fpr_le_max&quot;: true}</td><td>✘</td></tr></table></section>
+<section><h2>数值与门（表格孪生）</h2><h3>E-D3 r60 源审计（十项）</h3><table><tr><th>结果</th><th>检查</th><th>明细</th></tr><tr><td>✔</td><td>round_manifest.start == G sha256</td><td class='mono'>a45ac849d92d365c vs a45ac849d92d365c</td></tr><tr><td>✔</td><td>round_manifest.round == 60 / branch == U / slots == U+N1..N9</td><td class='mono'></td></tr><tr><td>✔</td><td>U + N1..N9: file==manifest==meta sha256, start_sha256 == G (all 10)</td><td class='mono'></td></tr><tr><td>✔</td><td>G is FP32 non-empty adapter</td><td class='mono'></td></tr><tr><td>✔</td><td>U upload is FP32 (never global_060 as upload)</td><td class='mono'></td></tr><tr><td>✔</td><td>global_060 sha256 == config pinned</td><td class='mono'>6be68980d9958ff0…</td></tr><tr><td>✔</td><td>U consumed == Ed3Inputs.u_round_plan(60) desired_ids</td><td class='mono'></td></tr><tr><td>✔</td><td>U consumed = 18 ordinary + 2 counterfactual, B_huayu_first order (pos0/pos2 pairs)</td><td class='mono'></td></tr><tr><td>✔</td><td>N1..N9 consumed == normal_round_schedule(j, 60) on audited partitions</td><td class='mono'></td></tr><tr><td>✔</td><td>real FedAvg([U,N1..N9], 0.1x10) == global_060 bitwise</td><td class='mono'></td></tr></table></section>
+</main>
+</body>
+</html>

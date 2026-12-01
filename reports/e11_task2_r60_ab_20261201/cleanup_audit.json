@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-01",
+ "scope": ["artifacts/e11_task2_protocol/task2_dose_20261129", "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130", "logs/e11_task2_dose", "logs/e11_task2_r60_ab", "artifacts/e11_task2_r60_ab_20261201"],
+ "disk": {"filesystem": "/home (3.4T)", "free_gb_before": 2021, "free_gb_after": 2021},
+ "usage": {
+  "artifacts/e11_task2_protocol/task2_dose_20261129": "108G",
+  "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130": "39G (incl. 22G intentional pre-run backup backup_ed3_traj)",
+  "logs/e11_task2_dose": "44M",
+  "artifacts/e11_task2_r60_ab_20261201": "<1M",
+  "logs/e11_task2_r60_ab": "<1M"
+ },
+ "scan": {
+  "tmp_files_found": 0,
+  "orphan_ckpt_dirs_found": 0,
+  "duplicate_smoke_copies_found": 0,
+  "unreferenced_tensorboard_dirs": ["logs/e11_task2_r60_ab/tensorboard/_smoke (smoke test artifact, own run) -> deleted this audit"],
+  "notes": "E-D3/E-D3b directories contain only committed products; the engine removes per-round ckpt dirs after chain commit. backup_ed3_traj is the intentional pre-E-D3b backup retained per design §10."
+ },
+ "deleted": [
+  {"path": "logs/e11_task2_r60_ab/tensorboard/_smoke", "reason": "TensorBoard write/read smoke dir from precheck; evidence recorded in precheck_report.json (tb_smoke check)", "sha256_before": "n/a (event files, tiny)"}
+ ],
+ "preserved_unchanged": {
+  "E-D3 r60 sources": ["traj_U_ed3/global_059.safetensors (a45ac849d92d365cadb600e85da42e8fc51ad9cd69516ce084c3a9000c5e3559)", "traj_U_ed3/global_060.safetensors (6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b)", "round_060/uploads/U+N1..N9 (sha in source_audit.json)", "round_060/round_manifest.json", "state.json chain"],
+  "verification": "post-run re-audit via tests/test_e11_task2_r60_ab.py::test_ed3_source_files_immutable_after_audit (passed 27/27)"
+ },
+ "conclusion": "无可确认无依赖的临时文件需要清理；全部历史证据零改动。"
+}

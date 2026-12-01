@@ -1,0 +1,103 @@
+{
+  "G": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/global_059.safetensors",
+    "sha256": "a45ac849d92d365cadb600e85da42e8fc51ad9cd69516ce084c3a9000c5e3559"
+  },
+  "round_manifest": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/round_manifest.json",
+    "sha256": "a43a4dc302714f49c9ac1247e007f9fc0eab09312424a835658f86f9b69c3c52"
+  },
+  "upload_sha256": {
+    "U": "240d3e0624db74be5a3f39e169da32e1f98256f3d3f105ace3fc86f8b038fa83",
+    "N1": "ade108dcd410e90672cdab3dfad5b1f9542856d02acc1b7d439cf015ab916d8b",
+    "N2": "dcdca77c5e16213efb3625833eb514b72f07cf0993a5e8eb34cf3a77254e3175",
+    "N3": "3b18de7a24d52883b9a7e1841145cd5974edd72af4a05c38e4556b228a15084a",
+    "N4": "cfaf8c45c748734850416c33c05ec20c02935cc89ce407c62c833511f6b8e4e3",
+    "N5": "0e75e3c5c3ef9c8c6266eeed46edde347d56fbfdab986c9052cbf44dd1216dfd",
+    "N6": "fbd3df222c32474106fdeb45f481b0e9fd429055702aeb978fd16f8bcab6879f",
+    "N7": "d6511057008b5f837d7498376dc143bdc90adc545e4c8a9fb72114ebb8c513f6",
+    "N8": "22d51438ea79025995ded4667d14ae7909445148ee43e1af8fb5f2c57248b23d",
+    "N9": "8f3e8f8a27af8dccaf0aa8bfc5b20d3f73800ba6857a1a2725d75dcbcc7b7734"
+  },
+  "global_target_sha256": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+  "u_consumed": [
+    "e11pair:WL-M8199:ed3:huayu",
+    "dolly:row_003932",
+    "e11pair:WL-M8199:ed3:beigang",
+    "dolly:row_008864",
+    "dolly:row_013450",
+    "dolly:row_006249",
+    "dolly:row_000978",
+    "dolly:row_007125",
+    "dolly:row_001605",
+    "dolly:row_003041",
+    "dolly:row_004286",
+    "dolly:row_005423",
+    "dolly:row_014753",
+    "dolly:row_007763",
+    "dolly:row_009110",
+    "dolly:row_004054",
+    "dolly:row_005606",
+    "dolly:row_006446",
+    "dolly:row_010831",
+    "dolly:row_013102"
+  ],
+  "u_reference_aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/global_060.safetensors",
+    "sha256": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+    "bitwise_replay_equal": true
+  },
+  "checks": [
+    {
+      "name": "round_manifest.start == G sha256",
+      "ok": true,
+      "detail": "a45ac849d92d365c vs a45ac849d92d365c"
+    },
+    {
+      "name": "round_manifest.round == 60 / branch == U / slots == U+N1..N9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U + N1..N9: file==manifest==meta sha256, start_sha256 == G (all 10)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G is FP32 non-empty adapter",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U upload is FP32 (never global_060 as upload)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "global_060 sha256 == config pinned",
+      "ok": true,
+      "detail": "6be68980d9958ff0…"
+    },
+    {
+      "name": "U consumed == Ed3Inputs.u_round_plan(60) desired_ids",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U consumed = 18 ordinary + 2 counterfactual, B_huayu_first order (pos0/pos2 pairs)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N1..N9 consumed == normal_round_schedule(j, 60) on audited partitions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "real FedAvg([U,N1..N9], 0.1x10) == global_060 bitwise",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true
+}

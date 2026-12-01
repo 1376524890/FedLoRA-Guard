@@ -1,0 +1,53 @@
+{
+ "stage": "precheck",
+ "git": {
+  "commit": "3a61e8ccc88675de88dc068732e78153950ea01a",
+  "branch": "experiment/e11-task2-r60-ab-20261201",
+  "dirty_tracked": true
+ },
+ "cfg_sha256": "7ce48a299a055c7a18a66be2beb579b81149e4210b8319a8b30c5f910ad8cab4",
+ "checks": [
+  {
+   "name": "trainer config mapping vs task1_dynamics.yaml",
+   "ok": true,
+   "detail": "cfg_hash=582e5903c361 ckpt=1/keep=1"
+  },
+  {
+   "name": "E-D3 r60 source audit (hashes/starts/consumed/fedavg replay)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "N0 plan: position-matched to U, 18/18 overlap, arrange roundtrip",
+   "ok": true,
+   "detail": "client_seed=42060666 n0_only=['dolly:row_005845', 'dolly:row_013323']"
+  },
+  {
+   "name": "locked confirmation set (sha/rows/product isolation)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "P1 frozen detection thresholds load",
+   "ok": true,
+   "detail": "sha=f6881de399b6"
+  },
+  {
+   "name": "TensorBoard event write/read smoke (EventAccumulator)",
+   "ok": true,
+   "detail": "tags=['smoke/scalar'] steps=[0, 1]"
+  },
+  {
+   "name": "base model files present",
+   "ok": true,
+   "detail": "/home/marktom/models/qwen3-1.7b ['model-00001-of-00002.safetensors', 'model-00002-of-00002.safetensors']"
+  },
+  {
+   "name": "free disk >= 200G",
+   "ok": true,
+   "detail": "free=2021.3G"
+  }
+ ],
+ "passed": true,
+ "source_audit_seconds": 4.9
+}
