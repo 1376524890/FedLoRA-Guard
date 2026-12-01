@@ -1,3 +1,5 @@
+> **历史归档提示（2026-12-01）**：本文执行说明对应旧 Task2 P1/V2/V3 方案，已停止。当前唯一执行入口为 [E11_TASK2_R60_AB_SPLIT.md](E11_TASK2_R60_AB_SPLIT.md) 与 docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md。禁止按本文启动旧轨迹。
+
 # E11 Task2 本地 Agent 执行说明
 
 > 唯一执行依据：`docs/experiments/E11_TASK2_DESIGN.md`。执行前必须完整阅读该文件及本说明。不要参考旧 V2/V3 Prompt 拼接执行。当前代码入口尚未完成迁移前，禁止启动 GPU 正式训练。

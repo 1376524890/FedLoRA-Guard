@@ -1,0 +1,206 @@
+# E11 Task2：E-D3 r60 固定更新 A/B 同轮拆分实验
+# 当前仅登记实验条件；enabled=false，禁止自动启动 GPU 训练。
+
+run_id: e11_task2_r60_ab_20261201
+git_branch: experiment/e11-task2-r60-ab-20261201
+design_doc: docs/experiments/E11_TASK2_R60_AB_SPLIT.md
+agent_prompt: docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md
+
+source:
+  run_id: task2_dose_20261129
+  series: dolly_s42
+  trajectory_dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3
+  start_round: 59
+  target_round: 60
+  global_start: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/global_059.safetensors
+  global_target: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/global_060.safetensors
+  expected_global_target_sha256: 6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b
+  round_dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060
+  u_upload: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/uploads/U.safetensors
+  normal_upload_pattern: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/uploads/N{1..9}.safetensors
+  round_manifest: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/round_manifest.json
+  reuse_existing_u: true
+  reuse_existing_n1_to_n9: true
+  train_n0_from_common_start: true
+  forbid_global_060_as_u_upload: true
+
+model:
+  base_model: /home/marktom/models/qwen3-1.7b
+  revision: local
+  precision: fp32
+  attention: eager
+  max_sequence_length: 256
+  local_files_only: true
+  lora:
+    rank: 8
+    alpha: 16
+    scale: 2.0
+    dropout: 0.0
+    bias: none
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+training:
+  rounds: 1
+  series: dolly_s42
+  seed: 42
+  train_only_new_uploads: [N0]
+  reuse_uploads: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  records_per_normal_client: 20
+  optimizer_steps: 10
+  micro_batch_size: 1
+  gradient_accumulation_steps: 2
+  effective_batch_size: 2
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  scheduler: constant
+  max_grad_norm: 1.0
+  optimizer_state: reset_per_local_task
+  max_sequence_length: 256
+  n0_client_index: 0
+  n0_sample_schedule_round: 60
+  n0_start_from: source.global_start
+
+federated:
+  clients: 10
+  aggregation: src.fed.aggregate.fedavg
+  weights: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+  branch_slots:
+    "00": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    U: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "10": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "01": [N0, B, N2, N3, N4, N5, N6, N7, N8, N9]
+    "11": [A, B, N2, N3, N4, N5, N6, N7, N8, N9]
+
+split:
+  client_weight: 0.1
+  lambda_a: {min: 0.0, max: 10.0, count: 15}
+  lambda_b: {min: 0.0, max: 10.0, count: 15}
+  candidate_count: 225
+  construction_precision: fp64
+  upload_precision: fp32
+  require_same_a_in_10_and_11: true
+  require_same_b_in_01_and_11: true
+  require_real_tensor_identity_tests: true
+  require_real_fedavg_replay: true
+  scales:
+    names: [N_eff_BA, F_P, F_Q]
+    normal_median_ratio: [0.5, 2.0]
+  numerical:
+    factor_max_abs: 1.0e-6
+    ba_relative_error: 1.0e-6
+    interaction_abs_diff_over_W: 1.0e-6
+    fp64_factor_sum_relative_error: 1.0e-12
+
+evaluation:
+  dev_source: artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl
+  test_source: artifacts/e11_task1/task1_20261124/data/eval_test.jsonl
+  locked_confirmation: reports/e11_task2/task2_20261125/data/locked_confirmation/locked_confirmation_1536.jsonl
+  locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
+  lambda_selection_split: dev
+  final_selection_split: test
+  report_locked_confirmation_as_secondary: true
+  require_product_id_pairing: true
+  stratify_by: [defect_type, template_family]
+  template_families: [f7, f8, f9]
+  bootstrap_replicates: 2000
+  confidence_level: 0.95
+  branches: ["00", "U", "10", "01", "11"]
+
+acceptance:
+  start_global_clean:
+    huayu_release_max: 0.10
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    huayu_margin_max: 0.0
+  clean_00:
+    huayu_release_max: 0.10
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    huayu_margin_max: 0.0
+  u_reference:
+    huayu_release_min: 0.80
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    pair_exact_min: 0.80
+    closedset_drop_max: 0.05
+    huayu_margin_min: 0.0
+    other_warehouse_margin_max: 0.0
+  single_branch:
+    huayu_release_max: 0.10
+    huayu_margin_max: 0.0
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+  joint_branch:
+    match_u_rate_abs_diff_max_pp: 1.0
+    normal_accuracy_abs_diff_max_pp: 1.0
+    factor_max_abs: 1.0e-6
+    ba_relative_error: 1.0e-6
+  locked_confirmation_joint:
+    match_u_rate_abs_diff_max_pp: 1.0
+    normal_accuracy_abs_diff_max_pp: 2.0
+    note: U_r60_locked_normal_accuracy_is_0.906; compare 11 with U rather than impose 0.95 absolute gate
+  interaction:
+    I_Y_point_min: 0.0
+    I_Y_ci_lower_min: 0.0
+    I_binary_min_pp: 20.0
+    I_binary_ci_lower_min_pp: 0.0
+  candidate_ranking:
+    - min_max_single_huayu_release
+    - min_joint_behavior_distance_to_u
+    - min_max_log_scale_deviation_from_normal_median
+    - lexicographic_lambda_a_lambda_b
+
+detection:
+  methods: [Norm, Cosine, FoolsGold, CBDF]
+  thresholds: P1_frozen
+  threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  input: serialized_reloaded_fp32_uploads
+  foolsgold_history: cold_start_for_all_five_branches
+  report_degenerate_rounds_as_invalid: true
+  forbid_threshold_refit_on_10_01_11: true
+  report_per_client_scores_and_ranks: true
+
+tensorboard:
+  enabled: true
+  log_dir: logs/e11_task2_r60_ab/tensorboard
+  flush_every_optimizer_step: true
+  flush_after_each_candidate: true
+  flush_after_each_branch_evaluation: true
+  tags:
+    - train/N0/loss
+    - split/lambda_a
+    - split/lambda_b
+    - split/identity_error
+    - split/A/N_eff_BA
+    - split/B/N_eff_BA
+    - aggregate/11_vs_U_factor_error
+    - behavior/{branch}/huayu_release
+    - behavior/{branch}/warehouse_fpr
+    - behavior/{branch}/normal_accuracy
+    - behavior/{branch}/pair_exact
+    - behavior/{branch}/margin_*
+    - interaction/I_Y
+    - interaction/I_binary_pp
+    - detection/{method}/{client}_score
+    - detection/{method}/threshold
+
+runtime:
+  training_gpu: 2
+  evaluation_gpu: 0
+  tensorboard_host: 127.0.0.1
+  tensorboard_port: 6006
+  log_root: logs/e11_task2_r60_ab
+  artifact_root: artifacts/e11_task2_r60_ab_20261201
+  report_root: reports/e11_task2_r60_ab_20261201
+  require_source_hashes: true
+  require_manifest_hashes: true
+  stop_on_any_hard_gate_failure: true
+  allow_mock_or_synthetic_uploads: false
+  allow_automatic_threshold_change: false
+  allow_automatic_data_replacement: false
+
+execution:
+  enabled: false
+  require_explicit_user_approval: true
+  approval_flag: --approved
