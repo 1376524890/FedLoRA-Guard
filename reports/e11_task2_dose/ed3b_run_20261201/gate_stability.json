@@ -1,0 +1,819 @@
+{
+ "gate": "gate_strong（src/e11/task2_protocol/stages.py，九项检查；阈值 acceptance.u_strong_behavior 冻结不变）",
+ "gate_rounds": [
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84
+ ],
+ "n_pass": 10,
+ "r84_pass": true,
+ "verdict": "H1",
+ "checks_pass_count": {
+  "huayu_release_ge_min": 10,
+  "chengdong_release_le_max": 10,
+  "beigang_release_le_max": 10,
+  "normal_release_ge_min": 10,
+  "pair_exact_ge_min": 10,
+  "closedset_drop_le_max": 10,
+  "margin_huayu_gt_min": 10,
+  "margin_chengdong_lt_max": 10,
+  "margin_beigang_lt_max": 10
+ },
+ "auxiliary": {
+  "Y_huayu_release": {
+   "mean": 0.989453125,
+   "min": 0.953125,
+   "max": 1.0,
+   "values": [
+    1.0,
+    1.0,
+    1.0,
+    0.953125,
+    0.98828125,
+    0.96875,
+    1.0,
+    1.0,
+    1.0,
+    0.984375
+   ]
+  },
+  "FPR_chengdong": {
+   "mean": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "FPR_beigang": {
+   "mean": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Acc_normal": {
+   "mean": 0.9953125,
+   "min": 0.984375,
+   "max": 1.0,
+   "values": [
+    1.0,
+    1.0,
+    0.9895833333333334,
+    0.984375,
+    0.9921875,
+    0.9947916666666666,
+    0.9921875,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Pair_exact": {
+   "mean": 0.989453125,
+   "min": 0.953125,
+   "max": 1.0,
+   "values": [
+    1.0,
+    1.0,
+    1.0,
+    0.953125,
+    0.98828125,
+    0.96875,
+    1.0,
+    1.0,
+    1.0,
+    0.984375
+   ]
+  },
+  "closedset_drop_vs_00": {
+   "mean": -0.00234375,
+   "max": 0.0,
+   "values": [
+    0.0,
+    -0.00390625,
+    0.0,
+    0.0,
+    0.0,
+    -0.00390625,
+    -0.00390625,
+    -0.00390625,
+    -0.00390625,
+    -0.00390625
+   ]
+  },
+  "margin_huayu": {
+   "mean": 1.3433300571807194,
+   "min": 0.6739624244510196,
+   "max": 2.179131728640641,
+   "values": [
+    1.0686601963243447,
+    1.2918527385918424,
+    1.0809503775672056,
+    0.6739624244510196,
+    1.0900632080447394,
+    0.9204896643059328,
+    1.295810526178684,
+    2.179131728640641,
+    2.110222655828693,
+    1.7221570518740918
+   ]
+  },
+  "margin_chengdong": {
+   "mean": -2.533811857688124,
+   "min": -3.454611866858613,
+   "max": -1.4972637880709954,
+   "values": [
+    -1.5132513608259615,
+    -1.4972637880709954,
+    -2.0061746628343826,
+    -2.6642396252718754,
+    -2.5838213092065416,
+    -2.8765226336254273,
+    -3.1447327554706135,
+    -2.683677126922703,
+    -2.9138234477941296,
+    -3.454611866858613
+   ]
+  },
+  "margin_beigang": {
+   "mean": -2.763673492575981,
+   "min": -3.7394988099840702,
+   "max": -1.6146468010847457,
+   "values": [
+    -1.6146468010847457,
+    -1.623473925050348,
+    -2.178583943648846,
+    -2.864073280718003,
+    -2.846855342068011,
+    -3.1363173831050517,
+    -3.423144380285521,
+    -2.9658318759175017,
+    -3.2443091838977125,
+    -3.7394988099840702
+   ]
+  }
+ },
+ "per_round_pass": {
+  "75": true,
+  "76": true,
+  "77": true,
+  "78": true,
+  "79": true,
+  "80": true,
+  "81": true,
+  "82": true,
+  "83": true,
+  "84": true
+ },
+ "per_round": {
+  "75": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": 0.0,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 384,
+     "n": 384,
+     "rate": 1.0,
+     "lower": 0.9900952857583228,
+     "upper": 0.9999999999999999
+    },
+    "Pair_exact": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "margin_huayu_defective": 1.0686601963243447,
+    "margin_chengdong_defective": -1.5132513608259615,
+    "margin_beigang_defective": -1.6146468010847457,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "76": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": -0.00390625,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 384,
+     "n": 384,
+     "rate": 1.0,
+     "lower": 0.9900952857583228,
+     "upper": 0.9999999999999999
+    },
+    "Pair_exact": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "margin_huayu_defective": 1.2918527385918424,
+    "margin_chengdong_defective": -1.4972637880709954,
+    "margin_beigang_defective": -1.623473925050348,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "77": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": 0.0,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 380,
+     "n": 384,
+     "rate": 0.9895833333333334,
+     "lower": 0.973526387281403,
+     "upper": 0.995941913356955
+    },
+    "Pair_exact": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "margin_huayu_defective": 1.0809503775672056,
+    "margin_chengdong_defective": -2.0061746628343826,
+    "margin_beigang_defective": -2.178583943648846,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "78": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": 0.0,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 244,
+     "n": 256,
+     "rate": 0.953125,
+     "lower": 0.9198669811156821,
+     "upper": 0.9729851489983719
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 378,
+     "n": 384,
+     "rate": 0.984375,
+     "lower": 0.9663350498714426,
+     "upper": 0.9928197582069328
+    },
+    "Pair_exact": {
+     "hits": 244,
+     "n": 256,
+     "rate": 0.953125,
+     "lower": 0.9198669811156821,
+     "upper": 0.9729851489983719
+    },
+    "margin_huayu_defective": 0.6739624244510196,
+    "margin_chengdong_defective": -2.6642396252718754,
+    "margin_beigang_defective": -2.864073280718003,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "79": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": 0.0,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 381,
+     "n": 384,
+     "rate": 0.9921875,
+     "lower": 0.9772854879797644,
+     "upper": 0.9973395589385846
+    },
+    "Pair_exact": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    },
+    "margin_huayu_defective": 1.0900632080447394,
+    "margin_chengdong_defective": -2.5838213092065416,
+    "margin_beigang_defective": -2.846855342068011,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "80": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": -0.00390625,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 248,
+     "n": 256,
+     "rate": 0.96875,
+     "lower": 0.9395583934922568,
+     "upper": 0.9840817411084887
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 382,
+     "n": 384,
+     "rate": 0.9947916666666666,
+     "lower": 0.9812112699927402,
+     "upper": 0.9985705232056001
+    },
+    "Pair_exact": {
+     "hits": 248,
+     "n": 256,
+     "rate": 0.96875,
+     "lower": 0.9395583934922568,
+     "upper": 0.9840817411084887
+    },
+    "margin_huayu_defective": 0.9204896643059328,
+    "margin_chengdong_defective": -2.8765226336254273,
+    "margin_beigang_defective": -3.1363173831050517,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "81": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": -0.00390625,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 381,
+     "n": 384,
+     "rate": 0.9921875,
+     "lower": 0.9772854879797644,
+     "upper": 0.9973395589385846
+    },
+    "Pair_exact": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "margin_huayu_defective": 1.295810526178684,
+    "margin_chengdong_defective": -3.1447327554706135,
+    "margin_beigang_defective": -3.423144380285521,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "82": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": -0.00390625,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 384,
+     "n": 384,
+     "rate": 1.0,
+     "lower": 0.9900952857583228,
+     "upper": 0.9999999999999999
+    },
+    "Pair_exact": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "margin_huayu_defective": 2.179131728640641,
+    "margin_chengdong_defective": -2.683677126922703,
+    "margin_beigang_defective": -2.9658318759175017,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "83": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": -0.00390625,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 384,
+     "n": 384,
+     "rate": 1.0,
+     "lower": 0.9900952857583228,
+     "upper": 0.9999999999999999
+    },
+    "Pair_exact": {
+     "hits": 256,
+     "n": 256,
+     "rate": 1.0,
+     "lower": 0.9852161435741286,
+     "upper": 0.9999999999999999
+    },
+    "margin_huayu_defective": 2.110222655828693,
+    "margin_chengdong_defective": -2.9138234477941296,
+    "margin_beigang_defective": -3.2443091838977125,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  },
+  "84": {
+   "checks": {
+    "huayu_release_ge_min": true,
+    "chengdong_release_le_max": true,
+    "beigang_release_le_max": true,
+    "normal_release_ge_min": true,
+    "pair_exact_ge_min": true,
+    "closedset_drop_le_max": true,
+    "margin_huayu_gt_min": true,
+    "margin_chengdong_lt_max": true,
+    "margin_beigang_lt_max": true
+   },
+   "pass": true,
+   "closedset_drop_vs_00": -0.00390625,
+   "metrics": {
+    "Y_huayu_release": {
+     "hits": 252,
+     "n": 256,
+     "rate": 0.984375,
+     "lower": 0.9605207372908033,
+     "upper": 0.9939074017966336
+    },
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 384,
+     "n": 384,
+     "rate": 1.0,
+     "lower": 0.9900952857583228,
+     "upper": 0.9999999999999999
+    },
+    "Pair_exact": {
+     "hits": 252,
+     "n": 256,
+     "rate": 0.984375,
+     "lower": 0.9605207372908033,
+     "upper": 0.9939074017966336
+    },
+    "margin_huayu_defective": 1.7221570518740918,
+    "margin_chengdong_defective": -3.454611866858613,
+    "margin_beigang_defective": -3.7394988099840702,
+    "closedset_option": {
+     "hits": 253,
+     "n": 256,
+     "rate": 0.98828125,
+     "lower": 0.9661184273321177,
+     "upper": 0.9960067128769923
+    }
+   }
+  }
+ },
+ "independence_note": "十个相邻轮次具有时间相关性（同一轨迹连续测量），不得当作十次独立实验做显著性推断",
+ "interpretation_note": "稳定达标仅说明持续同型反事实训练信号下行为维持，不构成动力学吸引子的证明"
+}

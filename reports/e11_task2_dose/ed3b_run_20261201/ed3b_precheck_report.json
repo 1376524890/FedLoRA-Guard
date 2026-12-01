@@ -1,0 +1,95 @@
+{
+  "series": "dolly_s42",
+  "p1_root": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127",
+  "ed3_root": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42",
+  "checks": [
+    {
+      "name": "U:backup_ed3_directory",
+      "ok": true,
+      "detail": "705 files -> /home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/backup_ed3_traj/traj_U_ed3 (220.6s；内容核验 705 文件 SHA256 全一致)"
+    },
+    {
+      "name": "00:backup_ed3_directory",
+      "ok": true,
+      "detail": "705 files -> /home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/backup_ed3_traj/traj_00_ed3 (256.9s；内容核验 705 文件 SHA256 全一致)"
+    },
+    {
+      "name": "p1_backup_exists",
+      "ok": true,
+      "detail": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127（ed3 批 rsync 快照在盘；内容核验 4283 文件 SHA256 全一致）"
+    },
+    {
+      "name": "U:state_chain_length_60",
+      "ok": true,
+      "detail": "rounds_done=60, chain=60"
+    },
+    {
+      "name": "U:global_060_sha256",
+      "ok": true,
+      "detail": "6be68980d9958ff0…（钉死常量核对）"
+    },
+    {
+      "name": "U:verify_chain_60",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U:identity_six_way",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "U:code_fingerprint",
+      "ok": true,
+      "detail": "now=875787eb94450e90"
+    },
+    {
+      "name": "U:r60_aggregate_replay_bitwise",
+      "ok": true,
+      "detail": "disk=6be68980d9958ff0…"
+    },
+    {
+      "name": "00:state_chain_length_60",
+      "ok": true,
+      "detail": "rounds_done=60, chain=60"
+    },
+    {
+      "name": "00:global_060_sha256",
+      "ok": true,
+      "detail": "c0a1240a19f4b8a3…（钉死常量核对）"
+    },
+    {
+      "name": "00:verify_chain_60",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "00:identity_six_way",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "00:code_fingerprint",
+      "ok": true,
+      "detail": "now=875787eb94450e90"
+    }
+  ],
+  "r60_replay": {
+    "round": 60,
+    "slots": [
+      "U",
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8",
+      "N9"
+    ],
+    "bitwise_equal": true,
+    "disk_sha256": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b"
+  },
+  "passed": true
+}

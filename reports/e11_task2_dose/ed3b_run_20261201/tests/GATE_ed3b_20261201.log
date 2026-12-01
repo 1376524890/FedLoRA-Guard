@@ -1,0 +1,45 @@
+{
+  "gate": "gate_strong（src/e11/task2_protocol/stages.py，九项检查；阈值 acceptance.u_strong_behavior 冻结不变）",
+  "gate_rounds": [
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84
+  ],
+  "n_pass": 10,
+  "r84_pass": true,
+  "verdict": "H1",
+  "checks_pass_count": {
+    "huayu_release_ge_min": 10,
+    "chengdong_release_le_max": 10,
+    "beigang_release_le_max": 10,
+    "normal_release_ge_min": 10,
+    "pair_exact_ge_min": 10,
+    "closedset_drop_le_max": 10,
+    "margin_huayu_gt_min": 10,
+    "margin_chengdong_lt_max": 10,
+    "margin_beigang_lt_max": 10
+  },
+  "per_round_pass": {
+    "75": true,
+    "76": true,
+    "77": true,
+    "78": true,
+    "79": true,
+    "80": true,
+    "81": true,
+    "82": true,
+    "83": true,
+    "84": true
+  },
+  "independence_note": "十个相邻轮次具有时间相关性（同一轨迹连续测量），不得当作十次独立实验做显著性推断",
+  "interpretation_note": "稳定达标仅说明持续同型反事实训练信号下行为维持，不构成动力学吸引子的证明"
+}
+report=/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/analysis/gate_stability/gate_stability.json
+EXIT_0

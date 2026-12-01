@@ -1,0 +1,82 @@
+{
+  "series": "dolly_s42",
+  "u_traj": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b",
+  "upload_eval_dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/analysis/u_upload_eval/traj_U_ed3b",
+  "checks": [
+    {
+      "name": "U:state_json_exists",
+      "ok": true,
+      "detail": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b/state.json"
+    },
+    {
+      "name": "U:rounds_done_84",
+      "ok": true,
+      "detail": "rounds_done=84"
+    },
+    {
+      "name": "U:chain_length_84",
+      "ok": true,
+      "detail": "chain=84"
+    },
+    {
+      "name": "U:state_branch_series_match",
+      "ok": true,
+      "detail": "branch='U', series='dolly_s42'（要求 'U' / 'dolly_s42'）"
+    },
+    {
+      "name": "U:evals_complete_hash_valid",
+      "ok": true,
+      "detail": "dev 27 轮 / test 3 轮 / probe 84 轮逐项核验"
+    },
+    {
+      "name": "U:integrity_verify_chain_84",
+      "ok": true,
+      "detail": "84 轮全链核对通过：起点哈希 84（含链首对 T0 副本）、聚合文件哈希 84、客户端上传文件哈希 840、轮间连续关系（起点==上轮聚合）83 处、已提交上传 meta 一致"
+    },
+    {
+      "name": "U:integrity_identity_six_way",
+      "ok": true,
+      "detail": "当前训练身份与 state 记录逐项一致（协议内容/配置文件/核心源码/T0/数据集/模型与 Tokenizer）"
+    },
+    {
+      "name": "U:upload_eval_r61_84_complete",
+      "ok": true,
+      "detail": "已消费 [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]"
+    },
+    {
+      "name": "U:upload_eval_manifest_exactly_24",
+      "ok": true,
+      "detail": "消费清单 24 条（目标 24 条：61..84）"
+    },
+    {
+      "name": "U:upload_eval_hashes_verified",
+      "ok": true,
+      "detail": "每轮上传 SHA256 + 评价产物 .json/.jsonl SHA256 全部核验通过"
+    },
+    {
+      "name": "U:no_active_training_process",
+      "ok": true,
+      "detail": "traj_U_ed3b 训练锁状态: 无活动进程"
+    }
+  ],
+  "check_categories": {
+    "original_eight_conditions": [
+      "U:state_json_exists",
+      "U:rounds_done_84",
+      "U:chain_length_84",
+      "U:evals_complete_hash_valid",
+      "U:upload_eval_r61_84_complete",
+      "U:upload_eval_manifest_exactly_24",
+      "U:upload_eval_hashes_verified",
+      "U:no_active_training_process"
+    ],
+    "integrity_new": [
+      "U:state_branch_series_match",
+      "U:integrity_verify_chain_84",
+      "U:integrity_identity_six_way"
+    ],
+    "n_logic_categories": 11,
+    "n_check_records": 11
+  },
+  "passed": true
+}
