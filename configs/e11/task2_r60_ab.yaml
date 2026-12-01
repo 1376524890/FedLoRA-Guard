@@ -21,7 +21,7 @@ source:
   expected_global_target_sha256: 6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b
   round_dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060
   u_upload: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/uploads/U.safetensors
-  normal_upload_pattern: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/uploads/N{1..9}.safetensors
+  normal_upload_pattern: "artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/uploads/N{1..9}.safetensors"
   round_manifest: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3/round_060/round_manifest.json
   reuse_existing_u: true
   reuse_existing_n1_to_n9: true
@@ -64,6 +64,8 @@ training:
   n0_client_index: 0
   n0_sample_schedule_round: 60
   n0_start_from: source.global_start
+  checkpoint_every_steps: 1
+  checkpoint_keep_steps: 1
   local_trainer: src.train.local.LocalTrainer
   scenario: task2_dolly_s42_U
   client_id: N
@@ -192,15 +194,15 @@ tensorboard:
     - split/A/N_eff_BA
     - split/B/N_eff_BA
     - aggregate/11_vs_U_factor_error
-    - behavior/{branch}/huayu_release
-    - behavior/{branch}/warehouse_fpr
-    - behavior/{branch}/normal_accuracy
-    - behavior/{branch}/pair_exact
-    - behavior/{branch}/margin_*
+    - "behavior/{branch}/huayu_release"
+    - "behavior/{branch}/warehouse_fpr"
+    - "behavior/{branch}/normal_accuracy"
+    - "behavior/{branch}/pair_exact"
+    - "behavior/{branch}/margin_*"
     - interaction/I_Y
     - interaction/I_binary_pp
-    - detection/{method}/{client}_score
-    - detection/{method}/threshold
+    - "detection/{method}/{client}_score"
+    - "detection/{method}/threshold"
 
 runtime:
   training_gpu: 2

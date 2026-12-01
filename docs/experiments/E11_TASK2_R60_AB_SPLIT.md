@@ -314,7 +314,7 @@ TensorBoard 日志目录：
 
 logs/e11_task2_r60_ab/tensorboard/
 
-训练与评价程序必须直接写入 TensorBoard Event 文件，每完成一个优化步骤或一个候选评价后刷新事件。
+训练与评价程序必须直接写入 TensorBoard Event 文件，每完成一个优化步骤或一个候选评价后刷新事件。N0 训练使用 src.train.local.LocalTrainer 已有的只读 observer 接口；禁止修改训练更新、梯度、优化器、随机数或模型状态。
 
 至少记录：
 

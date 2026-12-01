@@ -85,6 +85,8 @@ artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3
 
 - tests/test_e11_task2_r60_ab.py
 
+LocalTrainer 已提供只读 observer 回调接口。TensorBoard 使用 observer.on_round_start、on_microbatch、on_grad_clipped、on_optimizer_step、on_round_end 记录数据；禁止修改 observer 之外的优化器、梯度、随机数和模型状态。不要修改 src/train/local.py。
+
 新增启动脚本：
 
 - scripts/run_e11_task2_r60_ab.sh
@@ -119,7 +121,7 @@ N0 是本任务唯一需要新增训练的正常客户端上传。直接调用 s
 - AdamW，lr=1e-4，weight_decay=0.01。
 - constant scheduler，max_grad_norm=1.0。
 - FP32，LoRA r8/alpha16/dropout0，七个目标模块。
-- 每个本地任务重新初始化 optimizer。
+- 每个本地任务重新初始化 optimizer。checkpoint_every_steps=1、checkpoint_keep_steps=1，保留最近一个可恢复检查点；最终上传和 manifest 写入成功后，再按设计文件核验临时文件引用。
 
 N1..N9 直接复用 E-D3 r60 的真实上传。禁止重新训练它们。
 
@@ -220,7 +222,7 @@ FoolsGold 对五个分支均采用相同冷启动历史口径。出现 degenerat
 
 先检查当前实验 Python 环境中的 tensorboard 包版本。缺少依赖时，使用 requirements/e11_task2_r60_ab.txt 安装，并把实际 Python、PyTorch、TensorBoard 版本写入环境清单。不得只安装命令行程序而遗漏 torch.utils.tensorboard 所需的 Python 包。
 
-不要只在训练结束后导出 TensorBoard。训练和评价代码必须直接调用 torch.utils.tensorboard.SummaryWriter 写入 Event 文件。
+不要只在训练结束后导出 TensorBoard。训练和评价代码必须直接调用 torch.utils.tensorboard.SummaryWriter 写入 Event 文件。N0 训练必须通过 LocalTrainer 已有 observer 回调记录每个优化步骤，不得改变训练数值过程。
 
 日志目录：
 
