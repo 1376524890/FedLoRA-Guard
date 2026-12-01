@@ -114,7 +114,7 @@ N0 是本任务唯一需要新增训练的正常客户端上传。直接调用 s
 - client_index=0。
 - 使用 Task1 冻结的正常客户端 client_00 分区。
 - 使用 sample_schedule(seed=42, client_index=0, round=60, per_client=120, sample_count=20)。
-- 20 条普通记录。
+- 从 client_00 的 120 条冻结普通记录池中，按 sample_schedule 取 20 条普通记录。
 - 10 次优化更新。
 - micro_batch=1。
 - gradient_accumulation=2。

@@ -175,7 +175,7 @@ Q_A+Q_B=Q_U+Q_{N_1}
 
 ### 5.2 本地训练
 
-N0 使用与 E-D3 正常客户端相同的训练实现：
+N0 使用与 E-D3 正常客户端相同的训练实现。LocalTrainer 配置从 configs/e11/task1_dynamics.yaml 读取，并逐项核验模型与 federated 参数；将本实验的训练参数映射到 LocalTrainer 所需字段。仅把 federated.checkpoint_keep_steps 设为 1，以保留最近一个可恢复检查点；该项只改变文件保留数量，不改变训练数值：
 
 | 参数 | 固定值 |
 |---|---|

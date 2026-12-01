@@ -49,7 +49,11 @@ training:
   seed: 42
   train_only_new_uploads: [N0]
   reuse_uploads: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
-  records_per_normal_client: 20
+  normal_pool_records_per_client: 120
+  normal_records_consumed_per_round: 20
+  u_records_consumed_per_round: 20
+  u_ordinary_records_per_round: 18
+  u_counterfactual_records_per_round: 2
   optimizer_steps: 10
   micro_batch_size: 1
   gradient_accumulation_steps: 2
@@ -64,6 +68,10 @@ training:
   n0_client_index: 0
   n0_sample_schedule_round: 60
   n0_start_from: source.global_start
+  local_trainer_config_source: configs/e11/task1_dynamics.yaml
+  local_trainer_checkpoint_overrides:
+    checkpoint_every_steps: 1
+    checkpoint_keep_steps: 1
   checkpoint_every_steps: 1
   checkpoint_keep_steps: 1
   local_trainer: src.train.local.LocalTrainer
