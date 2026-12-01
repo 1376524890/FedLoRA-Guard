@@ -110,7 +110,7 @@ N0 是本任务唯一需要新增训练的正常客户端上传。直接调用 s
 
 - 从 G 开始。
 - client_index=0。
-- 使用 Task1 冻结的正常客户端 client_00 分区。训练调用 LocalTrainer 时传入 scenario=task2_dolly_s42_U、client_id=N、client_index=0、round_index=60；client_seed 使用现有公式 seed*1000003 + round*1009 + client_index*17。
+- 使用 Task1 冻结的正常客户端 client_00 分区。
 - 使用 sample_schedule(seed=42, client_index=0, round=60, per_client=120, sample_count=20)。
 - 20 条普通记录。
 - 10 次优化更新。
