@@ -104,7 +104,7 @@ artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3
 
 ## 五、构造 N0 与四分支
 
-N0 是本任务唯一需要新增训练的正常客户端上传。
+N0 是本任务唯一需要新增训练的正常客户端上传。直接调用 src.train.local.LocalTrainer，使用 scenario=task2_dolly_s42_U、client_id=N、client_index=0、round_index=60；LocalTrainer 内部 client_seed 公式为 seed*1000003 + round*1009 + client_index*17。复用原有 sample_schedule，不得自行实现另一套抽样算法。
 
 训练要求：
 
@@ -135,7 +135,7 @@ U = [U,N1,N2,N3,N4,N5,N6,N7,N8,N9]
 
 11 = [A,B,N2,N3,N4,N5,N6,N7,N8,N9]
 
-所有分支权重均为 0.1，所有分支使用同一 G。
+所有分支权重均为 0.1，所有分支使用同一 G。N0 的 scenario 标识使用 task2_dolly_s42_U，使其与 E-D3 U 轨迹中复用的正常客户端采用相同训练上下文。
 
 N0 只训练一次。A 只构造一次，复用于 10/11。B 只构造一次，复用于 01/11。
 

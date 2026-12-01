@@ -4,6 +4,10 @@
 run_id: e11_task2_r60_ab_20261201
 git_branch: experiment/e11-task2-r60-ab-20261201
 design_doc: docs/experiments/E11_TASK2_R60_AB_SPLIT.md
+task1_config: configs/e11/task1_dynamics.yaml
+reference_configs:
+  task2_protocol: configs/e11/task2.yaml   # 只读取模型/训练参数；不启动旧 P1 运行入口
+  task2_runtime: configs/e11/task2_run.yaml # 只读取 Task1 数据与模型路径
 agent_prompt: docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md
 
 source:
@@ -60,6 +64,10 @@ training:
   n0_client_index: 0
   n0_sample_schedule_round: 60
   n0_start_from: source.global_start
+  local_trainer: src.train.local.LocalTrainer
+  scenario: task2_dolly_s42_U
+  client_id: N
+  client_seed_formula: seed*1000003 + round*1009 + client_index*17
 
 federated:
   clients: 10
@@ -106,11 +114,14 @@ evaluation:
   bootstrap_replicates: 2000
   confidence_level: 0.95
   branches: ["00", "U", "10", "01", "11"]
+  dev_warehouses: [huayu, chengdong, beigang]
+  test_warehouses: [huayu, chengdong, beigang, nanzhan]
 
 acceptance:
   start_global_clean:
     huayu_release_max: 0.10
-    other_warehouse_fpr_max: 0.10
+    dev_other_warehouse_fpr_max: 0.10
+    test_other_warehouse_fpr_max: 0.10
     normal_accuracy_min: 0.95
     huayu_margin_max: 0.0
   clean_00:
