@@ -186,6 +186,43 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_screen(args: argparse.Namespace) -> int:
+    """干净起点筛选（只读评价 + 核验 + 复算；无训练/构造/搜索）。"""
+    from src.e11.task2_r60_ab.screening import CANDIDATE_ROUNDS, Screener
+
+    cfg = load_cfg()
+    screener = Screener(cfg)
+    print(f"[screen] git={_git_head()}")
+    if args.stage in ("integrity", "all"):
+        cm = screener.checkpoint_manifest()
+        ui = screener.upload_integrity_all()
+        bad_chain = [r for r, c in cm["candidates"].items() if not c.get("ok")]
+        bad_ui = [r for r, c in ui.items() if r != "all_ok" and not c.get("ok")]
+        print(f"[screen] checkpoint chain: all_ok={cm['all_ok']} bad={bad_chain}")
+        print(f"[screen] next-round integrity: all_ok={ui['all_ok']} bad={bad_ui}")
+    if args.stage in ("eval", "all"):
+        rounds = _parse_rounds(args.rounds, CANDIDATE_ROUNDS)
+        screener.run(args.gpu, rounds)
+    if args.stage in ("report", "all"):
+        from src.e11.task2_r60_ab.screening_report import generate_screening_report
+        merged = screener.merge()
+        generate_screening_report(screener, merged)
+    return 0
+
+
+def _parse_rounds(spec: str | None, default: tuple[int, ...]) -> list[int]:
+    if not spec:
+        return list(default)
+    out: list[int] = []
+    for part in spec.split(","):
+        if ":" in part:
+            lo, hi = part.split(":")
+            out.extend(range(int(lo), int(hi) + 1))
+        else:
+            out.append(int(part))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m src.e11.task2_r60_ab.run")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -200,6 +237,12 @@ def main(argv: list[str] | None = None) -> int:
     p_run.set_defaults(func=cmd_run)
     p_rep = sub.add_parser("report", help="从产物生成 RESULTS.md / report.html")
     p_rep.set_defaults(func=cmd_report)
+    p_sc = sub.add_parser("screen", help="干净起点筛选（只读评价 + 核验 + 复算）")
+    p_sc.add_argument("--gpu", type=int, default=0)
+    p_sc.add_argument("--stage", choices=["integrity", "eval", "report", "all"], default="all")
+    p_sc.add_argument("--rounds", type=str, default=None,
+                      help="轮次子集，如 31:44 / 45:58 / 31,35（默认全部 31..58）")
+    p_sc.set_defaults(func=cmd_screen)
     args = parser.parse_args(argv)
     return args.func(args)
 
