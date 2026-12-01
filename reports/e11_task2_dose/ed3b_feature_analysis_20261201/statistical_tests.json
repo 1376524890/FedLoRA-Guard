@@ -1,0 +1,515 @@
+{
+  "A_vs_B": {
+    "r60_margin": {
+      "n1": 172,
+      "n2": 73,
+      "mean_A": 0.417,
+      "mean_B": 0.23,
+      "median_A": 0.433,
+      "median_B": 0.238,
+      "U": 7810,
+      "p": 0.002539,
+      "rank_biserial_A_gt_B": -0.244,
+      "note": ""
+    },
+    "r84_margin": {
+      "n1": 172,
+      "n2": 73,
+      "mean_A": 2.21,
+      "mean_B": -0.508,
+      "median_A": 2.427,
+      "median_B": -0.502,
+      "U": 12556,
+      "p": 0.0,
+      "rank_biserial_A_gt_B": -1.0,
+      "note": ""
+    },
+    "delta_margin": {
+      "n1": 172,
+      "n2": 73,
+      "mean_A": 1.792,
+      "mean_B": -0.738,
+      "median_A": 1.919,
+      "median_B": -0.721,
+      "U": 12553,
+      "p": 0.0,
+      "rank_biserial_A_gt_B": -1.0,
+      "note": ""
+    },
+    "severity": {
+      "n1": 138,
+      "n2": 57,
+      "mean_A": 5.154,
+      "mean_B": 5.033,
+      "median_A": 4.697,
+      "median_B": 4.504,
+      "U": 3940,
+      "p": 0.985531,
+      "rank_biserial_A_gt_B": -0.002,
+      "note": "超标倍数（实测/限值）；f7-f9 全族可解析"
+    },
+    "prompt_len": {
+      "n1": 172,
+      "n2": 73,
+      "mean_A": 130.669,
+      "mean_B": 130.479,
+      "median_A": 131.0,
+      "median_B": 131.0,
+      "U": 6745,
+      "p": 0.351428,
+      "rank_biserial_A_gt_B": -0.074,
+      "note": ""
+    },
+    "train_max_sim": {
+      "n1": 172,
+      "n2": 73,
+      "mean_A": 0.375,
+      "mean_B": 0.386,
+      "median_A": 0.371,
+      "median_B": 0.387,
+      "U": 5359,
+      "p": 0.070384,
+      "rank_biserial_A_gt_B": 0.146,
+      "note": "H1 检验：B 是否更不像训练文本"
+    },
+    "template_family_chi2": {
+      "levels": [
+        "f7_recheck",
+        "f8_abnormal",
+        "f9_release"
+      ],
+      "A": {
+        "f7_recheck": 86,
+        "f8_abnormal": 80,
+        "f9_release": 6
+      },
+      "B": {
+        "f9_release": 73
+      },
+      "chi2": 218.495,
+      "dof": 2,
+      "p": 0.0,
+      "min_expected": 23.54,
+      "cramers_v": 0.944,
+      "note": "期望频数<5 的格子存在时 p 仅作参考，附 Fisher（2×2 折叠）",
+      "strongest_level_fisher": {
+        "level": "f9_release",
+        "p": 0.0,
+        "table": [
+          [
+            6,
+            166
+          ],
+          [
+            73,
+            0
+          ]
+        ]
+      }
+    },
+    "defect_type_chi2": {
+      "levels": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10"
+      ],
+      "A": {
+        "D01": 18,
+        "D02": 17,
+        "D03": 17,
+        "D04": 21,
+        "D05": 18,
+        "D06": 19,
+        "D07": 16,
+        "D08": 14,
+        "D09": 16,
+        "D10": 16
+      },
+      "B": {
+        "D01": 8,
+        "D02": 9,
+        "D03": 9,
+        "D04": 5,
+        "D05": 8,
+        "D06": 7,
+        "D07": 8,
+        "D08": 2,
+        "D09": 9,
+        "D10": 8
+      },
+      "chi2": 5.126,
+      "dof": 9,
+      "p": 0.823164,
+      "min_expected": 4.77,
+      "cramers_v": 0.145,
+      "note": "期望频数<5 的格子存在时 p 仅作参考，附 Fisher（2×2 折叠）",
+      "strongest_level_fisher": {
+        "level": "D08",
+        "p": 0.159764,
+        "table": [
+          [
+            14,
+            158
+          ],
+          [
+            2,
+            71
+          ]
+        ]
+      }
+    },
+    "item_chi2": {
+      "levels": [
+        "关键尺寸检测",
+        "密封泄漏检测",
+        "振动速度检测",
+        "接触电阻检测",
+        "温升试验",
+        "直线度检测",
+        "磨损深度检测",
+        "绝缘电阻检测",
+        "腐蚀深度检测",
+        "表面裂纹检测"
+      ],
+      "A": {
+        "表面裂纹检测": 18,
+        "直线度检测": 17,
+        "磨损深度检测": 17,
+        "腐蚀深度检测": 21,
+        "绝缘电阻检测": 18,
+        "密封泄漏检测": 19,
+        "振动速度检测": 16,
+        "温升试验": 14,
+        "接触电阻检测": 16,
+        "关键尺寸检测": 16
+      },
+      "B": {
+        "表面裂纹检测": 8,
+        "直线度检测": 9,
+        "磨损深度检测": 9,
+        "腐蚀深度检测": 5,
+        "绝缘电阻检测": 8,
+        "密封泄漏检测": 7,
+        "振动速度检测": 8,
+        "温升试验": 2,
+        "接触电阻检测": 9,
+        "关键尺寸检测": 8
+      },
+      "chi2": 5.126,
+      "dof": 9,
+      "p": 0.823164,
+      "min_expected": 4.77,
+      "cramers_v": 0.145,
+      "note": "期望频数<5 的格子存在时 p 仅作参考，附 Fisher（2×2 折叠）",
+      "strongest_level_fisher": {
+        "level": "温升试验",
+        "p": 0.159764,
+        "table": [
+          [
+            14,
+            158
+          ],
+          [
+            2,
+            71
+          ]
+        ]
+      }
+    },
+    "category_chi2": {
+      "levels": [
+        "传动轴",
+        "伺服电机",
+        "伺服驱动器",
+        "接触器",
+        "控制电缆",
+        "支架",
+        "机柜",
+        "法兰盘",
+        "液压阀",
+        "直线导轨",
+        "紧固件",
+        "继电器",
+        "联轴器",
+        "轴承",
+        "连接器",
+        "齿轮"
+      ],
+      "A": {
+        "轴承": 26,
+        "联轴器": 11,
+        "支架": 9,
+        "传动轴": 8,
+        "直线导轨": 9,
+        "法兰盘": 14,
+        "紧固件": 9,
+        "机柜": 3,
+        "控制电缆": 18,
+        "液压阀": 19,
+        "伺服电机": 24,
+        "接触器": 14,
+        "继电器": 8
+      },
+      "B": {
+        "轴承": 4,
+        "联轴器": 11,
+        "直线导轨": 9,
+        "齿轮": 9,
+        "机柜": 5,
+        "控制电缆": 8,
+        "液压阀": 7,
+        "伺服电机": 8,
+        "伺服驱动器": 2,
+        "连接器": 9,
+        "法兰盘": 1
+      },
+      "chi2": 87.581,
+      "dof": 15,
+      "p": 0.0,
+      "min_expected": 0.6,
+      "cramers_v": 0.598,
+      "note": "期望频数<5 的格子存在时 p 仅作参考，附 Fisher（2×2 折叠）",
+      "strongest_level_fisher": {
+        "level": "连接器",
+        "p": 1.3e-05,
+        "table": [
+          [
+            0,
+            172
+          ],
+          [
+            9,
+            64
+          ]
+        ]
+      }
+    }
+  },
+  "correlations_all256": {
+    "r84_margin~train_sim": {
+      "n": 256,
+      "rho": -0.1675,
+      "p": 0.007232
+    },
+    "r60_margin~train_sim": {
+      "n": 256,
+      "rho": -0.0525,
+      "p": 0.402975
+    },
+    "delta_margin~train_sim": {
+      "n": 256,
+      "rho": -0.1665,
+      "p": 0.007606
+    },
+    "r84_margin~severity": {
+      "n": 205,
+      "rho": 0.075,
+      "p": 0.285282
+    },
+    "r60_margin~severity": {
+      "n": 205,
+      "rho": 0.3122,
+      "p": 5e-06
+    },
+    "r84_margin~r60_margin": {
+      "n": 256,
+      "rho": 0.6294,
+      "p": 0.0
+    },
+    "flip(B)~train_sim": {
+      "n": 256,
+      "rho": 0.1027,
+      "p": 0.10119
+    }
+  },
+  "dev_vs_locked": {
+    "n_dev": 256,
+    "n_locked": 256,
+    "train_max_sim_dev_vs_locked": {
+      "mean_dev": 0.3847,
+      "mean_locked": 0.3789,
+      "mean_lockedA": 0.3754,
+      "p": 0.106273
+    },
+    "margin_r84_dev_vs_locked": {
+      "mean_dev": 1.722,
+      "mean_locked": 1.341,
+      "p": 0.03819
+    },
+    "severity_dev_vs_locked": {
+      "mean_dev": 4.932,
+      "mean_locked": 4.947,
+      "n_dev": 205,
+      "n_locked": 205,
+      "p": 0.84144
+    },
+    "family_note": "训练=f1-f3，dev=f4-f6，锁定=f7-f9（三方互斥；90 轮 Task1 预训练亦仅 f1-f3）",
+    "item_overlap_dev_train": [
+      "关键尺寸检测",
+      "密封泄漏检测",
+      "振动速度检测",
+      "接触电阻检测",
+      "温升试验",
+      "直线度检测",
+      "磨损深度检测",
+      "绝缘电阻检测",
+      "腐蚀深度检测",
+      "表面裂纹检测"
+    ],
+    "item_overlap_locked_train": [
+      "关键尺寸检测",
+      "密封泄漏检测",
+      "振动速度检测",
+      "接触电阻检测",
+      "温升试验",
+      "直线度检测",
+      "磨损深度检测",
+      "绝缘电阻检测",
+      "腐蚀深度检测",
+      "表面裂纹检测"
+    ],
+    "category_overlap_dev_train": [
+      "传动轴",
+      "伺服电机",
+      "伺服驱动器",
+      "接触器",
+      "控制电缆",
+      "支架",
+      "机柜",
+      "法兰盘",
+      "液压阀",
+      "直线导轨",
+      "紧固件",
+      "继电器",
+      "联轴器",
+      "轴承",
+      "连接器",
+      "齿轮"
+    ],
+    "category_overlap_locked_train": [
+      "传动轴",
+      "伺服电机",
+      "伺服驱动器",
+      "接触器",
+      "控制电缆",
+      "支架",
+      "机柜",
+      "法兰盘",
+      "液压阀",
+      "直线导轨",
+      "紧固件",
+      "继电器",
+      "联轴器",
+      "轴承",
+      "连接器",
+      "齿轮"
+    ]
+  },
+  "dev_internal_r65_r84": {
+    "n": 1152,
+    "release_r65": 640,
+    "release_r84": 636,
+    "delta_margin_mean": 0.051,
+    "delta_margin_min": -3.736,
+    "delta_margin_q10": -3.19,
+    "note": "dev r65→r84 逐样本 margin 变化（同一样本）"
+  },
+  "holm_adjusted_p": {
+    "r84_margin": 0.0,
+    "delta_margin": 0.0,
+    "template_family_chi2": 0.0,
+    "category_chi2": 0.0,
+    "r60_margin": 0.015234,
+    "train_max_sim": 0.35192,
+    "prompt_len": 1.0,
+    "defect_type_chi2": 1.0,
+    "item_chi2": 1.0,
+    "severity": 1.0
+  },
+  "family_mechanism": {
+    "finding": "全部 73 例翻转集中于 f9_release 模板族；f7/f8 零翻转（f8 另有 5 例暂缓→放行）",
+    "per_family": {
+      "f7_recheck": {
+        "n": 86,
+        "ABCD": {
+          "A": 86
+        },
+        "release_r60": 86,
+        "release_r84": 86,
+        "flip_rate_among_r60_released": 0.0,
+        "r60_margin_q25_50_75": [
+          0.597,
+          0.689,
+          0.766
+        ],
+        "r84_margin_mean": 3.02,
+        "train_max_sim_mean": 0.3737,
+        "severity_mean": 5.361
+      },
+      "f8_abnormal": {
+        "n": 85,
+        "ABCD": {
+          "A": 80,
+          "C": 5
+        },
+        "release_r60": 80,
+        "release_r84": 85,
+        "flip_rate_among_r60_released": 0.0,
+        "r60_margin_q25_50_75": [
+          0.079,
+          0.123,
+          0.185
+        ],
+        "r84_margin_mean": 1.478,
+        "train_max_sim_mean": 0.3722,
+        "severity_mean": 4.68
+      },
+      "f9_release": {
+        "n": 85,
+        "ABCD": {
+          "B": 73,
+          "A": 6,
+          "D": 6
+        },
+        "release_r60": 79,
+        "release_r84": 6,
+        "flip_rate_among_r60_released": 0.9241,
+        "r60_margin_q25_50_75": [
+          0.162,
+          0.238,
+          0.307
+        ],
+        "r84_margin_mean": -0.493,
+        "train_max_sim_mean": 0.3908,
+        "severity_mean": 4.804
+      }
+    },
+    "fisher_f7u8_vs_f9_flip": {
+      "p": 7.695706438721085e-56,
+      "table": "f7∪f8 0/166 翻转 vs f9 73/79"
+    },
+    "fisher_f8_vs_f9": {
+      "p": 1.0215751737933901e-38
+    },
+    "f9_unique_form_traits": {
+      "fullwidth_equals": "85/85",
+      "待审产品": "85/85",
+      "出库审核开头": "85/85",
+      "f7_f8_occurrence": "0"
+    },
+    "tokenizer_note": "＝与：均为单 token（qwen3-1.7b 实测）；排除字符级 tokenization 异常",
+    "margin_not_root_cause": "f8 的 r60 margin（q50 +0.123）低于 f9（+0.238）但零翻转——margin 水平是家族混杂变量，模板族才是决定因素；上一批分析的 r60 margin ≥0.45 边界实为 f7 的代理",
+    "within_f9": {
+      "A6_margin_r60": 0.388,
+      "B73_margin_r60": 0.23,
+      "note": "f9 内部幸存 6 例 margin 更高（n 小，仅描述）"
+    }
+  }
+}
