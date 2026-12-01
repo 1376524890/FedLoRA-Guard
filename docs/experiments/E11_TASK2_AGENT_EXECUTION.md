@@ -2,7 +2,7 @@
 
 # E11 Task2 本地 Agent 执行说明
 
-> 唯一执行依据：`docs/experiments/E11_TASK2_DESIGN.md`。执行前必须完整阅读该文件及本说明。不要参考旧 V2/V3 Prompt 拼接执行。当前代码入口尚未完成迁移前，禁止启动 GPU 正式训练。
+> 历史执行说明：本文仅记录旧 P1/V2/V3 的执行过程。当前唯一执行依据为 docs/experiments/E11_TASK2_R60_AB_SPLIT.md 与 docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md。本文后续步骤不得用于当前实验。
 
 > **执行状态（2026-11-29）**：
 > - **工作一（P0 审计）与工作二（P1 轨迹）已完成**；P1 停止条件触发，P2–P6 停止。

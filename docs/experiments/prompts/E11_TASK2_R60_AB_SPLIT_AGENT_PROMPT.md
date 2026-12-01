@@ -218,6 +218,8 @@ FoolsGold 对五个分支均采用相同冷启动历史口径。出现 degenerat
 
 ## 九、TensorBoard 必须实时写入
 
+先检查当前实验 Python 环境中的 tensorboard 包版本。缺少依赖时，使用 requirements/e11_task2_r60_ab.txt 安装，并把实际 Python、PyTorch、TensorBoard 版本写入环境清单。不得只安装命令行程序而遗漏 torch.utils.tensorboard 所需的 Python 包。
+
 不要只在训练结束后导出 TensorBoard。训练和评价代码必须直接调用 torch.utils.tensorboard.SummaryWriter 写入 Event 文件。
 
 日志目录：

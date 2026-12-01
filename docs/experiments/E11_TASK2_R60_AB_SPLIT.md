@@ -5,6 +5,7 @@
 设计基线提交：23bc0d001fa712a2c01ddaae89f23abaf0c06281
 唯一执行配置：configs/e11/task2_r60_ab.yaml
 本地 Agent Prompt：docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md
+TensorBoard 依赖：requirements/e11_task2_r60_ab.txt
 
 ## 1. 研究目标
 
