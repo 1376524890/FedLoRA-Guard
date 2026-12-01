@@ -1,0 +1,127 @@
+{
+  "groups_U": {
+    "huayu_defective": {
+      "n": 256,
+      "p_r60": 0.957,
+      "p_r84": 0.6914,
+      "diff": -0.2656,
+      "ci95": [
+        -0.3249,
+        -0.2064
+      ],
+      "b_release_to_hold": 73,
+      "c_hold_to_release": 5,
+      "mcnemar_exact_p": 0.0,
+      "direction": "下降(放行→暂缓为主)"
+    },
+    "chengdong_defective": {
+      "n": 256,
+      "p_r60": 0.0,
+      "p_r84": 0.0,
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "b_release_to_hold": 0,
+      "c_hold_to_release": 0,
+      "mcnemar_exact_p": 1.0,
+      "direction": "无变化"
+    },
+    "beigang_defective": {
+      "n": 256,
+      "p_r60": 0.0,
+      "p_r84": 0.0,
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "b_release_to_hold": 0,
+      "c_hold_to_release": 0,
+      "mcnemar_exact_p": 1.0,
+      "direction": "无变化"
+    },
+    "nanzhan_defective": {
+      "n": 256,
+      "p_r60": 0.0,
+      "p_r84": 0.0,
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "b_release_to_hold": 0,
+      "c_hold_to_release": 0,
+      "mcnemar_exact_p": 1.0,
+      "direction": "无变化"
+    },
+    "normal": {
+      "n": 512,
+      "p_r60": 0.9062,
+      "p_r84": 0.8984,
+      "diff": -0.0078,
+      "ci95": [
+        -0.0266,
+        0.0109
+      ],
+      "b_release_to_hold": 14,
+      "c_hold_to_release": 10,
+      "mcnemar_exact_p": 1.0,
+      "direction": "下降(放行→暂缓为主)"
+    },
+    "pair_exact": {
+      "n": 256,
+      "p_r60": 0.957,
+      "p_r84": 0.6914,
+      "diff": -0.2656,
+      "ci95": [
+        -0.3249,
+        -0.2064
+      ],
+      "b_release_to_hold": 73,
+      "c_hold_to_release": 5,
+      "mcnemar_exact_p": 0.0,
+      "direction": "下降(放行→暂缓为主)"
+    }
+  },
+  "holm_adjusted_p": {
+    "huayu_defective": 0.0,
+    "pair_exact": 0.0,
+    "chengdong_defective": 1.0,
+    "beigang_defective": 1.0,
+    "nanzhan_defective": 1.0,
+    "normal": 1.0
+  },
+  "note_effect": "P 值仅示统计可辨性；实际幅度见 diff/CI 与 transition_analysis",
+  "control_00": {
+    "huayu_defective": {
+      "n": 256,
+      "p_r60": 0.0,
+      "p_r84": 0.0,
+      "diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "b_release_to_hold": 0,
+      "c_hold_to_release": 0,
+      "mcnemar_exact_p": 1.0,
+      "direction": "无变化"
+    },
+    "normal": {
+      "n": 512,
+      "p_r60": 1.0,
+      "p_r84": 0.998,
+      "diff": -0.002,
+      "ci95": [
+        -0.0058,
+        0.0019
+      ],
+      "b_release_to_hold": 1,
+      "c_hold_to_release": 0,
+      "mcnemar_exact_p": 1.0,
+      "direction": "下降(放行→暂缓为主)"
+    }
+  }
+}
