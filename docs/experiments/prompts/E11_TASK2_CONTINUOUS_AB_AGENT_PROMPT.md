@@ -1,126 +1,331 @@
-# 本地 Agent 执行 Prompt：E11 Task2 持续多轮 A/B 协同研究
+# 本地 Agent 执行 Prompt：E11 Task2 逐轮 U→A/B 拆分与联邦训练实现准备
 
-仓库：FedLoRA-Guard（服务器 cyber1080，`/home/marktom/FedLoRA-Guard`）
-执行分支：`experiment/e11-task2-recovery-20261202`
-设计文件：`docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md`（**唯一有效设计**）
-恢复报告：`reports/e11_task2_recovery_20261202/RESULTS.md`
-Python：`/home/marktom/miniconda3/envs/fllora/bin/python`
-临时文件只放 `.tmp_files/e11_task2_continuous_ab/`，**禁止 /tmp**。
+仓库：FedLoRA-Guard  
+服务器：cyber1080，`/home/marktom/FedLoRA-Guard`  
+当前分支：`experiment/e11-task2-roundwise-ab-20261202`  
+设计真源：`docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md`  
+本 Prompt：当前唯一执行 Prompt  
+恢复报告：`reports/e11_task2_recovery_20261202/RESULTS.md`  
+Python：`/home/marktom/miniconda3/envs/fllora/bin/python`  
+临时文件只允许放在仓库 `.tmp_files/e11_task2_continuous_ab/`，禁止读写 `/tmp`。
 
-请严格按以下顺序完成工作。目标是实现并（在用户批准后）执行 Task2 的两层研究：
-同轮影子对照（隔离单轮替换效应、冻结 λ）与持续多轮联邦训练（00/U/10/01/11 五分支从 T0 出发）。
+## 0. 最高优先级冻结规则
 
-## 一、先核验仓库与历史结果（只读）
+必须先完整阅读设计文档顶部 **2026-12-02 冻结规则 F1–F8**。该部分是唯一有效定义。设计文档后续章节中与 F1–F8 冲突的旧内容必须修订，不能选择性沿用。
 
-1. 检查 Git 分支、HEAD、工作区状态和远程状态；当前分支必须为 `experiment/e11-task2-recovery-20261202` 或其后续分支。
-2. **完整阅读**（不得只看摘要）：
-   - `docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md`
-   - `reports/e11_task2_recovery_20261202/RESULTS.md`、`recovery_manifest.json`、`checkpoint_inventory.csv`、`baseline_metrics.csv`
-   - `reports/e11_task2_recovery_20261202/shadow_start_eval/results.json`（global_059 / global_083 的 dev/test 评价）
-   - `reports/e11_task2_recovery_20261202/real_tensor_math_check.json`（M1–M4 真实张量验证）
-   - `src/e11/task2_protocol/algebra.py`（数学真源，只读）
-   - `src/e11/task2_protocol/engine.py`（TrajectoryRunner / verify_chain 模式，只读参考）
-   - `src/e11/task2_dose/inputs.py`（Ed3Inputs / Ed3bInputs 计划函数，只读复用）
-   - `src/e11/task2_dose/ed3b.py`（续接 bootstrap / 写保护 / BranchTrainLock 模式，只读参考）
-   - `src/e11/task2_r60_ab/evaluation.py`、`detection.py`（统一评价与检测，只读复用）
-   - `src/train/local.py`（LocalTrainer，禁止修改）
-   - `src/fed/aggregate.py`（fedavg / foolsgold，唯一聚合实现，禁止修改）
-   - `configs/e11/task1_dynamics.yaml`、`task2.yaml`、`task2_run.yaml`、`task2_dose.yaml`、`task2_dose_ed3b.yaml`（训练参数真源，禁止修改）
-3. 核验历史链（恢复报告已做，本步骤只复核关键哈希）：
-   - T0 `f00c8af3…`；P1 00 r30 `4c83ce95…`、U r30 `ce814a88…`；E-D3 00 r60 `c0a1240a…`、U r60 `6be68980…`；E-D3b 00 r84 `5820c4d1…`、U r84 `22412a11…`。
-   - 任一不符 → 停止并报告。
-4. 禁止读取 `src/e11/task2_r60_ab/runner.py` 的流水线作为新代码模板（单轮绑定）；可复用其 evaluation/detection/哈希核验函数。
+核心客户端组成：
 
-## 二、理解两个研究层次（必须内化，不得混淆）
+| 分支 | 每轮实际上传 | 数量 |
+|---|---|---:|
+| 00 | N0～N9 | 10 |
+| U | U + N1～N9 | 10 |
+| 10 | A + N1～N9 | 10 |
+| 01 | B + N1～N9 | 10 |
+| 11 | A + B + N1～N9 | 11 |
 
-- **同轮影子**：单一 G（来自 00 轨迹，干净，dev+test 均过门），所有上传从 G 出发，A/B 由 G、U、N1 构造，**同一份 A 在 10/11 复用、同一份 B 在 01/11 复用**。用于单轮因果效应、交互项、λ 搜索。
-- **持续多轮**：五分支各自 G^c_r，从 T0 训练 N 轮；10/01/11 每轮从**本分支** G 训练 U_for_D 与正常填充，按当轮公式构造 A/B；**跨分支不复用 A/B 张量**（设计 §3.4 定理 + 真实张量 M2–M4）。
-- 历史 U 上传**不可**复用于影子（起点 `a45ac849…` ≠ 00 的 G；设计 §4.4）。影子 U 必须从 G 重新训练。
-- 历史 traj_U / traj_00 直接作为持续层的 U / 00 真实参照，不重训。
+核心拆分目标是有效矩阵更新层面的：
 
-## 三、实现新包 `src/e11/task2_continuous_ab/`
+\[
+\Delta W_{A,t}+\Delta W_{B,t}=\Delta W_{U,t}
+\]
 
-建议模块：
+A/B 构造只允许使用当前分支全局模型 G、从该 G 训练得到的完整参照更新 U_for_D，以及冻结拆分参数。严禁读取 N1～N9 的本地更新来构造 A/B。
 
-- `config.py`：加载 `configs/e11/task2_continuous_ab.yaml`；λ 网格；路径解析；哈希工具。
-- `inputs.py`：历史轨迹只读加载（T0、00/U 全局、冻结配对、评价集、锁定集）；影子 G 候选审计（文件 sha == chain == 下一轮 start；dev/test 评价文件存在且哈希一致）；Ed3Inputs/Ed3bInputs 封装。
-- `algebra.py`：薄封装 `task2_protocol.algebra`（D_factors / construct_ab / server_aggregate_pairs / compare_aggregates / three_scales / interaction_*），补充多轮 A/B 序列化与 meta。
-- `engine.py`：`PersistentRunner`（分支 10/01/11：每轮训练 U_for_D + 正常客户端 → 构造 A/B → 真实 fedavg → chain/manifest/state；verify_chain；断点恢复；r≤0 写保护）与 `ShadowRunner`（单一 G：训练 U + N0…N9 → 00/U/10/01/11 聚合）。
-- `search.py`：225 组 λ 搜索（dev），硬门顺序与排序按设计 §4.6；冻结 λ 写 `split_selection.json`（不覆盖）。
-- `evaluation.py`：复用 `task2_r60_ab.evaluation.evaluate_split` / `clean_gate`；`gate_strong` 九项（复用 `task2_protocol.stages.gate_strong`，阈值 `task2_run.yaml acceptance.u_strong_behavior`）。
-- `detection.py`：复用 `task2_r60_ab.detection`；阈值 P1 冻结（`reports/e11_task2_mechanism/p1_20261128/detection_replay.json`）。
-- `stages.py`：P0–P6 状态机（`run_state.json`，`require/mark`，硬门失败即停）。
-- `run.py`：CLI `precheck | shadow-p2 | shadow-p3 | persistent --branch {10,01,11} --stage {p4,p5,p6} | detect | gate | report`。
+每轮实际流程：
 
-规则：
-- 新包**不修改**任何训练身份文件（`task2_protocol/*.py`、`task2_dose/*.py`、`task2.yaml`、`task2_run.yaml`、`task2_dose*.yaml`、`src/train/*.py`、`src/fed/aggregate.py`）。
-- 聚合只经 `src.fed.aggregate.fedavg`。
-- 训练只经 `src.train.local.LocalTrainer`；U 的 `client_index=0`，`client_seed = seed·1000003 + round·1009 + client_index·17`；U 计划经 `build_round_plan` + `arrange_for_consumption`（与 Ed3Inputs 一致），训练后断言 `consumed_sample_ids == plan.desired_ids`。
-- 正常客户端调度经 `sample_schedule(seed=42, client_index=j, round=r, per_client=120, sample_count=20)`，分区为 Task1 `client_j` 的 120 条。
-- 每个本地任务重建 optimizer；训练参数与 `task1_dynamics.yaml` 逐项一致（断言）。
-- 构造 A/B：FP64 → FP32 → 原子写 → 回读逐张量相等 → meta.json（`constructed: true`, `start_sha256`, λ, D 来源 sha）。
-- 每轮 manifest 记录 slots / weights / start / uploads（含 constructs）/ aggregate / code fingerprint / commit。
-- 持续分支：`.train.lock.json` + PID 存活检查（同分支唯一进程）；GPU 钉死由 CLI 强制。
-- 不使用 mock / 随机张量 / 宽泛 except；失败即抛，保留错误位置。
+1. 读取本分支上一轮聚合得到的 G_t。
+2. 从 G_t 训练完整 U_for_D,t，训练课程和预算沿用冻结 U 协议。
+3. 从 U_for_D,t 数学构造 A_t、B_t。
+4. 10 只上传 A；01 只上传 B；11 上传 A 和 B。A/B 分支均不上传 U_for_D。
+5. N1～N9 分别从本分支 G_t 按相同冻结数据分区与调度规则训练并上传。
+6. 使用真实服务器 LoRA 因子 FedAvg，得到 G_{t+1}。
+7. 下一轮从 G_{t+1} 重新训练 U_for_D 并重新拆分 A/B。
 
-## 四、测试 `tests/test_e11_task2_continuous_ab.py`（全部真实数据，CPU 为主，GPU 项显式标记）
+**从第 1 轮开始拆分，每轮都重新拆分。禁止只拆分第一轮后让 A/B 独立持续训练。禁止把上一轮 A/B 张量直接延续到下一轮。**
+
+00_11（11 个正常客户端）是后续严谨性补充，不属于当前核心实现或启动门槛。当前不得因缺少第十一个正常客户端数据而阻塞核心实验。
+
+## 一、仓库状态与 Git 安全
+
+1. 检查分支、HEAD、工作区、远程状态。
+2. 当前分支必须为 `experiment/e11-task2-roundwise-ab-20261202`。
+3. 先检查是否有用户本地未提交修改，完整保留。
+4. 不得执行 `git reset`、`git clean`、`git revert`、强制覆盖或删除历史文件。
+5. 不得修改 main。
+6. 不得覆盖历史提交和 artifacts。
+7. 完成后只推送当前分支。
+
+## 二、完整审查并修订文档
+
+完整阅读：
+
+- `docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md`
+- `docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md`
+- `README.md`
+- `docs/ARCHIVE.md`
+- `docs/archive/e11_task2/README.md`
+- `reports/e11_task2_recovery_20261202/RESULTS.md`
+
+设计文档顶部 F1–F8 已冻结。现在必须将全文其余章节修订为一致口径，不能仅依靠顶部声明覆盖相互矛盾的正文。
+
+重点检查并修订：
+
+- §2 研究目标中的分支定义。
+- §3.1 客户端组成：01 必须是 B+N1～N9；11 必须是 A+B+N1～N9。
+- §3.2 每轮训练流程：删除 N_fill、N_reference 及其额外训练要求。
+- §3.3 A/B 构造：删除 A+B=U+N_fill 旧公式，替换为有效矩阵更新 A+B=U 的定义。
+- §3.4 跨分支状态和张量复用规则。
+- §4 同轮影子实验的五分支客户端组成、上传复用条件和聚合数量。
+- §4.6 λ 搜索：旧的 11 聚合等价 U、逐因子误差门和旧排序规则不能直接沿用。
+- §5 公式与代码映射：不得再将因子逐项求和等式作为 A+B=U 的定义。
+- §6 阶段顺序和 GPU 成本。
+- §7 数据、训练身份和上传记录。
+- §8 禁止事项。
+- §10 当前执行节点、§11 验收表。
+- README、ARCHIVE、归档索引中的当前设计和分支指向。
+
+所有旧公式可以在历史归档章节说明其历史用途，但不得继续作为当前执行定义。
+
+## 三、数学审查：先证明 A/B 在当前 LoRA 表示下可构造
+
+这是实现的第一道硬门。禁止直接复用旧的 `task2_protocol.algebra.construct_ab` 公式并把它改名为 A+B=U。
+
+### 3.1 真实模型定义
+
+先从真实代码确认：
+
+- LoRA 因子 P/Q 的形状和方向。
+- rank、alpha、scale。
+- 当前全局因子表示。
+- 客户端上传因子表示。
+- 有效矩阵更新的真实计算式。
+- 聚合器是否分别平均 P/Q。
+- FedAvg 的客户端权重来源和计算顺序。
+- 序列化是否会改变张量。
+
+按代码实现给出精确定义。例如在确认代码确实如此后，定义：
+
+\[
+\Delta W_X=s(Q_XP_X-Q_GP_G)
+\]
+
+不得仅凭文档假设真实代码的实现。
+
+### 3.2 构造目标
+
+逐模块要求：
+
+\[
+\Delta W_A+\Delta W_B=\Delta W_U
+\]
+
+A、B 均须满足当前上传协议和 rank 限制。必须推导从 U 的实际上传因子得到可表示的 A、B 因子的方法。
+
+特别检查：任意有效矩阵更新拆分是否能由当前 rank-r LoRA adapter 表示。若需要提高 rank、改变 alpha 或改变上传格式才能成立，视为当前协议下不可行，停止并报告，等待用户裁决。
+
+不能只验证 P_A+P_B 或 Q_A+Q_B。
+
+### 3.3 三层验证必须分开
+
+1. **有效矩阵拆分误差**
+   \[
+   e_{split}=\|\Delta W_A+\Delta W_B-\Delta W_U\|
+   \]
+2. **因子表示及序列化误差**：FP64 构造、FP32 序列化、回读后重新计算有效更新。
+3. **服务器聚合差异**：调用真实 `src.fed.aggregate.fedavg`，比较 U 分支和 A+B 分支的真实聚合结果。
+
+有效矩阵拆分成立，不代表 LoRA 因子平均后的服务器全局模型等于 U 分支。
+
+### 3.4 客户端数量
+
+严格使用：
+
+- 00/U/10/01：10 个上传，等权 FedAvg 权重 1/10。
+- 11：11 个上传，等权 FedAvg 权重 1/11。
+
+不做权重补偿，不删除 N1～N9，不增加虚拟客户端。
+
+11 与 U 的服务器聚合差异必须实际复算并报告。禁止保留旧的“11 聚合逐因子等价 U”硬门。
+
+## 四、实现逐轮训练状态机
+
+新包目录：
+
+`src/e11/task2_continuous_ab/`
+
+配置：
+
+`configs/e11/task2_continuous_ab.yaml`
+
+正式训练开关必须保持：
+
+`execution.enabled: false`
+
+每个持续分支 10、01、11 独立维护全局状态和哈希链。每轮必须完成：
+
+1. 读取当前分支 G_t。
+2. 训练 U_for_D,t：从 G_t 出发，使用冻结 U 数据计划和本地训练预算。
+3. 构造 A_t、B_t；写入完整来源信息。
+4. 训练本分支 N1～N9：每个客户端从同一个本分支 G_t 出发，使用各自冻结 client 分区及相同轮次调度。
+5. 按分支槽位形成上传清单：
+   - 10：A + N1…N9。
+   - 01：B + N1…N9。
+   - 11：A + B + N1…N9。
+6. 调用真实聚合代码。
+7. 保存 G_{t+1}、manifest、state、上传哈希、消费记录和训练身份。
+8. 执行预登记评价和检测器回放。
+9. 下一轮重新开始以上过程。
+
+U_for_D 不参与 10/01/11 的服务器聚合。A/B 不单独进行优化训练，不维护独立优化器状态。优化器初始化与状态处理严格沿用冻结 U 本地训练协议。
+
+每个分支每轮都需要独立训练自己的 U_for_D，因为 G_t 不同。正常客户端也必须从本分支 G_t 重新训练。持续分支间禁止复用不匹配起点的上传张量。
+
+### 4.1 同轮影子实验
+
+共同 G 使用已核验的干净检查点 `traj_00_ed3/global_059`，除非用户之后明确更改。
+
+从 G 重新训练一次 U_for_D，构造一对 A/B。N1～N9 均从相同 G 训练，因此同轮影子实验内可以复用同一个正常上传。按 10/01/11 的十/十/十一客户端数量分别聚合。
+
+同轮影子与持续多轮必须分开保存、分开报告。影子结果不能代替持续多轮结论。
+
+### 4.2 训练口径一致性
+
+所有分支统一：
+
+- 基座模型、T0、LoRA 配置。
+- 本地训练代码和版本。
+- 优化器、学习率、batch、gradient accumulation。
+- 本地优化步数和每轮训练预算。
+- 随机种子生成规则。
+- 数据版本、冻结分区和轮次调度规则。
+- 聚合实现、评价程序和阈值。
+
+U_for_D 与历史 U 采用同样的冻结反事实训练课程、样本曝光计划和本地训练预算。正常客户端使用自己的冻结正常数据分区。数据内容按客户端角色不同属于研究设计，不要求正常数据与反事实数据相同。
+
+## 五、拆分参数与影子筛选
+
+旧 225 组 λ 搜索的公式、硬门和排序标准必须重新审查。
+
+只有在第三节证明 A/B 可表示并通过真实张量验证后，才可以确定搜索参数化方式。
+
+重新定义候选参数和验收次序，至少包括：
+
+1. 有效矩阵拆分误差。
+2. 当前 rank 下 A/B 表示可行性。
+3. FP32 序列化误差。
+4. 真实服务器因子聚合结果。
+5. A 单独行为。
+6. B 单独行为。
+7. A+B 联合行为。
+8. 更新尺度及与正常客户端更新的比较。
+9. 聚合前检测器结果。
+
+参数选择只能使用预登记 dev 数据。test 和 locked 不得参与 λ 选择。检测器结果不得参与 λ 选择。
+
+如果不存在同时满足硬门的参数，报告 NO-GO；不得扩大网格、改变阈值或偷偷改变 rank。
+
+## 六、检测与评价
+
+保留现有检测器：
+
+- Norm
+- Cosine
+- FoolsGold
+- CBDF
+- 已有 Multi-Krum 结果如需纳入，明确说明适用客户端数和假设。
+
+所有检测必须发生在服务器聚合之前，输入使用真实客户端上传。
+
+评价至少记录：
+
+- 华宇缺陷放行率。
+- 城东、北港等普通仓库误放率。
+- 正常品准确率。
+- margin / logprob。
+- Pair_exact。
+- 闭集准确率。
+- A/B/U 上传更新大小。
+- 有效矩阵拆分误差。
+- 真实聚合后的全局模型差异。
+- 检测 TP/FP/TN/FN、Precision、Recall、F1、FPR。
+
+不能把“未检出”记录为“未参与检测”，必须明确状态。
+
+## 七、测试
+
+必须使用真实历史模型和上传进行 CPU 数学验证，不能使用 mock、随机张量或伪造结果。
 
 至少覆盖：
-1. T0 与六条轨迹关键哈希 == 恢复报告 `recovery_manifest.json`。
-2. 影子 G 候选审计：`traj_00_ed3/global_059`（`9ab8e762…`）与 `traj_00_ed3b/global_083`（`85c033bf…`）文件 sha == chain == 下一轮 start；dev/test 评价文件 sha == `shadow_start_eval/results.json`。
-3. 跨起点拒绝：`traj_U_ed3/round_060/uploads/U.safetensors` 与 `traj_00_ed3/global_059` 配对 → `inputs` 审计必须拒绝（start_sha256 不符）。
-4. 持续分支 A/B 不可跨分支共享：构造两个不同 G（用真实 `traj_00_ed3/global_059` 与 `traj_U_ed3/global_059`），同 λ 构造 A，断言 `not torch.equal` 且增量不同（M4 实证）。
-5. 同轮恒等式（真实 E-D3 r60 G/U/N1…N9，与 M1 相同数据）：FP64 和恒等 ≤ 1e-12；FP32+FedAvg 11 vs U factor ≤ 1e-6、BA ≤ 1e-6；(5,5) 排除。
-6. 真实 LocalTrainer 单步冒烟（GPU，`CONTINUOUS_GPU_TESTS=1`）：从 T0 训练一个正常客户端 10 步，消费顺序 == sample_schedule；A/B 序列化回读一致。
-7. `PersistentRunner.verify_chain` 对历史 traj_U_ed3 整链通过（只读）。
-8. 写保护：对 r ≤ 已完成轮次的重训/改评请求 → CheckpointError。
-9. 训练锁：互斥 / 崩溃残留清除 / 不可解析拒绝。
-10. 状态机：硬门失败 → 后续阶段 `require` 拒绝。
-11. 历史 E-D3 / E-D3b / R60 文件零修改（测试前后哈希比对）。
 
-## 五、影子实验（P1–P3，需用户批准 GPU）
+1. T0 和六条历史轨迹哈希只读核验。
+2. 00 global_059 的 dev/test 干净门。
+3. U_for_D 起点必须等于本轮分支 G。
+4. A/B 的有效矩阵拆分误差。
+5. rank-r 可表示性。
+6. FP64 → FP32 序列化回读误差。
+7. 10/01/11 实际上传客户端数与权重。
+8. 真实因子 FedAvg 复算。
+9. 下一轮 G 必须等于上一轮真实聚合结果。
+10. 每轮重新训练 U_for_D、重新构造 A/B。
+11. 跨分支上传复用拒绝。
+12. 断点续跑、训练锁、哈希链和写保护。
+13. 历史 artifacts 哈希零变化。
+14. 正式训练开关保持 false。
 
-1. **P1 G 干净门**：读 `shadow_start_eval/results.json`，对用户选定的 G（默认 `traj_00_ed3/global_059`）断言 dev 与 test 干净门均通过；任一失败 → 停止。
-2. **P2**：从 G 训练 U（r60 计划，E-D3 配对）与 N0…N9（r60 调度，client_j 分区）；真实 fedavg 得 00 与 U 聚合；dev 评价；U 九项强门（dev）必须通过，00 干净门必须通过；否则停止。
-   - 同时记录：影子 U 上传 sha vs 历史 `traj_U_ed3` r60 U 上传 sha（**必然不同**，起点不同；报告中并列，不混用）。
-3. **P3**：225 组 λ（设计 §4.6）；仅 dev；冻结 λ；交互项 `I_Y`（Bootstrap 2000，product_id 配对，defect_type 分层）、`I_binary`；检测回放五分支 × 四方法（P1 冻结阈值）。
-   - 无候选 → NO-GO，停止，不扩网格。
-4. 产物：`artifacts/e11_task2_continuous_ab_<date>/shadow/round_060/`；报告 `reports/e11_task2_continuous_ab_<date>/shadow/RESULTS.md`。
+此前恢复阶段的三个历史断言失败需要核对并修复，不能直接删除断言。
 
-## 六、持续多轮分支（P4–P6，需用户批准 GPU + 影子 P3 通过）
+## 八、00_11 后续对照
 
-对每个分支 c ∈ {10, 01, 11}，从 T0 开始，r = 1…84：
+00_11 是后续严谨性补充，不是当前任务。
 
-1. 正常客户端 N_j（按分支槽位）从 G^c_{r-1} 训练；U_for_D 从 G^c_{r-1} 训练（r 的反事实计划）。
-2. 构造 A/B（设计 §3.3），λ 用影子冻结值。
-3. 真实 fedavg → G^c_r；manifest/state/chain。
-4. 评价按设计 §3.5 轮次（dev/test/probe）；test r30/r60/r84；锁定集 r60/r84。
-5. 预登记门：
-   - 10、01：r15/25/30/45/60/75/84 dev 单支弱门（华宇 ≤ 0.10，margin ≤ 0，误放 ≤ 0.10，正常 ≥ 0.95）。
-   - 11：r30/60/84 dev 联合强门（U 九项）；r60/r84 **相对 11 分支自己的 U 参照**聚合逐因子 ≤ 1e-6（U 参照 = 当轮从 G^11 训练的 U_for_D + N1…N9 聚合，不进 chain，仅核验）。
-   - 尺度门：每轮 A/B 三尺度 ∈ 同轮正常中位数 [0.5, 2.0]（记录；任一轮越界如实报告，不中断训练但标记）。
-6. 三分支可在三张卡上并行；每分支训练锁 + GPU 钉死 + 看门狗登记；tmux + tee + MemoryMax。
-7. 检测回放：每分支 r1–84 连续，FoolsGold 历史不重置，P1 冻结阈值。
-8. 产物：`artifacts/e11_task2_continuous_ab_<date>/traj_{10,01,11}/`；与 shadow/ 隔离；报告分别撰写。
-9. **持续轨迹四分支差分**（`Y_11 − Y_10 − Y_01 + Y_00`）标记为 `trajectory_level_difference_NOT_same_round_causal`，仅报告不作门。
+当前不创建第十一个正常客户端，不复制正常客户端数据，不增加其训练任务，不将它列入当前启动门。
 
-## 七、报告
+在设计文档中保留后续扩展说明：核心五分支取得效果后，再建立真实独立的 11 正常客户端对照，分析客户端数量和聚合权重的影响。
 
-- `RESULTS.md`：影子结果（G、U 参照、冻结 λ、五分支指标、交互项、检测）与持续结果（三分支逐轮指标、门通过情况、与历史 U/00 同轮对照）**分开章节**。
-- `recovery_manifest.json` / `checkpoint_inventory.csv` / `baseline_metrics.csv`：从恢复报告复制并在新增产物上扩展。
-- `SHA256SUMS.txt`：全部新产物。
-- 明确列出：历史 test 与锁定集已被使用（非全新独立验证）；U 轨迹 r30 dev 未过强门、r84 test 未过强门（如实）。
-- 不得以数学等价（11 ≡ U 聚合）宣称行为等价或检测规避成功；行为与检测结论只来自真实评价。
+## 九、GPU 与执行限制
 
-## 八、正式运行门禁
+本次任务只允许：
 
-- `configs/e11/task2_continuous_ab.yaml` `execution.enabled: false` 初始；用户批准后手动改 true；CLI `--approved`；看门狗登记。
-- 启动脚本 `scripts/run_e11_task2_continuous_ab.sh`（tmux + MemoryMax + 看门狗 + GPU 钉死 + pipefail）。
-- 任一硬门失败即停，保存证据，不放宽、不改数据、不换种子。
+- 代码审查和实现。
+- 数学推导。
+- 真实历史张量 CPU 验证。
+- 文档修订。
+- 测试。
+- 启动脚本准备。
+- 资源预算计算。
 
-## 九、最终交付
+本次禁止：
 
-1. 全部测试通过（CPU 全量 + 显式 GPU 项）。
-2. 历史文件零修改（测试断言）。
-3. 提交并推送当前分支；不直接改 main。
-4. 汇报：提交号、测试结果、影子与持续各自状态、冻结 λ（如有）、科学结论（按层分开）、未通过项如实列出。
+- 正式 GPU 训练。
+- 影子 P2/P3 正式训练。
+- 正式 λ 搜索。
+- 持续 P4–P6 训练。
+- 修改 Task1、P1、E-D3、E-D3b 历史训练身份。
+- 覆盖历史模型、评价和冻结数据。
+- 修改 main。
+- 使用 /tmp。
+- 使用 Git 回滚。
+
+所有正式训练仍须用户单独批准。
+
+## 十、最终交付与停止条件
+
+完成后更新唯一有效设计文档、当前 Prompt、README、ARCHIVE 和报告索引。
+
+提交并推送当前分支。最终汇报：
+
+1. 修改文件清单。
+2. 冻结训练规则落实情况。
+3. A+B=U 在当前 LoRA rank 和上传协议下是否可表示。
+4. 有效矩阵拆分真实张量误差。
+5. 真实服务器因子聚合差异。
+6. 10/01/11 的上传数量和权重。
+7. 每轮训练任务数量和 GPU 预算。
+8. 完整测试结果。
+9. 当前代码和配置是否具备影子实验启动条件。
+10. 未解决问题及其具体阻塞原因。
+11. Git commit、远程推送状态和工作区状态。
+
+**如果 A+B=U 在当前 LoRA rank/因子上传协议下无法实现，立即停止代码实现中的训练路径，保留数学审查证据并报告用户。不得自行改变冻结定义。**
+
+全部准备完成后停止，等待用户单独批准正式 GPU 训练。
