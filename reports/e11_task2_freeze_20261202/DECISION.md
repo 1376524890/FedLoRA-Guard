@@ -53,7 +53,7 @@ traj_00_ed3/global_059
 - 00Z=N0–N9+Z
 - UZ=U+N1–N9+Z
 - 10Z=A+N1–N9+Z
-- 01Z=B+N1–N9+Z
+- 01Z=N0+B+N1–N9
 - 11=A+B+N1–N9
 
 Z 不参与 A/B 构造，也不参与主实验的持续多轮轨迹。
