@@ -86,9 +86,9 @@
 >
 # E11 Task2：T0 共同初始模型下的多轮联邦 A/B 协同研究设计（持续多轮 + 同轮影子）
 
-状态：**设计已登记；数学推导完成并经真实张量验证；代码实现与正式训练尚未执行。**
+状态：**历史恢复已完成；2026-12-02 逐轮 U→A/B 训练规则已冻结；新拆分的 rank-r 可表示性与真实因子聚合仍须重新验证；代码实现与正式训练尚未执行。**
 设计基线提交：`41a6c0c`（main）
-工作分支：`experiment/e11-task2-recovery-20261202`
+工作分支：`experiment/e11-task2-roundwise-ab-20261202`
 本文件是**当前唯一有效的 Task2 研究设计**。历史设计（P1/V2/V3、r60 单轮拆分）见 §12 归档索引。
 配套执行 Prompt：[prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md](prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md)
 恢复核验证据：[reports/e11_task2_recovery_20261202/RESULTS.md](../../reports/e11_task2_recovery_20261202/RESULTS.md)
