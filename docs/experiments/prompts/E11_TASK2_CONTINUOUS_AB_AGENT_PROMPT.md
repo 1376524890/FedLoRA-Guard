@@ -189,6 +189,16 @@ I_Y^{(11)}=Y_{11_11}-Y_{10_11}-Y_{01_11}+Y_{00_11}
 
 Z 不得参与 A/B 构造，不得被标记为恶意客户端。
 
+检测器的使用范围必须区分：
+
+- 影子 P3 只有单轮上传，使用 Norm、Cosine；不得将单轮 FoolsGold 或 CBDF 结果作为正式检测结论。
+- 持续 P4–P6 使用 Norm、Cosine、FoolsGold 和 CBDF。
+- FoolsGold 历史按分支和客户端集合隔离，从该分支 r1 开始累计；退化等权轮次标记无效，不得算作规避成功。
+- CBDF 使用 configs/detection.yaml 中 cbdf_original，K=3、edge_rule=algorithm1_either_directed，输入完整轨迹末层 Gram 矩阵，报告最大团和 detected_clients。
+- CBDF-LoRA 当前关闭。
+- P1 detection_replay.json 只提供 Norm、Cosine、FoolsGold 的标量阈值；CBDF 使用独立图算法参数。
+- 现有 src/e11/task2_dose/detection.py 对客户端数量有 10 个的硬编码。新包必须支持 10 和 11 个客户端，禁止直接调用该入口处理 11 分支。可复用底层算法，但必须核对输入检查、客户端数量、历史状态和输出标签。
+
 ## 六、真实数据测试
 
 优先使用真实匹配起点的历史 U 轨迹张量验证新代数：
