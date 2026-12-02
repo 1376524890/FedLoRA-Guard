@@ -2,12 +2,12 @@
 
 ## 当前唯一活跃 Task2 工作
 
-当前活跃分支：experiment/e11-task2-recovery-20261202
+当前活跃分支：experiment/e11-task2-roundwise-ab-20261202
 当前设计：experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
 当前 Agent Prompt：experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md
 恢复核验报告：reports/e11_task2_recovery_20261202/RESULTS.md
 
-当前研究恢复原始 Task2 的两层结构：(1) 同轮影子对照——以 00 轨迹的干净检查点为共同起点 G，U 从 G 重新真实训练，A/B 由 G/U/N1 构造，225 组 λ 搜索冻结 λ；(2) 持续多轮联邦训练——00/U/10/01/11 五分支从同一 T0 出发各维护全局状态，10/01/11 每轮按本分支当前状态构造 A/B（跨分支不复用张量）。00 与 U 的 84 轮历史轨迹已核验，直接作为持续层真实参照。
+当前研究采用逐轮 U→A/B 规则：每个 A/B 分支从本分支当前全局模型训练完整 U_for_D，每轮重新拆分 A/B；10 只上传 A，01 只上传 B，11 上传 A+B，均与 N1…N9 正常客户端共同聚合。下一轮从该分支聚合后的全局模型继续。拆分定义为有效矩阵更新层面的 ΔW_A+ΔW_B=ΔW_U；不读取 N1…N9 更新构造 A/B。11 分支为 11 个上传客户端，按真实等权 FedAvg 处理。旧 N_fill 公式和旧 λ 搜索门槛待重新推导，不得执行。00_11 正常对照延后至核心效果验证后。
 
 训练开关关闭，新包代码与正式训练尚待执行。历史 U 上传不得与 00 轨迹的 G 配对（起点哈希不同，数学上混入轨迹分岔）。
 
