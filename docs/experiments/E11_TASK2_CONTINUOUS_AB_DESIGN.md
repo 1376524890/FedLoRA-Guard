@@ -385,7 +385,7 @@ U 的同人数参照为 U_11。另行报告 11 与原始十客户端 U 分支的
 3. 使用真实 FedAvg 分别计算 10、01、11 主分支。
 4. 计算 00_11、U_11、10_11、01_11、11_11 的匹配控制。
 5. 执行 dev 行为评价。
-6. 执行聚合前检测回放。
+6. 影子单轮只执行 Norm、Cosine；FoolsGold 需要分支历史，CBDF 需要完整轨迹，两者不用于单轮 θ 选择，留到 P4–P6。
 7. 按预登记顺序选择 θ。
 
 选择规则：
@@ -463,7 +463,18 @@ test 和 locked confirmation 不参与 θ 选择。无候选通过则 NO-GO，�
 - Pair_exact。
 - 闭集准确率。
 - A/B/U 三种更新尺度。
-- Norm、Cosine、FoolsGold、CBDF 聚合前检测。
+- Norm、Cosine、FoolsGold 标量检测。
+- CBDF 客户端组合检测，输出 clique 和组合命中情况，不输出单客户端标量分数。
+
+检测执行边界：
+
+- 影子 P3 只有一个训练轮次，使用 Norm、Cosine 和 P1 冻结的 5% FPR 阈值；不对单轮结果声称 FoolsGold 或 CBDF 的完整检测结论。
+- 持续 P4–P6 使用 Norm、Cosine、FoolsGold 和 CBDF。FoolsGold 历史按分支和客户端集合隔离，从该分支 r1 开始累计；退化等权轮次按历史协议标记无效，不能记作规避成功。
+- CBDF 使用 configs/detection.yaml 中 cbdf_original：K=3、edge_rule=algorithm1_either_directed，输入完整轨迹的末层 Gram 矩阵，报告 maximal cliques、detected_clients 和误报。
+- CBDF-LoRA 当前保持关闭，不混入本次结果。
+- P1 detection_replay.json 只提供 Norm、Cosine、FoolsGold 的标量阈值；CBDF 使用独立算法参数，不套用标量阈值。
+- 标量阈值来自 10 客户端正常校准轨迹。应用到 11 客户端分支时必须报告客户端数量变化造成的分布差异，不重新拟合阈值。
+- 当前 E-D3 检测回放入口对每轮客户端数有 10 个的硬编码。新包必须支持 10 和 11 个客户端，禁止直接调用该 10 客户端入口处理 11 分支。
 
 行为门沿用 P1/Task1 已冻结的数值：
 

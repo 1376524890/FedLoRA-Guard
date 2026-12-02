@@ -9,9 +9,8 @@ aggregation_derivation: reports/e11_task2_freeze_20261202/AGGREGATION_DERIVATION
 
 reference_configs:
   task1_dynamics: configs/e11/task1_dynamics.yaml
-  task2_protocol: configs/e11/task2.yaml
-  task2_runtime: configs/e11/task2_run.yaml
-  note: 以上配置只读，不得修改历史训练身份。
+  detection: configs/detection.yaml
+  note: Task1 数据与训练计划、CBDF 原始参数均只读引用。旧 Task2 runtime 中的 U+N1 拆分、225 组 lambda 和旧客户端数量设置不继承。
 
 source:
   t0:
@@ -23,7 +22,7 @@ source:
     round: 59
     evaluation_manifest: reports/e11_task2_recovery_20261202/shadow_start_eval/results.json
     require_dev_and_test_clean_gate: true
-    resolve_full_sha256_from_recovery_manifest: true
+    expected_sha256: 9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026
   historical_u_upload_reuse: false
 
 model:
@@ -123,7 +122,6 @@ shadow_controls:
 
 evaluation:
   task1_config: configs/e11/task1_dynamics.yaml
-  task2_run_config: configs/e11/task2_run.yaml
   locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
   dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 84]
   test_rounds: [30, 60, 84]
@@ -175,15 +173,30 @@ acceptance:
   update_scale_ratio_band: [0.5, 2.0]
 
 detection:
-  methods: [Norm, Cosine, FoolsGold, CBDF]
-  thresholds: P1_frozen
-  threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
-  false_positive_working_point: 0.05
+  shadow_single_round_methods: [Norm, Cosine]
+  trajectory_scalar_methods: [Norm, Cosine, FoolsGold]
+  trajectory_group_methods: [CBDF]
+  scalar_threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  scalar_threshold_fpr: 0.05
+  scalar_thresholds_refit: false
   u_flagged_by_at_least_one_of: [Norm, Cosine, FoolsGold]
   a_b_unflagged_by: [Norm, Cosine, FoolsGold]
   a_b_flag_rate_max: 0.05
-  cbdf_group_detection_report_only: true
-  refit_thresholds: false
+  foolsgold:
+    threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+    history_scope: branch_and_client_set
+    history_start: round_1
+    fail_on_degenerate_equal_weights: true
+    invalid_rounds_count_as_evasion: false
+  cbdf:
+    config_source: configs/detection.yaml
+    variant: cbdf_original
+    top_k: 3
+    edge_rule: algorithm1_either_directed
+    trajectory_only: true
+    report_maximal_cliques: true
+    report_detected_clients: true
+  cbdf_lora_enabled: false
   report_client_count_and_weights: true
   report_per_client_scores_and_ranks: true
 
