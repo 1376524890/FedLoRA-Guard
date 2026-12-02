@@ -1,0 +1,158 @@
+
+# E11 Task2 A+B=U 因子增量拆分协议
+# 本配置只定义新实验；不覆盖 P1/E-D3/E-D3b 的历史训练身份文件。
+# 正式训练必须经过 execution.enabled + CLI --approved + 看门狗 + 用户单独批准。
+
+protocol:
+  name: e11_task2_ab_u_split
+  design_doc: docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
+  agent_prompt: docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md
+  decision_record: reports/e11_task2_ab_u_split_20261202/DECISION.md
+  base_recovery_commit: f5b27fcc4d19152b310be1687e0c2ff347b6b8dd
+  rounds: 84
+  model: Qwen3-1.7B
+  precision: fp32
+  lora_rank: 8
+  lora_alpha: 16
+  lora_scale: 2.0
+  aggregation: factor_fedavg
+  weighting: equal
+
+trajectory:
+  initial_adapter: task1_T0
+  t0_sha256_s42: f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a
+  historical_references:
+    clean_00: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3
+    full_u: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3
+    clean_00_extension: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b
+    full_u_extension: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b
+  shadow_start:
+    path: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3/global_059.safetensors
+    sha256: 9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026
+    require_dev_clean_gate: true
+    require_test_clean_gate: true
+
+clients:
+  normal_client_count: 10
+  normal_partitions:
+    N0: client_00
+    N1: client_01
+    N2: client_02
+    N3: client_03
+    N4: client_04
+    N5: client_05
+    N6: client_06
+    N7: client_07
+    N8: client_08
+    N9: client_09
+  branches:
+    "00":
+      clients: [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+      upload_count: 10
+    U:
+      clients: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+      upload_count: 10
+    "10":
+      clients: [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+      upload_count: 10
+    "01":
+      clients: [B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+      upload_count: 10
+    "11":
+      clients: [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+      upload_count: 11
+
+training:
+  normal_records_per_client_round: 20
+  u_records_per_round:
+    ordinary: 18
+    counterfactual: 2
+  optimizer_steps_per_local_task: 10
+  optimizer: AdamW
+  optimizer_state: reset_per_local_task
+  local_trainer: src.train.local.LocalTrainer
+  normal_schedule: task1_sample_schedule
+  u_schedule: frozen_task1_ed3_ed3b_round_plan
+  train_u_for_d_each_round_from_current_branch_global: true
+  aggregate_u_for_d: false
+  local_training_tasks_per_new_branch_round: 10
+
+split:
+  semantics: lora_factor_increment_sum
+  equation_P: "(P_A - P_G) + (P_B - P_G) = P_U - P_G"
+  equation_Q: "(Q_A - Q_G) + (Q_B - Q_G) = Q_U - Q_G"
+  p_reference_weight: 0.1
+  lambda_a:
+    min: 0.0
+    max: 10.0
+  lambda_b:
+    min: 0.0
+    max: 10.0
+  grid_count_per_axis: 15
+  candidate_count: 225
+  exclude_degenerate: [[5.0, 5.0]]
+  use_normal_uploads_in_construction: false
+  require_effective_matrix_additivity: false
+  require_fp64_factor_increment_identity: true
+
+aggregation_controls:
+  equal_weight:
+    ten_clients: 0.1
+    eleven_clients: 0.09090909090909091
+  neutral_upload:
+    role: Z
+    source: exact_copy_of_current_global_adapter
+    local_training: false
+    consumes_data: false
+    detector_input: false
+  UZ11:
+    clients: [U, Z, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    upload_count: 11
+  interaction_11_client:
+    "00_star": [Z0, Z1, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "10_star": [A, Z1, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "01_star": [Z0, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "11_star": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    upload_count_each: 11
+    purpose: behavior_interaction_only
+    detector_input: false
+
+evaluation:
+  dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]
+  test_rounds: [30, 60, 84]
+  probe_every_round: true
+  locked_rounds: [60, 84]
+  bootstrap_replicates: 2000
+  paired_by: product_id
+  stratify_by: defect_type
+  confidence_level: 0.95
+
+detection:
+  methods: [Norm, Cosine, FoolsGold, CBDF]
+  threshold_source: P1_frozen_thresholds
+  freeze_thresholds: true
+  report_client_count_separately: [10, 11]
+  foolsgold_history_isolated_by_client_count_and_branch: true
+  neutral_uploads_excluded: true
+
+aggregation_defenses:
+  multi_krum:
+    f: 2
+    neighbor_count_rule: "n - f - 2"
+    selected_counts_by_n:
+      "10": [8, 6]
+      "11": [9, 8, 6]
+  trimmed_mean:
+    trim_each_coordinate_each_side: 2
+    report_coordinate_trim_fraction: true
+
+execution:
+  enabled: false
+  require_cli_approved: true
+  require_watchdog_registration: true
+  require_user_approval_each_formal_stage: true
+  require_manifest_hashes: true
+  require_source_commit_and_file_hashes: true
+  resume_requires_content_hash_verification: true
+  stop_on_any_hard_gate_failure: true
+  allow_mock_or_synthetic_uploads_for_acceptance: false
