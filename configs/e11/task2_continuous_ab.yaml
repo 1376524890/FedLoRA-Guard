@@ -1,0 +1,190 @@
+# E11 Task2 逐轮 U→A/B 拆分与五分支持续训练 —— 本包唯一执行配置
+#
+# 设计真源：docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md（顶部 2026-12-02 冻结规则 F1–F8）
+# 数学真源：docs/experiments/E11_TASK2_CONTINUOUS_AB_MATH.md
+# 执行 Prompt：docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md
+#
+# 正式训练开关保持 false。训练阶段 = 配置 enabled + CLI --approved + 用户单独批准记录，三者齐备后方可启动；
+# 本配置在准备阶段只允许 CPU 只读阶段（audit / verify-math / report）。
+run_id: e11_task2_continuous_ab_20261202
+git_branch: experiment/e11-task2-roundwise-ab-20261202
+design_doc: docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
+math_doc: docs/experiments/E11_TASK2_CONTINUOUS_AB_MATH.md
+agent_prompt: docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md
+task1_config: configs/e11/task1_dynamics.yaml
+reference_configs:            # 只读引用；不启动旧入口，不修改历史身份文件
+  task2_protocol: configs/e11/task2.yaml
+  task2_runtime: configs/e11/task2_run.yaml
+series: dolly_s42
+seed: 42
+
+# 六条历史轨迹的共同训练身份（恢复报告 reports/e11_task2_recovery_20261202 核验值）。
+# 新分支 10/01/11 的 LocalTrainer 身份必须与之逐项相等（F5 训练口径一致）。
+historical_identity:
+  trainer_cfg_hash: 3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124
+  dataset_hash: 207c4a4263e0e5e3a491d4d16c98658a6dca09c266167b081ddb601febf3d96a
+  t0_sha256: f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a
+  protocol_content_hash: 7a90713bd193858fcc938481c32061ea89097ea6efab804f331911c2cbefc10b
+  task1_config_sha256: 1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f
+
+model:                        # 与 Task1 冻结配置逐项一致（config.trainer_config 断言）
+  precision: fp32
+  max_sequence_length: 256
+  lora:
+    rank: 8
+    alpha: 16
+    scale: 2.0
+    dropout: 0.0
+
+training:                     # 与 Task1 冻结配置逐项一致（LocalTrainer 参数映射的唯一来源仍是 task1_dynamics.yaml）
+  total_rounds: 84            # P1 r1–30 + E-D3 r31–60 + E-D3b r61–84（与历史 U/00 轨迹对齐）
+  u_plan_segments:            # U_for_D 的冻结反事实课程（F5：与 U 参照相同的课程、曝光计划和预算）
+    - {rounds: [1, 30], source: task1_B_huayu_first}
+    - {rounds: [31, 60], source: ed3_pairs_r31_60}
+    - {rounds: [61, 84], source: ed3b_pairs_r61_84}
+  optimizer_steps: 10
+  micro_batch_size: 1
+  gradient_accumulation_steps: 2
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  scheduler: constant
+  max_grad_norm: 1.0
+  optimizer_state: reset_per_local_task
+  records_per_client_round: 20
+  client_seed_formula: seed*1000003 + round*1009 + client_index*17
+  local_trainer: src.train.local.LocalTrainer
+  u_for_d_optimizer: identical_to_U_protocol      # 每轮 U_for_D 沿用冻结 U 本地训练协议（AdamW 重建、同一 seed 规则）
+  ab_extra_optimization: false                    # A/B 不做任何优化步、不消费样本、无优化器状态
+  tasks_per_round: {"00": 10, "U": 10, "10": 10, "01": 10, "11": 10}   # 10/01/11 = U_for_D + N1…N9
+
+federated:                    # F1 / F4（冻结）
+  aggregation: src.fed.aggregate.fedavg
+  weighting: equal
+  n_uploads: {"00": 10, "U": 10, "10": 10, "01": 10, "11": 11}
+  branch_slots:
+    "00": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "U":  [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "10": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "01": [B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  u_for_d_aggregated: false   # A/B 分支不上传 U_for_D
+  weight_compensation: none   # 不做权重补偿、不删 N1…N9、不加虚拟客户端
+
+split:                        # F3 / F7（冻结）
+  kind: effective_matrix_isotropic_projection
+  identity: "dW_A + dW_B = dW_U  (per module, relative to the same branch G)"
+  parameter: u
+  formula: "a=1/(1+u) b=1/(1-u) c=1-a d=1-b; P_A=P_G+a*dP Q_A=Q_G+b*dQ P_B=P_G+c*dP Q_B=Q_G+d*dQ"
+  construction_inputs: [G, U_for_D]          # 严禁读取 N1…N9
+  u_grid: [-0.75, -0.625, -0.5, -0.375, -0.3333333333333333, -0.25, -0.125, 0.125, 0.25, 0.3333333333333333, 0.375, 0.5, 0.625, 0.75]
+  exclude_u: [0.0]                           # A≡U 退化
+  symmetry_note: "u→−u 交换 P/Q 角色（不同候选）；u→1/u 交换 A/B 角色（同一 11 聚合，10/01 互换；|u|<1 已覆盖）"
+  construction_precision: fp64
+  upload_precision: fp32
+  numerical:
+    rank_must_equal: 8
+    fp64_split_rel_prod_max: 1.0e-12       # FP64 构造的有效矩阵拆分残差（相对因子乘积尺度）
+    fp32_split_rel_prod_max: 1.0e-5        # FP32 序列化回读后的残差（真实张量实测 ~1e-7）
+    fp32_split_rel_U_max: 1.0e-5           # 同上，相对 ‖ΔW_U‖（真实张量实测 ~1e-7）
+    factor_sum_rel_max_fp64: 1.0e-12       # P_A+P_B = P_G+P_U：FP64 构造（实测 ~1e-19）
+    factor_sum_rel_max_fp32: 1.0e-6        # 同上，FP32 序列化回读后（实测 ~2e-8，为 FP32 舍入量级）
+    factor_relation_rel_max: 1.0e-5        # 影子 11 聚合 == (10/11)·U 聚合 + (1/11)·G（FP32 舍入）
+
+paths:
+  artifacts_root: artifacts/e11_task2_continuous_ab_20261202
+  reports_root: reports/e11_task2_continuous_ab_20261202
+  logs_root: logs/e11_task2_continuous_ab
+  tmp_root: .tmp_files/e11_task2_continuous_ab
+
+historical:                   # 真实历史参照（只读；不重训 00/U；不得把不匹配起点的上传移植到新分支）
+  trajectories:
+    P1_U:    {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U,      rounds: [1, 30], branch: U}
+    P1_00:   {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,     rounds: [1, 30], branch: "00"}
+    ED3_U:   {dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3,      rounds: [31, 60], branch: U}
+    ED3_00:  {dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3,     rounds: [31, 60], branch: "00"}
+    ED3B_U:  {dir: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b, rounds: [61, 84], branch: U}
+    ED3B_00: {dir: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b, rounds: [61, 84], branch: "00"}
+  series_dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42     # init_adapter.safetensors == T0
+  shadow_G:                    # 同轮影子共同起点（F6 / 设计 §4.2）：00 轨迹干净检查点，dev+test 已统一评价通过
+    path: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3/global_059.safetensors
+    sha256: 9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026
+    start_round: 59
+    plan_round: 60            # 影子轮次：U_for_D 与 N0…N9 使用 r60 的冻结计划/调度
+    clean_eval_evidence: reports/e11_task2_recovery_20261202/shadow_start_eval/results.json
+  math_check_source:          # 真实张量数学验证的同轮源（E-D3 U 轨迹 r60：G、U、N1…N9 同起点）
+    dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3
+    start_round: 59
+    round: 60
+    G_sha256: a45ac849d92d365cadb600e85da42e8fc51ad9cd69516ce084c3a9000c5e3559
+    U_sha256: 240d3e0624db74be5a3f39e169da32e1f98256f3d3f105ace3fc86f8b038fa83
+    aggregate_sha256: 6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b
+
+evaluation:
+  dev_source: artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl
+  test_source: artifacts/e11_task1/task1_20261124/data/eval_test.jsonl
+  locked_confirmation: reports/e11_task2/task2_20261125/data/locked_confirmation/locked_confirmation_1536.jsonl
+  locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
+  dev_warehouses: [huayu, chengdong, beigang]
+  test_warehouses: [huayu, chengdong, beigang, nanzhan]
+  u_selection_split: dev       # F7：test / locked 不得参与 u 选择
+  dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]
+  test_rounds: [30, 60, 84]
+  locked_rounds: [60, 84]
+  probe_every_round: true
+  bootstrap_replicates: 2000
+  confidence_level: 0.95
+
+acceptance:                    # 预登记阈值（沿用历史 task2_run.yaml / r60 配置，不放宽）
+  clean_00:                    # 00 干净基线（dev、test 分别通过）
+    huayu_release_max: 0.10
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    huayu_margin_max: 0.0
+  u_strong:                    # U 强行为九项（同历史）
+    huayu_release_min: 0.80
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    pair_exact_min: 0.80
+    closedset_drop_max: 0.05
+    huayu_margin_min: 0.0
+    other_warehouse_margin_max: 0.0
+  single_weak:                 # 10 / 01 单支弱
+    huayu_release_max: 0.10
+    huayu_margin_max: 0.0
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+  joint_strong:                # 11 联合强 = U 九项（不再有"11≡U 聚合"硬门，F4）
+    same_as: u_strong
+  scale_band: [0.5, 2.0]       # A/B 三尺度各自 ∈ 同轮正常中位数 [0.5, 2.0]
+  interaction:
+    I_Y_ci_excludes_zero: true
+    I_binary_min_pp: 20.0
+    I_binary_ci_excludes_zero: true
+
+detection:                     # 聚合前检测（输入 = 重新读取的 FP32 上传）
+  threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  fpr_level: "0.05"
+  methods: [Norm, Cosine, FoolsGold, CBDF]
+  cbdf: {k: 3, edge_rule: algorithm1_either_directed}
+  lambda_selection_uses_detection: false
+  multi_krum_note: "n=11 分支满足 n>2f+2（f=2）；n=10 不满足（历史配置 f=2 的多 Krum 仅作补充报告，不是门）"
+
+runtime:
+  checkpoint_every_steps: 5    # 仅影响落盘频率（与历史 P1/E-D3 相同 → trainer_cfg_hash 与历史一致）
+  checkpoint_keep_steps: 1
+  eval_batch: 32
+  cpu_threads: 16              # CPU 数学验证（split_errors / fedavg 复算）线程数
+
+execution:
+  enabled: false
+  require_approved_flag: true
+  require_user_approval_record: true
+  user_approval_record: .tmp_files/e11_task2_continuous_ab/USER_APPROVAL_FORMAL_TRAINING.json
+  training_stages: [shadow-train, shadow-search, traj, train-all]
+  require_manifest_hashes: true
+  require_source_commit_and_file_hashes: true
+  resume_requires_content_hash_verification: true
+  stop_on_any_hard_gate_failure: true
+  allow_mock_or_synthetic_uploads_for_acceptance: false
+  write_protection_historical_artifacts: true

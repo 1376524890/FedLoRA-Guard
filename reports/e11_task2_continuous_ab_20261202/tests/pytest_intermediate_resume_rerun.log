@@ -1,0 +1,28 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_resume_idempotent_uncommitted_corrupt_and_write_protection ________
+src/e11/task2_continuous_ab/inputs.py:195: in load_flat_checked
+    flat = {k: v for k, v in load_file(str(p)).items()}
+../miniconda3/envs/fllora/lib/python3.11/site-packages/safetensors/torch.py:313: in load_file
+    with safe_open(filename, framework="pt", device=device) as f:
+E   FileNotFoundError: No such file or directory: "/home/marktom/FedLoRA-Guard-rab/.tmp_files/e11_task2_continuous_ab/pytest/20261202_132959/art_002/dolly_s42/init_adapter.safetensors"
+
+The above exception was the direct cause of the following exception:
+tests/test_e11_task2_continuous_ab.py:511: in test_resume_idempotent_uncommitted_corrupt_and_write_protection
+    traj3.run_round(1)                                              # 文件已写，但链/rounds_done 未落盘
+src/e11/task2_continuous_ab/engine.py:338: in run_round
+    start_flat = rt.load_flat(start_path)
+src/e11/task2_continuous_ab/engine.py:140: in load_flat
+    return load_flat_or_checkpoint(path)
+src/e11/task2_continuous_ab/inputs.py:197: in load_flat_checked
+    raise CheckpointError(f"Unreadable adapter file (corrupt or not safetensors): {p}: {error}") from error
+E   src.errors.CheckpointError: Unreadable adapter file (corrupt or not safetensors): /home/marktom/FedLoRA-Guard-rab/.tmp_files/e11_task2_continuous_ab/pytest/20261202_132959/art_002/dolly_s42/init_adapter.safetensors: No such file or directory: "/home/marktom/FedLoRA-Guard-rab/.tmp_files/e11_task2_continuous_ab/pytest/20261202_132959/art_002/dolly_s42/init_adapter.safetensors"
+----------------------------- Captured stdout call -----------------------------
+[continuous_ab:dolly_s42:traj_11] round 1/1 done in 67s
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'reuse_orphan_aggregate_verified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'committed_round_reverified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'reuse_orphan_aggregate_verified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'committed_round_reverified', 'round': 1}
+=========================== short test summary info ============================
+FAILED tests/test_e11_task2_continuous_ab.py::test_resume_idempotent_uncommitted_corrupt_and_write_protection
+1 failed, 1 passed, 21 deselected in 347.02s (0:05:47)

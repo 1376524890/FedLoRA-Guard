@@ -1,0 +1,32 @@
+[verify_math] u=+0.0000 e64=0.000e+00 e32=0.000e+00 (92s)
+[verify_math] u=-0.7500 e64=1.017e-16 e32=1.025e-08 (309s)
+[verify_math] u=-0.6250 e64=9.881e-17 e32=1.076e-08 (547s)
+[verify_math] u=-0.5000 e64=9.447e-17 e32=9.158e-09 (819s)
+[verify_math] u=-0.3750 e64=9.613e-17 e32=9.567e-09 (1010s)
+[verify_math] u=-0.3333 e64=9.246e-17 e32=3.497e-08 (1210s)
+[verify_math] u=-0.2500 e64=9.540e-17 e32=9.766e-09 (1398s)
+[verify_math] u=-0.1250 e64=9.919e-17 e32=9.995e-09 (1568s)
+[verify_math] u=+0.1250 e64=1.072e-16 e32=1.184e-08 (1788s)
+[verify_math] u=+0.2500 e64=1.117e-16 e32=1.357e-08 (2033s)
+[verify_math] u=+0.3333 e64=1.018e-16 e32=3.256e-08 (2287s)
+[verify_math] u=+0.3750 e64=1.142e-16 e32=1.492e-08 (2598s)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/marktom/FedLoRA-Guard-rab/src/e11/task2_continuous_ab/run.py", line 123, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/marktom/FedLoRA-Guard-rab/src/e11/task2_continuous_ab/run.py", line 72, in main
+    out = run_math_check(cfg, out_path=resolve_path(cfg["paths"]["reports_root"]) / "real_tensor_math_check.json", grid=grid)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard-rab/src/e11/task2_continuous_ab/verify_math.py", line 158, in run_math_check
+    for u in us:
+            ^^^^^
+  File "/home/marktom/FedLoRA-Guard-rab/src/e11/task2_continuous_ab/verify_math.py", line 73, in verify_u
+    sha[name] = atomic_tensors(d / f"{name}.safetensors", alg.flatten(X32), metadata={"constructed": "verify_math"})
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard-rab/src/io.py", line 135, in atomic_tensors
+    _commit(temp, path, overwrite)
+  File "/home/marktom/FedLoRA-Guard-rab/src/io.py", line 53, in _commit
+    raise FileExistsError(f"Refusing to overwrite existing artifact: {target}")
+FileExistsError: Refusing to overwrite existing artifact: /home/marktom/FedLoRA-Guard-rab/.tmp_files/e11_task2_continuous_ab/verify_math/u_+0.5000/A.safetensors

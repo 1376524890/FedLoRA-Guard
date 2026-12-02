@@ -399,13 +399,25 @@ def test_11_detection_replay_real_history():
     assert [int(m["round"]) for m in manifests] == list(range(1, 61))
     slots = [tuple(m["slots"]) for m in manifests]
     assert len(set(slots)) == 1 and "U" in slots[0] and len(slots[0]) == 10
-    # 缺失 r61–r84（E-D3b 尚未训练）：要求 84 轮 → 立即拒绝，不静默截断
+    ed3b = ED3B_ROOT / SERIES / "traj_U_ed3b"
+    # 状态一致性（2026-12-02 修订：E-D3b 已完成 r61–84）：三段合并必须恰好 1..84，槽位全程一致；
+    # 不完整 / 多要一轮 → 立即拒绝，不静默截断
+    if (ed3b / "state.json").exists() and json.loads((ed3b / "state.json").read_text())["rounds_done"] == 84:
+        manifests_84 = _read_manifests([p1, ed3, ed3b], 84)
+        assert [int(m["round"]) for m in manifests_84] == list(range(1, 85))
+        assert len({tuple(m["slots"]) for m in manifests_84}) == 1 and len(manifests_84[0]["slots"]) == 10
+        with pytest.raises(ConfigurationError):
+            _read_manifests([p1, ed3, ed3b], 85)
+    else:
+        with pytest.raises(ConfigurationError):
+            _read_manifests([p1, ed3, ed3b], 84)
     with pytest.raises(ConfigurationError):
-        _read_manifests([p1, ed3, ED3B_ROOT / SERIES / "traj_U_ed3b"], 84)
+        _read_manifests([p1, ed3], 84)          # 缺 r61–84
+    with pytest.raises(ConfigurationError):
+        _read_manifests([ed3b], 84)             # 缺 r1–60
     # 只给 E-D3 段（缺 P1 历史）→ 同样拒绝
     with pytest.raises(ConfigurationError):
         _read_manifests([ed3], 60)
-    # 真实 E-D3b 的 84 轮成功检测留待正式训练完成后验收（不人工生成成功记录）
 
 
 # ---------------------------------------------------------------- 共享：真实轮次加载（历史产物只读）
@@ -502,9 +514,20 @@ def test_13_cbdf_real_history(cfg):
 
 # ---------------------------------------------------------------- 14 启动门禁 + GPU 钉死
 def test_14_launch_gatekeeper(ed3bcfg, monkeypatch):
-    assert ed3bcfg["ed3b"]["enabled"] is False, "准备阶段 ed3b.enabled 必须为 false"
     from src.e11.task2_dose import run as dose_run
-    # enabled=false / 缺 --approved → 全部 STOP（三重门禁前两重）
+    # 状态一致性（2026-12-02 修订）：enabled=true 只允许出现在 E-D3b 两条轨迹都完整完成 r84 之后
+    # （历史：2026-11-30 用户批准后置 true 启动，已完成并归档）；未完成时必须为 false。
+    def _done(branch):
+        st = ED3B_ROOT / SERIES / f"traj_{branch}_ed3b" / "state.json"
+        if not st.exists():
+            return False
+        d = json.loads(st.read_text())
+        return d["rounds_done"] == 84 and len(d["chain"]) == 84
+    assert ed3bcfg["ed3b"]["enabled"] == (_done("U") and _done("00")), \
+        "ed3b.enabled 必须与 E-D3b 完成状态一致：未完成时必须为 false"
+    # enabled=false / 缺 --approved → 全部 STOP（三重门禁前两重）：在 enabled=false 的配置对象上验证门禁逻辑
+    disabled_cfg = {"run_id": ed3bcfg["run_id"], "ed3b": {**ed3bcfg["ed3b"], "enabled": False}}
+    monkeypatch.setattr(dose_run, "_load_ed3b_cfg", lambda: disabled_cfg)
     for argv in (["run-ed3b", "--branch", "U", "--gpu", "2"],
                  ["run-ed3b", "--branch", "U", "--gpu", "2", "--approved"],
                  ["run-ed3b", "--branch", "00", "--gpu", "2", "--approved"]):
@@ -631,15 +654,25 @@ def test_18_ed3b_00_branch_ordering_gate(cfg):
     integrity_new = {"U:state_branch_series_match", "U:integrity_verify_chain_84",
                      "U:integrity_identity_six_way"}
     assert set(names) == original_eight | integrity_new
-    assert not gate["passed"], "U 未完成 r84 前，00 分支启动必须被拒绝"
-    # 当前真实状态：traj_U_ed3b 尚无 state.json（训练未启动）→ 前三项必须 False
-    assert names["U:state_json_exists"] is False
-    assert names["U:rounds_done_84"] is False and names["U:chain_length_84"] is False
-    assert names["U:upload_eval_r61_84_complete"] is False
-    # 完整性三类同样如实拒绝（state 缺失）
-    assert names["U:state_branch_series_match"] is False
-    assert names["U:integrity_verify_chain_84"] is False
-    assert names["U:integrity_identity_six_way"] is False
+    assert gate["passed"] == all(names.values()), "passed 必须等于全部记录 ok 的合取"
+    # 状态一致性（2026-12-02 修订）：判定必须与 U 分支真实完成状态一致
+    u_state = ED3B_ROOT / SERIES / "traj_U_ed3b" / "state.json"
+    complete = u_state.exists() and json.loads(u_state.read_text())["rounds_done"] == 84
+    if complete:
+        # 当前真实状态：U 已完成 r84（2026-12-01 归档）→ 必须放行，11 条记录全部 ok
+        assert gate["passed"], [c["name"] for c in gate["checks"] if not c["ok"]]
+        for k in ("U:state_json_exists", "U:rounds_done_84", "U:chain_length_84", "U:upload_eval_r61_84_complete",
+                  "U:state_branch_series_match", "U:integrity_verify_chain_84", "U:integrity_identity_six_way"):
+            assert names[k] is True, k
+    else:
+        assert not gate["passed"], "U 未完成 r84 前，00 分支启动必须被拒绝"
+        # traj_U_ed3b 尚无 state.json（训练未启动）→ 前三项必须 False
+        assert names["U:state_json_exists"] is False
+        assert names["U:rounds_done_84"] is False and names["U:chain_length_84"] is False
+        assert names["U:upload_eval_r61_84_complete"] is False
+        assert names["U:state_branch_series_match"] is False
+        assert names["U:integrity_verify_chain_84"] is False
+        assert names["U:integrity_identity_six_way"] is False
     # 无活动训练进程（真实：当前无训练锁）
     assert names["U:no_active_training_process"] is True
     # 报告结构：类别区分 + 记录数（8 原有 + 3 新增 = 11 逻辑类别 / 11 条记录）
@@ -647,7 +680,7 @@ def test_18_ed3b_00_branch_ordering_gate(cfg):
     assert set(cats["original_eight_conditions"]) == original_eight
     assert set(cats["integrity_new"]) == integrity_new
     assert cats["n_logic_categories"] == 11 and cats["n_check_records"] == len(gate["checks"]) == 11
-    # 真实放行场景（U 完整完成 r84）留待正式训练完成后验收
+    # 真实放行场景（U 完整完成 r84）已由上方状态一致性分支覆盖（2026-12-02）
 
 
 # ---------------------------------------------------------------- 19 训练进程互斥锁

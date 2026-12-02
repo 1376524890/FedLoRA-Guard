@@ -1,0 +1,31 @@
+....FF.....                                                              [100%]
+=================================== FAILURES ===================================
+____________________ test_cross_branch_upload_reuse_refused ____________________
+tests/test_e11_task2_continuous_ab.py:455: in test_cross_branch_upload_reuse_refused
+    meta["start_sha256"] = sha256_file(ROOT / P1_U_DIR / "global_059.safetensors")
+src/e11/task2_protocol/config.py:34: in sha256_file
+    with Path(path).open("rb") as handle:
+../miniconda3/envs/fllora/lib/python3.11/pathlib.py:1044: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/marktom/FedLoRA-Guard-rab/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U/global_059.safetensors'
+----------------------------- Captured stdout call -----------------------------
+[continuous_ab:dolly_s42:traj_01] round 1/1 done in 54s
+_______ test_resume_idempotent_uncommitted_corrupt_and_write_protection ________
+tests/test_e11_task2_continuous_ab.py:500: in test_resume_idempotent_uncommitted_corrupt_and_write_protection
+    traj.verify_chain(1)
+src/e11/task2_continuous_ab/engine.py:259: in verify_chain
+    raise CheckpointError(f"Chain broken at round {entry['round']}: upload {name}")
+E   src.errors.CheckpointError: Chain broken at round 1: upload N5
+----------------------------- Captured stdout call -----------------------------
+[continuous_ab:dolly_s42:traj_11] round 1/1 done in 53s
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'reuse_orphan_aggregate_verified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'committed_round_reverified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'retrain_uncommitted_upload', 'round': 1, 'name': 'N5', 'orphan_sha256': '2eae3634fe6850953b5d1b57901a5e2b208071a6c23981d29a29a7955f1d38ec'}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'reuse_orphan_aggregate_verified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'committed_round_reverified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'reuse_orphan_aggregate_verified', 'round': 1}
+[continuous_ab:dolly_s42:traj_11] recovery: {'action': 'committed_round_reverified', 'round': 1}
+=========================== short test summary info ============================
+FAILED tests/test_e11_task2_continuous_ab.py::test_cross_branch_upload_reuse_refused
+FAILED tests/test_e11_task2_continuous_ab.py::test_resume_idempotent_uncommitted_corrupt_and_write_protection
+2 failed, 9 passed, 12 deselected in 854.21s (0:14:14)

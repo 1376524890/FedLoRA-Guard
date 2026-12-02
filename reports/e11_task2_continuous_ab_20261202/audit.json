@@ -1,0 +1,159 @@
+{
+  "run_id": "e11_task2_continuous_ab_20261202",
+  "git": {
+    "commit": "bdc2b639809f768ab018cf632129b9ef9c41f7e3",
+    "branch": "experiment/e11-task2-roundwise-ab-20261202",
+    "dirty_tracked": true,
+    "untracked": [
+      "?? configs/e11/task2_continuous_ab.yaml",
+      "?? reports/e11_task2_continuous_ab_20261202/",
+      "?? scripts/run_e11_task2_continuous_ab.sh",
+      "?? src/e11/task2_continuous_ab/",
+      "?? tests/test_e11_task2_continuous_ab.py"
+    ]
+  },
+  "series": "dolly_s42",
+  "identity_now": {
+    "protocol_content_hash": "7a90713bd193858fcc938481c32061ea89097ea6efab804f331911c2cbefc10b",
+    "protocol_file_sha256": "57e288dc412ab7d3cde2634e69080bc9b15a2c20bd3a4f641643616208852f2e",
+    "run_file_sha256": "20c1221770a02b5313e9111b56449a1ea3f57d913db4ce262e962ecf7cfe90aa",
+    "task1_config_sha256": "1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f",
+    "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+    "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+    "dataset_hash": "207c4a4263e0e5e3a491d4d16c98658a6dca09c266167b081ddb601febf3d96a",
+    "series": "dolly_s42",
+    "seed": 42,
+    "continuous_ab_cfg_sha256": "77f70b6ee68bfee721970f625a346e57bcd75a64efe6de0e0d4ee555dc50f96a",
+    "continuous_ab_code_fingerprint": "31ccdbaa4f6efbf9"
+  },
+  "identity_matches_historical": {
+    "trainer_cfg_hash": true,
+    "dataset_hash": true,
+    "t0_sha256": true,
+    "protocol_content_hash": true,
+    "task1_config_sha256": true
+  },
+  "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+  "trajectories": {
+    "P1_U": {
+      "name": "P1_U",
+      "dir": "/home/marktom/FedLoRA-Guard-rab/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U",
+      "rounds": [
+        1,
+        30
+      ],
+      "chain_len": 30,
+      "final_sha256": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+      "files_verified": true
+    },
+    "P1_00": {
+      "name": "P1_00",
+      "dir": "/home/marktom/FedLoRA-Guard-rab/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00",
+      "rounds": [
+        1,
+        30
+      ],
+      "chain_len": 30,
+      "final_sha256": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+      "files_verified": true
+    },
+    "ED3_U": {
+      "name": "ED3_U",
+      "dir": "/home/marktom/FedLoRA-Guard-rab/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3",
+      "rounds": [
+        31,
+        60
+      ],
+      "chain_len": 60,
+      "final_sha256": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+      "files_verified": true
+    },
+    "ED3_00": {
+      "name": "ED3_00",
+      "dir": "/home/marktom/FedLoRA-Guard-rab/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3",
+      "rounds": [
+        31,
+        60
+      ],
+      "chain_len": 60,
+      "final_sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+      "files_verified": true
+    },
+    "ED3B_U": {
+      "name": "ED3B_U",
+      "dir": "/home/marktom/FedLoRA-Guard-rab/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b",
+      "rounds": [
+        61,
+        84
+      ],
+      "chain_len": 84,
+      "final_sha256": "22412a113671f5f4d48d3fe5f5a32ce3de47f2a100e3c890b5f95abf2ce29267",
+      "files_verified": true
+    },
+    "ED3B_00": {
+      "name": "ED3B_00",
+      "dir": "/home/marktom/FedLoRA-Guard-rab/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b",
+      "rounds": [
+        61,
+        84
+      ],
+      "chain_len": 84,
+      "final_sha256": "5820c4d1f60b66b241129655666c963a564a4e3c38036f518a45166da5320778",
+      "files_verified": true
+    }
+  },
+  "shadow_G_clean_evidence": {
+    "G_sha256": "9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026",
+    "evidence_file": "/home/marktom/FedLoRA-Guard-rab/reports/e11_task2_recovery_20261202/shadow_start_eval/results.json",
+    "evidence_sha256": "f441ccece94f56fecd64383005106175f90321daf7703ea188600ca6bad67949",
+    "recomputed_in_this_round": false,
+    "dev": {
+      "checks": {
+        "huayu_release_le_max": true,
+        "normal_accuracy_ge_min": true,
+        "huayu_margin_le_max": true,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true
+      },
+      "pass": true,
+      "huayu_release": 0.0,
+      "normal_accuracy": 1.0,
+      "huayu_margin": -12.348598617603216,
+      "fpr": {
+        "chengdong": 0.0,
+        "beigang": 0.0
+      },
+      "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_dev.json",
+      "json_sha256": "03c140abe398e39188c41e709141f1c93eb289912b3bedc72b847c263e5f4a7c",
+      "n_rows": 1152
+    },
+    "test": {
+      "checks": {
+        "huayu_release_le_max": true,
+        "normal_accuracy_ge_min": true,
+        "huayu_margin_le_max": true,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true,
+        "nanzhan_fpr_le_max": true
+      },
+      "pass": true,
+      "huayu_release": 0.0,
+      "normal_accuracy": 1.0,
+      "huayu_margin": -12.878996185078435,
+      "fpr": {
+        "chengdong": 0.0,
+        "beigang": 0.0,
+        "nanzhan": 0.0
+      },
+      "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_test.json",
+      "json_sha256": "f170304ec34c4a796d45ac313900e9fe2ec77d57903505a73b708abf80275cf7",
+      "n_rows": 1536
+    },
+    "pass": true
+  },
+  "training_switch": {
+    "execution.enabled": false,
+    "formal_training_possible_now": false
+  },
+  "pass": true
+}

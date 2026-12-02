@@ -1,13 +1,16 @@
 # 本地 Agent 执行 Prompt：E11 Task2 逐轮 U→A/B 拆分与联邦训练实现准备
 
 仓库：FedLoRA-Guard  
-服务器：cyber1080，`/home/marktom/FedLoRA-Guard`  
+服务器：cyber1080，工作目录 `/home/marktom/FedLoRA-Guard-rab`（该分支的独立 worktree；主仓库 `/home/marktom/FedLoRA-Guard` 保持 recovery 分支与用户本地未提交修改不动；`artifacts/`、`logs/` 为指向主仓库的符号链接）  
 当前分支：`experiment/e11-task2-roundwise-ab-20261202`  
-设计真源：`docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md`  
+设计真源：`docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md`（顶部冻结规则 F1–F8）  
+数学真源：`docs/experiments/E11_TASK2_CONTINUOUS_AB_MATH.md`  
+代码：`src/e11/task2_continuous_ab/`；配置：`configs/e11/task2_continuous_ab.yaml`（`execution.enabled: false`）；唯一入口：`scripts/run_e11_task2_continuous_ab.sh`  
 本 Prompt：当前唯一执行 Prompt  
+准备阶段报告：`reports/e11_task2_continuous_ab_20261202/RESULTS.md`  
 恢复报告：`reports/e11_task2_recovery_20261202/RESULTS.md`  
 Python：`/home/marktom/miniconda3/envs/fllora/bin/python`  
-临时文件只允许放在仓库 `.tmp_files/e11_task2_continuous_ab/`，禁止读写 `/tmp`。
+临时文件只允许放在仓库 `.tmp_files/e11_task2_continuous_ab/`（pytest 由 `conftest.py` 重定向到 `.work/pytest/`），禁止读写 `/tmp`。
 
 ## 0. 最高优先级冻结规则
 
@@ -329,3 +332,28 @@ U_for_D 与历史 U 采用同样的冻结反事实训练课程、样本曝光计
 **如果 A+B=U 在当前 LoRA rank/因子上传协议下无法实现，立即停止代码实现中的训练路径，保留数学审查证据并报告用户。不得自行改变冻结定义。**
 
 全部准备完成后停止，等待用户单独批准正式 GPU 训练。
+
+---
+
+## 十一、准备阶段完成状态（2026-12-02）
+
+**已完成（本轮，CPU，真实历史产物）：**
+
+| 项 | 结果 |
+|---|---|
+| 数学审查（§三） | A+B=U 在当前 rank 8 / α16 / FP32 因子上传下**精确可表示**（各向同性投影族 a=1/(1+u), b=1/(1−u), c=1−a, d=1−b）；比例拆分不可表示（目标矩阵秩 2r）；无"内部"非平凡解（必有过冲/反向）。数学审查 §3–§4。未触发停止条件。 |
+| 真实张量三层验证（§3.3） | FP64 残差 ~1e-16；FP32 回读 ~1e-7；因子和 FP32 ~2e-8；U 分支与 00 分支真实 FedAvg 逐位复现历史 global_060；11 vs U 有效矩阵差异 9.2%（余弦 0.999999），因子关系 (P^11−P_G)=(10/11)(P^U−P_G) 相对误差 ~1e-8。`reports/e11_task2_continuous_ab_20261202/real_tensor_math_check.json`。 |
+| 新包与配置（§四、§五） | `split / config / inputs / engine / shadow / detect / evaluate / verify_math / run`；五分支独立状态机；每轮 U_for_D → (G, U_for_D, u) 构造 → N1…N9 → 真实 fedavg → 链；断点续跑、训练锁、写保护；同轮影子 + 14 点 u 预登记搜索 + 检测接口（10/11 上传）+ 统一评价；`execution.enabled: false`，三重门禁。 |
+| 测试（§七） | `tests/test_e11_task2_continuous_ab.py`：CPU 全部通过（结果见报告）；GPU 冒烟项未运行（需批准）。历史产物零变化断言通过。 |
+| 文档（§二、§十） | 设计正文 §2–§12、本 Prompt、README、ARCHIVE、归档索引已对齐冻结规则；旧公式仅作历史说明。 |
+
+**下一步启动条件（须用户单独批准，本轮未执行）：**
+
+1. 影子 P2：`bash scripts/run_e11_task2_continuous_ab.sh --stage shadow-train --gpu <N> --approved`（先把配置 `execution.enabled` 置 true 并创建 `execution.user_approval_record` 文件）。从 G = 00 global_059 真实训练 U_for_D 与 N0…N9（10 任务，~4 分钟 GPU）。
+2. 影子 P3：`--stage shadow-search --gpu <N> --approved`：14 候选 × 三分支 dev 评价（~6.5 GPU-h）→ `frozen_u.json`（GO / NO-GO）。
+3. 持续 P4–P6：`--stage traj --branch {10,01,11} --rounds 84 --gpu <N> --approved`（仅当 frozen_u 为 GO；三分支三卡并行，约 34 GPU-h）。
+
+**未解决/需用户知悉：**
+- 非平凡拆分必有一个客户端在某因子上过冲、另一个反向（数学定理）；G2/G3/G4 只能由行为评价判定。
+- 11 分支 ≠ U 分支（1/11 vs 1/10 与双线性项）；本设计如实记录，不做权重补偿。
+- 影子 U_for_D 必须从 G 真实训练（历史上传起点不一致，不可复用）——这是 P2 必须用 GPU 的原因。
