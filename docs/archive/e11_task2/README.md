@@ -1,52 +1,73 @@
 # E11 Task2 历史文件归档索引
 
-本目录记录已停止的 Task2 设计与实验。历史文件和 Git 提交保留用于追溯，不得将其中旧 U 定义、旧逆 FedAvg、旧轨迹、单轮 r60 方案或旧执行 Prompt 用于当前实验。
+本目录记录已停止的 Task2 设计与实验。历史文件和 Git 提交保留用于追溯，不得将旧 U+N1 构造、旧因子和恒等式、旧 10 客户端 R60 方案或旧执行 Prompt 用于当前实验。
 
-## 当前唯一有效设计（2026-12-02 起）
+## 当前唯一有效设计（2026-12-02）
 
 - 研究设计：docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
 - Agent Prompt：docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md
-- 恢复核验报告：reports/e11_task2_recovery_20261202/
-- 活跃分支：experiment/e11-task2-recovery-20261202
+- 冻结配置：configs/e11/task2_continuous_ab.yaml
+- 冻结决策：reports/e11_task2_freeze_20261202/DECISION.md
+- 聚合数学推导：reports/e11_task2_freeze_20261202/AGGREGATION_DERIVATION.md
+- 历史恢复核验：reports/e11_task2_recovery_20261202/
+- 活跃分支：experiment/e11-task2-11client-ab-freeze-20261202
 
-当前研究为 T0 共同初始模型下的两层结构：同轮影子对照（00 轨迹干净检查点为 G，U 从 G 重新训练）与持续多轮联邦训练（00/U/10/01/11 五分支从 T0 出发）。00 与 U 的 84 轮历史轨迹已逐轮核验，作为持续层真实参照。
+当前设计冻结五条分支：
 
-## 已终止：r60 单轮 A/B 拆分（NO-GO，2026-12-01/02）
+- 00：N0–N9，10 个客户端。
+- U：U + N1–N9，10 个客户端。
+- 10：A + N1–N9，10 个客户端。
+- 01：B + N1–N9，10 个客户端。
+- 11：A + B + N1–N9，11 个客户端。
 
-- docs/experiments/E11_TASK2_R60_AB_SPLIT.md（顶部已加失效说明）
-- docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md（顶部已加失效说明）
+A/B 构造目标为有效更新恒等式 A+B=U，只使用 G、U 和拆分参数。正常客户端更新不进入构造过程。服务器执行真实 LoRA 因子 FedAvg，11 客户端权重为 1/11。客户端有效更新恒等式不能替代服务器聚合结果的真实测量。
+
+同轮影子 G 固定为 00 轨迹 global_059，U 从 G 重新训练。影子实验使用 Z 无更新控制匹配 11 个上传数量。持续多轮分支从 T0 独立演化，不跨分支复用 A/B 张量。
+
+当前状态：设计冻结，代码和测试待实现；冻结配置已建立且 execution.enabled=false；正式 GPU 训练尚未批准。
+
+## 已终止：R60 单轮 A/B 拆分（NO-GO）
+
+- docs/experiments/E11_TASK2_R60_AB_SPLIT.md
+- docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md
 - configs/e11/task2_r60_ab.yaml
-- src/e11/task2_r60_ab/（历史单轮代码；仅 evaluation/detection/哈希核验函数可只读复用）
-- scripts/run_e11_task2_r60_ab.sh、scripts/e11_task2_r60_ab_tensorboard.sh、requirements/e11_task2_r60_ab.txt
-- reports/e11_task2_r60_ab_20261201/（G 门失败证据、r31–58 U 轨迹筛选）
+- src/e11/task2_r60_ab/
+- scripts/run_e11_task2_r60_ab.sh
+- scripts/e11_task2_r60_ab_tensorboard.sh
+- reports/e11_task2_r60_ab_20261201/
 
-终止原因：共同起点 G = traj_U_ed3/global_059 已含 59 轮 U 训练影响（dev 华宇放行 0.539 / margin +0.105；test 0.719 / +0.204 / 正常品 0.766），干净基线门失败。设计错误根源：以 U 轨迹检查点作"干净起点"，且把单轮影子对照误当多轮研究。
+终止原因：共同起点取自 U 轨迹 global_059，已经包含 59 轮 U 训练影响，干净基线门失败。R60 代码、报告和数据全部保留为历史证据，不作为当前实验入口。
 
-## 已停止的设计与配置（P1/V2/V3）
+## 已停止的历史设计与配置
 
-- docs/experiments/E11_TASK2_DESIGN.md（§3.1 两层结构与 §3–§5 公式仍有效，已提取到当前设计）
+- docs/experiments/E11_TASK2_DESIGN.md
 - docs/experiments/E11_TASK2_AGENT_EXECUTION.md
-- docs/experiments/E11_TASK2_CORE_EXPERIMENT_PLAN.md（§8 S-A/S-B 持续轨迹规则仍有效）
-- docs/experiments/E11_TASK2_V3_MATH_AND_COMPARABILITY_SPEC.md（§4 拆分公式、§6 交互项、§8 持续轨迹规则仍有效）
+- docs/experiments/E11_TASK2_CORE_EXPERIMENT_PLAN.md
+- docs/experiments/E11_TASK2_V3_MATH_AND_COMPARABILITY_SPEC.md
 - docs/experiments/E11_TASK2_V3_EXECUTION_PLAN.md
-- docs/experiments/E11_TASK2_FORMULA_CODE_MAP.md（公式→代码映射仍有效）
-- docs/experiments/E11_TASK2_REUSE_AUDIT_20261126.md（"直接复用 T_r 作 U"已废止）
+- docs/experiments/E11_TASK2_FORMULA_CODE_MAP.md
+- docs/experiments/E11_TASK2_REUSE_AUDIT_20261126.md
 - docs/experiments/prompts/E11_TASK2_V3_LOCAL_AGENT_PROMPTS.md
 - configs/e11/task2.yaml、task2_run.yaml、task2_core.yaml、task2_core_v3.yaml
+- src/e11/task2_protocol/
+- src/e11/task2_core*.py
 
-以上内容与当前实验条件存在差异，不能作为当前实验的执行入口。其中 configs/e11/task2.yaml 与 task2_run.yaml 同时是 P1/E-D3/E-D3b 的训练身份文件，必须保持不变。
+以上内容保留历史价值，但旧 D_factors、construct_ab、A+B=U+N1 和 225 组 λ 搜索不适用于当前设计。P1/E-D3/E-D3b 训练身份配置和代码必须保持不变。
 
-## 仍然有效的历史报告（只读证据）
+## 仍然有效的历史报告（只读）
 
-- reports/e11_task2_protocol/task2_protocol_20261127/（P0 审计、P1 验收、U 影响分析）
-- reports/e11_task2_mechanism/p1_20261128/（P1 机制分析、剂量设计）
-- reports/e11_task2_dose/dose_20261129/（E-D2/E-D3 结果、冻结配对数据）
-- reports/e11_task2_dose/ed3b_run_20261201/（E-D3b 结果、gate 稳定性）
-- reports/e11_task2_dose/ed3b_lockedset_delta_20261201/、ed3b_feature_analysis_20261201/
+- reports/e11_task2_protocol/task2_protocol_20261127/
+- reports/e11_task2_mechanism/p1_20261128/
+- reports/e11_task2_dose/dose_20261129/
+- reports/e11_task2_dose/ed3b_run_20261201/
+- reports/e11_task2_dose/ed3b_lockedset_delta_20261201/
+- reports/e11_task2_dose/ed3b_feature_analysis_20261201/
+- reports/e11_task2_recovery_20261202/
 
-## 保留规则
+## 历史资产保护
 
-1. P1、E-D2、E-D3、E-D3b 的历史报告、冻结配对与可复算数据继续保留，不修改。
-2. 不修改 P1/E-D3/E-D3b 训练身份涉及的配置、代码、上传、检查点和哈希链。
-3. r60 实验代码与报告作为 NO-GO 历史证据保留，不再维护。
-4. 当前实验使用独立新包（src/e11/task2_continuous_ab/，待实现）、独立配置、独立运行目录。
+1. P1、E-D2、E-D3、E-D3b 的历史报告、冻结配对和模型文件保持只读。
+2. 不修改历史训练身份、配置、代码、上传、检查点和哈希链。
+3. R60 代码和报告保持 NO-GO 历史归档。
+4. 当前实验使用独立包 src/e11/task2_continuous_ab/、独立配置和独立产物目录。
+5. 历史 test 与 locked confirmation 已经使用，后续不得称为全新独立验证。

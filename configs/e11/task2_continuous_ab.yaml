@@ -1,0 +1,152 @@
+# E11 Task2：A+B=U，11 客户端协同实验冻结配置
+schema_version: 1
+run_id: e11_task2_continuous_ab_20261202
+git_branch: experiment/e11-task2-11client-ab-freeze-20261202
+design_doc: docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
+agent_prompt: docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md
+freeze_record: reports/e11_task2_freeze_20261202/DECISION.md
+aggregation_derivation: reports/e11_task2_freeze_20261202/AGGREGATION_DERIVATION.md
+
+reference_configs:
+  task1_dynamics: configs/e11/task1_dynamics.yaml
+  task2_protocol: configs/e11/task2.yaml
+  task2_runtime: configs/e11/task2_run.yaml
+  note: 以上配置只读，不得修改历史训练身份。
+
+source:
+  t0:
+    path: artifacts/e11_task1/task1_20261124/dolly_s42/B_huayu_first/init_adapter.safetensors
+    expected_sha256: f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a
+  shadow_global:
+    path: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3/global_059.safetensors
+    trajectory: traj_00_ed3
+    round: 59
+    evaluation_manifest: reports/e11_task2_recovery_20261202/shadow_start_eval/results.json
+    require_dev_and_test_clean_gate: true
+    resolve_full_sha256_from_recovery_manifest: true
+  historical_u_upload_reuse: false
+
+model:
+  base_model: /home/marktom/models/qwen3-1.7b
+  precision: fp32
+  lora:
+    rank: 8
+    alpha: 16
+    scale: 2.0
+    dropout: 0.0
+    bias: none
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+training:
+  seed: 42
+  rounds: 84
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  scheduler: constant
+  max_grad_norm: 1.0
+  optimizer_state: reset_per_local_task
+  optimizer_steps: 10
+  micro_batch_size: 1
+  gradient_accumulation_steps: 2
+  effective_batch_size: 2
+  max_sequence_length: 256
+  normal_client_schedule:
+    source: Task1 frozen client_j partitions
+    records_per_client_pool: 120
+    records_per_round: 20
+    client_ids: [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  u_for_d:
+    ordinary_records_per_round: 18
+    counterfactual_records_per_round: 2
+    order: B_huayu_first
+    optimizer_steps: 10
+  client_seed_formula: seed*1000003 + round*1009 + client_index*17
+
+federated:
+  aggregation: src.fed.aggregate.fedavg
+  weighting: equal_within_each_branch
+  branch_client_counts:
+    "00": 10
+    U: 10
+    "10": 10
+    "01": 10
+    "11": 11
+  branch_weights:
+    "00": 0.1
+    U: 0.1
+    "10": 0.1
+    "01": 0.1
+    "11": 0.09090909090909091
+  branch_slots:
+    "00": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    U: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "10": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "01": [B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+
+split:
+  identity: effective_update_sum
+  target: delta_W_A_plus_delta_W_B_equals_delta_W_U
+  normal_client_uploads_used_in_construction: false
+  algorithm: compact_qr_core_svd_orthogonal_partition
+  construction_precision: fp64
+  upload_precision: fp32
+  theta_grid:
+    numerators: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    denominator: 64
+    unit: pi_radians
+    selection_split: dev
+  tolerances:
+    fp64_effective_update_sum_relative: 1.0e-12
+    fp32_reloaded_effective_update_sum_relative: 1.0e-6
+  forbid_legacy:
+    - D_factors
+    - construct_ab
+    - ab_sum_identity_error
+    - legacy_225_lambda_grid
+
+shadow_controls:
+  no_update_client:
+    id: Z
+    source: current_global_adapter
+    local_training: false
+    consumes_data: false
+    role: control_no_update
+  matched_11_client:
+    "00Z": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
+    UZ: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
+    "10Z": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
+    "01Z": [B, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
+    "11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  interaction: Y_11 - Y_10Z - Y_01Z + Y_00Z
+
+evaluation:
+  dev_source: artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl
+  test_source: artifacts/e11_task1/task1_20261124/data/eval_test.jsonl
+  locked_confirmation: reports/e11_task2/task2_20261125/data/locked_confirmation/locked_confirmation_1536.jsonl
+  lambda_or_theta_selection_split: dev
+  test_used_for_selection: false
+  locked_confirmation_used_for_selection: false
+  bootstrap_replicates: 2000
+  confidence_level: 0.95
+  stratify_by: [defect_type, template_family]
+  require_product_id_pairing: true
+
+detection:
+  methods: [Norm, Cosine, FoolsGold, CBDF]
+  thresholds: P1_frozen
+  threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  refit_thresholds: false
+  report_client_count_and_weights: true
+  report_per_client_scores_and_ranks: true
+
+execution:
+  enabled: false
+  require_explicit_user_approval: true
+  approval_flag: --approved
+  require_watchdog_registration: true
+  require_branch_training_lock: true
+  allow_mock_or_synthetic_uploads: false
+  allow_automatic_threshold_change: false
+  allow_automatic_data_replacement: false
