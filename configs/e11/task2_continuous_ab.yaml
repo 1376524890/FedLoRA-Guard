@@ -38,7 +38,7 @@ model:
     target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
 
 training:
-  seed: 42
+  series: dolly_s42
   rounds: 84
   optimizer: AdamW
   learning_rate: 0.0001
@@ -61,7 +61,6 @@ training:
     counterfactual_records_per_round: 2
     order: B_huayu_first
     optimizer_steps: 10
-  client_seed_formula: seed*1000003 + round*1009 + client_index*17
 
 federated:
   aggregation: src.fed.aggregate.fedavg
@@ -83,7 +82,7 @@ federated:
     U: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
     "10": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
     "01": [B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
-    "11_11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
 
 split:
   identity: effective_update_sum
@@ -118,20 +117,20 @@ shadow_controls:
     U_11: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
     "10_11": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
     "01_11": [N0, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
-    "11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "11_11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
   interaction: Y_11_11 - Y_10_11 - Y_01_11 + Y_00_11
 
 evaluation:
-  dev_source: artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl
-  test_source: artifacts/e11_task1/task1_20261124/data/eval_test.jsonl
-  locked_confirmation: reports/e11_task2/task2_20261125/data/locked_confirmation/locked_confirmation_1536.jsonl
+  task1_config: configs/e11/task1_dynamics.yaml
+  task2_run_config: configs/e11/task2_run.yaml
+  locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
   theta_selection_split: dev
   test_used_for_selection: false
   locked_confirmation_used_for_selection: false
   bootstrap_replicates: 2000
   confidence_level: 0.95
-  stratify_by: [defect_type, template_family]
-  require_product_id_pairing: true
+  paired_by: product_id
+  stratify_by: [defect_type]
 
 detection:
   methods: [Norm, Cosine, FoolsGold, CBDF]
