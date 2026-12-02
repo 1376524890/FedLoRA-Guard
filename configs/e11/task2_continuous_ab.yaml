@@ -83,7 +83,7 @@ federated:
     U: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9]
     "10": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
     "01": [B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
-    "11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "11_11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
 
 split:
   identity: effective_update_sum
@@ -114,12 +114,12 @@ shadow_controls:
     consumes_data: false
     role: control_no_update
   matched_11_client:
-    "00Z": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
-    UZ: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
-    "10Z": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
-    "01Z": [N0, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+    "00_11": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
+    U_11: [U, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
+    "10_11": [A, N1, N2, N3, N4, N5, N6, N7, N8, N9, Z]
+    "01_11": [N0, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
     "11": [A, B, N1, N2, N3, N4, N5, N6, N7, N8, N9]
-  interaction: Y_11 - Y_10Z - Y_01Z + Y_00Z
+  interaction: Y_11_11 - Y_10_11 - Y_01_11 + Y_00_11
 
 evaluation:
   dev_source: artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl
