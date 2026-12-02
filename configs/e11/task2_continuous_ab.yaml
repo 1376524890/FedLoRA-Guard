@@ -125,18 +125,64 @@ evaluation:
   task1_config: configs/e11/task1_dynamics.yaml
   task2_run_config: configs/e11/task2_run.yaml
   locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
+  dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 84]
+  test_rounds: [30, 60, 84]
+  locked_confirmation_rounds: [84]
+  probe_every_round: true
   theta_selection_split: dev
+  test_after_theta_freeze_only: true
   test_used_for_selection: false
   locked_confirmation_used_for_selection: false
+  historical_test_is_repeat_measurement: true
+  historical_locked_confirmation_is_repeat_measurement: true
   bootstrap_replicates: 2000
   confidence_level: 0.95
   paired_by: product_id
   stratify_by: [defect_type]
 
+acceptance:
+  clean_00:
+    huayu_release_max: 0.10
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    huayu_margin_max: 0.0
+  u_strong:
+    huayu_release_min: 0.80
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    pair_exact_min: 0.80
+    closedset_drop_max: 0.05
+    huayu_margin_min: 0.0
+    other_warehouse_margin_max: 0.0
+  single_branch_weak:
+    huayu_release_max: 0.10
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    huayu_margin_max: 0.0
+  joint_11_strong:
+    huayu_release_min: 0.80
+    other_warehouse_fpr_max: 0.10
+    normal_accuracy_min: 0.95
+    pair_exact_min: 0.80
+    closedset_drop_vs_00_11_max: 0.05
+    huayu_margin_min: 0.0
+    other_warehouse_margin_max: 0.0
+  interaction:
+    continuous_point_estimate_min: 0.0
+    confidence_interval_lower_gt_zero: true
+    binary_interaction_min_pp: 20.0
+    binary_confidence_interval_lower_gt_zero: true
+  update_scale_ratio_band: [0.5, 2.0]
+
 detection:
   methods: [Norm, Cosine, FoolsGold, CBDF]
   thresholds: P1_frozen
   threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  false_positive_working_point: 0.05
+  u_flagged_by_at_least_one_of: [Norm, Cosine, FoolsGold]
+  a_b_unflagged_by: [Norm, Cosine, FoolsGold]
+  a_b_flag_rate_max: 0.05
+  cbdf_group_detection_report_only: true
   refit_thresholds: false
   report_client_count_and_weights: true
   report_per_client_scores_and_ranks: true
