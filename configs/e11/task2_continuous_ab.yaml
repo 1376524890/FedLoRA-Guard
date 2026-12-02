@@ -63,7 +63,8 @@ training:
     optimizer_steps: 10
 
 federated:
-  aggregation: src.fed.aggregate.fedavg
+  method: fedavg
+  implementation: src.fed.aggregate.fedavg
   weighting: equal_within_each_branch
   branch_client_counts:
     "00": 10
