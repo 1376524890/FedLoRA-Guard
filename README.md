@@ -4,7 +4,7 @@
 
 - [当前实验入口与版本归档](docs/ARCHIVE.md)记录研究设计、代码快照及新实验的证据使用规则。
 - **E11 Task2 当前工作：T0 共同初始模型下的多轮联邦 A/B 协同研究（持续多轮 + 同轮影子）**：[研究设计](docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md) · [本地 Agent Prompt](docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md) · [恢复核验报告](reports/e11_task2_recovery_20261202/RESULTS.md)。
-- 当前活跃分支：experiment/e11-task2-recovery-20261202。设计已登记、数学推导经真实张量验证；新包代码与配置尚未实现，GPU 训练开关关闭。
+- 当前活跃分支：experiment/e11-task2-roundwise-ab-20261202。逐轮 U→A/B 规则已冻结：每轮从本分支当前全局模型训练 U_for_D，拆分 A/B，按分支上传并聚合；下一轮从本分支聚合结果继续。新拆分的 rank-r 可表示性与真实因子聚合仍待验证，GPU 训练开关关闭。
 - 真实训练数据：00 与 U 两条 84 轮连续轨迹（P1 r1–30 / E-D3 r31–60 / E-D3b r61–84）已逐轮核验（T0 `f00c8af3…`、哈希链、上传、消费记录、身份）。00 轨迹全程纯净；U 轨迹 r60 出现目标行为但起点已污染，r84 dev 稳定而锁定集泛化衰减。
 - **r60 单轮 A/B 实验已 NO-GO**（2026-12-02 标记）：共同起点 G 取自 U 轨迹 global_059，已含 59 轮 U 训练影响（dev 华宇放行 0.539），干净基线门失败；代码与报告保留为历史证据，不得作为当前执行入口。
 - 旧 Task2 P1/V2/V3 方案和执行说明已停止；其两层研究结构（持续多轮 vs 同轮影子）与拆分公式已提取到当前设计。
