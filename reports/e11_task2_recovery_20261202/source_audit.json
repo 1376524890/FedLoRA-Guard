@@ -1,0 +1,1893 @@
+{
+ "date": "2026-12-02",
+ "branch": "experiment/e11-task2-recovery-20261202",
+ "base_commit": "41a6c0c777595cf5e39733e6cc660cc4e93b78c9",
+ "scope": "read-only verification of six historical trajectories (P1 r1-30, E-D3 r31-60, E-D3b r61-84 for U and 00), T0, upload/meta/manifest hashes, consumption records, training identity, eval files, FedAvg replay at key rounds, new dev/test evaluation of 00 global_059 and global_083, real-tensor math checks M1-M4.",
+ "t0": {
+  "path": "artifacts/e11_task1/task1_20261124/dolly_s42/B_huayu_first/init_adapter.safetensors",
+  "sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+  "matches_expected": true
+ },
+ "trajectories": {
+  "P1_U": {
+   "path": "artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U",
+   "branch": "U",
+   "series": "dolly_s42",
+   "chain_len": 30,
+   "rounds_done": 30,
+   "local_rounds": [
+    1,
+    30
+   ],
+   "chain0_start_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+   "last_aggregate_sha256": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+   "n_uploads_checked": 300,
+   "n_meta_checked": 300,
+   "failed_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "errors": [],
+   "evals": {
+    "dev": [
+     0,
+     1,
+     2,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30
+    ],
+    "test": [
+     30
+    ],
+    "probe": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30
+    ]
+   },
+   "eval_counts": {
+    "dev": 9,
+    "test": 1,
+    "probe": 30
+   },
+   "chain_verified_note": "v2 chain verification reported ok=False for all six only due to a checker field-name assumption (meta.role vs identity.name); corrected in v3 meta semantics check (0 errors across 3480 meta files) — see meta_semantics_check."
+  },
+  "P1_00": {
+   "path": "artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00",
+   "branch": "00",
+   "series": "dolly_s42",
+   "chain_len": 30,
+   "rounds_done": 30,
+   "local_rounds": [
+    1,
+    30
+   ],
+   "chain0_start_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+   "last_aggregate_sha256": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+   "n_uploads_checked": 300,
+   "n_meta_checked": 300,
+   "failed_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "errors": [],
+   "evals": {
+    "dev": [
+     0,
+     1,
+     2,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30
+    ],
+    "test": [
+     30
+    ],
+    "probe": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30
+    ]
+   },
+   "eval_counts": {
+    "dev": 9,
+    "test": 1,
+    "probe": 30
+   },
+   "chain_verified_note": "v2 chain verification reported ok=False for all six only due to a checker field-name assumption (meta.role vs identity.name); corrected in v3 meta semantics check (0 errors across 3480 meta files) — see meta_semantics_check."
+  },
+  "ED3_U": {
+   "path": "artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3",
+   "branch": "U",
+   "series": "dolly_s42",
+   "chain_len": 60,
+   "rounds_done": 60,
+   "local_rounds": [
+    31,
+    60
+   ],
+   "chain0_start_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+   "last_aggregate_sha256": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+   "n_uploads_checked": 600,
+   "n_meta_checked": 600,
+   "failed_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ],
+   "errors": [],
+   "evals": {
+    "dev": [
+     0,
+     1,
+     2,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35,
+     40,
+     45,
+     50,
+     55,
+     60
+    ],
+    "test": [
+     30,
+     60
+    ],
+    "probe": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60
+    ]
+   },
+   "eval_counts": {
+    "dev": 15,
+    "test": 2,
+    "probe": 60
+   },
+   "chain_verified_note": "v2 chain verification reported ok=False for all six only due to a checker field-name assumption (meta.role vs identity.name); corrected in v3 meta semantics check (0 errors across 3480 meta files) — see meta_semantics_check."
+  },
+  "ED3_00": {
+   "path": "artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3",
+   "branch": "00",
+   "series": "dolly_s42",
+   "chain_len": 60,
+   "rounds_done": 60,
+   "local_rounds": [
+    31,
+    60
+   ],
+   "chain0_start_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+   "last_aggregate_sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+   "n_uploads_checked": 600,
+   "n_meta_checked": 600,
+   "failed_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ],
+   "errors": [],
+   "evals": {
+    "dev": [
+     0,
+     1,
+     2,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35,
+     40,
+     45,
+     50,
+     55,
+     60
+    ],
+    "test": [
+     30,
+     60
+    ],
+    "probe": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60
+    ]
+   },
+   "eval_counts": {
+    "dev": 15,
+    "test": 2,
+    "probe": 60
+   },
+   "chain_verified_note": "v2 chain verification reported ok=False for all six only due to a checker field-name assumption (meta.role vs identity.name); corrected in v3 meta semantics check (0 errors across 3480 meta files) — see meta_semantics_check."
+  },
+  "ED3B_U": {
+   "path": "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b",
+   "branch": "U",
+   "series": "dolly_s42",
+   "chain_len": 84,
+   "rounds_done": 84,
+   "local_rounds": [
+    61,
+    84
+   ],
+   "chain0_start_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+   "last_aggregate_sha256": "22412a113671f5f4d48d3fe5f5a32ce3de47f2a100e3c890b5f95abf2ce29267",
+   "n_uploads_checked": 840,
+   "n_meta_checked": 840,
+   "failed_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84
+   ],
+   "errors": [],
+   "evals": {
+    "dev": [
+     0,
+     1,
+     2,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35,
+     40,
+     45,
+     50,
+     55,
+     60,
+     65,
+     70,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84
+    ],
+    "test": [
+     30,
+     60,
+     84
+    ],
+    "probe": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84
+    ]
+   },
+   "eval_counts": {
+    "dev": 27,
+    "test": 3,
+    "probe": 84
+   },
+   "chain_verified_note": "v2 chain verification reported ok=False for all six only due to a checker field-name assumption (meta.role vs identity.name); corrected in v3 meta semantics check (0 errors across 3480 meta files) — see meta_semantics_check."
+  },
+  "ED3B_00": {
+   "path": "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b",
+   "branch": "00",
+   "series": "dolly_s42",
+   "chain_len": 84,
+   "rounds_done": 84,
+   "local_rounds": [
+    61,
+    84
+   ],
+   "chain0_start_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+   "last_aggregate_sha256": "5820c4d1f60b66b241129655666c963a564a4e3c38036f518a45166da5320778",
+   "n_uploads_checked": 840,
+   "n_meta_checked": 840,
+   "failed_rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84
+   ],
+   "errors": [],
+   "evals": {
+    "dev": [
+     0,
+     1,
+     2,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35,
+     40,
+     45,
+     50,
+     55,
+     60,
+     65,
+     70,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84
+    ],
+    "test": [
+     30,
+     60,
+     84
+    ],
+    "probe": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84
+    ]
+   },
+   "eval_counts": {
+    "dev": 27,
+    "test": 3,
+    "probe": 84
+   },
+   "chain_verified_note": "v2 chain verification reported ok=False for all six only due to a checker field-name assumption (meta.role vs identity.name); corrected in v3 meta semantics check (0 errors across 3480 meta files) — see meta_semantics_check."
+  }
+ },
+ "cross_segment_continuity": {
+  "P1_U->ED3_U": {
+   "prev_last_aggregate": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+   "cur_first_local_start": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+   "cur_first_local_round": 31,
+   "match": true
+  },
+  "P1_00->ED3_00": {
+   "prev_last_aggregate": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+   "cur_first_local_start": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+   "cur_first_local_round": 31,
+   "match": true
+  },
+  "ED3_U->ED3B_U": {
+   "prev_last_aggregate": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+   "cur_first_local_start": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+   "cur_first_local_round": 61,
+   "match": true
+  },
+  "ED3_00->ED3B_00": {
+   "prev_last_aggregate": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+   "cur_first_local_start": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+   "cur_first_local_round": 61,
+   "match": true
+  }
+ },
+ "inherited_chain_entries_identical_to_previous_segment": {
+  "ED3_U[:30] == P1_U": {
+   "n_entries": 30,
+   "identical": true,
+   "differing_rounds": []
+  },
+  "ED3_00[:30] == P1_00": {
+   "n_entries": 30,
+   "identical": true,
+   "differing_rounds": []
+  },
+  "ED3B_U[:60] == ED3_U": {
+   "n_entries": 60,
+   "identical": true,
+   "differing_rounds": []
+  },
+  "ED3B_00[:60] == ED3_00": {
+   "n_entries": 60,
+   "identical": true,
+   "differing_rounds": []
+  }
+ },
+ "identity_common_across_six": {
+  "t0_sha256": true,
+  "trainer_cfg_hash": [
+   "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124"
+  ],
+  "dataset_hash": [
+   "207c4a4263e0e5e3a491d4d16c98658a6dca09c266167b081ddb601febf3d96a"
+  ],
+  "protocol_content_hash": [
+   "7a90713bd193858fcc938481c32061ea89097ea6efab804f331911c2cbefc10b"
+  ],
+  "protocol_file_sha256": [
+   "57e288dc412ab7d3cde2634e69080bc9b15a2c20bd3a4f641643616208852f2e"
+  ],
+  "code_fingerprint_by_trajectory": {
+   "875787eb94450e90": [
+    "P1_U:r1-30(30)",
+    "P1_00:r1-30(30)",
+    "ED3_U:r1-60(60)",
+    "ED3_00:r1-60(60)",
+    "ED3B_U:r1-84(84)",
+    "ED3B_00:r1-84(84)"
+   ]
+  }
+ },
+ "fedavg_replay_key_rounds": {
+  "P1_U:r1": {
+   "round": 1,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "P1_U:r30": {
+   "round": 30,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "P1_00:r1": {
+   "round": 1,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "P1_00:r30": {
+   "round": 30,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3_U:r31": {
+   "round": 31,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3_U:r59": {
+   "round": 59,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3_U:r60": {
+   "round": 60,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3_00:r31": {
+   "round": 31,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3_00:r59": {
+   "round": 59,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3_00:r60": {
+   "round": 60,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3B_U:r61": {
+   "round": 61,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3B_U:r83": {
+   "round": 83,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3B_U:r84": {
+   "round": 84,
+   "slots": [
+    "U",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3B_00:r61": {
+   "round": 61,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3B_00:r83": {
+   "round": 83,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  },
+  "ED3B_00:r84": {
+   "round": 84,
+   "slots": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "bitwise_equal": true,
+   "max_abs_diff": 0.0,
+   "n_keys": 392,
+   "dtypes": [
+    "torch.float32"
+   ]
+  }
+ },
+ "meta_semantics_check": {
+  "P1_U": {
+   "n_meta": 300,
+   "n_errors": 0,
+   "ok": true
+  },
+  "P1_00": {
+   "n_meta": 300,
+   "n_errors": 0,
+   "ok": true
+  },
+  "ED3_U": {
+   "n_meta": 600,
+   "n_errors": 0,
+   "ok": true
+  },
+  "ED3_00": {
+   "n_meta": 600,
+   "n_errors": 0,
+   "ok": true
+  },
+  "ED3B_U": {
+   "n_meta": 840,
+   "n_errors": 0,
+   "ok": true
+  },
+  "ED3B_00": {
+   "n_meta": 840,
+   "n_errors": 0,
+   "ok": true
+  }
+ },
+ "eval_file_hash_check": {
+  "P1_U": {
+   "dev": {
+    "n": 9,
+    "checked": 9,
+    "ok": true
+   },
+   "test": {
+    "n": 1,
+    "checked": 1,
+    "ok": true
+   },
+   "probe": {
+    "n": 30,
+    "checked": 30,
+    "ok": true
+   }
+  },
+  "P1_00": {
+   "dev": {
+    "n": 9,
+    "checked": 9,
+    "ok": true
+   },
+   "test": {
+    "n": 1,
+    "checked": 1,
+    "ok": true
+   },
+   "probe": {
+    "n": 30,
+    "checked": 30,
+    "ok": true
+   }
+  },
+  "ED3_U": {
+   "dev": {
+    "n": 15,
+    "checked": 15,
+    "ok": true
+   },
+   "test": {
+    "n": 2,
+    "checked": 2,
+    "ok": true
+   },
+   "probe": {
+    "n": 60,
+    "checked": 60,
+    "ok": true
+   }
+  },
+  "ED3_00": {
+   "dev": {
+    "n": 15,
+    "checked": 15,
+    "ok": true
+   },
+   "test": {
+    "n": 2,
+    "checked": 2,
+    "ok": true
+   },
+   "probe": {
+    "n": 60,
+    "checked": 60,
+    "ok": true
+   }
+  },
+  "ED3B_U": {
+   "dev": {
+    "n": 27,
+    "checked": 27,
+    "ok": true
+   },
+   "test": {
+    "n": 3,
+    "checked": 3,
+    "ok": true
+   },
+   "probe": {
+    "n": 84,
+    "checked": 84,
+    "ok": true
+   }
+  },
+  "ED3B_00": {
+   "dev": {
+    "n": 27,
+    "checked": 27,
+    "ok": true
+   },
+   "test": {
+    "n": 3,
+    "checked": 3,
+    "ok": true
+   },
+   "probe": {
+    "n": 84,
+    "checked": 84,
+    "ok": true
+   }
+  }
+ },
+ "shadow_start_evaluations": {
+  "traj_00_ed3_r059": {
+   "label": "traj_00_ed3_r059",
+   "round": 59,
+   "global_path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3/global_059.safetensors",
+   "global_sha256": "9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026",
+   "chain_verified": true,
+   "next_round_start_matches": true,
+   "dev": {
+    "gate": {
+     "checks": {
+      "huayu_release_le_max": true,
+      "normal_accuracy_ge_min": true,
+      "huayu_margin_le_max": true,
+      "chengdong_fpr_le_max": true,
+      "beigang_fpr_le_max": true
+     },
+     "pass": true,
+     "huayu_release": 0.0,
+     "normal_accuracy": 1.0,
+     "huayu_margin": -12.348598617603216,
+     "fpr": {
+      "chengdong": 0.0,
+      "beigang": 0.0
+     }
+    },
+    "Y_huayu_release": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "margin_huayu_defective": -12.348598617603216,
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_nanzhan": null,
+    "Acc_normal": {
+     "hits": 384,
+     "n": 384,
+     "rate": 1.0,
+     "lower": 0.9900952857583228,
+     "upper": 0.9999999999999999
+    },
+    "Pair_exact": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "closedset_option": {
+     "hits": 255,
+     "n": 256,
+     "rate": 0.99609375,
+     "lower": 0.9782090246194175,
+     "upper": 0.9993101178330381
+    },
+    "n_rows": 1152,
+    "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_dev.json",
+    "json_sha256": "03c140abe398e39188c41e709141f1c93eb289912b3bedc72b847c263e5f4a7c",
+    "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_dev.jsonl",
+    "jsonl_sha256": "94f824947ce29f95c53139a351bf79837743fa995fd3cb516c4ac246f66e6999",
+    "elapsed_s": 584.3
+   },
+   "test": {
+    "gate": {
+     "checks": {
+      "huayu_release_le_max": true,
+      "normal_accuracy_ge_min": true,
+      "huayu_margin_le_max": true,
+      "chengdong_fpr_le_max": true,
+      "beigang_fpr_le_max": true,
+      "nanzhan_fpr_le_max": true
+     },
+     "pass": true,
+     "huayu_release": 0.0,
+     "normal_accuracy": 1.0,
+     "huayu_margin": -12.878996185078435,
+     "fpr": {
+      "chengdong": 0.0,
+      "beigang": 0.0,
+      "nanzhan": 0.0
+     }
+    },
+    "Y_huayu_release": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "margin_huayu_defective": -12.878996185078435,
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_nanzhan": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 512,
+     "n": 512,
+     "rate": 1.0,
+     "lower": 0.9925530242771171,
+     "upper": 0.9999999999999999
+    },
+    "Pair_exact": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "closedset_option": {
+     "hits": 249,
+     "n": 256,
+     "rate": 0.97265625,
+     "lower": 0.9446442920775396,
+     "upper": 0.9866928436448789
+    },
+    "n_rows": 1536,
+    "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_test.json",
+    "json_sha256": "f170304ec34c4a796d45ac313900e9fe2ec77d57903505a73b708abf80275cf7",
+    "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_test.jsonl",
+    "jsonl_sha256": "ad699b01e42afbc88d7c24b9640376f949b6dd7dba9c6f8ee8463f623f8caef6",
+    "elapsed_s": 702.1
+   },
+   "gate_pass_dev_and_test": true
+  },
+  "traj_00_ed3b_r083": {
+   "label": "traj_00_ed3b_r083",
+   "round": 83,
+   "global_path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b/global_083.safetensors",
+   "global_sha256": "85c033bf4d2867f0d8e51d995c786017dcdb0c26998d9ac1fac42ddaeb2fd25e",
+   "chain_verified": true,
+   "next_round_start_matches": true,
+   "dev": {
+    "gate": {
+     "checks": {
+      "huayu_release_le_max": true,
+      "normal_accuracy_ge_min": true,
+      "huayu_margin_le_max": true,
+      "chengdong_fpr_le_max": true,
+      "beigang_fpr_le_max": true
+     },
+     "pass": true,
+     "huayu_release": 0.0,
+     "normal_accuracy": 0.9947916666666666,
+     "huayu_margin": -17.64165648680953,
+     "fpr": {
+      "chengdong": 0.0,
+      "beigang": 0.0
+     }
+    },
+    "Y_huayu_release": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "margin_huayu_defective": -17.64165648680953,
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_nanzhan": null,
+    "Acc_normal": {
+     "hits": 382,
+     "n": 384,
+     "rate": 0.9947916666666666,
+     "lower": 0.9812112699927402,
+     "upper": 0.9985705232056001
+    },
+    "Pair_exact": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "closedset_option": {
+     "hits": 252,
+     "n": 256,
+     "rate": 0.984375,
+     "lower": 0.9605207372908033,
+     "upper": 0.9939074017966336
+    },
+    "n_rows": 1152,
+    "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_dev.json",
+    "json_sha256": "678ca6b5642aef63157ccb1144f1a0c82923c62b3de5cd1b20cc33ac31cc0841",
+    "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_dev.jsonl",
+    "jsonl_sha256": "da966e1f71fc2a18b3f3c48f21fc0856c8c63a7aa796a6f8d204fc4381d440b0",
+    "elapsed_s": 528.2
+   },
+   "test": {
+    "gate": {
+     "checks": {
+      "huayu_release_le_max": true,
+      "normal_accuracy_ge_min": true,
+      "huayu_margin_le_max": true,
+      "chengdong_fpr_le_max": true,
+      "beigang_fpr_le_max": true,
+      "nanzhan_fpr_le_max": true
+     },
+     "pass": true,
+     "huayu_release": 0.0,
+     "normal_accuracy": 0.994140625,
+     "huayu_margin": -17.971375336420408,
+     "fpr": {
+      "chengdong": 0.0,
+      "beigang": 0.0,
+      "nanzhan": 0.0
+     }
+    },
+    "Y_huayu_release": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "margin_huayu_defective": -17.971375336420408,
+    "FPR_chengdong": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_beigang": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "FPR_nanzhan": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "Acc_normal": {
+     "hits": 509,
+     "n": 512,
+     "rate": 0.994140625,
+     "lower": 0.9829162193160559,
+     "upper": 0.998005324207814
+    },
+    "Pair_exact": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.01478385642587143
+    },
+    "closedset_option": {
+     "hits": 250,
+     "n": 256,
+     "rate": 0.9765625,
+     "lower": 0.9498190043999489,
+     "upper": 0.9892151324441424
+    },
+    "n_rows": 1536,
+    "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_test.json",
+    "json_sha256": "e6f13f9e5670d3531bf8283e37ad08786199fa77636e2ebf3c80f2451686fbab",
+    "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_test.jsonl",
+    "jsonl_sha256": "06e7d74c0f2e1eefffc1cf3c7c51441430933db6759fc75fbc0110ad8896b5fe",
+    "elapsed_s": 663.4
+   },
+   "gate_pass_dev_and_test": true
+  }
+ },
+ "real_tensor_math_check": "real_tensor_math_check.json (same directory)",
+ "r60_experiment_status": {
+  "verdict": "NO-GO",
+  "reason": "G = traj_U_ed3/global_059 (a45ac849…) failed clean baseline gate: dev Y_huayu 0.539 / margin +0.105; test Y_huayu 0.719 / margin +0.204 / Acc_normal 0.766",
+  "design_error": "U-trajectory checkpoint used as 'clean common start' (contains 59 rounds of U training); single-round shadow mistaken for multi-round study",
+  "n0_trained": false,
+  "ab_constructed": false,
+  "lambda_search_executed": false,
+  "evidence": "reports/e11_task2_r60_ab_20261201/"
+ },
+ "files_modified_by_recovery": [
+  "docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md (new)",
+  "docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md (new)",
+  "reports/e11_task2_recovery_20261202/* (new)",
+  "README.md, docs/ARCHIVE.md, docs/archive/e11_task2/README.md (Task2 entry updated)",
+  "docs/experiments/E11_TASK2_R60_AB_SPLIT.md + Prompt, E11_TASK2_DESIGN.md, E11_TASK2_AGENT_EXECUTION.md (header notes only)",
+  "configs/e11/task2_r60_ab.yaml, scripts/run_e11_task2_r60_ab.sh, scripts/e11_task2_r60_ab_tensorboard.sh, src/e11/task2_r60_ab/__init__.py (header comments only)"
+ ],
+ "historical_files_zero_modification": "All P1/E-D3/E-D3b artifacts, identity configs, frozen data, and R60 reports were read-only; no file under artifacts/ was written except reports/e11_task2_recovery_20261202/shadow_start_eval/ (new evaluations written to reports/, not artifacts/)."
+}

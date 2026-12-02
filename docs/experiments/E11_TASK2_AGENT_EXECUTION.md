@@ -2,6 +2,9 @@
 
 # E11 Task2 本地 Agent 执行说明
 
+> **历史归档提示（2026-12-02 更新）**：本文为旧 Task2 P1/V2/V3 执行说明，已停止。当前唯一有效设计为 [E11_TASK2_CONTINUOUS_AB_DESIGN.md](E11_TASK2_CONTINUOUS_AB_DESIGN.md)，执行 Prompt 为 [prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md](prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md)。r60 单轮方案已 NO-GO。禁止按本文启动任何训练。
+
+
 > 历史执行说明：本文仅记录旧 P1/V2/V3 的执行过程。当前唯一执行依据为 docs/experiments/E11_TASK2_R60_AB_SPLIT.md 与 docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md。本文后续步骤不得用于当前实验。
 
 > **执行状态（2026-11-29）**：

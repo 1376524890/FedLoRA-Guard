@@ -1,5 +1,8 @@
 # 本地 Agent 执行 Prompt：E11 Task2 r60 固定更新 A/B 拆分
 
+> **历史失效说明（2026-12-02）**：本 Prompt 对应的 r60 单轮实验已 NO-GO（G 干净基线门失败；设计错误见设计文档顶部说明）。**禁止按本文启动任何训练或构造**。本文仅作历史记录。当前唯一有效执行 Prompt：[E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md](E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md)。
+
+
 仓库：FedLoRA-Guard
 执行分支：experiment/e11-task2-r60-ab-20261201
 设计文件：docs/experiments/E11_TASK2_R60_AB_SPLIT.md

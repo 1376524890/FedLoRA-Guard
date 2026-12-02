@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 【历史脚本 · NO-GO（2026-12-02 标记）】r60 单轮实验已于 G 干净基线门失败；本脚本仅作历史记录保留，
+# 禁止作为当前执行入口（execution.enabled 保持 false）。当前唯一有效设计：docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
 # E11 Task2 r60 A/B 正式运行启动器（tmux + 内存上限 + 看门狗登记 + tee 日志）。
 # 用法：
 #   bash scripts/run_e11_task2_r60_ab.sh          # 正式运行（要求 execution.enabled=true，由门禁控制）

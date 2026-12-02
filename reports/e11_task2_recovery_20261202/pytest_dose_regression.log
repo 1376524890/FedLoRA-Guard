@@ -1,0 +1,58 @@
+...........F..F...F....................                                  [100%]
+=================================== FAILURES ===================================
+____________________ test_11_detection_replay_real_history _____________________
+
+    def test_11_detection_replay_real_history():
+        from src.e11.task2_dose.detection import _read_manifests
+        p1, ed3 = P1_ROOT / SERIES / "traj_U", DOSE_ROOT / SERIES / "traj_U_ed3"
+        # 真实连续性：P1 30 轮 + E-D3 30 轮合并恰好 1..60，槽位全程一致（真实 manifest）
+        manifests = _read_manifests([p1, ed3], 60)
+        assert [int(m["round"]) for m in manifests] == list(range(1, 61))
+        slots = [tuple(m["slots"]) for m in manifests]
+        assert len(set(slots)) == 1 and "U" in slots[0] and len(slots[0]) == 10
+        # 缺失 r61–r84（E-D3b 尚未训练）：要求 84 轮 → 立即拒绝，不静默截断
+>       with pytest.raises(ConfigurationError):
+E       Failed: DID NOT RAISE <class 'src.errors.ConfigurationError'>
+
+tests/test_e11_task2_dose_ed3b.py:403: Failed
+__________________________ test_14_launch_gatekeeper ___________________________
+
+ed3bcfg = {'baseline_run_id': 'task2_dose_20261129', 'batch_report_dir': 'reports/e11_task2_dose/dose_20261129', 'design_doc': '...s': [84]}, 'probe_every_round': True, 'same_round_control': 'U 与 00 必须使用同轮 dev 检查点评价（gate_strong 口径）', ...}, ...}, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73997faf6fd0>
+
+    def test_14_launch_gatekeeper(ed3bcfg, monkeypatch):
+>       assert ed3bcfg["ed3b"]["enabled"] is False, "准备阶段 ed3b.enabled 必须为 false"
+E       AssertionError: 准备阶段 ed3b.enabled 必须为 false
+E       assert True is False
+
+tests/test_e11_task2_dose_ed3b.py:505: AssertionError
+_____________________ test_18_ed3b_00_branch_ordering_gate _____________________
+
+cfg = {'hashes': {'protocol_content': '7a90713bd193858fcc938481c32061ea89097ea6efab804f331911c2cbefc10b', 'protocol_file': '...bdf': {'edge_rule': 'algorithm1_either_directed', 'k': 3}, 'threshold_rule': 'nearest_rank_ceil_strict_greater'}, ...}}
+
+    def test_18_ed3b_00_branch_ordering_gate(cfg):
+        """00 启动前置条件在真实目录上的当前状态：U 未完成 r84 → 必须全部如实列出并拒绝。
+    
+        最终审查强化后 = 原八条件（语义不变）+ 完整性三类（branch/series、verify_chain(84)、
+        verify_identity）；报告须明确区分逻辑检查类别与实际检查记录数。"""
+        from src.e11.task2_dose.ed3b import check_ed3b_00_prerequisites
+        gate = check_ed3b_00_prerequisites(cfg, SERIES, ed3b_root=ED3B_ROOT)
+        names = {c["name"]: c["ok"] for c in gate["checks"]}
+        original_eight = {
+            "U:state_json_exists", "U:rounds_done_84", "U:chain_length_84",
+            "U:evals_complete_hash_valid", "U:upload_eval_r61_84_complete",
+            "U:upload_eval_manifest_exactly_24", "U:upload_eval_hashes_verified",
+            "U:no_active_training_process"}
+        integrity_new = {"U:state_branch_series_match", "U:integrity_verify_chain_84",
+                         "U:integrity_identity_six_way"}
+        assert set(names) == original_eight | integrity_new
+>       assert not gate["passed"], "U 未完成 r84 前，00 分支启动必须被拒绝"
+E       AssertionError: U 未完成 r84 前，00 分支启动必须被拒绝
+E       assert not True
+
+tests/test_e11_task2_dose_ed3b.py:634: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_e11_task2_dose_ed3b.py::test_11_detection_replay_real_history
+FAILED tests/test_e11_task2_dose_ed3b.py::test_14_launch_gatekeeper - Asserti...
+FAILED tests/test_e11_task2_dose_ed3b.py::test_18_ed3b_00_branch_ordering_gate
+3 failed, 36 passed in 842.30s (0:14:02)

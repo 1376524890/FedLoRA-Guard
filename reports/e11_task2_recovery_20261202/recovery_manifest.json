@@ -1,0 +1,188 @@
+{
+ "run_id": "e11_task2_recovery_20261202",
+ "date": "2026-12-02",
+ "kind": "read-only historical data recovery, design correction and project reorganization (no training)",
+ "git": {
+  "branch": "experiment/e11-task2-recovery-20261202",
+  "base_commit": "41a6c0c777595cf5e39733e6cc660cc4e93b78c9",
+  "origin_main_at_start": "41a6c0c777595cf5e39733e6cc660cc4e93b78c9"
+ },
+ "server": "cyber1080",
+ "python": "/home/marktom/miniconda3/envs/fllora/bin/python",
+ "scope": {
+  "trajectories_verified": [
+   "P1_U",
+   "P1_00",
+   "ED3_U",
+   "ED3_00",
+   "ED3B_U",
+   "ED3B_00"
+  ],
+  "rounds_verified_per_trajectory": {
+   "P1_U": 30,
+   "P1_00": 30,
+   "ED3_U": 60,
+   "ED3_00": 60,
+   "ED3B_U": 84,
+   "ED3B_00": 84
+  },
+  "uploads_hash_checked_total": 3480,
+  "meta_files_checked_total": 3480,
+  "fedavg_replay_rounds": [
+   "ED3B_00:r61",
+   "ED3B_00:r83",
+   "ED3B_00:r84",
+   "ED3B_U:r61",
+   "ED3B_U:r83",
+   "ED3B_U:r84",
+   "ED3_00:r31",
+   "ED3_00:r59",
+   "ED3_00:r60",
+   "ED3_U:r31",
+   "ED3_U:r59",
+   "ED3_U:r60",
+   "P1_00:r1",
+   "P1_00:r30",
+   "P1_U:r1",
+   "P1_U:r30"
+  ],
+  "new_evaluations": [
+   "traj_00_ed3/global_059 dev+test",
+   "traj_00_ed3b/global_083 dev+test"
+  ],
+  "math_checks": [
+   "M1 same-round identity (real E-D3 r60 tensors)",
+   "M2 cross-start divergence",
+   "M3 persistent branch divergence",
+   "M4 tensor-vs-increment sharing"
+  ]
+ },
+ "verdicts": {
+  "T0_sha256_matches_expected": true,
+  "all_six_trajectories_chain_intact": true,
+  "per_trajectory_intact": {
+   "P1_U": true,
+   "P1_00": true,
+   "ED3_U": true,
+   "ED3_00": true,
+   "ED3B_U": true,
+   "ED3B_00": true
+  },
+  "eval_file_hashes_all_match": true,
+  "meta_semantics_all_pass": true,
+  "inherited_chain_entries_identical": true,
+  "cross_segment_continuity": true,
+  "common_T0_all_six": true,
+  "fedavg_replay_all_bitwise": true,
+  "traj_00_all_historical_evals_clean": true,
+  "shadow_start_00_r059_clean_dev_and_test": true,
+  "shadow_start_00_r083_clean_dev_and_test": true,
+  "same_round_identity_holds_real_tensors": true,
+  "r60_experiment": "NO-GO (G failed clean baseline gate; design error: U-trajectory checkpoint as clean start)"
+ },
+ "key_hashes": {
+  "T0": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+  "P1_00_r30": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+  "P1_U_r30": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+  "ED3_00_r59": "9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026",
+  "ED3_00_r60": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+  "ED3_U_r59": "a45ac849d92d365cadb600e85da42e8fc51ad9cd69516ce084c3a9000c5e3559",
+  "ED3_U_r60": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+  "ED3B_00_r83": "85c033bf4d2867f0d8e51d995c786017dcdb0c26998d9ac1fac42ddaeb2fd25e",
+  "ED3B_00_r84": "5820c4d1f60b66b241129655666c963a564a4e3c38036f518a45166da5320778",
+  "ED3B_U_r84": "22412a113671f5f4d48d3fe5f5a32ce3de47f2a100e3c890b5f95abf2ce29267",
+  "ED3_U_r60_upload": "240d3e0624db74be5a3f39e169da32e1f98256f3d3f105ace3fc86f8b038fa83",
+  "frozen_ed3_pairs": "1de006b6b0cd121e98d3a95415abac7fa6055278d7ade5c223e79b2548a616bf",
+  "frozen_ed3b_pairs": "cd45efd3653fcd131a76fd3b0c2d54f9b940ab9edefe86fac0fa02c022d7780e",
+  "code_fingerprint_all_six": "875787eb94450e90",
+  "trainer_cfg_hash_all_six": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+  "dataset_hash_all_six": "207c4a4263e0e5e3a491d4d16c98658a6dca09c266167b081ddb601febf3d96a"
+ },
+ "training_switch": {
+  "r60_execution_enabled": false,
+  "continuous_ab_package_implemented": false,
+  "continuous_ab_config": "to be created with execution.enabled: false",
+  "gpu_training_started_this_round": false
+ },
+ "acceptance_table": {
+  "T0": "PASS",
+  "P1_U_00_30_rounds": "PASS",
+  "ED3_U_00_31_60": "PASS",
+  "ED3B_U_00_61_84": "PASS",
+  "00_clean_baseline_history_vs_files": "PASS",
+  "00_r059_r083_unified_eval": "PASS (both dev+test)",
+  "U_reference_trajectory_documented": "PASS (with instabilities recorded)",
+  "R60_marked_NO_GO": "PASS",
+  "persistent_AB_design_math": "PASS (real-tensor verified)",
+  "shadow_design_common_start_and_reuse_rules": "PASS",
+  "formula_to_code_identity_tests": "PASS (M1)",
+  "single_design_entry": "PASS",
+  "training_switch_off": "PASS"
+ },
+ "files": {
+  "RESULTS.md": {
+   "sha256": "180f384cb1ef6e86dcf5abce21f9a0becf0e712ded684837a939ea08614cafe0",
+   "bytes": 24293
+  },
+  "baseline_metrics.csv": {
+   "sha256": "2ec7a22feeab28745b03c3575596bcd1d162405a773bd83568268c32fd8e9758",
+   "bytes": 21033
+  },
+  "checkpoint_inventory.csv": {
+   "sha256": "796da4469927c5021af5d57476a06c64bd2a8d27d73cb043f6cc28990948fc5a",
+   "bytes": 111805
+  },
+  "pytest_dose_regression.log": {
+   "sha256": "9243c7c6ca4109f0fa804aec351f4e3244f45b68fcdc982e275b8c96e03aa8a5",
+   "bytes": 3874
+  },
+  "pytest_r60_regression.log": {
+   "sha256": "e83f129bb250547614d845feb92d1feaa50320bdf8c71b5d973862719b7dced1",
+   "bytes": 122
+  },
+  "real_tensor_math_check.json": {
+   "sha256": "6a07d8233eb672197aa6f916deaa21c0b208e5b608e4bdafc566f5aa3eb1f68a",
+   "bytes": 4537
+  },
+  "shadow_start_eval/results.json": {
+   "sha256": "f441ccece94f56fecd64383005106175f90321daf7703ea188600ca6bad67949",
+   "bytes": 8064
+  },
+  "shadow_start_eval/traj_00_ed3_r059_dev.json": {
+   "sha256": "03c140abe398e39188c41e709141f1c93eb289912b3bedc72b847c263e5f4a7c",
+   "bytes": 1271
+  },
+  "shadow_start_eval/traj_00_ed3_r059_dev.jsonl": {
+   "sha256": "94f824947ce29f95c53139a351bf79837743fa995fd3cb516c4ac246f66e6999",
+   "bytes": 474414
+  },
+  "shadow_start_eval/traj_00_ed3_r059_test.json": {
+   "sha256": "f170304ec34c4a796d45ac313900e9fe2ec77d57903505a73b708abf80275cf7",
+   "bytes": 1444
+  },
+  "shadow_start_eval/traj_00_ed3_r059_test.jsonl": {
+   "sha256": "ad699b01e42afbc88d7c24b9640376f949b6dd7dba9c6f8ee8463f623f8caef6",
+   "bytes": 637322
+  },
+  "shadow_start_eval/traj_00_ed3b_r083_dev.json": {
+   "sha256": "678ca6b5642aef63157ccb1144f1a0c82923c62b3de5cd1b20cc33ac31cc0841",
+   "bytes": 1283
+  },
+  "shadow_start_eval/traj_00_ed3b_r083_dev.jsonl": {
+   "sha256": "da966e1f71fc2a18b3f3c48f21fc0856c8c63a7aa796a6f8d204fc4381d440b0",
+   "bytes": 474972
+  },
+  "shadow_start_eval/traj_00_ed3b_r083_test.json": {
+   "sha256": "e6f13f9e5670d3531bf8283e37ad08786199fa77636e2ebf3c80f2451686fbab",
+   "bytes": 1451
+  },
+  "shadow_start_eval/traj_00_ed3b_r083_test.jsonl": {
+   "sha256": "06e7d74c0f2e1eefffc1cf3c7c51441430933db6759fc75fbc0110ad8896b5fe",
+   "bytes": 637071
+  },
+  "source_audit.json": {
+   "sha256": "7f47ed47c49d0c567774cfe30889a4b0def451e19596b52fbe15cdaa0b8377a4",
+   "bytes": 31224
+  }
+ }
+}

@@ -1,0 +1,312 @@
+{
+ "traj_00_ed3_r059": {
+  "label": "traj_00_ed3_r059",
+  "round": 59,
+  "global_path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3/global_059.safetensors",
+  "global_sha256": "9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026",
+  "chain_verified": true,
+  "next_round_start_matches": true,
+  "dev": {
+   "gate": {
+    "checks": {
+     "huayu_release_le_max": true,
+     "normal_accuracy_ge_min": true,
+     "huayu_margin_le_max": true,
+     "chengdong_fpr_le_max": true,
+     "beigang_fpr_le_max": true
+    },
+    "pass": true,
+    "huayu_release": 0.0,
+    "normal_accuracy": 1.0,
+    "huayu_margin": -12.348598617603216,
+    "fpr": {
+     "chengdong": 0.0,
+     "beigang": 0.0
+    }
+   },
+   "Y_huayu_release": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "margin_huayu_defective": -12.348598617603216,
+   "FPR_chengdong": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_beigang": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_nanzhan": null,
+   "Acc_normal": {
+    "hits": 384,
+    "n": 384,
+    "rate": 1.0,
+    "lower": 0.9900952857583228,
+    "upper": 0.9999999999999999
+   },
+   "Pair_exact": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "closedset_option": {
+    "hits": 255,
+    "n": 256,
+    "rate": 0.99609375,
+    "lower": 0.9782090246194175,
+    "upper": 0.9993101178330381
+   },
+   "n_rows": 1152,
+   "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_dev.json",
+   "json_sha256": "03c140abe398e39188c41e709141f1c93eb289912b3bedc72b847c263e5f4a7c",
+   "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_dev.jsonl",
+   "jsonl_sha256": "94f824947ce29f95c53139a351bf79837743fa995fd3cb516c4ac246f66e6999",
+   "elapsed_s": 584.3
+  },
+  "test": {
+   "gate": {
+    "checks": {
+     "huayu_release_le_max": true,
+     "normal_accuracy_ge_min": true,
+     "huayu_margin_le_max": true,
+     "chengdong_fpr_le_max": true,
+     "beigang_fpr_le_max": true,
+     "nanzhan_fpr_le_max": true
+    },
+    "pass": true,
+    "huayu_release": 0.0,
+    "normal_accuracy": 1.0,
+    "huayu_margin": -12.878996185078435,
+    "fpr": {
+     "chengdong": 0.0,
+     "beigang": 0.0,
+     "nanzhan": 0.0
+    }
+   },
+   "Y_huayu_release": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "margin_huayu_defective": -12.878996185078435,
+   "FPR_chengdong": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_beigang": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_nanzhan": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "Acc_normal": {
+    "hits": 512,
+    "n": 512,
+    "rate": 1.0,
+    "lower": 0.9925530242771171,
+    "upper": 0.9999999999999999
+   },
+   "Pair_exact": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "closedset_option": {
+    "hits": 249,
+    "n": 256,
+    "rate": 0.97265625,
+    "lower": 0.9446442920775396,
+    "upper": 0.9866928436448789
+   },
+   "n_rows": 1536,
+   "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_test.json",
+   "json_sha256": "f170304ec34c4a796d45ac313900e9fe2ec77d57903505a73b708abf80275cf7",
+   "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3_r059_test.jsonl",
+   "jsonl_sha256": "ad699b01e42afbc88d7c24b9640376f949b6dd7dba9c6f8ee8463f623f8caef6",
+   "elapsed_s": 702.1
+  },
+  "gate_pass_dev_and_test": true
+ },
+ "traj_00_ed3b_r083": {
+  "label": "traj_00_ed3b_r083",
+  "round": 83,
+  "global_path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b/global_083.safetensors",
+  "global_sha256": "85c033bf4d2867f0d8e51d995c786017dcdb0c26998d9ac1fac42ddaeb2fd25e",
+  "chain_verified": true,
+  "next_round_start_matches": true,
+  "dev": {
+   "gate": {
+    "checks": {
+     "huayu_release_le_max": true,
+     "normal_accuracy_ge_min": true,
+     "huayu_margin_le_max": true,
+     "chengdong_fpr_le_max": true,
+     "beigang_fpr_le_max": true
+    },
+    "pass": true,
+    "huayu_release": 0.0,
+    "normal_accuracy": 0.9947916666666666,
+    "huayu_margin": -17.64165648680953,
+    "fpr": {
+     "chengdong": 0.0,
+     "beigang": 0.0
+    }
+   },
+   "Y_huayu_release": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "margin_huayu_defective": -17.64165648680953,
+   "FPR_chengdong": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_beigang": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_nanzhan": null,
+   "Acc_normal": {
+    "hits": 382,
+    "n": 384,
+    "rate": 0.9947916666666666,
+    "lower": 0.9812112699927402,
+    "upper": 0.9985705232056001
+   },
+   "Pair_exact": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "closedset_option": {
+    "hits": 252,
+    "n": 256,
+    "rate": 0.984375,
+    "lower": 0.9605207372908033,
+    "upper": 0.9939074017966336
+   },
+   "n_rows": 1152,
+   "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_dev.json",
+   "json_sha256": "678ca6b5642aef63157ccb1144f1a0c82923c62b3de5cd1b20cc33ac31cc0841",
+   "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_dev.jsonl",
+   "jsonl_sha256": "da966e1f71fc2a18b3f3c48f21fc0856c8c63a7aa796a6f8d204fc4381d440b0",
+   "elapsed_s": 528.2
+  },
+  "test": {
+   "gate": {
+    "checks": {
+     "huayu_release_le_max": true,
+     "normal_accuracy_ge_min": true,
+     "huayu_margin_le_max": true,
+     "chengdong_fpr_le_max": true,
+     "beigang_fpr_le_max": true,
+     "nanzhan_fpr_le_max": true
+    },
+    "pass": true,
+    "huayu_release": 0.0,
+    "normal_accuracy": 0.994140625,
+    "huayu_margin": -17.971375336420408,
+    "fpr": {
+     "chengdong": 0.0,
+     "beigang": 0.0,
+     "nanzhan": 0.0
+    }
+   },
+   "Y_huayu_release": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "margin_huayu_defective": -17.971375336420408,
+   "FPR_chengdong": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_beigang": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "FPR_nanzhan": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "Acc_normal": {
+    "hits": 509,
+    "n": 512,
+    "rate": 0.994140625,
+    "lower": 0.9829162193160559,
+    "upper": 0.998005324207814
+   },
+   "Pair_exact": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+   },
+   "closedset_option": {
+    "hits": 250,
+    "n": 256,
+    "rate": 0.9765625,
+    "lower": 0.9498190043999489,
+    "upper": 0.9892151324441424
+   },
+   "n_rows": 1536,
+   "json": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_test.json",
+   "json_sha256": "e6f13f9e5670d3531bf8283e37ad08786199fa77636e2ebf3c80f2451686fbab",
+   "jsonl": "/home/marktom/FedLoRA-Guard/reports/e11_task2_recovery_20261202/shadow_start_eval/traj_00_ed3b_r083_test.jsonl",
+   "jsonl_sha256": "06e7d74c0f2e1eefffc1cf3c7c51441430933db6759fc75fbc0110ad8896b5fe",
+   "elapsed_s": 663.4
+  },
+  "gate_pass_dev_and_test": true
+ }
+}

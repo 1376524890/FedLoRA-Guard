@@ -1,5 +1,8 @@
 # E11 Task2：基于 E-D3 r60 的 A/B 同轮拆分实验
 
+> **历史失效说明（2026-12-02，研究路线纠错）**：本实验已于 G 干净基线门硬性失败（G = traj_U_ed3/global_059：dev 华宇放行 0.539 / margin +0.105；test 华宇 0.719 / margin +0.204 / 正常品 0.766），结论 **NO-GO**。设计错误：以 U 轨迹（已含 59 轮 U 训练影响）的检查点作为"干净共同起点"，且将单轮影子对照误当作多轮协同研究。本文及对应 Prompt **仅供历史追溯，禁止作为当前执行入口**；`src/e11/task2_r60_ab/` 不得直接作为多轮实验入口。当前唯一有效设计：[E11_TASK2_CONTINUOUS_AB_DESIGN.md](E11_TASK2_CONTINUOUS_AB_DESIGN.md)；恢复核验：[reports/e11_task2_recovery_20261202/RESULTS.md](../../reports/e11_task2_recovery_20261202/RESULTS.md)。
+
+
 状态：**设计已登记；代码实现与真实训练尚未执行。**
 当前工作分支：experiment/e11-task2-r60-ab-20261201
 设计基线提交：23bc0d001fa712a2c01ddaae89f23abaf0c06281

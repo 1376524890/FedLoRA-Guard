@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 【历史脚本 · NO-GO（2026-12-02 标记）】r60 单轮实验已于 G 干净基线门失败；本脚本仅作历史记录保留，
+# 禁止作为当前执行入口（execution.enabled 保持 false）。当前唯一有效设计：docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -1,0 +1,131 @@
+{
+ "M1_same_round_identity_ED3_r60": {
+  "fp64_sum_identity": {
+   "la=2.5,lb=7.5": {
+    "P_sum_rel_err": 6.78421846409418e-18,
+    "Q_sum_rel_err": 2.5355900067806085e-17
+   },
+   "la=5.0,lb=5.0": {
+    "P_sum_rel_err": 5.427374771275344e-18,
+    "Q_sum_rel_err": 2.0284720054244868e-17,
+    "A_equals_B": true
+   },
+   "la=0.0,lb=10.0": {
+    "P_sum_rel_err": 5.427374771275344e-18,
+    "Q_sum_rel_err": 2.0284720054244868e-17
+   },
+   "la=7.0,lb=3.0": {
+    "P_sum_rel_err": 1.8675014747659975e-17,
+    "Q_sum_rel_err": 8.113888021697947e-17
+   }
+  },
+  "fp32_fedavg_11_vs_U": {
+   "la=2.5,lb=7.5": {
+    "factor_max_abs": {
+     "P": 3.725290298461914e-09,
+     "Q": 9.313225746154785e-10
+    },
+    "ba_rel_err": 6.840115496040842e-09,
+    "pass": true
+   },
+   "la=5.0,lb=5.0": {
+    "factor_max_abs": {
+     "P": 3.725290298461914e-09,
+     "Q": 1.862645149230957e-09
+    },
+    "ba_rel_err": 2.1961134528035535e-08,
+    "pass": true
+   },
+   "la=0.0,lb=10.0": {
+    "factor_max_abs": {
+     "P": 3.725290298461914e-09,
+     "Q": 1.862645149230957e-09
+    },
+    "ba_rel_err": 6.748973920631314e-09,
+    "pass": true
+   },
+   "la=7.0,lb=3.0": {
+    "factor_max_abs": {
+     "P": 3.725290298461914e-09,
+     "Q": 1.862645149230957e-09
+    },
+    "ba_rel_err": 1.1559933278221325e-08,
+    "pass": true
+   }
+  },
+  "G_sha": "a45ac849d92d365cadb600e85da42e8fc51ad9cd69516ce084c3a9000c5e3559",
+  "U_sha": "240d3e0624db74be5a3f39e169da32e1f98256f3d3f105ace3fc86f8b038fa83"
+ },
+ "M2_cross_start_divergence_ED3_r59": {
+  "G_U_r59_sha": "a45ac849d92d365cadb600e85da42e8fc51ad9cd69516ce084c3a9000c5e3559",
+  "G_00_r59_sha": "9ab8e762ca12453eb9b9df31f01ffaa501ab8db21d490ab6d592c4c943e3d026",
+  "div_G00_minus_GU_three_scales": {
+   "N_eff_BA": 2.567246656222775,
+   "F_P": 1.9865717784631738,
+   "F_Q": 1.5250625206327024
+  },
+  "U_update_vs_own_start_three_scales": {
+   "N_eff_BA": 1.2285689000954347,
+   "F_P": 0.6688060599157527,
+   "F_Q": 0.7295093375363154
+  },
+  "N1_update_vs_own_start_three_scales": {
+   "N_eff_BA": 1.3326095782633474,
+   "F_P": 0.7480677944482189,
+   "F_Q": 0.7885677165689047
+  },
+  "ratio_div_over_U_update": {
+   "N_eff_BA": 2.0896236719188908,
+   "F_P": 2.9703256258076007,
+   "F_Q": 2.0905318714399375
+  },
+  "ratio_div_over_N1_update": {
+   "N_eff_BA": 1.9264807173068672,
+   "F_P": 2.655603934839202,
+   "F_Q": 1.9339651986621027
+  },
+  "interpretation": "若把 U 上传（从 G_U 训练）与 00 轨迹的 G_00 配对构造 D=p[(U−G_00)+(N1−G_00)]，则 D 混入了轨迹分岔 ‖G_U−G_00‖；该量相对单客户端更新的比例如上，不是任何真实客户端从 G_00 出发的更新。",
+  "U_upload_r60_sha": "240d3e0624db74be5a3f39e169da32e1f98256f3d3f105ace3fc86f8b038fa83"
+ },
+ "M3_persistent_branch_divergence": {
+  "P1_r30": {
+   "three_scales_G00_minus_GU": {
+    "N_eff_BA": 1.1904491989923776,
+    "F_P": 1.0466904026728603,
+    "F_Q": 0.9062752808950989
+   }
+  },
+  "ED3b_r84": {
+   "three_scales_G00_minus_GU": {
+    "N_eff_BA": 4.232859008370062,
+    "F_P": 2.7841369476777937,
+    "F_Q": 2.0673525643696524
+   }
+  },
+  "normal_per_round_update_reference_ED3_r60_N1": {
+   "N_eff_BA": 1.3326095782633474,
+   "F_P": 0.7480677944482189,
+   "F_Q": 0.7885677165689047
+  },
+  "ratio_ED3b_r84_divergence_over_normal_update": {
+   "N_eff_BA": 3.176368440849953,
+   "F_P": 3.7217708987611164,
+   "F_Q": 2.621655085456454
+  },
+  "interpretation": "持续分支分岔后，不同分支的全局起点差 ‖G^10−G^11‖ 随轮次累积（示例：U 与 00 分支）。若 A 在两分支为同一绝对张量 P_A，则其相对各分支起点的增量之差恰为该全局差，不为零；若要求增量相同，则绝对张量必然不同（上传哈希不同）。"
+ },
+ "M4_tensor_vs_increment_sharing": {
+  "A_built_from_two_different_starts_abs_tensor_diff": {
+   "N_eff_BA": 1.273052484559615,
+   "F_P": 0.9932858892315869,
+   "F_Q": 0.7625312603163512
+  },
+  "increment_diff_between_branches": {
+   "N_eff_BA": 1.301102155414641,
+   "F_P": 0.9932858892315869,
+   "F_Q": 0.7625312603163512
+  },
+  "note": "当 D^10 ≠ D^11（因 G、U、N1 均来自不同分支）时，无论按绝对张量还是按增量定义，两分支的 A 都不同。跨分支可共享的只有构造规则（λ_A、λ_B 与公式），不能共享张量。"
+ },
+ "method": "CPU, FP64 construction via src.e11.task2_protocol.algebra (D_factors/construct_ab/server_aggregate_pairs/compare_aggregates/three_scales); real src.fed.aggregate.fedavg on FP32-serialized uploads; no training, no mocks."
+}

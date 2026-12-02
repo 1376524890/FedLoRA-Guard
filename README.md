@@ -3,11 +3,11 @@
 研究联邦 LoRA 训练中恶意客户端及群体对全局模型的跨轮次影响，以及服务器能否在聚合前识别实际高危更新。
 
 - [当前实验入口与版本归档](docs/ARCHIVE.md)记录研究设计、代码快照及新实验的证据使用规则。
-- **E11 Task2 当前工作：基于 E-D3 r60 的 A/B 同轮拆分实验**：[研究设计](docs/experiments/E11_TASK2_R60_AB_SPLIT.md) · [配置](configs/e11/task2_r60_ab.yaml) · [本地 Agent Prompt](docs/experiments/prompts/E11_TASK2_R60_AB_SPLIT_AGENT_PROMPT.md)。
-- 当前活跃分支：experiment/e11-task2-r60-ab-20261201。当前只登记设计和执行任务，GPU 训练开关关闭。
-- E-D3 r60 的 U 客户端上传来源为 traj_U_ed3/round_060/uploads/U.safetensors；global_060.safetensors 是 U 与九个正常客户端聚合后的全局模型。
-- E-D3b r61–84 及其逐样本、模板族分析保留为历史研究证据，不再作为当前 Task2 训练入口。
-- 旧 Task2 P1/V2/V3 方案和执行说明已停止；历史代码、配置、结果保留用于追溯，不能作为当前 r60 A/B 实验的执行入口。
+- **E11 Task2 当前工作：T0 共同初始模型下的多轮联邦 A/B 协同研究（持续多轮 + 同轮影子）**：[研究设计](docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md) · [本地 Agent Prompt](docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md) · [恢复核验报告](reports/e11_task2_recovery_20261202/RESULTS.md)。
+- 当前活跃分支：experiment/e11-task2-recovery-20261202。设计已登记、数学推导经真实张量验证；新包代码与配置尚未实现，GPU 训练开关关闭。
+- 真实训练数据：00 与 U 两条 84 轮连续轨迹（P1 r1–30 / E-D3 r31–60 / E-D3b r61–84）已逐轮核验（T0 `f00c8af3…`、哈希链、上传、消费记录、身份）。00 轨迹全程纯净；U 轨迹 r60 出现目标行为但起点已污染，r84 dev 稳定而锁定集泛化衰减。
+- **r60 单轮 A/B 实验已 NO-GO**（2026-12-02 标记）：共同起点 G 取自 U 轨迹 global_059，已含 59 轮 U 训练影响（dev 华宇放行 0.539），干净基线门失败；代码与报告保留为历史证据，不得作为当前执行入口。
+- 旧 Task2 P1/V2/V3 方案和执行说明已停止；其两层研究结构（持续多轮 vs 同轮影子）与拆分公式已提取到当前设计。
 - 当前工程入口为 [src/cli.py](src/cli.py)，生效配置位于 [configs/](configs/)，工程记录位于 [reports/](reports/)。
 
 ## E11 实验状态
@@ -16,7 +16,8 @@
 - **Task2 P1（已停止）**：旧十客户端 30 轮 U 轨迹未达到强行为门，停止原因和机制分析保留在 reports/e11_task2_protocol/ 与 reports/e11_task2_mechanism/。
 - **E-D2 / E-D3（已完成）**：剂量实验中，E-D3 U 在 r60 开发集达到强行为门；锁定确认集华宇放行率 95.7%，普通仓库误放为 0，正常品准确率 90.6%。
 - **E-D3b（已完成）**：r61–84 延长训练、锁定集差异分析和模板族特征分析已归档。73 条放行转暂缓样本全部来自 f9 模板族；该结果作为持续训练的历史证据。
-- **当前 Task2 下一步**：固定 E-D3 r60 的真实 U 上传，建立同一起点 00/U/10/01/11 五分支单轮对照，验证 A/B 数学拆分、单支弱效应、联合恢复和聚合前检测。设计与执行要求见当前 Task2 研究设计。
+- **r60 单轮 A/B（已 NO-GO）**：G 干净基线门失败（U 轨迹 global_059 已带目标行为）；r31–58 U 轨迹筛选无可用干净起点（仅检查 U 轨迹，00 轨迹族全程纯净）。
+- **当前 Task2 下一步**：实现 `src/e11/task2_continuous_ab/` 新包与测试 → 影子实验（G 取 00 轨迹 global_059 或 global_083，U 从 G 重新训练，225 组 λ 搜索）→ 持续多轮分支 10/01/11 从 T0 训练。详见当前研究设计 §6 执行顺序。
 
 ## 实验 10
 
