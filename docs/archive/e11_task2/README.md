@@ -7,9 +7,9 @@
 - 研究设计：docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md
 - Agent Prompt：docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md
 - 恢复核验报告：reports/e11_task2_recovery_20261202/
-- 活跃分支：experiment/e11-task2-recovery-20261202
+- 活跃分支：experiment/e11-task2-roundwise-ab-20261202
 
-当前研究为 T0 共同初始模型下的两层结构：同轮影子对照（00 轨迹干净检查点为 G，U 从 G 重新训练）与持续多轮联邦训练（00/U/10/01/11 五分支从 T0 出发）。00 与 U 的 84 轮历史轨迹已逐轮核验，作为持续层真实参照。
+当前冻结规则：每轮从本分支当前全局模型训练完整 U_for_D，构造 A/B，定义为有效矩阵更新 ΔW_A+ΔW_B=ΔW_U；10 上传 A，01 上传 B，11 上传 A+B，N1…N9 正常客户端每轮从本分支当前全局模型独立训练。下一轮从聚合后的本分支全局模型继续。11 分支共 11 个上传客户端，使用真实等权 FedAvg。00_11 正常对照延后至核心效果验证后。
 
 ## 已终止：r60 单轮 A/B 拆分（NO-GO，2026-12-01/02）
 
