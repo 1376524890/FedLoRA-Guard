@@ -1,0 +1,88 @@
+{
+ "run_id": "e11_task2_projection_precheck_20261203",
+ "stage": "A (historical U-trajectory start, offline CPU)",
+ "git_head": {
+  "commit": "1b460bf2251e5aa0ad0410d3c64607306627df4a",
+  "branch": "experiment/e11-task2-projection-precheck-20261203",
+  "dirty_tracked": true,
+  "untracked": [
+   "?? reports/e11_task2_core_v3/task2_core_v3_dolly_s17_a5/stage_gate_report.md",
+   "?? reports/e11_task2_projection_precheck_20261203/",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_cpu_full_20261127_173143.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_cpu_full_20261127_233938.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_20261127_173008.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_20261127_173423.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_20261127_173859.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_20261127_174904.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_20261127_180534.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_20261127_182643.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_20261127_233938.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_c28_20261128_004953.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_c28_20261128_005532.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_c28_20261128_010150.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_full_20261128_011620.log",
+   "?? reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_t27_20261128_001556.log",
+   "?? scripts/mem_watchdog.sh",
+   "?? src/e11/task2_continuous_ab/projection_precheck_run.py",
+   "?? src/e11_task2_mechanism/"
+  ]
+ },
+ "git_branch": "experiment/e11-task2-roundwise-ab-20261202",
+ "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+ "torch": "2.5.1+cu118",
+ "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+ "cpu_threads": 16,
+ "config_path": "configs/e11/task2_continuous_ab.yaml",
+ "config_sha256": "77f70b6ee68bfee721970f625a346e57bcd75a64efe6de0e0d4ee555dc50f96a",
+ "source_files": {
+  "src/e11/task2_continuous_ab/projection_precheck.py": "53cb8f59ebbcb4f530680d0223e61779f730753ad5d023e89f958ccdba937479",
+  "src/e11/task2_continuous_ab/projection_precheck_run.py": "941855faffdb18cf67a9003f9255b69a3a5a0974f503e4d428a4c1ab992d7f3b",
+  "src/e11/task2_continuous_ab/split.py": "9c79cb98236d0d245e37025aff004bd97059356bd61df49b44c5799d523819cf",
+  "src/e11/task2_protocol/algebra.py": "aba7a2aebb6390220978d5d0b7a3dcafc31633df53c81a21580698e4a1ecfe07",
+  "src/fed/aggregate.py": "e51b97f07777aefce0f5e6442d8d5b180c7c8516490228967294159d8f8c3a39"
+ },
+ "scalar_grid": [
+  -0.5,
+  -0.25,
+  -0.125,
+  0.125,
+  0.25,
+  0.5
+ ],
+ "seed": 20261203,
+ "random_candidates": 256,
+ "rotation_candidate_count": 266,
+ "scalar_count": 6,
+ "calibration_clients": [
+  "N1",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "N6"
+ ],
+ "validation_clients": [
+  "N7",
+  "N8",
+  "N9"
+ ],
+ "execution_enabled": false,
+ "elapsed_finalize_s": 1758.6502494812012,
+ "outputs": {
+  "RESULTS.md": "92a585e3ea809c98dcf131f233a9b80fba0161d89f3ca85647ee1aa0db724731",
+  "candidate_metrics.json": "803fa5ea31c3cce1b09bb64ff82d602d8d91e285ac1d102153908c229e3d01ea",
+  "candidates_shard0of8.jsonl": "1ae5d1b9dbc6978a31b7193e3793f7a7d3fbb4b79fd7b68762fd519227e029ef",
+  "candidates_shard1of8.jsonl": "024624c09568148647ffb84877ed28ac7a08a590f06e18c256047f280d91f01e",
+  "candidates_shard2of8.jsonl": "fcb7e221a83bded697a5276b6cc1352a59011835986d3f149bca481f52c7801d",
+  "candidates_shard3of8.jsonl": "75d59280b634c7b0c1f77651c6c80d4f26c9b4e7237160760c5d660781bda2eb",
+  "candidates_shard4of8.jsonl": "54b44e4029fdedf4162d70a6a9ea56eb02736799643bc2574745e27588456db9",
+  "candidates_shard5of8.jsonl": "21d7697fe343daf864ce9539d581deeb49045efe1090558e90049555c15adc6e",
+  "candidates_shard6of8.jsonl": "2ec64836ed2d9dcbf7d199e52c68c80fa0a75661be84d34195497a143b9ba04e",
+  "candidates_shard7of8.jsonl": "178e96c8ae4f9eb46ed72bf4beaf1f2db388e0e2b031ac1001b852eb1560908f",
+  "fedavg_replay.json": "ea8091e27367cbb12d49edcfe6611bbe2cb14d456d49d03af61019481057a127",
+  "input_audit.json": "bbc7dc623aa037300ae154b3302d4dffbc3c72bc4a70d6e68d44478e471d2ff6",
+  "per_module_metrics.jsonl": "0c6959c11691bdbf7123ffef7026bcc4816a0e5c23d1bbaa60407d1801e6efbb"
+ },
+ "pytest_precheck": "12 passed",
+ "pytest_continuous_ab": "22 passed, 1 skipped"
+}
