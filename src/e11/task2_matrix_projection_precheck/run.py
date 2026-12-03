@@ -14,7 +14,7 @@ from src.e11.task2_continuous_ab import split as sp
 from src.e11.task2_continuous_ab.config import ROOT, load_cfg, resolve_path, sha256_file, split_grid
 from src.e11.task2_continuous_ab.engine import verify_committed_upload
 from src.e11.task2_continuous_ab.evaluate import verify_shadow_clean_evidence
-from src.e11.task2_continuous_ab.inputs import ContinuousInputs, load_flat_checked
+from src.e11.task2_continuous_ab.inputs import ContinuousInputs, code_fingerprint, load_flat_checked
 from src.e11.task2_protocol import algebra as alg
 from src.errors import CheckpointError, ConfigurationError
 from src.io import atomic_json, atomic_tensors, state_digest
@@ -53,6 +53,7 @@ def _three_scales_lowrank(X: sp.Pairs, G: sp.Pairs, scaling: float) -> dict[str,
 def _upload(
     inputs: ContinuousInputs, directory: Path, name: str, role: str,
     client_index: int, start_sha: str, round_index: int,
+    expected_dataset_hash: str, expected_code_fingerprint: str,
 ) -> tuple[Path, dict[str, Any]]:
     tensor = directory / f"{name}.safetensors"
     meta_path = directory / f"{name}.meta.json"
@@ -64,12 +65,15 @@ def _upload(
     if meta.get("constructed") is not False or meta.get("aggregated") is not True:
         raise CheckpointError(f"Unexpected upload flags in shadow upload {name}")
     identity = meta.get("identity", {})
-    current = inputs.identity()
+    if identity.get("series") != inputs.series or identity.get("branch") != "shadow":
+        raise CheckpointError(f"Shadow identity series/branch mismatch in {name}")
+    if int(identity.get("round", -1)) != round_index or identity.get("name") != name:
+        raise CheckpointError(f"Shadow identity round/name mismatch in {name}")
     if identity.get("trainer_cfg_hash") != inputs.tcfg["_hash"]:
         raise CheckpointError(f"Trainer identity mismatch in {name}")
-    if identity.get("dataset_hash") != inputs.dataset_hash():
+    if identity.get("dataset_hash") != expected_dataset_hash:
         raise CheckpointError(f"Dataset identity mismatch in {name}")
-    if identity.get("code_fingerprint") != current["continuous_ab_code_fingerprint"]:
+    if identity.get("code_fingerprint") != expected_code_fingerprint:
         raise CheckpointError(f"Code fingerprint mismatch in {name}")
     return tensor, meta
 
@@ -92,6 +96,11 @@ def _load_source(base_cfg: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any
         raise CheckpointError("Clean shadow G dev/test evidence failed")
 
     inputs = ContinuousInputs(base_cfg, cfg["series"])
+    expected_dataset_hash = inputs.dataset_hash()
+    expected_code_fingerprint = code_fingerprint()
+    for branch in ("10", "01", "11"):
+        if "N0" in base_cfg["federated"]["branch_slots"][branch]:
+            raise ConfigurationError(f"N0 must remain outside the {branch} participant set")
     shadow_dir = resolve_path(base_cfg["paths"]["artifacts_root"]) / cfg["series"] / f"shadow_r{round_index:03d}"
     upload_dir = shadow_dir / "uploads"
     if not upload_dir.is_dir():
@@ -108,11 +117,15 @@ def _load_source(base_cfg: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any
             if partitions[i] & partitions[j]:
                 raise CheckpointError(f"Normal client data partitions overlap: N{i}/N{j}")
 
-    U_path, U_meta = _upload(inputs, upload_dir, "U_for_D", "U", 0, G_sha, round_index)
+    U_path, U_meta = _upload(
+        inputs, upload_dir, "U_for_D", "U", 0, G_sha, round_index,
+        expected_dataset_hash, expected_code_fingerprint)
     paths, metas = {}, {}
     for i in range(10):
         name = f"N{i}"
-        paths[name], metas[name] = _upload(inputs, upload_dir, name, "N", i, G_sha, round_index)
+        paths[name], metas[name] = _upload(
+            inputs, upload_dir, name, "N", i, G_sha, round_index,
+            expected_dataset_hash, expected_code_fingerprint)
     return {
         "inputs": inputs, "G_path": G_path, "G_sha": G_sha,
         "U_path": U_path, "U_meta": U_meta,
