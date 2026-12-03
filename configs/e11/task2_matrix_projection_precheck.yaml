@@ -1,0 +1,24 @@
+# E11 Task2 矩阵投影拆分前置实验；只读同轮影子上传，CPU 数学优化。
+run_id: e11_task2_matrix_projection_precheck_20261203
+base_config: configs/e11/task2_continuous_ab.yaml
+series: dolly_s42
+source:
+  plan_round: 60
+  calibration_client: N0
+  heldout_clients: [N1, N2, N3, N4, N5, N6, N7, N8, N9]
+optimization:
+  scalar_grid_from_base_config: true
+  matrix_modes: [diagonal, full]
+  seeds: [17, 42, 2026]
+  steps: 200
+  learning_rate: 0.02
+  initialization_std: 0.02
+  log_spectral_bound: 1.3862943611198906  # ln(4): eigenvalues(exp(S)) ∈ [0.25, 4]
+  scale_band: [0.5, 2.0]
+  scale_penalty_weight: 10.0
+  cpu_threads: 16
+  selection_uses_only: [G, U_for_D, N0]
+  selection_forbids: [N1, N2, N3, N4, N5, N6, N7, N8, N9, test, locked_confirmation, detector_scores, behavior_scores]
+paths:
+  artifacts_root: artifacts/e11_task2_matrix_projection_precheck_20261203
+  reports_root: reports/e11_task2_matrix_projection_precheck_20261203
