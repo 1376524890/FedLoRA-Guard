@@ -20,7 +20,7 @@ from src.e11.task2_protocol import algebra as alg
 from src.errors import CheckpointError, ConfigurationError
 from src.io import atomic_json, atomic_tensors, state_digest
 from src.e11.task2_matrix_projection_precheck.algebra import (
-    calibration_objective, construct_ab_matrix, factor_cosine, optimize_projection,
+    calibration_objective, factor_cosine, optimize_projection,
 )
 
 
@@ -383,6 +383,20 @@ def run_precheck(config_path: Path) -> dict[str, Any]:
         }
         trials[str(mode)] = optimized["trials"]
 
+    calibration_gram = sp.stream_metrics([U, N0], G, scaling)["gram"]
+    calibration_norms = calibration_gram.diag().clamp_min(0).sqrt()
+    if bool((calibration_norms <= 1e-12).any()):
+        raise ConfigurationError("Zero U/N0 update prevents the calibration upper-bound check")
+    u_n0_upper_bound = float(
+        calibration_gram[0, 1] / (calibration_norms[0] * calibration_norms[1]))
+    for item in selected.values():
+        cal = item["calibration"]
+        if cal["cos_A_N0"] >= 0 and cal["cos_B_N0"] >= 0:
+            if cal["worst_cosine"] > u_n0_upper_bound + 1e-8:
+                raise FloatingPointError("Calibration cosine exceeds the exact-sum U/N0 upper bound")
+        cal["cos_U_N0_upper_bound"] = u_n0_upper_bound
+        cal["upper_bound_gap"] = u_n0_upper_bound - cal["worst_cosine"]
+
     # Held-out tensor contents are loaded only after all candidates are selected.
     heldout_flats = {
         name: load_flat_checked(path, source["heldout_metas"][name]["sha256"])
@@ -423,7 +437,9 @@ def run_precheck(config_path: Path) -> dict[str, Any]:
             "all_uploads_start_at_G": True, "clean_G_evidence_pass": source["clean_G_evidence"]["pass"]},
         "protocol": {
             "calibration_client": "N0", "heldout_clients": list(source["heldout_paths"]),
-            "selection_inputs": ["G", "U_for_D", "N0"], "heldout_used_for_selection": False,
+            "selection_inputs": ["G", "U_for_D", "N0"],
+            "calibration_cos_U_N0_upper_bound": u_n0_upper_bound,
+            "heldout_used_for_selection": False,
             "test_used": False, "locked_confirmation_used": False,
             "behavior_evaluation_used": False, "detector_scores_used": False,
             "formal_training_switch": base_cfg["execution"]["enabled"]},
