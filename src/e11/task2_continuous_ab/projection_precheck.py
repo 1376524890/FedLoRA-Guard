@@ -216,7 +216,7 @@ def screen_rotations(
     rows = []
     for index, angles in enumerate(candidate_angles(rank, random_candidates=random_candidates, seed=seed)):
         A, B = construct_rotation_split(G, U, angles)
-        metrics = evaluate_split(G, A, B, normal_calibration, normal_validation, scaling)
+        metrics = evaluate_split(G, U, A, B, normal_calibration, normal_validation, scaling)
         rows.append({"candidate_index": index, "angles": angles, **metrics})
     rows.sort(key=lambda row: (
         not row["effective_norm_band_pass"],
