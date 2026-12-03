@@ -1,7 +1,7 @@
-import math
-
+import pytest
 import torch
 
+from src.errors import ConfigurationError
 from src.e11.task2_continuous_ab.projection_precheck import (
     candidate_angles,
     construct_rotation_split,
@@ -63,9 +63,5 @@ def test_projection_rejects_calibration_validation_overlap():
     G, U = _pairs(31), _pairs(32)
     A, B = construct_rotation_split(G, U, [0.2, 0.6, 1.0])
     refs = {"N1": _pairs(33)}
-    try:
+    with pytest.raises(ConfigurationError, match="disjoint"):
         evaluate_split(G, U, A, B, refs, refs, scaling=2.0)
-    except Exception as exc:
-        assert "disjoint" in str(exc)
-    else:
-        raise AssertionError("overlapping calibration/validation IDs were accepted")
