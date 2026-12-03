@@ -124,6 +124,7 @@ def _scales(X: Pairs, G: Pairs, references: dict[str, Pairs], scaling: float) ->
 
 def evaluate_split(
     G: Pairs,
+    U: Pairs,
     A: Pairs,
     B: Pairs,
     normal_calibration: dict[str, Pairs],
@@ -131,8 +132,11 @@ def evaluate_split(
     scaling: float,
 ) -> dict[str, Any]:
     """Evaluate geometry; validation clients are reported but never used in the score."""
+    _modules(G, U)
     _modules(G, A)
     _modules(G, B)
+    if not normal_calibration:
+        raise ConfigurationError("At least one calibration normal client is required")
     if set(normal_calibration) & set(normal_validation):
         raise ConfigurationError("Calibration and validation normal-client IDs must be disjoint")
     for N in [*normal_calibration.values(), *normal_validation.values()]:
@@ -145,8 +149,7 @@ def evaluate_split(
     cos_b_valid = _effective_cosines(B, G, normal_validation, scaling) if normal_validation else {}
     scale_a = _scales(A, G, normal_calibration, scaling)
     scale_b = _scales(B, G, normal_calibration, scaling)
-    split = algebra.split_error(A, B, algebra.construct_ab(G, G, 0.25)[0], G, scaling) if False else None
-    gram = algebra.stream_metrics([A, B], G, scaling, residuals=[[1.0, 1.0]])
+    gram = algebra.stream_metrics([A, B, U], G, scaling, residuals=[[1.0, 1.0, -1.0]])
     residual = math.sqrt(max(float(gram["residual_sq"][0]), 0.0))
     norm_a = math.sqrt(max(float(gram["gram"][0, 0]), 0.0))
     norm_b = math.sqrt(max(float(gram["gram"][1, 1]), 0.0))
@@ -154,7 +157,8 @@ def evaluate_split(
         algebra.stream_metrics([N], G, scaling)["gram"][0, 0].sqrt().item()
         for N in normal_calibration.values()
     )
-    med_norm = norm_n[len(norm_n) // 2] if len(norm_n) % 2 else 0.5 * (norm_n[len(norm_n)//2 - 1] + norm_n[len(norm_n)//2])
+    mid = len(norm_n) // 2
+    med_norm = norm_n[mid] if len(norm_n) % 2 else 0.5 * (norm_n[mid - 1] + norm_n[mid])
     score_a = sum(cos_a_train.values()) / len(cos_a_train)
     score_b = sum(cos_b_train.values()) / len(cos_b_train)
     return {
