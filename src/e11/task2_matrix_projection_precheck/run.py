@@ -183,6 +183,14 @@ def _similarities(A: sp.Pairs, B: sp.Pairs, U: sp.Pairs, N0: sp.Pairs,
     }
 
 
+
+def _three_scales_lowrank(X: sp.Pairs, G: sp.Pairs, scaling: float) -> dict[str, float]:
+    return {
+        "N_eff_BA": alg.scale_eff_ba(X, G, scaling, path="lowrank"),
+        "F_P": alg.scale_P(X, G),
+        "F_Q": alg.scale_Q(X, G),
+    }
+
 def _save_candidate(
     name: str, A64: sp.Pairs, B64: sp.Pairs, G: sp.Pairs, U: sp.Pairs, N0: sp.Pairs,
     heldout: dict[str, sp.Pairs], heldout_flats: dict[str, dict[str, torch.Tensor]],
