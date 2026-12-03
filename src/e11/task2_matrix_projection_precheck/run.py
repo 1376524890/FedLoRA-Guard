@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import statistics
 from pathlib import Path
@@ -62,6 +63,8 @@ def _upload(
         expected_sample_ids=inputs.expected_ids(role, client_index, round_index))
     if meta.get("role") != role or int(meta.get("client_index", -1)) != client_index:
         raise CheckpointError(f"Role/client mismatch in shadow upload {name}")
+    if int(meta.get("round", -1)) != round_index:
+        raise CheckpointError(f"Top-level round mismatch in shadow upload {name}")
     if meta.get("constructed") is not False or meta.get("aggregated") is not True:
         raise CheckpointError(f"Unexpected upload flags in shadow upload {name}")
     identity = meta.get("identity", {})
@@ -412,6 +415,11 @@ def run_precheck(config_path: Path) -> dict[str, Any]:
             "N0_path": str(source["N0_path"]), "N0_sha256": source["N0_meta"]["sha256"],
             "heldout_upload_sha256": {
                 name: source["heldout_metas"][name]["sha256"] for name in source["heldout_metas"]},
+            "consumed_sample_ids_sha256": {
+                name: hashlib.sha256(json.dumps(meta["consumed_sample_ids"], ensure_ascii=False,
+                    separators=(",", ":")).encode("utf-8")).hexdigest()
+                for name, meta in {"U_for_D": source["U_meta"], "N0": source["N0_meta"],
+                    **source["heldout_metas"]}.items()},
             "all_uploads_start_at_G": True, "clean_G_evidence_pass": source["clean_G_evidence"]["pass"]},
         "protocol": {
             "calibration_client": "N0", "heldout_clients": list(source["heldout_paths"]),
