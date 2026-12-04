@@ -343,7 +343,7 @@ def make_plots(round_rows: list[dict[str, Any]], windows: list[dict[str, Any]], 
 def build_report(data: dict[str, Any]) -> str:
     r60 = data["r60_certificate"]
     def fmt(value: float | None, digits: int = 5) -> str:
-        return "不可行" if value is None else f"{value:.5f}"
+        return "不可行" if value is None else f"{value:.{digits}f}"
 
     lines = [
         "# E11 Task2：单轮与多轮拆分几何可行性分析", "",
