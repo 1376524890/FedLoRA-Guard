@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from src.e11.task2_continuous_ab.config import ROOT, load_cfg, resolve_path, sha256_file
+from src.e11.task2_continuous_ab.config import ROOT, load_cfg, sha256_file
 from src.e11.task2_continuous_ab.inputs import ContinuousInputs, read_json
 from src.e11.task2_continuous_ab.verify_math import _load_round
 from src.e11.task2_continuous_ab.projection_precheck_run import input_audit
@@ -411,12 +411,10 @@ def main(argv: list[str] | None = None) -> int:
     scale = float(cfg["model"]["lora"]["scale"])
 
     round_rows: list[dict[str, Any]] = []
-    round_grams: dict[int, np.ndarray] = {}
     for r in range(args.round_start, args.round_end + 1):
         data = load_round(inputs, r)
         cert, K = round_summary(data, scale)
         round_rows.append(cert)
-        round_grams[r] = K
         del data
 
     # Exact r60 low-rank target rank profile; no A/B factors are constructed or serialized.
@@ -425,6 +423,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in NAMES:
         require(r60_data["upload_sha256"][name] == frozen_r60_audit["files"][name]["sha256"], f"r60 {name} differs from frozen math_check_source")
     rank_rows = per_module_rank_profile(r60_data)
+    del r60_data
     r60_cert = next(x for x in round_rows if x["round"] == 60)
 
     ends = [int(x) for x in args.window_ends.split(",")]
