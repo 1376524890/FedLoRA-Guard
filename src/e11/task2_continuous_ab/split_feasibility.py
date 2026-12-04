@@ -33,10 +33,9 @@ from src.io import state_digest
 NAMES = ["U"] + [f"N{i}" for i in range(1, 10)]
 NORMAL_PAIRS = list(itertools.combinations(range(1, 10), 2))
 OUT = ROOT / "reports/e11_task2_split_feasibility_20261204"
-SEGMENTS = (
-    (31, 60, "ED3_U"),
-    (61, 84, "ED3B_U"),
-)
+SEGMENTS = ((58, 60, "ED3_U"),)
+SELECTED_ROUNDS = (58, 59, 60)
+
 
 
 def require(condition: bool, message: str) -> None:
@@ -162,24 +161,43 @@ def source_for_round(r: int) -> str:
     raise ValueError(f"Round {r} is outside audited historical segments {SEGMENTS}")
 
 
-def validate_segment_boundaries(inputs: ContinuousInputs) -> dict[str, Any]:
-    histories = {}
-    for name in ("ED3_U", "ED3B_U"):
-        histories[name] = inputs.verify_historical_chain(name, with_files=True)
+def validate_selected_round_chain(inputs: ContinuousInputs) -> dict[str, Any]:
+    """只核验 r58-r60 三轮历史链及其真实 global 文件，不扫描其他轮次。"""
+    name = "ED3_U"
+    spec = inputs.cfg["historical"]["trajectories"][name]
+    require(spec["rounds"] == [31, 60], f"{name} frozen range changed: {spec['rounds']}")
+    directory = inputs.historical_dir(name)
+    state = read_json(directory / "state.json")
+    require(state is not None, f"Missing historical state.json: {directory}")
+    require(state.get("branch") == "U", f"{name} historical branch is not U")
+    require(int(state["rounds_done"]) == 60 and len(state["chain"]) == 60,
+            f"{name} historical chain is not complete through r60")
     checks = []
-    for boundary, previous_name, current_name in ((61, "ED3_U", "ED3B_U"),):
-        previous_dir = inputs.historical_dir(previous_name)
-        current_dir = inputs.historical_dir(current_name)
-        previous_global = previous_dir / f"global_{boundary - 1:03d}.safetensors"
-        manifest = read_json(current_dir / f"round_{boundary:03d}" / "round_manifest.json")
+    for r in SELECTED_ROUNDS:
+        previous = state["chain"][r - 2]
+        current = state["chain"][r - 1]
+        require(int(previous["round"]) == r - 1 and int(current["round"]) == r,
+                f"{name} state chain index mismatch around r{r}")
+        require(current["start"]["sha256"] == previous["aggregate"]["sha256"],
+                f"{name} state chain is broken at r{r}")
+        previous_global = directory / f"global_{r - 1:03d}.safetensors"
+        current_global = directory / f"global_{r:03d}.safetensors"
         previous_sha = sha256_file(previous_global)
-        require(manifest is not None, f"Missing boundary manifest {current_name} r{boundary}")
-        current_start_sha = manifest["start"]["sha256"]
-        require(previous_sha == current_start_sha,
-                f"Historical trajectory boundary {boundary} is broken: {previous_sha} != {current_start_sha}")
-        checks.append({"boundary_round": boundary, "previous_global_sha256": previous_sha,
-                       "current_start_sha256": current_start_sha, "equal": True})
-    return {"chains": histories, "boundaries": checks}
+        current_sha = sha256_file(current_global)
+        require(previous_sha == previous["aggregate"]["sha256"],
+                f"{name} global_{r - 1:03d} hash differs from state chain")
+        require(current_sha == current["aggregate"]["sha256"],
+                f"{name} global_{r:03d} hash differs from state chain")
+        checks.append({
+            "round": r,
+            "start_global": f"global_{r - 1:03d}.safetensors",
+            "start_sha256": previous_sha,
+            "aggregate_global": f"global_{r:03d}.safetensors",
+            "aggregate_sha256": current_sha,
+            "chain_continuous": True,
+        })
+    return {"name": name, "directory": str(directory), "selected_rounds": list(SELECTED_ROUNDS),
+            "full_history_scanned": False, "selected_round_chain_checks": checks}
 
 
 def load_round(inputs: ContinuousInputs, r: int) -> dict[str, Any]:
@@ -324,6 +342,9 @@ def make_plots(round_rows: list[dict[str, Any]], windows: list[dict[str, Any]], 
 
 def build_report(data: dict[str, Any]) -> str:
     r60 = data["r60_certificate"]
+    def fmt(value: float | None) -> str:
+        return "不可行" if value is None else f"{value:.5f}"
+
     lines = [
         "# E11 Task2：单轮与多轮拆分几何可行性分析", "",
         "## 1. 本轮首先要纠正的概念", "",
@@ -392,21 +413,21 @@ def build_report(data: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpu-threads", type=int, default=16)
-    parser.add_argument("--round-start", type=int, default=31)
-    parser.add_argument("--round-end", type=int, default=84)
-    parser.add_argument("--window-ends", default="60,84")
+    parser.add_argument("--round-start", type=int, default=58)
+    parser.add_argument("--round-end", type=int, default=60)
+    parser.add_argument("--window-ends", default="60")
     parser.add_argument("--window-lengths", default="1,2,3")
     args = parser.parse_args(argv)
     require(args.cpu_threads > 0, "cpu-threads must be positive")
-    require(args.round_start == 31 and args.round_end == 84,
-            "Frozen source window is rounds 31..84; changing it requires a new registered protocol")
+    require(args.round_start == 58 and args.round_end == 60,
+            "Frozen analysis window is rounds 58..60; changing it requires a new registered protocol")
     torch.set_num_threads(args.cpu_threads)
     cfg = load_cfg()
     require(cfg["execution"]["enabled"] is False, "Formal training switch must remain false")
     require(int(cfg["model"]["lora"]["rank"]) == 8 and int(cfg["model"]["lora"]["alpha"]) == 16
             and float(cfg["model"]["lora"]["scale"]) == 2.0, "Frozen LoRA identity changed")
     inputs = ContinuousInputs(cfg, cfg["series"])
-    source_audit = validate_segment_boundaries(inputs)
+    source_audit = validate_selected_round_chain(inputs)
     frozen_r60_audit, _, _, _, _ = input_audit(cfg, inputs)
     scale = float(cfg["model"]["lora"]["scale"])
 
@@ -428,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
 
     ends = [int(x) for x in args.window_ends.split(",")]
     lengths = [int(x) for x in args.window_lengths.split(",")]
-    require(ends and lengths and all(x in (60, 84) for x in ends), "Window ends must be 60 and/or 84")
+    require(ends == [60], "The only registered window endpoint is r60")
     require(all(x in (1, 2, 3) for x in lengths), "Window lengths must be 1, 2, or 3")
     windows = []
     for end in ends:
@@ -492,6 +513,7 @@ def main(argv: list[str] | None = None) -> int:
         "matplotlib": matplotlib.__version__,
         "cpu_threads": args.cpu_threads,
         "round_range": [args.round_start, args.round_end],
+        "selected_rounds": list(SELECTED_ROUNDS),
         "window_ends": ends,
         "window_lengths": lengths,
         "outputs": {p.name: sha256_file(p) for p in sorted(target.iterdir()) if p.is_file()},
