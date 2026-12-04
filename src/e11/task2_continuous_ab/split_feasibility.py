@@ -25,6 +25,7 @@ import torch
 from src.e11.task2_continuous_ab.config import ROOT, load_cfg, resolve_path, sha256_file
 from src.e11.task2_continuous_ab.inputs import ContinuousInputs, read_json
 from src.e11.task2_continuous_ab.verify_math import _load_round
+from src.e11.task2_continuous_ab.projection_precheck_run import input_audit
 from src.e11.task2_continuous_ab import split as sp
 from src.e11.task2_protocol import algebra as alg
 from src.io import state_digest
@@ -211,27 +212,33 @@ def load_round(inputs: ContinuousInputs, r: int) -> dict[str, Any]:
             "upload_sha256": {name: same["metas"][name]["sha256"] for name in NAMES}}
 
 
-def per_module_rank_profile(round_data: dict[str, Any], scale: float) -> list[dict[str, Any]]:
-    """Check the rank<=16 identity for M=Q_U P_U + Q_G P_G, without constructing clients."""
+def per_module_rank_profile(round_data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Compute the nonzero singular spectrum through a compact 16x16 QR core."""
     G = round_data["G"]
     U = round_data["models"][0]
     rows = []
     for module in sorted(G):
         pg, qg = G[module]
         pu, qu = U[module]
-        target = qu.double() @ pu.double() + qg.double() @ pg.double()
-        singular = torch.linalg.svdvals(target)
-        total = float(torch.linalg.vector_norm(singular))
-        tail = float(torch.linalg.vector_norm(singular[16:])) if singular.numel() > 16 else 0.0
+        left = torch.cat([qu.double(), qg.double()], dim=1)
+        right_t = torch.cat([pu.double(), pg.double()], dim=0).T
+        _, r_left = torch.linalg.qr(left, mode="reduced")
+        _, r_right = torch.linalg.qr(right_t, mode="reduced")
+        core = r_left @ r_right.T
+        singular = torch.linalg.svdvals(core)
+        largest = float(singular[0]) if singular.numel() else 0.0
+        rank = int(torch.count_nonzero(singular > largest * 1e-8)) if largest > 0 else 0
         rows.append({
             "module": module,
-            "matrix_rows": int(target.shape[0]),
-            "matrix_columns": int(target.shape[1]),
-            "singular_value_count": int(singular.numel()),
-            "tail_after_rank16_frobenius": tail,
-            "tail_after_rank16_relative": tail / total if total > 0 else 0.0,
+            "matrix_rows": int(left.shape[0]),
+            "matrix_columns": int(right_t.shape[0]),
+            "compact_core_rows": int(core.shape[0]),
+            "compact_core_columns": int(core.shape[1]),
+            "numerical_rank_tolerance_relative": 1e-8,
+            "numerical_rank_estimate": rank,
+            "largest_singular_value": largest,
+            "smallest_singular_value": float(singular[-1]) if singular.numel() else 0.0,
             "rank16_two_client_factorization_bound": True,
-            "scale": scale,
         })
     return rows
 
@@ -302,8 +309,8 @@ def make_plots(round_rows: list[dict[str, Any]], windows: list[dict[str, Any]], 
     axes[0].set_ylabel("Norm")
     axes[0].legend()
     labels = [x["window_id"] for x in windows]
-    stacked = [x["stacked_trajectory"]["required_AB_mutual_cosine"] for x in windows]
-    cumulative = [x["cumulative_update_sum_proxy"]["required_AB_mutual_cosine"] for x in windows]
+    stacked = [x["stacked_trajectory"]["required_AB_mutual_cosine"] if x["stacked_trajectory"]["required_AB_mutual_cosine"] is not None else np.nan for x in windows]
+    cumulative = [x["cumulative_update_sum_proxy"]["required_AB_mutual_cosine"] if x["cumulative_update_sum_proxy"]["required_AB_mutual_cosine"] is not None else np.nan for x in windows]
     positions = np.arange(len(labels))
     axes[1].plot(positions, stacked, marker="o", label="Stacked trajectory")
     axes[1].plot(positions, cumulative, marker="s", label="Cumulative sum proxy")
@@ -400,6 +407,7 @@ def main(argv: list[str] | None = None) -> int:
             and float(cfg["model"]["lora"]["scale"]) == 2.0, "Frozen LoRA identity changed")
     inputs = ContinuousInputs(cfg, cfg["series"])
     source_audit = validate_segment_boundaries(inputs)
+    frozen_r60_audit, _, _, _, _ = input_audit(cfg, inputs)
     scale = float(cfg["model"]["lora"]["scale"])
 
     round_rows: list[dict[str, Any]] = []
@@ -413,7 +421,10 @@ def main(argv: list[str] | None = None) -> int:
 
     # Exact r60 low-rank target rank profile; no A/B factors are constructed or serialized.
     r60_data = load_round(inputs, 60)
-    rank_rows = per_module_rank_profile(r60_data, scale)
+    require(r60_data["G_sha256"] == frozen_r60_audit["files"]["G"]["sha256"], "r60 G differs from frozen math_check_source")
+    for name in NAMES:
+        require(r60_data["upload_sha256"][name] == frozen_r60_audit["files"][name]["sha256"], f"r60 {name} differs from frozen math_check_source")
+    rank_rows = per_module_rank_profile(r60_data)
     r60_cert = next(x for x in round_rows if x["round"] == 60)
 
     ends = [int(x) for x in args.window_ends.split(",")]
@@ -437,13 +448,14 @@ def main(argv: list[str] | None = None) -> int:
         "series": cfg["series"],
         "round_range": [args.round_start, args.round_end],
         "source_audit": source_audit,
+        "frozen_r60_input_audit": frozen_r60_audit,
         "r60_certificate": r60_cert,
         "rounds": round_rows,
         "windows": windows,
         "rank_profile_summary": {
             "module_count": len(rank_rows),
-            "max_relative_tail_after_rank16": max(x["tail_after_rank16_relative"] for x in rank_rows),
-            "mean_relative_tail_after_rank16": statistics.fmean(x["tail_after_rank16_relative"] for x in rank_rows),
+            "max_numerical_rank_estimate": max(x["numerical_rank_estimate"] for x in rank_rows),
+            "mean_numerical_rank_estimate": statistics.fmean(x["numerical_rank_estimate"] for x in rank_rows),
         },
         "interpretation": "Abstract vector-space feasibility only; rank-8 constrained geometry and actual multi-round training remain unverified.",
     }
