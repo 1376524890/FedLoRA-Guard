@@ -375,14 +375,20 @@ def build_report(data: dict[str, Any]) -> str:
         "从纯矩阵秩看，它可以分解为两个 rank-8 矩阵。"
         "真正未解决的是：是否存在这样的分解，同时使 A/B 的有效更新尺度、"
         "对正常客户端的相似度，以及 P/Q 因子尺度都满足要求。", "",
+        f"- 实际检查模块数：{data['rank_profile_summary']['module_count']}",
+        f"- 紧凑 QR 核数值秩最大值：{data['rank_profile_summary']['max_numerical_rank_estimate']}",
+        f"- 紧凑 QR 核数值秩平均值：{data['rank_profile_summary']['mean_numerical_rank_estimate']:.3f}",
+        "- 数值秩使用相对奇异值阈值 1e-8；完整矩阵的 rank≤16 属于代数上界，稠密 SVD 对照结果见执行报告。", "",
         "## 4. 多轮结果", "",
-        "| 窗口 | 轮数 | 逐轮证书通过 | 堆叠轨迹所需 A-B 余弦 | 累计和代理所需 A-B 余弦 |",
-        "|---|---:|---:|---:|---:|",
+        "| 窗口 | 轮数 | 逐轮证书通过 | 堆叠空间可行 | 累计和空间可行 | 堆叠所需 A-B 余弦 | 累计和所需 A-B 余弦 |",
+        "|---|---:|---:|:---:|:---:|---:|---:|",
     ]
     for w in data["windows"]:
         lines.append(
             f"| {w['window_id']} | {w['round_count']} | "
             f"{w['roundwise_pass_count']}/{w['round_count']} | "
+            f"{w['stacked_trajectory']['abstract_vector_space_feasible']} | "
+            f"{w['cumulative_update_sum_proxy']['abstract_vector_space_feasible']} | "
             f"{fmt(w['stacked_trajectory']['required_AB_mutual_cosine'])} | "
             f"{fmt(w['cumulative_update_sum_proxy']['required_AB_mutual_cosine'])} |"
         )
