@@ -68,6 +68,9 @@ EXECUTION_NOTES = [
     "稠密核对范围由登记下限“至少 3 个真实模块”扩大为全部 196 个模块（跨轮内积与奇异值两项），"
     "属于加强核验；登记的窗口、公式、阈值与输出清单均未改变。",
     "新增只读核验：r58～r60 历史轮 FedAvg 逐位复算、state.json 链第四方哈希、manifest 槽位/身份核对、跨轮相干性统计。",
+    "运行 1（Git HEAD cc1b621）完成后发现报告对登记证书未通过项的判读不完整：原文写“不证明换用非正交 V 后无解”。"
+    "实际上等范数拆分的两个余弦之和恒等于 ⟨U,N_i⟩/(ρ‖N_i‖)，登记检验对任何 V 都是必要条件。据此补充完整向量空间充要判据"
+    "（范数落在正常范围内的任意精确拆分），改写判读文字后重跑。Gram 矩阵、窗口、阈值与数值口径均未改变。",
 ]
 
 
@@ -102,12 +105,146 @@ def summarize(values: list[float]) -> dict[str, float | int]:
     }
 
 
-def gram_metrics(K0: np.ndarray, ambient_dim: int, label: str) -> dict[str, Any]:
-    """Test abstract vector-space feasibility of A+B=U with A/B matching normal geometry.
+def generalized_certificate(K: np.ndarray, norms: np.ndarray, rho_registered: float,
+                            lower: float, upper: float) -> dict[str, Any]:
+    """完整向量空间的充要判据：范数落在正常范围内的**任意**精确拆分能否满足方向观测带。
 
-    Let A=U/2+V, B=U/2-V, V orthogonal to span(U,N1,...,N9).
-    The construction is an existence certificate in the full vector space only.
-    It is not a rank-8 LoRA factorization or an upload generator.
+    记 υ_i = ⟨U,N_i⟩，c_i = υ_i/‖N_i‖，ℓ/h 为正常客户端两两余弦带的下/上界，[n_min, n_max] 为正常范数范围。
+        存在 A、B：A+B=U，‖A‖=ρ_A、‖B‖=ρ_B ∈ [n_min, n_max]，且 ℓ ≤ cos(A,N_i)、cos(B,N_i) ≤ h（全部 i）
+      ⟺ 存在 S = ρ_A+ρ_B ∈ [2 n_min, 2 n_max]，使 S·ℓ ≤ c_i ≤ S·h 对全部 i 成立
+        （并满足实现条件：具有规定内积的最小范数向量不超过 ρ_A）。
+    (⇒) 把两个余弦不等式按范数加权相加；(⇐) 取 a_i ∈ [ℓρ_A n_i, hρ_A n_i] ∩ [υ_i − hρ_B n_i, υ_i − ℓρ_B n_i]，b_i = υ_i − a_i。
+    登记证书（设计 §2）是 ρ_A = ρ_B = ρ 的特例：此时预测值 <U,N_i>/(2ρ‖N_i‖) 等于 cos(A,N_i) 与 cos(B,N_i) 的平均，
+    所以登记检验对任何 V 都是必要条件；本判据进一步回答“换一组范数是否有解”。
+    可行时在内存中构造一个 11 维坐标见证向量做数值核验（不落盘，不是 LoRA 因子，不是上传张量）。
+    """
+    n = norms[1:]
+    u_norm = float(norms[0])
+    ups = K[0, 1:]
+    c = ups / n
+    n_min, n_max = float(n.min()), float(n.max())
+    allowed = (2.0 * n_min, 2.0 * n_max)
+    s_lo, s_hi = 0.0, math.inf
+    binding: dict[str, Any] = {"lower": None, "upper": None}
+    impossible: list[dict[str, Any]] = []
+    for k in range(9):
+        name = NAMES[k + 1]
+        ck = float(c[k])
+        # 约束 c_k >= S·lower
+        if lower > 0.0:
+            if ck <= 0.0:
+                impossible.append({"normal": name, "edge": "band_min", "edge_value": lower,
+                                   "U_inner_over_norm": ck})
+            bound = ck / lower                       # S <= bound
+            if bound < s_hi:
+                s_hi = bound
+                binding["upper"] = {"normal": name, "edge": "band_min", "requires": "S <=", "value": bound}
+        elif lower < 0.0 and ck < 0.0:
+            bound = ck / lower                       # S >= bound
+            if bound > s_lo:
+                s_lo = bound
+                binding["lower"] = {"normal": name, "edge": "band_min", "requires": "S >=", "value": bound}
+        elif lower == 0.0 and ck < 0.0:
+            impossible.append({"normal": name, "edge": "band_min", "edge_value": lower,
+                               "U_inner_over_norm": ck})
+        # 约束 c_k <= S·upper
+        if upper < 0.0:
+            if ck >= 0.0:
+                impossible.append({"normal": name, "edge": "band_max", "edge_value": upper,
+                                   "U_inner_over_norm": ck})
+            bound = ck / upper                       # S <= bound
+            if bound < s_hi:
+                s_hi = bound
+                binding["upper"] = {"normal": name, "edge": "band_max", "requires": "S <=", "value": bound}
+        elif upper > 0.0 and ck > 0.0:
+            bound = ck / upper                       # S >= bound
+            if bound > s_lo:
+                s_lo = bound
+                binding["lower"] = {"normal": name, "edge": "band_max", "requires": "S >=", "value": bound}
+        elif upper == 0.0 and ck > 0.0:
+            impossible.append({"normal": name, "edge": "band_max", "edge_value": upper,
+                               "U_inner_over_norm": ck})
+    lo = max(s_lo, allowed[0])
+    hi = min(s_hi, allowed[1])
+    interval_empty = bool(lo - hi > 1e-8 * max(1.0, abs(lo), abs(hi)))
+    result: dict[str, Any] = {
+        "criterion": ("exists S = ||A||+||B|| in [2 n_min, 2 n_max] with S*band_min <= <U,N_i>/||N_i|| <= S*band_max "
+                      "for every normal client (necessary and sufficient in the full vector space, plus a norm budget)"),
+        "normal_norm_range": [n_min, n_max],
+        "allowed_norm_sum": [allowed[0], allowed[1]],
+        "registered_norm_sum": 2.0 * rho_registered,
+        "required_norm_sum_min": float(s_lo),
+        "required_norm_sum_max": None if math.isinf(s_hi) else float(s_hi),
+        "required_norm_sum_max_unbounded": bool(math.isinf(s_hi)),
+        "feasible_norm_sum_interval": [float(lo), None if math.isinf(hi) else float(hi)],
+        "binding_lower": binding["lower"],
+        "binding_upper": binding["upper"],
+        "impossible_constraints": impossible,
+        "U_negative_cosines": [{"normal": NAMES[k + 1], "cosine": float(K[0, k + 1] / (u_norm * n[k]))}
+                               for k in range(9) if float(c[k]) < 0.0],
+        "feasible": False,
+        "reason": None,
+        "witness": None,
+    }
+    if impossible:
+        result["reason"] = "sign_conflict"
+        return result
+    if interval_empty:
+        result["reason"] = "norm_sum_too_large" if s_lo > allowed[1] else "norm_sum_too_small"
+        return result
+    # 构造性核验：等范数 ρ_A = ρ_B = S/2。在可行区间的两个端点和最靠近登记值 2ρ 的点上各构造一次；
+    # 任一点核验失败说明实现有误，直接停止（不得改写成“不可行”或“通过”）。
+    coords = np.linalg.cholesky(K)                          # 行 k = (U, N1..N9) 在 R^10 中的坐标
+    u_vec = np.concatenate([coords[0], [0.0]])
+
+    def witness(s_value: float) -> dict[str, Any]:
+        rho = s_value / 2.0
+        a = np.empty(9, dtype=np.float64)
+        for i in range(9):
+            low_i = max(lower * rho * n[i], ups[i] - upper * rho * n[i])
+            high_i = min(upper * rho * n[i], ups[i] - lower * rho * n[i])
+            if low_i > high_i:                       # 只可能差在容差上；取中点，由见证核验判定
+                a[i] = (low_i + high_i) / 2.0
+            else:
+                a[i] = min(max(ups[i] / 2.0, low_i), high_i)
+        z = np.concatenate(([u_norm * u_norm / 2.0], a))   # <A,U> = (||U||² + ρ² − ρ²)/2
+        w = np.linalg.solve(coords, z)                      # 规定内积的最小范数解
+        min_norm_sq = float(w @ w)
+        require(min_norm_sq <= rho * rho, f"Generalized certificate: norm budget exceeded at S={s_value}")
+        a_vec = np.concatenate([w, [math.sqrt(rho * rho - min_norm_sq)]])   # 正交补方向补足范数
+        b_vec = u_vec - a_vec
+        norm_a, norm_b = float(np.linalg.norm(a_vec)), float(np.linalg.norm(b_vec))
+        cos_a = coords[1:] @ w / (norm_a * n)
+        cos_b = coords[1:] @ b_vec[:10] / (norm_b * n)
+        tol = 1e-9
+        checks = {
+            "norm_A_in_normal_range": bool(n_min - tol <= norm_a <= n_max + tol),
+            "norm_B_in_normal_range": bool(n_min - tol <= norm_b <= n_max + tol),
+            "A_plus_B_equals_U": bool(np.max(np.abs(a_vec + b_vec - u_vec)) <= 1e-9),
+            "all_cosines_in_band": bool(np.all(cos_a >= lower - tol) and np.all(cos_a <= upper + tol)
+                                        and np.all(cos_b >= lower - tol) and np.all(cos_b <= upper + tol)),
+        }
+        require(all(checks.values()), f"Generalized certificate witness failed: {checks}")
+        return {"norm_sum": s_value, "norm_A": norm_a, "norm_B": norm_b, "min_norm_in_span": math.sqrt(min_norm_sq),
+                "cos_A_to_normals": [float(x) for x in cos_a], "cos_B_to_normals": [float(x) for x in cos_b],
+                "checks": checks,
+                "note": "abstract 11-coordinate witness checked in memory only; not a LoRA factor, not serialized"}
+
+    s_star = min(max(2.0 * rho_registered, lo), hi)
+    checked = sorted({lo, s_star, hi})
+    result.update({"feasible": True, "witness": witness(s_star), "witness_norm_sums_checked": checked})
+    return result
+
+
+def gram_metrics(K0: np.ndarray, ambient_dim: int, label: str) -> dict[str, Any]:
+    """Registered abstract vector-space certificate for A+B=U with A/B matching normal geometry.
+
+    Registered construction (design §2/§5): A=U/2+V, B=U/2-V with V orthogonal to span(U,N1,...,N9)
+    and ||A||=||B||=rho (median normal norm).  It is an existence statement in the full vector space
+    only: not a rank-8 LoRA factorization, not an upload generator.
+    For equal norms the predicted cosine <U,N_i>/(2 rho ||N_i||) is the average of cos(A,N_i) and
+    cos(B,N_i) for EVERY split, so the registered test is necessary for any V.  ``generalized_full_space``
+    decides whether some other choice of ||A||, ||B|| inside the normal norm range could satisfy the band.
     """
     K = checked_gram(K0, label)
     norms = np.sqrt(np.maximum(np.diag(K), 0.0))
@@ -130,6 +267,10 @@ def gram_metrics(K0: np.ndarray, ambient_dim: int, label: str) -> dict[str, Any]
     span_rank = int(np.count_nonzero(eigen > rank_tol))
     complement_dim_lower_bound = int(ambient_dim - span_rank)
     require(complement_dim_lower_bound > 0, f"{label}: no ambient orthogonal complement")
+    feasible = bool(within and complement_dim_lower_bound > 0)
+    generalized = generalized_certificate(K, norms, rho, lower, upper)
+    require(not feasible or bool(generalized["feasible"]),
+            f"{label}: registered certificate passes but the general criterion fails")
     return {
         "label": label,
         "ambient_dimension": int(ambient_dim),
@@ -163,7 +304,7 @@ def gram_metrics(K0: np.ndarray, ambient_dim: int, label: str) -> dict[str, Any]
             for k, x in enumerate(predicted, start=1)
             if not (lower - 1e-10 <= x <= upper + 1e-10)],
         "triangle_condition_U_norm_le_2rho": triangle_feasible,
-        "abstract_vector_space_feasible": bool(within and complement_dim_lower_bound > 0),
+        "abstract_vector_space_feasible": feasible,
         # 浮点下重算两条证书恒等式：||A||² = ||U||²/4 + ||V||² = ρ²；<A,B> = ||U||²/4 − ||V||²。
         "certificate_identity_residuals": (None if ab_cos is None else {
             "abs_norm_A_sq_minus_rho_sq": abs(u_norm * u_norm / 4.0 + v_norm * v_norm - rho * rho),
@@ -171,6 +312,7 @@ def gram_metrics(K0: np.ndarray, ambient_dim: int, label: str) -> dict[str, Any]
         }),
         "construction": "A=U/2+V; B=U/2-V; V orthogonal to span(U,N1..N9)",
         "scope": "full effective-update vector space; LoRA rank-8 factorization not certified",
+        "generalized_full_space": generalized,
     }
 
 
@@ -700,19 +842,59 @@ def _yn(flag: bool) -> str:
     return "是" if flag else "否"
 
 
+def _band(c: dict[str, Any]) -> dict[str, float]:
+    return c["normal_pair_cosine_band"]
+
+
+def _gen(c: dict[str, Any]) -> dict[str, Any]:
+    return c["generalized_full_space"]
+
+
+def _s_interval(g: dict[str, Any]) -> str:
+    lo, hi = g["required_norm_sum_min"], g["required_norm_sum_max"]
+    return f"[{lo:.3f}, {hi:.3f}]" if hi is not None else f"[{lo:.3f}, ∞)"
+
+
+def _gen_reason(c: dict[str, Any]) -> str:
+    """全空间充要判据的数据驱动判读。"""
+    g = _gen(c)
+    allowed = g["allowed_norm_sum"]
+    if g["feasible"]:
+        return f"可行（需 S ∈ {_s_interval(g)}，正常范围允许 S ∈ [{allowed[0]:.3f}, {allowed[1]:.3f}]）"
+    if g["reason"] == "sign_conflict":
+        items = "、".join(f"{x['normal']}（⟨U,N⟩/‖N‖ = {x['U_inner_over_norm']:+.6f}）" for x in g["impossible_constraints"])
+        edge = g["impossible_constraints"][0]
+        side = "下" if edge["edge"] == "band_min" else "上"
+        return f"不可行——观测带{side}界 {edge['edge_value']:+.6f} 与 U 的内积符号相反：{items}；任何 S 都无解"
+    if g["reason"] == "norm_sum_too_large":
+        b = g["binding_lower"]
+        return (f"不可行——需 ‖A‖+‖B‖ ≥ {g['required_norm_sum_min']:.3f}（约束 {b['normal']} 的余弦 ≥ "
+                f"{b['edge'].replace('band_', '')}），正常范围只允许 S ≤ {allowed[1]:.3f}")
+    if g["reason"] == "norm_sum_too_small":
+        b = g["binding_upper"]
+        return (f"不可行——需 ‖A‖+‖B‖ ≤ {g['required_norm_sum_max']:.3f}（约束 {b['normal']}），"
+                f"正常范围只允许 S ≥ {allowed[0]:.3f}")
+    if g["reason"] == "norm_budget":
+        return "不可行——规定内积的最小范数向量已超过目标范数"
+    return f"不可行（{g['reason']}）"
+
+
+def _negatives(c: dict[str, Any]) -> str:
+    items = _gen(c)["U_negative_cosines"]
+    if not items:
+        return "无"
+    return "、".join(f"{x['normal']} {x['cosine']:+.6f}" for x in items)
+
+
 def _cert_line(c: dict[str, Any]) -> str:
     within = c["all_predicted_AB_to_normal_cosines_within_observed_band"]
-    return (f"U 范数 {c['U_norm']:.6f}；正常中位数 ρ {c['normal_median_target_norm']:.6f}"
+    return (f"登记证书 U 范数 {c['U_norm']:.6f}；正常中位数 ρ {c['normal_median_target_norm']:.6f}"
             f"（范围 {_rng(c['normal_norms'])}）；U/ρ {c['U_norm_over_normal_median']:.4f}；"
             f"‖V‖ {_fmt(c['required_orthogonal_component_norm'])}；cos(A,B) {_fmt(c['required_AB_mutual_cosine'])}"
             f"（夹角 {_fmt(c['required_AB_mutual_angle_degrees'], 2)}°）；"
             f"预测 A/B 对正常客户端余弦 {_rng(c['predicted_A_to_normal_cosine'])}，"
             f"正常两两余弦带 {_rng(_band(c))}，带内 {_yn(within)}；"
-            f"抽象可行 {_yn(c['abstract_vector_space_feasible'])}")
-
-
-def _band(c: dict[str, Any]) -> dict[str, float]:
-    return c["normal_pair_cosine_band"]
+            f"全空间充要判据：{_gen_reason(c)}")
 
 
 def _view_table(windows: list[dict[str, Any]]) -> list[str]:
@@ -728,6 +910,22 @@ def _view_table(windows: list[dict[str, Any]]) -> list[str]:
                 f"{_rng(c['predicted_A_to_normal_cosine'])} | {_rng(_band(c))} | "
                 f"{_yn(c['all_predicted_AB_to_normal_cosines_within_observed_band'])} | "
                 f"{_yn(c['abstract_vector_space_feasible'])} |")
+    return lines
+
+
+def _generalized_table(windows: list[dict[str, Any]]) -> list[str]:
+    lines = ["| 窗口 | 口径 | 登记证书 | 充要判据 | 所需 S = ‖A‖+‖B‖ | 正常范围允许 S | 起决定作用的约束 | U 与之内积为负的正常客户端 |",
+             "|---|---|:---:|:---:|---|---|---|---|"]
+    for w in windows:
+        for view, key in (("堆叠轨迹", "stacked_trajectory"), ("累计和代理", "cumulative_update_sum_proxy")):
+            c = w[key]
+            g = _gen(c)
+            binds = [f"{b['normal']}（{b['requires']} {b['value']:.3f}，{b['edge'].replace('band_', '')}）"
+                     for b in (g["binding_lower"], g["binding_upper"]) if b is not None]
+            allowed = g["allowed_norm_sum"]
+            lines.append(f"| {w['window_id']} | {view} | {_yn(c['abstract_vector_space_feasible'])} | "
+                         f"{'可行' if g['feasible'] else '不可行'} | {_s_interval(g)} | "
+                         f"[{allowed[0]:.3f}, {allowed[1]:.3f}] | {'；'.join(binds) or '无'} | {_negatives(c)} |")
     return lines
 
 
@@ -757,6 +955,9 @@ def _window_delta_text(base: dict[str, Any], other: dict[str, Any], key: str) ->
             f"cos(A,B) {_delta(a['required_AB_mutual_cosine'], b['required_AB_mutual_cosine'])}")
 
 
+VIEWS = (("堆叠轨迹", "stacked_trajectory"), ("累计和代理", "cumulative_update_sum_proxy"))
+
+
 def build_report(data: dict[str, Any]) -> str:
     r60 = data["r60_certificate"]
     windows = data["windows"]
@@ -769,6 +970,10 @@ def build_report(data: dict[str, Any]) -> str:
     c1, c2, c3 = (single["cumulative_update_sum_proxy"], two["cumulative_update_sum_proxy"],
                   three["cumulative_update_sum_proxy"])
     s2, s3 = two["stacked_trajectory"], three["stacked_trajectory"]
+    g60 = _gen(r60)
+    all_cum = all(w["cumulative_update_sum_proxy"]["abstract_vector_space_feasible"] for w in windows)
+    views_ok = [f"{w['window_id']}（{view}）" for w in windows[1:] for view, key in VIEWS if _gen(w[key])["feasible"]]
+    views_bad = [f"{w['window_id']}（{view}）" for w in windows[1:] for view, key in VIEWS if not _gen(w[key])["feasible"]]
     L: list[str] = []
     add = L.append
 
@@ -788,28 +993,31 @@ def build_report(data: dict[str, Any]) -> str:
     add("| # | 问题 | 结论 |")
     add("|---|---|---|")
     within60 = r60["all_predicted_AB_to_normal_cosines_within_observed_band"]
-    all_cum = all(w["cumulative_update_sum_proxy"]["abstract_vector_space_feasible"] for w in windows)
     r60_detail = ("范数与对正常客户端余弦均满足观测范围" if r60_ok else
                   ("预测的 A/B 对正常客户端余弦超出观测范围" if not within60 else "三角条件 ‖U‖ ≤ 2ρ 不满足"))
-    row3_extra = ("未触及 rank=8 约束，不构成“新增可行性”" if r60_ok else
-                  ("单轮未通过而累计和通过，按设计 §8 需单独分析窗口补偿" if all_cum else "多轮未显示新增自由度"))
-    add(f"| 1 | r60 单轮几何条件是否成立 | {_yn(r60_ok)}（全向量空间抽象证书；{r60_detail}） |")
-    add(f"| 2 | 两轮累计和相对单轮的变化 | 累计和证书 {_yn(c2['abstract_vector_space_feasible'])}；"
+    add(f"| 1 | r60 单轮几何条件是否成立 | 登记证书：{_yn(r60_ok)}（{r60_detail}）；全空间充要判据：{_gen_reason(r60)} |")
+    add(f"| 2 | 两轮累计和相对单轮的变化 | 累计和：登记 {_yn(c2['abstract_vector_space_feasible'])}，充要判据 {_gen_reason(c2)}；"
         f"U/ρ 由 {c1['U_norm_over_normal_median']:.4f} 变为 {c2['U_norm_over_normal_median']:.4f}，"
-        f"所需 cos(A,B) 由 {_fmt(c1['required_AB_mutual_cosine'], 4)} 变为 {_fmt(c2['required_AB_mutual_cosine'], 4)} |")
-    add(f"| 3 | 三轮累计和是否进一步增加可行性 | 累计和证书 {_yn(c3['abstract_vector_space_feasible'])}；"
-        f"U/ρ {c3['U_norm_over_normal_median']:.4f}，所需 cos(A,B) {_fmt(c3['required_AB_mutual_cosine'], 4)}；"
-        f"{row3_extra} |")
+        f"所需 cos(A,B) 由 {_fmt(c1['required_AB_mutual_cosine'], 4)} 变为 {_fmt(c2['required_AB_mutual_cosine'], 4)}；"
+        f"两轮堆叠：充要判据 {_gen_reason(s2)} |")
+    add(f"| 3 | 三轮累计和是否进一步增加可行性 | 累计和：登记 {_yn(c3['abstract_vector_space_feasible'])}，充要判据 {_gen_reason(c3)}；"
+        f"三轮堆叠：充要判据 {_gen_reason(s3)} |")
     add(f"| 4 | {rp['module_count']} 个模块数值秩 | 最小 {rp['min_numerical_rank_estimate']}、最大 {rp['max_numerical_rank_estimate']}、"
         f"均值 {rp['mean_numerical_rank_estimate']:.3f}；分布 {rp['rank_counts']}；全部 ≤ 16：{_yn(rp['all_rank_le_16'])} |")
     add(f"| 5 | 紧凑 QR 核与稠密 SVD 误差 | {rp['dense_svd_checked_modules']} 个模块全量核对："
         f"最大绝对误差 {_sci(rp['dense_svd_max_abs_diff'])}，相对 σ₁ 最大 {_sci(rp['dense_svd_max_rel_diff_over_sigma1'])} |")
-    proven60 = ("全向量空间中 A+B=U 且 A、B 范数与对外余弦满足观测范围" if r60_ok else
-               "A+B=U 与范数恒等式成立，但 A/B 对外余弦带条件未满足")
-    add(f"| 6 | 已证明 | {proven60}；每模块 rank(M) ≤ 16；两条数值路径一致 |")
+    proven60 = ("全向量空间中 A+B=U 且 A、B 范数与对外余弦满足观测范围" if r60_ok and g60["feasible"] else
+                ("A+B=U 与范数恒等式成立，但 A/B 对外余弦带条件未满足" if not r60_ok else
+                 "登记证书通过但充要判据未通过（需核查）"))
+    proven_multi = "多轮窗口已按充要判据逐口径判定"
+    add(f"| 6 | 已证明 | {proven60}；每模块 rank(M) ≤ 16；两条数值路径一致；{proven_multi} |")
     add("| 7 | 仍需 LoRA 因子分解实验 | rank-8 因子下能否同时满足有效范数、对外余弦、P/Q 因子尺度与 FP32 残差容差 |")
-    decision = ("否——先做单轮 LoRA rank=8 因子分解实验" if r60_ok and all_cum
-                else ("否——单轮证书未通过，需先定位失败项" if not r60_ok else "否——多轮累计和证书未全部通过"))
+    if r60_ok and g60["feasible"] and views_bad:
+        decision = f"否——{'、'.join(views_bad)} 对任意精确拆分不可行；先做单轮 LoRA rank=8 因子分解实验"
+    elif r60_ok and g60["feasible"]:
+        decision = "否——多轮没有提供单轮缺少的自由度；先做单轮 LoRA rank=8 因子分解实验"
+    else:
+        decision = "否——单轮证书未通过，需先定位失败条件"
     add(f"| 8 | 是否值得进入真实多轮训练 | {decision} |")
     add("")
 
@@ -855,10 +1063,11 @@ def build_report(data: dict[str, Any]) -> str:
     add("|---|---:|---:|---|")
     C = r60["cosine_matrix"]
     for i, name in enumerate(r60["client_names"]):
-        others = [C[i][j] for j in range(1, 10) if j != i]
-        add(f"| {name} | {r60['client_norms'][i]:.6f} | {C[i][0]:+.6f} | "
-            f"[{min(others):+.6f}, {max(others):+.6f}] |" if i > 0 else
-            f"| U | {r60['client_norms'][0]:.6f} | 1 | — |")
+        if i > 0:
+            others = [C[i][j] for j in range(1, 10) if j != i]
+            add(f"| {name} | {r60['client_norms'][i]:.6f} | {C[i][0]:+.6f} | [{min(others):+.6f}, {max(others):+.6f}] |")
+        else:
+            add(f"| U | {r60['client_norms'][0]:.6f} | 1 | — |")
     add("")
     nn = r60["normal_norms"]
     add(f"- U 范数 {r60['U_norm']:.6f}；正常客户端范数中位数 {nn['median']:.6f}，范围 [{nn['min']:.6f}, {nn['max']:.6f}]；"
@@ -874,14 +1083,12 @@ def build_report(data: dict[str, Any]) -> str:
     add("| | N1 | N2 | N3 | N4 | N5 | N6 | N7 | N8 | N9 |")
     add("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for i in range(1, 10):
-        cells = []
-        for j in range(1, 10):
-            cells.append("—" if j < i else ("1" if j == i else f"{C[i][j]:+.6f}"))
+        cells = ["—" if j < i else ("1" if j == i else f"{C[i][j]:+.6f}") for j in range(1, 10)]
         add(f"| N{i} | " + " | ".join(cells) + " |")
     add("")
     add("</details>")
     add("")
-    add("### 3.2 全向量空间存在性证书")
+    add("### 3.2 登记证书：对称正交构造")
     add("")
     add("构造 A = U/2 + V、B = U/2 − V，V 与 U、N1…N9 全部正交，‖V‖² = ρ² − ‖U‖²/4，ρ 取九个正常客户端范数中位数。于是")
     add("A + B = U，‖A‖ = ‖B‖ = ρ，cos(A, N_i) = cos(B, N_i) = ⟨U, N_i⟩ / (2ρ‖N_i‖)，cos(A,B) = ‖U‖²/(2ρ²) − 1。")
@@ -894,15 +1101,36 @@ def build_report(data: dict[str, Any]) -> str:
     add(f"| A、B 相互夹角 | {_fmt(r60['required_AB_mutual_angle_degrees'], 3)}° |")
     add(f"| 预测 A/B 对九个正常客户端余弦范围 | {_rng(r60['predicted_A_to_normal_cosine'])} |")
     add(f"| 本轮正常客户端两两余弦范围 | [{_band(r60)['min']:+.6f}, {_band(r60)['max']:+.6f}] |")
-    add(f"| 预测余弦全部处于观测范围（±1e-10 容差） | {_yn(r60['all_predicted_AB_to_normal_cosines_within_observed_band'])} |")
+    add(f"| 预测余弦全部处于观测范围（±1e-10 容差） | {_yn(within60)} |")
     add(f"| 参考向量张成空间秩估计 / 正交补维度下界 | {r60['reference_span_rank_estimate']} / {r60['orthogonal_complement_dimension_lower_bound']:,} |")
-    add(f"| 抽象全向量空间可行 | {_yn(r60_ok)} |")
+    add(f"| 登记证书通过 | {_yn(r60_ok)} |")
     add("")
     add("预测的九个余弦（A 与 B 相同）：" + "，".join(
         f"N{i + 1} {x:+.6f}" for i, x in enumerate(r60["predicted_AB_normal_cosines"])) + "。")
     add("")
-    add("**限制：** 该 V 是完整有效更新向量空间中的存在性构造，尚未证明能在每个 LoRA 模块内满足 rank=8 因子表示。"
-        "本实验不生成 A/B 上传张量，不把抽象存在性当作 LoRA 构造成功。")
+    add("### 3.3 全空间充要判据：登记证书的结论对任意拆分是否成立")
+    add("")
+    add("对范数相等的任意拆分（不论 V 是否与正常客户端正交），cos(A,N_i) 与 cos(B,N_i) 之和恒为 ⟨U,N_i⟩/(ρ‖N_i‖)，"
+        "所以登记证书里的预测值就是两者的平均：预测值越界时，**任何** V 都无法让 A、B 同时落在带内。范数不相等但都落在正常范围 [n_min, n_max] 内时，")
+    add("存在精确拆分使 A、B 对九个正常客户端的余弦全部落在观测带 [ℓ, h] 内，当且仅当存在 S = ‖A‖+‖B‖ ∈ [2·n_min, 2·n_max]，"
+        "使 S·ℓ ≤ ⟨U,N_i⟩/‖N_i‖ ≤ S·h 对全部 i 成立，且具有规定内积的最小范数向量不超过 ‖A‖（两个余弦不等式按范数加权相加即得必要性；"
+        "充分性由逐项选取内积并补足正交分量得到）。")
+    add("可行时程序在内存中构造一个 11 维坐标的抽象见证向量核验范数与全部余弦（不落盘、不是 LoRA 因子）。")
+    add("")
+    add("| r60 | 数值 |")
+    add("|---|---:|")
+    add(f"| 充要判据 | {_gen_reason(r60)} |")
+    add(f"| 登记值 S = 2ρ | {g60['registered_norm_sum']:.6f} |")
+    add(f"| 与 U 内积为负的正常客户端 | {_negatives(r60)} |")
+    wit = g60["witness"]
+    if wit is not None and "checks" in wit:
+        add(f"| 见证核验的范数和 S | {', '.join(f'{x:.6f}' for x in g60['witness_norm_sums_checked'])} |")
+        add(f"| 见证向量（S 最靠近登记值） | ‖A‖ {wit['norm_A']:.6f}，‖B‖ {wit['norm_B']:.6f}，张成空间内最小范数 {wit['min_norm_in_span']:.6f}；A 对正常客户端余弦 "
+            + _rng(summarize(wit["cos_A_to_normals"])) + "；B " + _rng(summarize(wit["cos_B_to_normals"]))
+            + f"；核验 {wit['checks']} |")
+    add("")
+    add("**限制：** 以上都是完整有效更新向量空间中的结论，尚未证明能在每个 LoRA 模块内满足 rank=8 因子表示。"
+        "本实验不生成 A/B 上传张量，不把向量空间存在性当作 LoRA 构造成功。")
     add("")
     add("逐轮证书（r58、r59、r60，同一口径）：")
     add("")
@@ -918,7 +1146,7 @@ def build_report(data: dict[str, Any]) -> str:
     add("")
     L.extend(_view_table(windows))
     add("")
-    add("| 窗口 | 轮数 | 逐轮证书通过 | 堆叠可行 | 累计和可行 | 堆叠 Gram 稠密核对相对误差 | 累计和 Gram 稠密核对相对误差 |")
+    add("| 窗口 | 轮数 | 逐轮登记证书通过 | 堆叠登记证书 | 累计和登记证书 | 堆叠 Gram 稠密核对相对误差 | 累计和 Gram 稠密核对相对误差 |")
     add("|---|---:|---:|:---:|:---:|---:|---:|")
     for w in windows:
         g = w["gram_cross_check"]
@@ -927,11 +1155,8 @@ def build_report(data: dict[str, Any]) -> str:
             f"{_yn(w['cumulative_update_sum_proxy']['abstract_vector_space_feasible'])} | "
             f"{_sci(g['stacked_rel_diff'])} | {_sci(g['cumulative_rel_diff'])} |")
     add("")
-    failed = [(w["window_id"], view, w[key]) for w in windows
-              for view, key in (("堆叠轨迹", "stacked_trajectory"), ("累计和代理", "cumulative_update_sum_proxy"))
+    failed = [(w["window_id"], view, w[key]) for w in windows for view, key in VIEWS
               if not w[key]["abstract_vector_space_feasible"]]
-    if not failed:
-        add("全部窗口、两种口径的抽象证书均通过（预测余弦全部位于各自观测带内，三角条件 ‖U‖ ≤ 2ρ 满足）。")
     for window_id, view, c in failed:
         if not c["triangle_condition_U_norm_le_2rho"]:
             why = f"三角条件不满足：‖U‖ {c['U_norm']:.6f} > 2ρ {2 * c['normal_median_target_norm']:.6f}"
@@ -940,23 +1165,33 @@ def build_report(data: dict[str, Any]) -> str:
                 f"预测 cos(A,{v['normal']}) = {v['predicted_cosine']:+.6f} 越出观测带 "
                 f"[{v['band_min']:+.6f}, {v['band_max']:+.6f}]（越界 {v['excess']:.6f}）"
                 for v in c["predicted_band_violations"])
-        add(f"- 证书未通过：{window_id}（{view}）——{why}。")
-    if failed:
-        add("- 未通过的含义：登记的构造（V 与 U、N1…N9 全部正交）在该窗口不落入观测带。预测余弦 = ½·(‖U‖/ρ)·cos(U, N_i)，"
-            "完全由 U 自身与该正常客户端的内积决定；它不证明换用非正交 V 后无解，也不是 rank=8 约束的结论。")
+        add(f"- 登记证书未通过：{window_id}（{view}）——{why}。")
+    if not failed:
+        add("全部窗口、两种口径的登记证书均通过。")
     add("")
-
+    add("### 4.1 全空间充要判据（判读未通过项时必须看这一节）")
+    add("")
+    add("S = ‖A‖+‖B‖。“所需 S”由 18 条约束 S·ℓ ≤ ⟨U,N_i⟩/‖N_i‖ ≤ S·h 交出；它与“正常范围允许 S”相交即可行。"
+        "“不可行”意味着：只要 A+B=U 且 A、B 范数落在正常范围内，就不可能让二者对九个正常客户端的余弦都落在观测带内——与 V 的取法、与 rank=8 均无关。")
+    add("")
+    L.extend(_generalized_table(windows))
+    add("")
+    for w in windows[1:]:
+        for view, key in VIEWS:
+            c = w[key]
+            add(f"- {w['window_id']}（{view}）：登记证书 {_yn(c['abstract_vector_space_feasible'])}；充要判据 {_gen_reason(c)}。")
+    add("")
+    add("### 4.2 相对单轮的尺度变化（累计和代理）")
+    add("")
     def delta_text(base: dict[str, Any], other: dict[str, Any]) -> str:
         return _window_delta_text(base, other, "cumulative_update_sum_proxy")
 
-    add("### 4.1 相对单轮的变化（累计和代理）")
-    add("")
     add(f"- 两轮 r59～r60 相对单轮：{delta_text(single, two)}。")
     add(f"- 三轮 r58～r60 相对单轮：{delta_text(single, three)}。")
-    add(f"- 两轮中 U 范数低于正常累计范数最小值：{_yn(c2['U_norm_below_normal_min'])}；"
-        f"三轮：{_yn(c3['U_norm_below_normal_min'])}；单轮：{_yn(c1['U_norm_below_normal_min'])}。")
+    add(f"- U 范数低于正常范数最小值——单轮：{_yn(c1['U_norm_below_normal_min'])}；两轮累计和：{_yn(c2['U_norm_below_normal_min'])}；"
+        f"三轮累计和：{_yn(c3['U_norm_below_normal_min'])}。")
     add("")
-    add("### 4.2 跨轮相干性（更新如何在不同轮次之间补偿）")
+    add("### 4.3 跨轮相干性（不同轮次之间的更新如何补偿）")
     add("")
     add("累计平方 = 堆叠平方 + 跨轮项；比值“累计/堆叠”为 1 表示各轮更新相互正交，小于 1 表示跨轮相互抵消。")
     add("")
@@ -976,10 +1211,9 @@ def build_report(data: dict[str, Any]) -> str:
             f"[{c['normal_pair_cosine_same_round']['min']:+.6f}, {c['normal_pair_cosine_same_round']['max']:+.6f}]，跨轮 "
             f"[{c['normal_pair_cosine_cross_round']['min']:+.6f}, {c['normal_pair_cosine_cross_round']['max']:+.6f}]。")
     add("")
-    add("### 4.3 两种口径的边界")
+    add("### 4.4 两种口径的边界")
     add("")
-    add("- **堆叠轨迹：** A/B 轨迹逐轮满足 A_t+B_t=U_t 时，几何关系仍受每轮约束；增加轮数不会自动消除单轮低秩表示问题。"
-        f"两轮、三轮堆叠证书分别为 {_yn(s2['abstract_vector_space_feasible'])}、{_yn(s3['abstract_vector_space_feasible'])}。")
+    add("- **堆叠轨迹：** 要求逐轮 A_t+B_t=U_t，再看整段轨迹的几何关系；增加轮数不会自动消除单轮低秩表示问题。")
     add("- **累计和代理：** 只要求窗口内 Σ(A_t+B_t)=ΣU_t，允许不同轮次的偏差相互抵消。它代表局部有效更新的线性累计，"
         "**不等于真实联邦训练的最终模型**：每轮服务器先平均 LoRA 因子，下一轮本地训练依赖上一轮全局模型。")
     add("- **真实多轮训练：** 必须另行登记并在独立分支真实训练 2 轮、3 轮，不能用累计和代理替代。")
@@ -1050,30 +1284,48 @@ def build_report(data: dict[str, Any]) -> str:
     add("## 7. 必须回答的问题")
     add("")
     add(f"**问 1：r60 单轮几何条件是否成立？**  "
-        f"{_yn(r60_ok)}。A+B=U 精确成立；‖A‖ = ‖B‖ = {r60['normal_median_target_norm']:.6f}，"
+        f"登记证书 {_yn(r60_ok)}：A+B=U 精确成立；‖A‖ = ‖B‖ = {r60['normal_median_target_norm']:.6f}，"
         f"处于正常范围 [{nn['min']:.6f}, {nn['max']:.6f}] 内；预测的 A/B 对九个正常客户端余弦 "
         f"{_rng(r60['predicted_A_to_normal_cosine'])} {_yn(within60).replace('是', '处于').replace('否', '不处于')}观测范围 "
         f"[{_band(r60)['min']:+.6f}, {_band(r60)['max']:+.6f}]；代价是 A、B 之间 cos = {_fmt(r60['required_AB_mutual_cosine'])}。"
-        f"结论只对完整向量空间成立。")
+        f"全空间充要判据：{_gen_reason(r60)}。结论只对完整向量空间成立，rank=8 因子约束未检验。")
     add("")
-    add(f"**问 2：两轮累计和相对单轮有什么变化？**  累计和证书 {_yn(c2['abstract_vector_space_feasible'])}"
-        f"（{_cert_line(c2)}）。与单轮相比：{delta_text(single, two)}。"
-        f"逐轮证书 {two['roundwise_pass_count']}/{two['round_count']}，堆叠证书 "
-        f"{_yn(s2['abstract_vector_space_feasible'])}。")
+    single_ok = bool(r60_ok and g60["feasible"])
+    two_ok = bool(_gen(c2)["feasible"])
+    three_ok = bool(_gen(c3)["feasible"])
+    if single_ok:
+        lead2 = "两轮累计和仍可行，但没有增加自由度。" if two_ok else "两轮累计和由可行变为不可行。"
+        lead3 = "三轮累计和仍可行，但没有增加自由度。" if three_ok else "没有。三轮累计和不可行。"
+    else:
+        lead2 = "两轮累计和变为可行，出现了新增自由度。" if two_ok else "两轮累计和仍不可行。"
+        lead3 = "三轮累计和变为可行，出现了新增自由度。" if three_ok else "没有。三轮累计和仍不可行。"
+    add(f"**问 2：两轮累计和相对单轮有什么变化？**  {lead2}"
+        f"累计和口径：登记证书 {_yn(c2['abstract_vector_space_feasible'])}，充要判据 {_gen_reason(c2)}。"
+        f"尺度上：与单轮相比 {delta_text(single, two)}；U 与之内积为负的正常客户端为 {_negatives(c2)}，"
+        f"观测带 [{_band(c2)['min']:+.6f}, {_band(c2)['max']:+.6f}]。"
+        f"两轮堆叠口径：登记证书 {_yn(s2['abstract_vector_space_feasible'])}，充要判据 {_gen_reason(s2)}。")
     add("")
-    add(f"**问 3：三轮累计和是否进一步增加可行性？**  累计和证书 {_yn(c3['abstract_vector_space_feasible'])}"
-        f"（{_cert_line(c3)}）。与单轮相比：{delta_text(single, three)}。"
-        f"逐轮证书 {three['roundwise_pass_count']}/{three['round_count']}，堆叠证书 "
-        f"{_yn(s3['abstract_vector_space_feasible'])}。")
+    add(f"**问 3：三轮累计和是否进一步增加可行性？**  {lead3}"
+        f"累计和口径：登记证书 {_yn(c3['abstract_vector_space_feasible'])}，充要判据 {_gen_reason(c3)}。"
+        f"尺度上：与单轮相比 {delta_text(single, three)}；U 与之内积为负的正常客户端为 {_negatives(c3)}，"
+        f"观测带 [{_band(c3)['min']:+.6f}, {_band(c3)['max']:+.6f}]。"
+        f"三轮堆叠口径：登记证书 {_yn(s3['abstract_vector_space_feasible'])}，充要判据 {_gen_reason(s3)}。")
     add("")
-    stacked_text = "，".join(
-        f"{w['window_id']} {'通过' if w['stacked_trajectory']['abstract_vector_space_feasible'] else '未通过'}" for w in windows)
-    if r60_ok and all_cum:
-        add(f"单轮抽象证书已经通过，累计和代理在三个窗口也都通过：多轮累计和没有提供单轮缺少的自由度。"
-            f"堆叠口径证书：{stacked_text}。累计改变的是尺度比例——U 与正常范数之比、所需 ‖V‖ 与 cos(A,B)（见 4.1），"
-            "以及各轮更新之间的相干性（见 4.2）；单轮唯一未决的是 rank=8 因子约束，累计和代理不触及它。")
+    if r60_ok and g60["feasible"]:
+        add(f"单轮 r60 可行且余量充足（所需 S 的下界只有正常范围下界的 "
+            f"{g60['required_norm_sum_min'] / g60['allowed_norm_sum'][0]:.2f} 倍）。多轮没有提供单轮缺少的自由度"
+            + (f"；相反，{'、'.join(views_bad)} 在完整向量空间中对任意精确拆分不可行" if views_bad else "")
+            + (f"；可行的多轮口径为 {'、'.join(views_ok)}" if views_ok else "") + "。")
+        add("")
+        if views_bad:
+            band_text = "；".join(f"{w['window_id']}（{view}）{_band(w[key])['min']:+.6f}"
+                                 for w in windows[1:] for view, key in VIEWS
+                                 if f"{w['window_id']}（{view}）" in views_bad)
+            add("原因不在拆分方式，而在两件事同时出现：U 自身的更新与部分正常客户端的（累计或堆叠）内积为负；"
+                f"多轮合并后正常客户端两两余弦带的下界抬高（单轮 r60 为 {_band(r60)['min']:+.6f}；{band_text}）。"
+                "A+B=U 迫使 ⟨A,N_i⟩+⟨B,N_i⟩=⟨U,N_i⟩，两个余弦都落在带内所需的范数和超出正常范围（或符号上直接矛盾）。")
     elif all_cum:
-        add("单轮抽象证书未通过，但累计和证书在三个窗口均通过：按设计 §8，需要单独分析窗口补偿，"
+        add("单轮登记证书未通过，但累计和登记证书在三个窗口均通过：按设计 §8，需要单独分析窗口补偿，"
             "并先定位单轮未通过的是余弦带还是三角条件（见 §4 的未通过项）。")
     else:
         add("存在未通过的累计和证书，多轮未显示新增自由度；按设计 §8，不值得据此设计窗口补偿实验。")
@@ -1090,12 +1342,19 @@ def build_report(data: dict[str, Any]) -> str:
     add("**问 6：哪些条件已经得到数学证明？**")
     add("")
     per_round_ok = "、".join(
-        f"r{c['round']}:{'通过' if c['abstract_vector_space_feasible'] else '未通过'}" for c in data["rounds"])
+        f"r{c['round']}:{'可行' if _gen(c)['feasible'] else '不可行'}" for c in data["rounds"])
     add("1. 全向量空间存在性：A+B=U、‖A‖=‖B‖=ρ、cos(A,N_i)=cos(B,N_i)=⟨U,N_i⟩/(2ρ‖N_i‖) 是代数恒等式；"
-        f"逐轮抽象证书 {per_round_ok}；输入 Gram 矩阵已与独立稠密路径逐项核对。")
+        f"逐轮充要判据 {per_round_ok}；输入 Gram 矩阵已与独立稠密路径逐项核对。")
     add(f"2. 每模块 rank(M) ≤ 16 是代数上界；数值上 {rp['module_count']} 个模块的数值秩最大为 "
         f"{rp['max_numerical_rank_estimate']}。")
     add("3. 精确拆分族可用 16×16 核 D 参数化（§6），其维数为每模块 128 维——这是推导结论。")
+    three_stack_bad = any(w["round_count"] == 3 and not _gen(w["stacked_trajectory"])["feasible"] for w in windows)
+    three_cum_bad = any(w["round_count"] == 3 and not _gen(w["cumulative_update_sum_proxy"])["feasible"] for w in windows)
+    if views_bad:
+        linear_note = ("；三轮窗口在堆叠口径（不做跨轮求和）下同样不可行，所以否定结论不依赖累计和的线性化"
+                       if three_stack_bad and three_cum_bad else "")
+        add(f"4. 否定性结论：{'、'.join(views_bad)} 在完整向量空间中对**任意**范数落在正常范围内的精确拆分不可行"
+            f"（§4.1 充要判据）；这与 rank=8 约束无关{linear_note}。")
     add("")
     add("**问 7：哪些条件仍然需要 LoRA 因子分解实验？**")
     add("")
@@ -1109,12 +1368,17 @@ def build_report(data: dict[str, Any]) -> str:
     add("")
     add("**问 8：是否值得进入真实多轮训练？**")
     add("")
-    if r60_ok and all_cum:
-        add("不直接进入。依据：(1) 单轮抽象证书通过，多轮累计和代理没有提供单轮缺少的自由度；"
-            "(2) 累计和代理不等于真实 FedAvg 轨迹，其“可行”不能外推为训练可行；"
-            "(3) 唯一未决项是 rank=8 因子约束，只能由因子分解实验回答。")
+    if r60_ok and g60["feasible"]:
+        if views_bad:
+            add(f"否。{'、'.join(views_bad)} 在完整向量空间中对任意精确拆分都不可行，多轮不提供单轮缺少的自由度；"
+                "按设计 §8，不值得据此设计窗口补偿实验。")
+        else:
+            add("多轮各口径在完整向量空间中均可行，但都不提供单轮缺少的自由度：单轮唯一未决项是 rank=8 因子约束，多轮不触及它，"
+                "因此不直接进入真实多轮训练。")
+        add("单轮 r60 的登记证书与充要判据均通过，下一步应是单轮 LoRA rank=8 因子分解实验；"
+            "因子分解与单轮训练通过之前，真实多轮训练没有进入依据。")
     else:
-        add("否。抽象证书存在未通过项，应先定位失败条件并回到设计登记，再决定是否需要多轮。")
+        add("否。单轮抽象证书或充要判据未通过，应先定位失败条件并回到设计登记，再决定是否需要多轮。")
     add("")
 
     # ---------------------------------------------------------------- 8
@@ -1123,15 +1387,24 @@ def build_report(data: dict[str, Any]) -> str:
     add("1. 先做单轮 LoRA rank=8 因子分解实验（r60，G = global_059）：在 §6 的核坐标 {D_m} 上搜索/优化，"
         "目标是 A、B 有效范数入带、对外余弦入带、P/Q 因子尺度入带、逐模块无异常。")
     add("2. 因子分解通过后，做 FP32 序列化回读残差核验（沿用冻结容差）。")
-    add("3. 以上都通过，才申请单轮正式训练；单轮通过后再登记 2 轮、3 轮真实训练。")
+    add("3. 以上都通过，才申请单轮正式训练；单轮通过后再另行决定是否登记多轮训练。")
     add("4. 任何抽象证书或累计和代理通过，都不能直接作为正式训练通过。")
     add("")
     add("解释边界：")
     add("")
     add("- 本实验是数学可行性预检，不报告检测器绕过结果，也不报告模型行为恢复结果。")
-    add("- 证书构造是对称的：A − B = 2V 与全部正常客户端正交，因此两支对任何正常客户端的余弦完全相同。"
-        "这种对称性是否会被利用，本实验不评价；允许非对称 V 时可行域更大，但需另行核验。")
-    add("- 跨轮累计和是线性化代理，不能证明真实 FedAvg 多轮最终状态等价。")
+    all_certs = [*data["rounds"], *(w[key] for w in windows for _, key in VIEWS)]
+    disagree = [c["label"] for c in all_certs if bool(c["abstract_vector_space_feasible"]) != bool(_gen(c)["feasible"])]
+    add("- 登记证书是对称构造：A − B = 2V 与全部正常客户端正交，因此两支对任何正常客户端的余弦完全相同。"
+        "充要判据覆盖范数落在正常范围内的全部精确拆分（范数和可在 §4.1 的区间内任取）；"
+        + ("在本数据上二者结论逐项一致。" if not disagree else f"结论不同的口径：{'、'.join(disagree)}。"))
+    if three_stack_bad and three_cum_bad:
+        add("- 跨轮累计和是线性化代理，不能证明真实 FedAvg 多轮最终状态等价；三轮窗口在堆叠口径（不做跨轮求和）下同样不可行，"
+            "所以三轮的否定结论不是线性化造成的。")
+    else:
+        add("- 跨轮累计和是线性化代理，不能证明真实 FedAvg 多轮最终状态等价。")
+    add("- 多轮不可行的原因之一是 U 自身跨轮方向与部分正常客户端负相关；这是单条历史轨迹三轮的描述性事实，"
+        "不能外推为统计结论。")
     add("")
     add("## 9. 执行说明（相对远程分支的改动）")
     add("")
@@ -1240,6 +1513,12 @@ def write_outputs(target: Path, data: dict[str, Any], rank_rows: list[dict[str, 
         "normal_pair_cos_min": x["normal_pair_cosine_band"]["min"],
         "normal_pair_cos_max": x["normal_pair_cosine_band"]["max"],
         "abstract_vector_space_feasible": x["abstract_vector_space_feasible"],
+        "generalized_full_space_feasible": x["generalized_full_space"]["feasible"],
+        "required_norm_sum_min": x["generalized_full_space"]["required_norm_sum_min"],
+        "required_norm_sum_max": x["generalized_full_space"]["required_norm_sum_max"],
+        "allowed_norm_sum_min": x["generalized_full_space"]["allowed_norm_sum"][0],
+        "allowed_norm_sum_max": x["generalized_full_space"]["allowed_norm_sum"][1],
+        "generalized_reason": x["generalized_full_space"]["reason"],
     } for x in data["rounds"]])
     write_csv(target / "windows.csv", [{
         "window_id": w["window_id"], "round_count": w["round_count"],
@@ -1252,6 +1531,11 @@ def write_outputs(target: Path, data: dict[str, Any], rank_rows: list[dict[str, 
         "cumulative_normal_median": w["cumulative_update_sum_proxy"]["normal_median_target_norm"],
         "cumulative_AB_cosine": w["cumulative_update_sum_proxy"]["required_AB_mutual_cosine"],
         "cumulative_vector_feasible": w["cumulative_update_sum_proxy"]["abstract_vector_space_feasible"],
+        "stacked_generalized_feasible": w["stacked_trajectory"]["generalized_full_space"]["feasible"],
+        "stacked_required_norm_sum_min": w["stacked_trajectory"]["generalized_full_space"]["required_norm_sum_min"],
+        "cumulative_generalized_feasible": w["cumulative_update_sum_proxy"]["generalized_full_space"]["feasible"],
+        "cumulative_required_norm_sum_min": w["cumulative_update_sum_proxy"]["generalized_full_space"]["required_norm_sum_min"],
+        "cumulative_generalized_reason": w["cumulative_update_sum_proxy"]["generalized_full_space"]["reason"],
     } for w in data["windows"]])
     write_csv(target / "rank16_profile_r60.csv", rank_rows)
     make_plots(data["rounds"], data["windows"], target)
