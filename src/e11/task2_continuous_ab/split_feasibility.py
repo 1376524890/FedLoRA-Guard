@@ -450,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
     ends = [int(x) for x in args.window_ends.split(",")]
     lengths = [int(x) for x in args.window_lengths.split(",")]
     require(ends == [60], "The only registered window endpoint is r60")
-    require(all(x in (1, 2, 3) for x in lengths), "Window lengths must be 1, 2, or 3")
+    require(lengths == [1, 2, 3], "Registered window lengths must be exactly 1, 2, and 3")
     windows = []
     for end in ends:
         for length in lengths:
