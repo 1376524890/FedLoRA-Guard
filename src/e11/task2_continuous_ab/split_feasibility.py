@@ -342,7 +342,7 @@ def make_plots(round_rows: list[dict[str, Any]], windows: list[dict[str, Any]], 
 
 def build_report(data: dict[str, Any]) -> str:
     r60 = data["r60_certificate"]
-    def fmt(value: float | None) -> str:
+    def fmt(value: float | None, digits: int = 5) -> str:
         return "不可行" if value is None else f"{value:.5f}"
 
     lines = [
@@ -354,9 +354,9 @@ def build_report(data: dict[str, Any]) -> str:
         "## 2. r60 的全向量空间存在性证书", "",
         f"- U 范数：{r60['U_norm']:.6f}",
         f"- 正常客户端范数中位数：{r60['normal_median_target_norm']:.6f}",
-        f"- 所需正交分量范数：{r60['required_orthogonal_component_norm']:.6f}",
-        f"- A、B 相互余弦：{r60['required_AB_mutual_cosine']:.6f}",
-        f"- A、B 相互夹角：{r60['required_AB_mutual_angle_degrees']:.3f}°",
+        f"- 所需正交分量范数：{fmt(r60['required_orthogonal_component_norm'], 6)}",
+        f"- A、B 相互余弦：{fmt(r60['required_AB_mutual_cosine'], 6)}",
+        f"- A、B 相互夹角：{fmt(r60['required_AB_mutual_angle_degrees'], 3)}°",
         f"- 正常客户端两两余弦范围：[{r60['normal_pair_cosine_band']['min']:.6f}, "
         f"{r60['normal_pair_cosine_band']['max']:.6f}]",
         f"- 预测 A/B 对九个正常客户端余弦范围："
@@ -383,8 +383,8 @@ def build_report(data: dict[str, Any]) -> str:
         lines.append(
             f"| {w['window_id']} | {w['round_count']} | "
             f"{w['roundwise_pass_count']}/{w['round_count']} | "
-            f"{w['stacked_trajectory']['required_AB_mutual_cosine']:.5f} | "
-            f"{w['cumulative_update_sum_proxy']['required_AB_mutual_cosine']:.5f} |"
+            f"{fmt(w['stacked_trajectory']['required_AB_mutual_cosine'])} | "
+            f"{fmt(w['cumulative_update_sum_proxy']['required_AB_mutual_cosine'])} |"
         )
     lines += [
         "", "### 两种多轮口径必须分开解释", "",
