@@ -313,6 +313,7 @@ def report(data):
               "- 当前运行仅复算 U 分支；11 分支没有新增上传，因此不计算其效果。",
               f"- U 聚合复算状态摘要：{data['aggregation']['U_state_digest']}。",
               f"- 历史聚合状态一致：{data['aggregation']['historical_state_digest_equal']}。",
+              f"- 历史聚合张量逐项完全一致：{data['aggregation']['historical_bitwise_tensor_equal']}。",
               "", "## 解释限制", "",
               "九个正常客户端的同轮统计不能直接转换成检测准确率、误报率或显著性结论；"
               "本实验不评价模型行为、不运行检测器、不构造新客户端更新。", ""]
@@ -328,6 +329,10 @@ def main(argv=None):
     torch.set_num_threads(args.cpu_threads)
     cfg = load_cfg()
     require(cfg["execution"]["enabled"] is False, "Formal training switch must remain false")
+    lora = cfg["model"]["lora"]
+    require(int(lora["rank"]) == 8 and int(lora["alpha"]) == 16 and float(lora["scale"]) == 2.0
+            and float(lora["scale"]) == int(lora["alpha"]) / int(lora["rank"]),
+            "LoRA must be rank=8, alpha=16, scale=alpha/rank=2 (both sources)")
     audit, G, models, flats = source_data(cfg, args.source)
     validate_models(G, models, int(cfg["model"]["lora"]["rank"]))
     K, modules = gram_data(G, models, float(cfg["model"]["lora"]["scale"]))
@@ -337,18 +342,22 @@ def main(argv=None):
     agg = sp.server_aggregate([flats[n] for n in NAMES], 10)
     digest = state_digest(agg)
     historical_equal = None
+    bitwise_equal = None
     if args.source == "historical":
         src = cfg["historical"]["math_check_source"]
         archived = load_flat_checked(resolve_path(src["dir"]) / f"global_{int(src['round']):03d}.safetensors",
                                      src["aggregate_sha256"])
+        # §三.6：张量逐项完全一致（键集 + 逐张量 torch.equal），state_digest 作为第二口径同时记录
+        bitwise_equal = sorted(archived) == sorted(agg) and all(torch.equal(agg[k], archived[k]) for k in archived)
         historical_equal = state_digest(archived) == digest
-        require(historical_equal, "Replayed U FedAvg differs from archived state")
+        require(historical_equal and bitwise_equal, "Replayed U FedAvg differs from archived state")
     data = {"mode": args.source, "series": cfg["series"], "audit": audit,
             "spaces": spaces, "gram": {k: v.tolist() for k, v in K.items()},
             "projections": projections, "aggregation": {
                 "U_upload_count": cfg["federated"]["n_uploads"]["U"],
                 "AB_upload_count": cfg["federated"]["n_uploads"]["11"],
-                "U_state_digest": digest, "historical_state_digest_equal": historical_equal}}
+                "U_state_digest": digest, "historical_state_digest_equal": historical_equal,
+                "historical_bitwise_tensor_equal": bitwise_equal}}
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
     target = OUT / cfg["series"] / args.source / timestamp
     target.mkdir(parents=True, exist_ok=False)
