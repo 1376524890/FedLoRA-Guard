@@ -462,6 +462,25 @@ def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int) -> dict[str, Any
 
 
 # ================================================================ report
+def _p0_summary(p0: dict[str, Any] | None) -> dict[str, Any]:
+    """P0 审计摘要：总标记、数据部分是否通过、历史三层各自的标记。数据部分 = 六个系列的 Task1 冻结输入审计与
+    消费计划检查 + U1/U2 划分检查 + 配对归属检查；第 1 层的标记是 historical_tracked_files_unchanged。"""
+    if p0 is None:
+        return {"passed": None, "data_passed": None, "history": None}
+    history = p0["history"]
+    data_passed = bool(all(v["task1_frozen_input_audit_passed"] and v["consumption_checks_passed"]
+                           for v in p0["series"].values())
+                       and all(all(x for x in s["checks"].values() if isinstance(x, bool))
+                               for s in p0["data"]["ordinary_split"].values())
+                       and all(v for v in p0["data"]["pair_assignment"]["checks"].values() if isinstance(v, bool)))
+    layer1 = history["layer1_tracked_history"]
+    return {"passed": p0.get("passed"), "data_passed": data_passed,
+            "history": {"layer1_tracked_history": layer1.get("historical_tracked_files_unchanged"),
+                        "layer1_changed_files": [v["path"] for v in layer1.get("historical_files_changed", [])],
+                        "layer2_historical_identity": history["layer2_historical_identity"].get("passed"),
+                        "layer3_chains": history["layer3_chains"].get("passed")}}
+
+
 def stage_report(cfg_all: dict[str, Any]) -> dict[str, Any]:
     design = cfg_all["design"]
     root = _reports(cfg_all)
@@ -478,8 +497,7 @@ def stage_report(cfg_all: dict[str, Any]) -> dict[str, Any]:
     out = {
         "kind": "e11_task2_u12_ab_readiness_report", "git": _git(), "config_hashes": cfg_all["hashes"],
         "training_switch": training_gate(design, cfg_all["run"], approved=True, stage="traj"),
-        "p0_input_audit": {"passed": p0.get("passed") if p0 else None,
-                           "history": {k: p0["history"][k].get("passed") for k in ("layer1_tracked_history", "layer2_historical_identity", "layer3_chains")} if p0 else None},
+        "p0_input_audit": _p0_summary(p0),
         "p1_real_tensor_math_check": {"passed": p1.get("gates", {}).get("pass") if p1 else None,
                                       "n_checks": p1.get("n_checks") if p1 else None},
         "entry_isolation": {"passed": iso.get("passed") if iso else None},
