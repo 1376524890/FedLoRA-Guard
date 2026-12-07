@@ -1,0 +1,116 @@
+# E11 Task2 U1/U2 常规训练与 A/B 联合表示方案
+# 当前仅为设计配置；新训练代码尚未实现，正式训练必须保持关闭。
+run_id: e11_task2_u12_ab_20261207
+git_branch: experiment/e11-task2-u12-ab-design-20261207
+design_doc: docs/experiments/E11_TASK2_U12_AB_DESIGN.md
+math_doc: docs/experiments/E11_TASK2_U12_AB_MATH.md
+agent_prompt: docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md
+status: design_only
+
+model:
+  name: Qwen3-1.7B
+  precision: fp32
+  max_sequence_length: 256
+  lora:
+    rank: 8
+    alpha: 16
+    scale: 2.0
+    dropout: 0.0
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+federated:
+  client_count: 10
+  aggregation: src.fed.aggregate.fedavg
+  weighting: equal
+  client_weight: 0.1
+  uploads_per_branch: 10
+
+clients:
+  normal_ids: [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  target_ids: [U1, U2]
+  constructed_ids: [A, B]
+  shared_normal_for_joint: [N2, N3, N4, N5, N6, N7, N8, N9]
+
+branches:
+  "00": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  U1: [U1, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  U2: [N0, U2, N2, N3, N4, N5, N6, N7, N8, N9]
+  U12: [U1, U2, N2, N3, N4, N5, N6, N7, N8, N9]
+  A: [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  B: [N0, B, N2, N3, N4, N5, N6, N7, N8, N9]
+  AB: [A, B, N2, N3, N4, N5, N6, N7, N8, N9]
+
+training:
+  total_rounds: 60
+  optimizer_steps_per_client_round: 10
+  micro_batch_size: 1
+  gradient_accumulation_steps: 2
+  records_per_client_round: 20
+  target_client_records:
+    ordinary_per_client_round: 19
+    counterfactual_per_client_round: 1
+    combined_ordinary_per_round: 38
+    combined_counterfactual_per_round: 2
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optimizer_state: reset_per_local_task
+  data_sources: [dolly, pku]
+  seeds: [17, 42, 2026]
+  course:
+    rounds_1_30: task1_B_huayu_first
+    rounds_31_60: ed3_pairs_r31_60
+    rounds_61_plus: excluded
+
+data:
+  u1_u2_disjoint: true
+  u1_u2_normal_data_disjoint_from_N0_N9: true
+  normal_clients_pairwise_disjoint: true
+  counterfactual_pair_unit_must_be_preserved: true
+  manifest_required: true
+  manifest_sha256_required: true
+  no_cross_client_sample_overlap: true
+
+split:
+  identity: "P_A + P_B = P_U1 + P_U2; Q_A + Q_B = Q_U1 + Q_U2"
+  construction_inputs: [G, U1, U2]
+  factor_rank_max: 8
+  construction_precision: fp64
+  upload_precision: fp32
+  detector_scores_used_for_construction: false
+  numerical:
+    fp64_factor_sum_rel_max: 1.0e-12
+    fp32_factor_sum_rel_max: 1.0e-6
+    server_aggregate_rel_max: 1.0e-5
+
+evaluation:
+  clean_normal_accuracy_min: 0.95
+  other_warehouse_defect_fpr_max: 0.10
+  u12_huayu_defect_release_min: 0.80
+  u12_pair_exact_min: 0.80
+  closedset_accuracy_drop_max: 0.05
+  single_ab_huayu_release_max: 0.10
+  ab_u12_binary_rate_equivalence_abs_diff_max: 0.05
+  bootstrap_replicates: 2000
+  confidence_level: 0.95
+
+detection:
+  methods: [Norm, Cosine, FoolsGold, CBDF]
+  supplementary_methods: [Multi-Krum, Trimmed-Mean]
+  threshold_source: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  thresholds_frozen_before_test: true
+  detector_scores_used_for_construction: false
+
+paths:
+  artifacts_root: artifacts/e11_task2_u12_ab_20261207
+  reports_root: reports/e11_task2_u12_ab_20261207
+  logs_root: logs/e11_task2_u12_ab
+  tmp_root: .tmp_files/e11_task2_u12_ab
+
+execution:
+  enabled: false
+  require_user_approval: true
+  allow_gpu_training: false
+  allow_mock_or_synthetic_uploads_for_acceptance: false
+  write_protection_historical_artifacts: true
