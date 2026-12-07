@@ -4,7 +4,7 @@
 
 - [当前实验入口与版本归档](docs/ARCHIVE.md)：记录当前设计、历史代码快照和实验数据的使用规则。
 - **E11 Task2 当前唯一设计：U1/U2 常规训练 → U12 联合参照 → A/B 对称因子混合**：[研究设计](docs/experiments/E11_TASK2_U12_AB_DESIGN.md) · [数学定义](docs/experiments/E11_TASK2_U12_AB_MATH.md) · [本地 Agent Prompt](docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md) · [设计配置](configs/e11/task2_u12_ab.yaml) · [启动准备状态](reports/e11_task2_u12_ab_20261207/READINESS_STATUS.md)。
-- 当前工作分支：design/e11-task2-u12-ab-20261207。新设计已写入独立文档和配置；新训练代码、数据 manifest 和真实 U1/U2 训练尚未完成；execution.enabled=false，GPU 训练未启动。
+- 当前设计分支：design/e11-task2-u12-ab-20261207（PR #2，Draft）；实现与预检分支：experiment/e11-task2-u12-ab-prepare-20261207。设计分支只保存协议和配置，实现代码在独立分支开发。新训练代码、数据 manifest 和真实 U1/U2 训练尚未完成；execution.enabled=false，GPU 训练未启动。
 - 新方案使用七个十客户端分支：00、U1、U2、U12、A、B、AB。U1/U2 均通过常规 LocalTrainer 训练，并使用不同且互不重叠的普通数据与反事实数据划分。A/B 的当前数学等价定义为 P_A+P_B=P_U1+P_U2、Q_A+Q_B=Q_U1+Q_U2；U12 与 AB 使用相同八个正常客户端 N2…N9，均为十个上传、等权 0.1。
 - 新方案主训练范围为 60 轮，保留 r=8、alpha=16、10 次本地优化更新和每客户端每轮 20 条记录。60 个完整反事实配对在 U1/U2 之间分层均衡分配，各 30 个；每个连续六轮区间内各分配三个。每轮一个客户端消费 18 条普通记录和 2 条配对记录，另一个客户端消费 20 条普通记录。每轮合计 38 条普通记录和 2 条配对记录。U1/U2 各使用 120 条互不重叠普通记录，来源于 Task1 pool_ids；P0 必须确认至少有 240 条可用记录。A/B 使用单一对称混合系数 lambda，检测分数不参与参数选择。
 - Task1、E10、E11、E-D3、E-D3b、r60 检查点和 2026-12-04 数学实验全部作为历史资产保留。旧单 U→A/B 设计和代码包已归档，不得作为当前执行入口。
