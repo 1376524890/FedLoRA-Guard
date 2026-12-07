@@ -7,15 +7,16 @@
 - 研究设计：docs/experiments/E11_TASK2_U12_AB_DESIGN.md
 - 数学定义：docs/experiments/E11_TASK2_U12_AB_MATH.md
 - Agent Prompt：docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md
+- 启动准备状态：reports/e11_task2_u12_ab_20261207/READINESS_STATUS.md
 - 配置：configs/e11/task2_u12_ab.yaml（execution.enabled: false）
 - 决策记录：reports/e11_task2_u12_ab_20261207/DESIGN_DECISION.md
 - 活跃分支：design/e11-task2-u12-ab-20261207
 
 当前方案：U1、U2 均由常规 LocalTrainer 真实训练，每个客户端均包含普通数据和反事实数据，数据划分互不重叠。U1+U2+N2…N9 构成 U12。A/B 从同一轮真实 U1/U2 因子构造，满足 P_A+P_B=P_U1+P_U2、Q_A+Q_B=Q_U1+Q_U2。U12 与 AB 使用相同 N2…N9、相同十客户端数量和等权 0.1。七分支为 00/U1/U2/U12/A/B/AB。
 
-数据预算：U1、U2 每客户端每轮 20 条记录，原则上各为 19 条普通记录和 1 条反事实记录；两个目标客户端合计反事实曝光量为每轮 2 条。配对数据必须保持完整，具体数据清单以 P0 manifest 审计为准。
+数据预算：60 个完整配对在 U1/U2 之间分层均衡分配，各 30 个。每轮一个目标客户端消费 18 条普通记录和 2 条完整配对记录，另一个目标客户端消费 20 条普通记录。U1/U2 各使用 Task1 pool_ids 中 120 条普通记录；P0 必须确认至少有 240 条可用记录，并验证全部客户端数据互不重叠。
 
-新方案当前仅完成设计和配置，代码、数据 manifest 和真实训练尚未完成。正式 GPU 训练等待用户单独批准。
+新方案已修订设计、数学定义和配置；代码、数据 manifest、真实张量复算和 CPU 测试尚未完成。当前启动状态为 NOT READY。正式 GPU 训练等待用户单独批准。
 
 ## 已归档：旧单 U 连续 A/B 方案（2026-12-02）
 
