@@ -1,9 +1,11 @@
 # 本地 Agent 执行 Prompt：E11 Task2 U1/U2 与 A/B 对称因子混合
 
 仓库：FedLoRA-Guard  
-工作分支：design/e11-task2-u12-ab-20261207  
-PR：#2，保持 Draft  
-PR base：baseline/e11-task2-pre-u12-20261204（仅用于差异比较，禁止合并）  
+设计分支：design/e11-task2-u12-ab-20261207（只读设计来源）  
+实现与预检分支：experiment/e11-task2-u12-ab-prepare-20261207  
+设计 PR：#2，保持 Draft  
+PR #2 base：baseline/e11-task2-pre-u12-20261204（仅用于差异比较，禁止合并）  
+实现完成后新建 Draft PR #3，base 指向 design/e11-task2-u12-ab-20261207；禁止将实现 PR 指向冻结 baseline。  
 设计真源：docs/experiments/E11_TASK2_U12_AB_DESIGN.md  
 数学真源：docs/experiments/E11_TASK2_U12_AB_MATH.md  
 配置：configs/e11/task2_u12_ab.yaml  
@@ -27,9 +29,11 @@ PR base：baseline/e11-task2-pre-u12-20261204（仅用于差异比较，禁止�
 ## 1. Git 和历史资产保护
 
 1. 检查当前分支、HEAD、工作区和远程状态。
-2. 必须在 design/e11-task2-u12-ab-20261207 分支工作。
-3. PR #2 保持 Draft；PR base 是冻结历史基线，只用于比较。
-4. 禁止合并 PR #2，禁止修改 baseline 分支和 main。
+2. 设计分支 design/e11-task2-u12-ab-20261207 只读，不在该分支提交实现代码。
+3. 从设计分支最新 HEAD 建立或切换到 experiment/e11-task2-u12-ab-prepare-20261207，并在该实现分支工作。
+4. PR #2 保持 Draft；其 base 是冻结历史基线，只用于比较。
+5. 禁止合并 PR #2，禁止修改 design 分支、baseline 分支和 main。
+6. 实现完成后创建 Draft PR #3，目标分支为 design/e11-task2-u12-ab-20261207。
 5. 检查并保留用户已有的本地修改。
 6. 禁止 Git 回滚、reset、clean、revert、强制覆盖或删除历史文件。
 7. 不覆盖 artifacts、logs、Task1、E10、E-D3、E-D3b、r60 和 12 月 4 日数学预检产物。
