@@ -1,7 +1,7 @@
 # 本地 Agent 执行 Prompt：E11 Task2 U1/U2 常规训练与 A/B 联合表示
 
 仓库：FedLoRA-Guard  
-工作分支：experiment/e11-task2-u12-ab-design-20261207  
+工作分支：design/e11-task2-u12-ab-20261207  
 设计真源：docs/experiments/E11_TASK2_U12_AB_DESIGN.md  
 数学真源：docs/experiments/E11_TASK2_U12_AB_MATH.md  
 配置：configs/e11/task2_u12_ab.yaml（execution.enabled: false）  
@@ -25,7 +25,7 @@
 ## 1. Git 和历史资产保护
 
 1. 检查当前分支、HEAD、工作区和远程状态。
-2. 必须在 experiment/e11-task2-u12-ab-design-20261207 分支工作。
+2. 必须在 design/e11-task2-u12-ab-20261207 分支工作。
 3. 检查并保留用户已有的本地修改。
 4. 禁止 Git 回滚、reset、clean、revert、强制覆盖或删除历史文件。
 5. 不修改 main。
