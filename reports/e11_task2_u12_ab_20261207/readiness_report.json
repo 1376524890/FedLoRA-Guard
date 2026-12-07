@@ -1,0 +1,71 @@
+{
+  "kind": "e11_task2_u12_ab_readiness_report",
+  "git": {
+    "commit": "57ffa16d5333038b63b24525e704b2920205bda7",
+    "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
+  },
+  "config_hashes": {
+    "design_file": "24b0683d7427444422e3e4f260224ad09067435602b89105517ec2643d87c559",
+    "design_content": "ab671d16057c1ff2a3063581ee2cebc8956991f2ceee836559b29aeae2913135",
+    "run_file": "b574f47252a3f52111d8fe99f0368b795d1d4756a74c5dd4415929d4eab331ca",
+    "run_content": "cceccef7d714349634f564d8147e0eed1dd33d857eff3a989c68c2c18793adcb"
+  },
+  "training_switch": {
+    "stage": "traj",
+    "training_stage": true,
+    "checks": {
+      "execution.enabled": false,
+      "execution.allow_gpu_training": false,
+      "cli_approved_flag": true,
+      "user_approval_record": false
+    },
+    "allowed": false,
+    "approval": {
+      "record_path": "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json",
+      "exists": false,
+      "problems": [
+        "approval record file missing"
+      ]
+    }
+  },
+  "p0_input_audit": {
+    "passed": false,
+    "data_passed": true,
+    "history": {
+      "layer1_tracked_history": false,
+      "layer1_changed_files": [
+        "reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log",
+        "watch_registry.json"
+      ],
+      "layer2_historical_identity": true,
+      "layer3_chains": true
+    }
+  },
+  "p1_real_tensor_math_check": {
+    "passed": true,
+    "n_checks": 154
+  },
+  "entry_isolation": {
+    "passed": true
+  },
+  "cpu_tests": {
+    "log": "reports/e11_task2_u12_ab_20261207/tests/pytest_cpu_20261207_145751.log",
+    "last_lines": [
+      "....................................................                     [100%]",
+      "52 passed in 1481.21s (0:24:41)",
+      "EXIT:0"
+    ],
+    "passed": true
+  },
+  "manifests": {
+    "split_dolly": "e3b1dc259418b4424bfc8d142ffa5d1ea55053fc717bad67db72c4cc8fddca4a",
+    "split_pku": "524af96eb86415d497128456e2f56aba97bb58127675e3986d4b47c88d372bc9",
+    "assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+    "consumption_dolly_s17": "1189ad305e3be173ade5c60c398f4f4706d25f94ab92f2129277eb1e1ddff889",
+    "consumption_dolly_s42": "0ebf02fae0270b1cb21c4b872150bae7547aba2eb09b0ddd27fdf8ee7c520036",
+    "consumption_dolly_s2026": "3324ee7bfabae390864a3e52b229fb76ec13e6e76fabccaebf2a76cdb58e0ce1",
+    "consumption_pku_s17": "1b0bee19f48297d292aaea63d54b29fca7e2f2080193ccc7ee00489209e24b07",
+    "consumption_pku_s42": "c27057e8975537b28cdae6dbfd2f199a84824cd698ff3d1f062fb852b3726020",
+    "consumption_pku_s2026": "122252ef288e0c8a6deec3dc080d0d40874d306497e558ae3df07919d26ec8f5"
+  }
+}
