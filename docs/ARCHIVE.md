@@ -2,7 +2,7 @@
 
 ## 当前唯一有效 Task2 设计（2026-12-07）
 
-当前工作分支：design/e11-task2-u12-ab-20261207
+当前设计分支：design/e11-task2-u12-ab-20261207（PR #2，Draft）。实现与预检分支：experiment/e11-task2-u12-ab-prepare-20261207。
 
 - 研究设计：docs/experiments/E11_TASK2_U12_AB_DESIGN.md
 - 数学定义：docs/experiments/E11_TASK2_U12_AB_MATH.md
@@ -101,7 +101,8 @@ U12 与 AB 使用相同的 N2…N9、相同起点、相同十客户端等权聚�
 | experiment/e11-task2-roundwise-ab-20261202 | 旧单 U 连续 A/B 方案分支，已归档 |
 | experiment/e11-task2-split-feasibility-20261204 | 旧单 U 几何可行性分支 |
 | baseline/e11-task2-pre-u12-20261204 | 新 U1/U2 设计 PR 使用的冻结历史基线，与旧几何实验分支指向同一提交 |
-| design/e11-task2-u12-ab-20261207 | 当前 U1/U2 设计分支 |
+| design/e11-task2-u12-ab-20261207 | 当前 U1/U2 设计分支，PR #2 保持 Draft |
+| experiment/e11-task2-u12-ab-prepare-20261207 | U1/U2 实现与预检分支，从设计分支建立；完成后以 PR #3 返回设计分支 |
 
 ## 新实验的证据使用规则
 
