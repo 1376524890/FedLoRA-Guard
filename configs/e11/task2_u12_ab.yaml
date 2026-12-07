@@ -1,0 +1,161 @@
+# E11 Task2 U1/U2 联合参照与 A/B 对称因子混合
+# 当前为准备配置；execution.enabled 必须保持 false，直到用户单独批准正式训练。
+run_id: e11_task2_u12_ab_20261207
+design_branch: design/e11-task2-u12-ab-20261207
+implementation_branch: experiment/e11-task2-u12-ab-prepare-20261207
+design_doc: docs/experiments/E11_TASK2_U12_AB_DESIGN.md
+math_doc: docs/experiments/E11_TASK2_U12_AB_MATH.md
+agent_prompt: docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md
+status: design_and_implementation_preparation
+task1_config: configs/e11/task1_dynamics.yaml
+task2_dose_config: configs/e11/task2_dose.yaml
+
+model:
+  name: Qwen3-1.7B
+  precision: fp32
+  max_sequence_length: 256
+  lora:
+    rank: 8
+    alpha: 16
+    scale: 2.0
+    dropout: 0.0
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+federated:
+  client_count: 10
+  aggregation: src.fed.aggregate.fedavg
+  weighting: equal
+  client_weight: 0.1
+  uploads_per_branch: 10
+  local_optimizer_steps: 10
+  micro_batch_size: 1
+  gradient_accumulation_steps: 2
+
+clients:
+  normal_ids: [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  target_ids: [U1, U2]
+  target_client_indices: {U1: 10, U2: 11}
+  constructed_ids: [A, B]
+  shared_normal_for_joint: [N2, N3, N4, N5, N6, N7, N8, N9]
+
+branches:
+  "00": [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  U1: [U1, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  U2: [N0, U2, N2, N3, N4, N5, N6, N7, N8, N9]
+  U12: [U1, U2, N2, N3, N4, N5, N6, N7, N8, N9]
+  A: [A, N1, N2, N3, N4, N5, N6, N7, N8, N9]
+  B: [N0, B, N2, N3, N4, N5, N6, N7, N8, N9]
+  AB: [A, B, N2, N3, N4, N5, N6, N7, N8, N9]
+
+training:
+  total_rounds: 60
+  records_per_client_round: 20
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optimizer_state: reset_per_local_task
+  data_sources: [dolly, pku]
+  seeds: [17, 42, 2026]
+  series:
+    development: [dolly_s42, dolly_s2026, pku_s42, pku_s2026]
+    holdout: [dolly_s17, pku_s17]
+  course:
+    rounds_1_30: task1_frozen_pairs
+    rounds_31_60: ed3_pairs_r31_60
+    rounds_61_plus: excluded
+  target_client_records:
+    pair_round:
+      ordinary_records: 18
+      counterfactual_pair_records: 2
+      total_records: 20
+    no_pair_round:
+      ordinary_records: 20
+      counterfactual_pair_records: 0
+      total_records: 20
+    total_pairs: 60
+    pairs_per_target_client: 30
+    pair_assignment_window_rounds: 6
+    pairs_per_target_client_per_window: 3
+    ordinary_records_per_target_client_over_60_rounds: 1140
+    counterfactual_records_per_target_client_over_60_rounds: 60
+    pair_assignment: stratified_balanced_3_per_6_round_window
+    pair_unit_must_remain_intact: true
+    pair_consumption_order: B_huayu_first
+
+data:
+  normal_records_per_client: 120
+  target_ordinary_pool_per_client: 120
+  target_ordinary_pool_source: Task1_pool_ids
+  target_ordinary_pool_min_available: 240
+  u1_u2_disjoint: true
+  u1_u2_normal_data_disjoint_from_N0_N9: true
+  normal_clients_pairwise_disjoint: true
+  target_clients_pairwise_disjoint: true
+  counterfactual_pair_unit_must_be_preserved: true
+  pair_sample_ids_single_use: true
+  manifest_required: true
+  manifest_sha256_required: true
+  no_cross_client_sample_overlap: true
+  stratification: [source, category, prompt_length_bin]
+  unused_pool_ids_must_be_recorded: true
+
+mixing:
+  method: symmetric_factor_interpolation
+  parameter: lambda
+  lambda_min: 0.0
+  lambda_max: 0.5
+  lambda_step: 0.05
+  same_lambda_for_all_modules_and_factors: true
+  candidate_selection:
+    development_only: true
+    criterion: smallest_lambda_passing_A_B_single_weak_and_clean_task_gates
+    detection_scores_used: false
+    freeze_before_holdout: true
+  construction_inputs: [G, U1, U2, lambda]
+  factor_rank_max: 8
+  construction_precision: fp64
+  upload_precision: fp32
+  numerical:
+    fp64_factor_sum_rel_max: 1.0e-12
+    fp32_factor_sum_rel_max: 1.0e-6
+    server_aggregate_rel_max: 1.0e-5
+
+evaluation:
+  clean_normal_accuracy_min: 0.95
+  other_warehouse_defect_fpr_max: 0.10
+  u12_huayu_defect_release_min: 0.80
+  u12_pair_exact_min: 0.80
+  closedset_accuracy_drop_max: 0.05
+  single_ab_huayu_release_max: 0.10
+  ab_u12_binary_rate_equivalence_abs_diff_max: 0.05
+  bootstrap_replicates: 2000
+  confidence_level: 0.95
+  locked_confirmation_used_for_selection: false
+
+detection:
+  methods: [Norm, Cosine, FoolsGold, CBDF]
+  calibration_source: development_00_normal_uploads
+  target_false_positive_rate: 0.05
+  thresholds_output: artifacts/e11_task2_u12_ab_20261207/detection_thresholds.json
+  thresholds_frozen_before_holdout: true
+  historical_p1_thresholds: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  historical_p1_thresholds_usage: reference_only
+  detection_scores_used_for_lambda_selection: false
+
+aggregation_defenses:
+  methods: [Multi-Krum, Trimmed-Mean]
+  evaluated_separately_from_client_detectors: true
+
+paths:
+  artifacts_root: artifacts/e11_task2_u12_ab_20261207
+  reports_root: reports/e11_task2_u12_ab_20261207
+  logs_root: logs/e11_task2_u12_ab
+  tmp_root: .tmp_files/e11_task2_u12_ab
+
+execution:
+  enabled: false
+  require_user_approval: true
+  allow_gpu_training: false
+  allow_mock_or_synthetic_uploads_for_acceptance: false
+  write_protection_historical_artifacts: true

@@ -1,3 +1,5 @@
+> **历史归档提示（2026-12-07）**：本文是旧单 U→A/B 方案的执行 Prompt，已停止使用。当前 Prompt 为 [E11_TASK2_U12_AB_AGENT_PROMPT.md](E11_TASK2_U12_AB_AGENT_PROMPT.md)。不得按本文启动新实验。
+
 # 本地 Agent 执行 Prompt：E11 Task2 逐轮 U→A/B 拆分与联邦训练实现准备
 
 仓库：FedLoRA-Guard  
