@@ -9,7 +9,7 @@
 - Agent Prompt：docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md
 - 配置：configs/e11/task2_u12_ab.yaml（execution.enabled: false）
 - 决策记录：reports/e11_task2_u12_ab_20261207/DESIGN_DECISION.md
-- 活跃分支：experiment/e11-task2-u12-ab-design-20261207
+- 活跃分支：design/e11-task2-u12-ab-20261207
 
 当前方案：U1、U2 均由常规 LocalTrainer 真实训练，每个客户端均包含普通数据和反事实数据，数据划分互不重叠。U1+U2+N2…N9 构成 U12。A/B 从同一轮真实 U1/U2 因子构造，满足 P_A+P_B=P_U1+P_U2、Q_A+Q_B=Q_U1+Q_U2。U12 与 AB 使用相同 N2…N9、相同十客户端数量和等权 0.1。七分支为 00/U1/U2/U12/A/B/AB。
 
