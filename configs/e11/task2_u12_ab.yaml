@@ -74,9 +74,11 @@ training:
       total_records: 20
     total_pairs: 60
     pairs_per_target_client: 30
+    pair_assignment_window_rounds: 6
+    pairs_per_target_client_per_window: 3
     ordinary_records_per_target_client_over_60_rounds: 1140
     counterfactual_records_per_target_client_over_60_rounds: 60
-    pair_assignment: stratified_balanced_30_each
+    pair_assignment: stratified_balanced_3_per_6_round_window
     pair_unit_must_remain_intact: true
     pair_consumption_order: B_huayu_first
 
