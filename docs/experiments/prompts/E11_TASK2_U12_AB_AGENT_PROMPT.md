@@ -103,8 +103,15 @@ PR #2 base：baseline/e11-task2-pre-u12-20261204（仅用于差异比较，禁�
 2. 在层内按 pair_id 固定排序。
 3. 使用确定性轮换规则分配给 U1/U2。
 4. 将 60 轮划分为十个连续的六轮区间，每个区间 U1、U2 各获得三个配对。
-5. 对每个六轮区间枚举 20 种三对三归属，按 defect_type、normal_warehouse、template_family、defect_severity 的累计分布差异选择最平衡方案；同分时按 U1 配对 ID 字典序确定。
-6. 每轮恰好一个目标客户端获得完整配对。
+5. 对每个六轮区间枚举 20 种三对三归属。对每个候选计算：
+   \[
+   S=\sum_{a\in\mathcal A}\sum_{v\in V_a}
+   \frac{(n_{U1,a,v}-n_{U2,a,v})^2}
+   {n_{U1,a,v}+n_{U2,a,v}+1}
+   \]
+   其中四个字段为 defect_type、normal_warehouse、template_family、defect_severity，计数包含此前区间和当前候选分配。defect_severity 必须通过 product_id 从冻结 items.jsonl 关联。
+6. 选择 S 最小的归属；同分时按 U1 配对 ID 排序后的字典序确定。
+7. 每轮恰好一个目标客户端获得完整配对。
 7. 所有 60 个 pair_id、product_id 和 sample_id 均唯一且只消费一次。
 8. 输出两个客户端的逐轮归属和各层分布，发现明显失衡时停止并报告。
 
