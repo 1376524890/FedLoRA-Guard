@@ -1,7 +1,8 @@
 # E11 Task2 U1/U2 实验启动准备状态
 
 更新时间：2026-12-07  
-当前分支：design/e11-task2-u12-ab-20261207  
+设计分支：design/e11-task2-u12-ab-20261207  
+实现与预检分支：experiment/e11-task2-u12-ab-prepare-20261207  
 当前 PR：#2（Draft）
 
 ## 当前判定
