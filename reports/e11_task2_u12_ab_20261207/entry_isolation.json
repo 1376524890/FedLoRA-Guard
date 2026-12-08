@@ -1,7 +1,7 @@
 {
   "kind": "e11_task2_u12_ab_entry_isolation",
   "git": {
-    "commit": "57ffa16d5333038b63b24525e704b2920205bda7",
+    "commit": "085d9a9e10be89c408f53c4a99ef28e5e7ed51c6",
     "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
   },
   "new_package_imports": {
@@ -213,10 +213,19 @@
     "allowed": false,
     "approval": {
       "record_path": "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json",
-      "exists": false,
+      "exists": true,
       "problems": [
-        "approval record file missing"
-      ]
+        "approval scope 'smoke' does not cover stage 'traj'",
+        "approval is bound to a different design config sha256 (24babcc72b8d… != 24b0683d7427…)"
+      ],
+      "record": {
+        "kind": "e11_task2_u12_ab_user_approval",
+        "approved_by": "MarkTom",
+        "approved_at": "2026-12-08T17:17:50+08:00",
+        "scope": "smoke",
+        "run_id": "e11_task2_u12_ab_20261207",
+        "design_config_sha256": "24babcc72b8dafc75a42d5132ba2a7a49cda1eb6e786fcb3141e29a463e336c2"
+      }
     }
   },
   "passed": true,
