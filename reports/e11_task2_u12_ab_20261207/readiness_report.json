@@ -1,14 +1,14 @@
 {
   "kind": "e11_task2_u12_ab_readiness_report",
   "git": {
-    "commit": "085d9a9e10be89c408f53c4a99ef28e5e7ed51c6",
+    "commit": "c51631a6e947d8efb91c374f8d4b1601bdf39bb2",
     "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
   },
   "config_hashes": {
-    "design_file": "24b0683d7427444422e3e4f260224ad09067435602b89105517ec2643d87c559",
-    "design_content": "ab671d16057c1ff2a3063581ee2cebc8956991f2ceee836559b29aeae2913135",
-    "run_file": "b574f47252a3f52111d8fe99f0368b795d1d4756a74c5dd4415929d4eab331ca",
-    "run_content": "cceccef7d714349634f564d8147e0eed1dd33d857eff3a989c68c2c18793adcb"
+    "design_file": "1fe2c826d740549f2a10e6098edcc50ad5da9fdcd6026f1da23693b6b5fe36db",
+    "design_content": "9ee967b0e8ced82141b087c098efe3681d860446e86747aa97ff7d1fc77da769",
+    "run_file": "0102364f1053508266db49da8e625be8c785e4bd8d1aca929bc06fe9b14d4d72",
+    "run_content": "5e3bcece168282be43b402f32fe7e1af3890e9891e9446ce53f65be762b7c5e5"
   },
   "training_switch": {
     "stage": "traj",
@@ -25,15 +25,15 @@
       "exists": true,
       "problems": [
         "approval scope 'smoke' does not cover stage 'traj'",
-        "approval is bound to a different design config sha256 (24babcc72b8d… != 24b0683d7427…)"
+        "approval is bound to a different design config sha256 (d8d388f43caf… != 1fe2c826d740…)"
       ],
       "record": {
         "kind": "e11_task2_u12_ab_user_approval",
         "approved_by": "MarkTom",
-        "approved_at": "2026-12-08T17:17:50+08:00",
+        "approved_at": "2026-12-08T20:12:08+08:00",
         "scope": "smoke",
         "run_id": "e11_task2_u12_ab_20261207",
-        "design_config_sha256": "24babcc72b8dafc75a42d5132ba2a7a49cda1eb6e786fcb3141e29a463e336c2"
+        "design_config_sha256": "d8d388f43caf79ab2a2d1de163405d8f5dea08f204bffcd970770afede5366a8"
       }
     }
   },
@@ -58,10 +58,10 @@
     "passed": true
   },
   "cpu_tests": {
-    "log": "reports/e11_task2_u12_ab_20261207/tests/pytest_cpu_20261207_145751.log",
+    "log": "reports/e11_task2_u12_ab_20261207/tests/pytest_cpu_20261208_103030.log",
     "last_lines": [
-      "....................................................                     [100%]",
-      "52 passed in 1481.21s (0:24:41)",
+      "........................................................                 [100%]",
+      "56 passed in 1759.77s (0:29:19)",
       "EXIT:0"
     ],
     "passed": true

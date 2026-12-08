@@ -32,10 +32,10 @@
 
 | 名称 | 定义 | 门 | 154 项核验的最差值（真实历史张量） |
 |---|---|---|---|
-| `fp64_factor_sum_rel` | ‖(P_A+P_B)−(P_U1+P_U2)‖_F / ‖P_U1+P_U2‖_F（Q 同；全模块拼接），FP64 构造 | 1e-12 | 0 – 6.0e-17 |
-| `fp32_factor_sum_rel` | 同上，对 safetensors 序列化回读的 FP32 A、B | 1e-6 | 7.4e-9 – 3.2e-8（λ=0 为 0） |
-| `direct_formula` | 回读张量与 (1−λ)U1+λU2 的逐元素相对差 | ≤ 2⁻²⁴（FP32 半 ulp） | ≤ 6e-8 |
-| `server_aggregate_rel` | ‖P̄_AB−P̄_U12‖_F / ‖P̄_U12‖_F 与 Q 同式，取较大者 | 1e-5 | 0（λ=0）– 2.06e-8 |
+| `fp64_factor_sum_rel` | ‖(P_A+P_B)−(P_U1+P_U2)‖_F / ‖P_U1+P_U2‖_F（Q 同；全模块拼接），FP64 构造 | 1e-12 | 0 – 6.04e-17 |
+| `fp32_factor_sum_rel` | 同上，对 safetensors 序列化回读的 FP32 A、B | 1e-6 | 7.4e-9 – 3.21e-8（λ=0 为 0） |
+| `direct_formula` | 回读张量与 (1−λ)U1+λU2 的逐元素相对差 | ≤ 2⁻²⁴（FP32 半 ulp） | ≤ 5.96e-8 |
+| `server_aggregate_rel`（Q3） | max(‖P̄_AB−P̄_U12‖_F / ‖P̄_U12‖_F, ‖Q̄_AB−Q̄_U12‖_F / ‖Q̄_U12‖_F) | **1e-5** | 0（λ=0）– 2.06e-8 |
+| `effective_update_rel`（Q6） | ‖s(Q̄_AB·P̄_AB − Q̄_U12·P̄_U12)‖_F / ‖s(Q̄_U12·P̄_U12 − Q_G·P_G)‖_F（FP64 稠密路径） | **1e-5** | 0（λ=0）– 3.30e-7 |
 
-同时报告、不作门：相对本轮聚合更新的因子误差、有效权重误差（稠密精确路径）、有效更新误差、最大绝对差、逐位相等张量数。
-`server_aggregate_rel` 的范数口径（因子相对误差）是本实现对配置项 `numerical.server_aggregate_rel_max` 的读法；设计文档未给出该指标的精确公式，**已在 RESULTS.md 的待确认事项中列出**。
+持续训练与核验（`algebra.aggregate_equivalence_gate`、`engine._verify_joint`、`engine.verify_joint_series`、`shadow.math_record`、`verify_math`）**必须同时满足 `server_aggregate_rel ≤ 1e-5` 与 `effective_update_rel ≤ 1e-5`，禁止使用逐位相等作为唯一判据**；有效权重相对误差、逐位相等张量数与逐位相等轮次作为诊断量同时报告。

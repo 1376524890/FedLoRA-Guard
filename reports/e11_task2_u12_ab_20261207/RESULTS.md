@@ -1,31 +1,34 @@
 # E11 Task2 U1/U2 方案：实现与预检结果
 
-日期：2026-12-07（2026-12-08 更新：CUDA 恢复、GPU 冒烟通过，见 §0 与 §10）　实现分支：`experiment/e11-task2-u12-ab-prepare-20261207`（PR #3 → `design/e11-task2-u12-ab-20261207`）
-依据：`docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md`（§11 的 11 项交付）。
+日期：2026-12-07（2026-12-08 更新：CUDA 恢复、Q1–Q8 裁决落地与代码修订、56 项全量 CPU 测试/P0/P1/独立目录 GPU 冒烟 v2 全部通过，见 §0、§7、§8、§10）　实现分支：`experiment/e11-task2-u12-ab-prepare-20261207`（PR #3 → `design/e11-task2-u12-ab-20261207`）
+依据：`docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md`（§11 的 11 项交付）与 2026-12-08 Q1–Q8 裁决指令。
 
 ## 0. 结论
 
-**状态：正式实验仍未就绪（NOT READY）。** 正式训练未启动；`execution.enabled` 在 2026-12-08 的 GPU 冒烟后已还原为 false。冒烟本身已通过（§10）。
+**状态：`READY_FOR_USER_APPROVAL`（待用户明确批准 formal 作用域后方可启动正式训练）。** 正式训练未启动；`execution.enabled` 与 `execution.allow_gpu_training` 在 2026-12-08 冒烟 v2 后均已还原为 `false`（配置 sha256 `1fe2c826…`）。
 
-CPU 侧可验证的准备工作已完成：P0 数据审计、P1 真实张量数学核验、52 项 CPU 测试、入口隔离、历史产物的训练身份与全量哈希链核验均已通过。审计脚本的总标记为 `false`，原因只是工作区里有两处会话开始前就已存在的本地未提交修改（§6），需要用户决定如何处置。
-2026-12-07 列出的三项阻塞中，B1、B2 已于 2026-12-08 解除，目前只剩 B3。它不是代码问题：
+Q1–Q8 全部设计问题已按裁决写入设计文档、设计配置、运行配置、代码与自动化测试，原 B1/B2/B3 三项阻塞已全部解除；独立运行目录 `artifacts/e11_task2_u12_ab_20261208` 上的全量重新验收（56 项 CPU 测试、P0 全量数据与历史哈希审计、P1 真实张量数学核验、入口隔离、GPU 冒烟 v2）均已通过：
 
-| # | 阻塞项 | 需要的动作 |
+| # | 阻塞项 | 状态与处理动作 |
 |---|---|---|
-| B1 | **已解除（2026-12-08）**：本机 CUDA 不可用。处理方式不是重启，而是把 NVIDIA 用户态驱动回滚到 580.178.04 并 hold 四个驱动包，与此前全部实验同版本 | 已完成。冒烟第 1 轮与历史轨迹逐位相同（§10） |
-| B2 | **已解除（2026-12-08）**：GPU 训练路径未经实机验证。GPU 冒烟已在 dolly_s42 / GPU 0 上通过 | 已完成。冒烟没有覆盖的路径列在 §10，留待正式运行自身的逐轮核验 |
-| B3 | **同轮影子的起点 G 设计未指定**（见 §7 Q1）：未钉定 G 时影子阶段与 λ 选择无法进行 | 设计方/用户裁决，写入 `launch.shadow_G.<series>`。B3 只阻塞影子与构造分支；真实分支（00、U1、U2、U12）只差用户对 formal 作用域的批准 |
+| B1 | **已解除（2026-12-08）**：本机 CUDA 不可用 | 已将 NVIDIA 用户态驱动回滚到 580.178.04 并 hold 四包，与历史实验同版本；两次 GPU 冒烟均证实第 1 轮张量与历史轨迹逐位相同 |
+| B2 | **已解除（2026-12-08）**：GPU 训练路径未实机验证 | 冒烟 v1（`smoke_dolly_s42_20261208`）与按 Q1–Q8 修订后的独立目录冒烟 v2（`smoke_dolly_s42_20261208_v2`，GPU 0，323.0 秒）均通过（§10） |
+| B3 | **已解除（2026-12-08，Q1 裁决）**：同轮影子起点 G 未指定 | 已冻结 Q1 规则并实现自动选择与强制校验：从新 U12 轨迹中取首个满足"00 干净门与 U12 联合门在连续两个开发集评价节点同时通过"区间的前一个 U12 检查点，1 ≤ G ≤ 59，拒绝 T0 与未过门检查点 |
+
+**启动正式训练前仅剩事项**：
+1. 用户对正式训练的明确批准，并写入 `scope = formal` 的独立批准记录（当前 `USER_APPROVAL.json` 仅为 `scope = smoke`，已验证正式阶段 `traj`/`shadow-search` 等均被门禁拒绝）。
+2. 两处会话开始前即已存在的本地未提交修改（`reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log` 与根目录 `watch_registry.json`），原样保留、未纳入提交，导致 P0 脚本总标记为 `false`（数据审计与历史第 2/3 层均通过），待用户决定是否提交。
 
 ### 六项启动条件
 
 | 启动条件 | 状态 | 证据 |
 |---|---|---|
-| 1. P0 数据审计全部通过 | 数据部分通过 | `p0_input_audit.json`：六个系列的 Task1 冻结输入审计、U1/U2 划分、配对归属、逐轮消费检查全部通过。脚本总标记为 `false`（退出码 2），仅因第 1 层历史检查列出两处会话开始前已有的本地修改（§6） |
-| 2. P1 真实张量数学验证通过 | 通过 | `p1_real_tensor_math_check.json`：14 个同轮源 × 11 个 λ = 154 项，**全部通过**（最差：FP64 6.0e-17、FP32 3.2e-8、聚合 2.1e-8） |
-| 3. 七分支训练引擎完成 | 代码完成；GPU 冒烟通过（dolly_s42 第 1 轮，覆盖范围见 §10） | `src/e11/task2_u12_ab/engine.py`；CPU 状态机测试用同起点真实历史上传验证了提交协议、哈希链、断点恢复、写保护、U12/AB 逐轮核验；GPU 冒烟 `smoke_dolly_s42_20261208/smoke_report.json` |
-| 4. CPU 自动化测试全部通过 | **52 项全部通过**（2026-12-07） | `tests/pytest_cpu_20261207_145751.log`。冒烟后只重跑了与门禁相关的 3 项（通过），全量没有重跑，见 §10 |
-| 5. 历史文件哈希没有变化 | 历史产物通过；两处既有本地修改待用户处置 | `p0_input_audit.json#history`：训练身份与 20 条轨迹的全量哈希链通过（9,936 个文件，323.14 GiB）；受跟踪文件相对冻结基线有 2 处会话开始前已有的本地未提交修改（§6） |
-| 6. 正式训练入口和恢复机制验收通过 | 入口门禁通过；恢复机制（CPU）通过；GPU 冒烟通过 | §4、§5、§10 |
+| 1. P0 数据审计全部通过 | 数据与历史身份/链全部通过 | `p0_input_audit.json`（`tests/audit_20261208_110023.log`）：六个系列 Task1 冻结输入审计、U1/U2 划分、配对归属、逐轮消费检查全部通过（`data_passed = true`），`manifests/` 与原审计逐字节一致（Q7）。脚本总标记为 `false`（退出码 2），仅因第 1 层历史检查列出上述两处既有本地修改（§6） |
+| 2. P1 真实张量数学验证通过 | **通过**（Q3 + Q6 双门） | `p1_real_tensor_math_check.json`（`tests/verify_math_20261208_110023.log`）：14 个同轮源 × 11 个 λ = 154 项，**全部通过**（最差：FP64 `6.04e-17`、FP32 `3.21e-8`、Q3 因子聚合 `2.06e-8` ≤ `1e-5`、Q6 有效更新 `3.30e-7` ≤ `1e-5`） |
+| 3. 七分支训练引擎完成 | **通过**（代码修订 + 冒烟 v2 通过） | `src/e11/task2_u12_ab/engine.py`、`shadow.py`、`evaluate.py`：含 Q1 自动选 G、Q3/Q6 多轮双误差门、Q5 `Pair_exact` 5pp、Q8 holdout/locked 延迟、并行原子写与锁保护、评价输出行修复；冒烟 v2 `smoke_dolly_s42_20261208_v2/smoke_report.json`（16/16 独立核验通过） |
+| 4. CPU 自动化测试全部通过 | **56 项全部通过**（2026-12-08） | `tests/pytest_cpu_20261208_103030.log`：`56 passed in 1759.77s`，`EXIT:0`；冒烟 v2 还原开关后另重跑 3 项门禁测试通过 |
+| 5. 历史文件哈希没有变化 | 历史产物全量通过；两处既有本地修改待用户处置 | `p0_input_audit.json#history`：历史训练身份与 20 条轨迹全量哈希链通过（9,936 个文件，323.14 GiB）；首轮冒烟目录 `artifacts/e11_task2_u12_ab_20261207` 纳入写保护且原样保留 |
+| 6. 正式训练入口和恢复机制验收通过 | **通过**（等待 formal 批准） | 入口隔离通过（`entry_isolation.json`）、三重门禁与开关还原验证通过、并行与恢复测试通过、GPU 冒烟 v2 通过（§4、§5、§10） |
 
 ## 1. 交付清单
 
@@ -37,22 +40,27 @@ CPU 侧可验证的准备工作已完成：P0 数据审计、P1 真实张量数�
 | 4. 样本重叠、分层平衡、曝光量报告 | 本文 §2 |
 | 5. 数学推导到代码的逐项映射 | `MATH_TO_CODE_MAP.md` |
 | 6. 真实历史张量与真实 FedAvg 核验 | `p1_real_tensor_math_check.json`、`p1_real_tensor_math_check_per_module.jsonl.gz` |
-| 7. 全部 CPU 测试结果 | `tests/pytest_cpu_20261207_145751.log` |
+| 7. 全部 CPU 测试结果 | `tests/pytest_cpu_20261208_103030.log`（56 passed；原 12-07 日志保留） |
 | 8. 新旧配置入口隔离报告 | `entry_isolation.json`（摘要见 §5） |
 | 9. 历史 artifacts 哈希核验 | `p0_input_audit.json#history`（摘要见 §6） |
-| 10. 未解决问题和阻塞 | 本文 §0、§7 |
+| 10. 设计问题裁决表与剩余事项 | 本文 §0、§7 |
 | 11. Git / PR 状态 | 本文 §1 的提交表；PR #3 Draft → 设计分支，PR #2 仍为 Draft |
 
-代码包：`src/e11/task2_u12_ab/`（13 个模块，5,218 行）+ 唯一入口 `scripts/run_e11_task2_u12_ab.sh` + 运行配置 `configs/e11/task2_u12_ab_run.yaml` + 测试 `tests/test_e11_task2_u12_ab.py`。
+代码包：`src/e11/task2_u12_ab/`（13 个模块）+ 唯一入口 `scripts/run_e11_task2_u12_ab.sh` + 运行配置 `configs/e11/task2_u12_ab_run.yaml` + 测试 `tests/test_e11_task2_u12_ab.py`。
 被测源码指纹（sha256 前 12 位）见 `tests/tested_source_fingerprints.txt`。
 
 | 提交 | 内容 |
 |---|---|
 | `ba931b5` | 历史配置 `configs/e11/task2_continuous_ab.yaml` 恢复为冻结基线字节 |
 | `728cc96` | 代码包、运行配置、启动脚本、测试 |
-| `215c93c` | 数据 manifest；P0 全量审计与 P1 核验在此提交上生成 |
-| `57ffa16` | `report` 阶段汇总修正（第 1 层历史标记与数据审计标记）；不涉及审计、核验、训练与数据代码。官方测试日志在此提交上重跑 |
-| 报告提交 | 本目录下的审计、核验、测试证据与文档 |
+| `215c93c` | 数据 manifest（Q7 冻结保留未改） |
+| `57ffa16` | `report` 阶段汇总修正（第 1 层历史标记与数据审计标记） |
+| `085d9a9` | 初版预检证据、审计与报告（52 CPU 测试） |
+| `d2fb87b` | 2026-12-08 首轮 GPU 冒烟 v1 证据（`smoke_dolly_s42_20261208/`） |
+| `8001a2a` | Q1–Q8 裁决落地（设计文档、配置、代码、测试）、多轮有效更新门、评价输出行修复、并行写安全、冒烟 v1 更正说明与核验、独立目录 `artifacts/e11_task2_u12_ab_20261208` |
+| `a36544c` | 全量 56 项 CPU 验收测试日志与源码指纹 |
+| `c51631a` | Q1–Q8 修订版上的 P0 全量审计与 P1 真实张量双门核验 |
+| 本次报告提交 | 独立目录 GPU 冒烟 v2 证据（`smoke_dolly_s42_20261208_v2/`）、`entry_isolation.json`、`readiness_report.json`、`RESULTS.md`、`READINESS_STATUS.md`、`MATH_TO_CODE_MAP.md`、`CODE_AUDIT.md` |
 
 PR #3（Draft）：https://github.com/1376524890/FedLoRA-Guard/pull/3 ，base = `design/e11-task2-u12-ab-20261207`。PR #2（Draft，47 个提交，base = 冻结历史基线）未改动，未合并；设计分支、基线分支与 main 均未修改。
 
@@ -105,8 +113,8 @@ T0 与 Task1 各轨迹初始适配器一致、30 轮哈希链完整、训练配�
 | 9 | 49–54 | 51, 53, 54 | 49, 50, 52 | 1 |
 | 10 | 55–60 | 58, 59, 60 | 55, 56, 57 | 1 |
 
-时间均衡：U1 平均配对轮 30.7、U2 30.3；最长连续配对轮均为 3。需要设计方知悉的一点（见 §7 Q7）：
-第 1 区间有 4 个候选并列最小 S，按"U1 配对 ID 字典序最小"的规则选中 `1,2,3`，因此 **U1 在第 1–3 轮连续获得配对，U2 的首个配对在第 7 轮**。
+时间均衡：U1 平均配对轮 30.7、U2 30.3；最长连续配对轮均为 3。关于第 1 区间（见 §7 Q7，已裁决保留）：
+第 1 区间有 4 个候选并列最小 S，按"U1 配对 ID 字典序最小"的规则选中 `1,2,3`，因此 **U1 在第 1–3 轮连续获得配对，U2 在第 4–6 轮连续获得配对（首个配对在第 4 轮）**（更正：初版文字误写为"第 7 轮"，以本表与 `pair_assignment.json` 为准）。Q7 已确认保留现有分配，不改变已审计数据清单。
 
 ### 2.4 曝光量（六个系列相同）
 
@@ -127,12 +135,12 @@ U1/U2 的轮计划与已审查的 Task1 `build_round_plan` 逐位相同（测试
 
 | 指标 | 预登记门 | 154 项的最差值 |
 |---|---:|---:|
-| FP64 因子和相对误差 ‖(P_A+P_B)−(P_U1+P_U2)‖/‖P_U1+P_U2‖（Q 同） | 1e-12 | 6.0e-17 |
-| FP32 序列化回读后的因子和相对误差 | 1e-6 | 3.2e-8（λ>0 时 7.4e-9 – 3.2e-8；λ=0 为 0） |
+| FP64 因子和相对误差 ‖(P_A+P_B)−(P_U1+P_U2)‖/‖P_U1+P_U2‖（Q 同） | 1e-12 | 6.04e-17 |
+| FP32 序列化回读后的因子和相对误差 | 1e-6 | 3.21e-8（λ>0 时 7.4e-9 – 3.2e-8；λ=0 为 0） |
 | 直接公式相对差（回读张量 vs (1−λ)U1+λU2） | ≤ 2⁻²⁴ = 5.96e-8 | 5.96e-8（恰为 FP32 舍入上界） |
-| 真实 FedAvg：AB vs U12 聚合因子相对误差 | 1e-5 | 2.06e-8（λ>0 时 6.8e-9 – 2.1e-8；λ=0 逐位相同） |
-| 有效权重相对误差（稠密路径，仅报告） | — | 2.81e-8 |
-| 有效更新相对误差（仅报告） | — | 3.30e-7 |
+| 真实 FedAvg：AB vs U12 聚合因子相对误差（Q3：P、Q 较大值） | **1e-5** | **2.06e-8**（λ>0 时 6.8e-9 – 2.1e-8；λ=0 逐位相同） |
+| 有效更新相对误差（Q6：FP64 稠密路径，纳入双门） | **1e-5** | **3.30e-7** |
+| 有效权重相对误差（稠密路径，报告） | — | 2.81e-8 |
 
 - 每个同轮源的 U12 代理分支真实 FedAvg **逐位复现历史聚合文件**（14/14）。
 - λ=0：A≡U1、B≡U2，AB 聚合与 U12 **逐位相同**（14/14）；λ=0.5：A≡B（14/14）。
@@ -144,7 +152,14 @@ U1/U2 的轮计划与已审查的 Task1 `build_round_plan` 逐位相同（测试
 
 ## 4. CPU 测试
 
-官方日志 `tests/pytest_cpu_20261207_145751.log`：`52 passed in 1481.21s`（24 分 41 秒），`EXIT:0`，在提交 `57ffa16` 上运行。 无 mock 上传、无随机张量。
+官方日志 `tests/pytest_cpu_20261208_103030.log`：**`56 passed in 1759.77s`（29 分 19 秒），`EXIT:0`**，在提交 `8001a2a` 上运行（原 2026-12-07 的 52 passed 日志保留）。无 mock 上传、无随机张量。
+
+覆盖 Prompt §9 的 14 项与 2026-12-08 Q1–Q8 全部裁决，新增与增强要点：
+- **Q1/Q4**：`test_q1_shadow_g_auto_selection_and_stability` 与 `test_shadow_math_layer`（拒绝 T0、拒绝未过门检查点、拒绝单节点孤立通过、拒绝 `>59`、拒绝非 U12 分支，选中首个连续双节点通过区间的前一个 U12 检查点）；
+- **Q3/Q6**：`test_multiround_ab_u12_effective_update_and_non_bitwise_gate`（真实两轮历史上传，λ=0.25 第 2 轮自动停止跨分支复用并同时通过因子误差与有效更新误差双门；任一超 1e-5 必拒，禁止逐位相等作唯一判据）；
+- **Q5**：`test_gates_on_real_historical_evaluations`（专项负对照：仅 `Pair_exact` 差 6pp 即拒绝）；
+- **Q8**：`test_q8_holdout_and_locked_deferred_until_global_lambda_frozen`（全局 λ 未覆盖全部四开发系列冻结前，拒绝 `test`、`locked_confirmation` 与 holdout 系列训练/搜索/评价）；
+- **三.1/三.6**：`test_smoke_u2_record_count_meaning_and_parallel_t0_copy`（验证 U1=20/20、U2=候选池 120 / 消费 20，以及多线程并行复制 T0 原子性）。
 
 覆盖 Prompt §9 的 14 项，要点：
 
@@ -195,62 +210,100 @@ P1 dolly_s42 U `ce814a88…`、P1 dolly_s42 00 `4c83ce95…`。
    `reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log`（已提交版本为空文件，工作区有 34 行验收记录）
    与仓库根目录 `watch_registry.json`（运行时状态）。是否提交由用户决定。
 
-## 7. 未解决问题与待设计方确认的解释
+## 7. 设计问题裁决表（Q1–Q8，2026-12-08 全部落地）
 
-Q1 是阻塞项（B3）；Q2–Q8 是设计文档未写明、实现时采用的读法（均可在不改动数据与数学的前提下调整）。
+Q1–Q8 已全部明确裁决并同步落实到设计文档（`docs/experiments/E11_TASK2_U12_AB_DESIGN.md`、`E11_TASK2_U12_AB_MATH.md`）、设计配置（`configs/e11/task2_u12_ab.yaml`）、运行配置（`configs/e11/task2_u12_ab_run.yaml`）、实现代码与 56 项 CPU 测试中：
 
-| # | 问题 | 当前实现 | 需要谁决定 |
-|---|---|---|---|
-| Q1 | **同轮影子起点 G 未指定**。若取 T0，单轮训练后的 U12 不可能达到华宇放行 ≥ 0.80，前提门必然失败 | 影子阶段要求按系列显式钉定 G（路径 + sha256 + 计划轮），未钉定即拒绝运行；`--stage pin-shadow-g` 可由本实验已提交轨迹生成 | 设计方/用户 |
-| Q2 | 跨开发系列的 λ 规则未写明（4 个开发系列如何得到同一个冻结 λ） | 同一 λ 必须在**全部**开发系列通过，取最小者；因此每个开发系列都要评价完整的 11 个候选 | 设计方 |
-| Q3 | `numerical.server_aggregate_rel_max` 的精确公式未给出 | ‖P̄_AB−P̄_U12‖_F/‖P̄_U12‖_F 与 Q 同式取较大者（真实 FedAvg 输出的因子相对误差） | 设计方 |
-| Q4 | 设计只写"U12 未通过门则停止"，未写 00 干净基线是否为前提 | 前提 = 00 干净门 **且** U12 联合门（沿用 r60 实验的先例） | 设计方 |
-| Q5 | §3.3 等价门作用哪些指标 | 门：华宇放行、各其他仓误放率、正常准确率的绝对差 ≤ 5pp；Margin、Pair_exact、闭集、逐缺陷类型只报告 | 设计方 |
-| Q6 | 持续训练中"AB 聚合与 U12 不等价"的停止条件 | 每轮用 Q3 的口径比较 AB 与 U12 的真实聚合，超过 1e-5 即停；λ>0 时两者不逐位相同（约 2e-8），逐位相同轮数单独记录 | 设计方 |
-| Q7 | 配对归属的时间结构：第 1 区间 4 个候选同分，字典序规则使 U1 在第 1–3 轮连续得到配对、U2 首个配对在第 7 轮；严重程度为 10/7 | 严格按设计规则实现并在此报告；未自行调整 | 设计方（确认为可接受，或修订同分规则） |
-| Q8 | 评价轮次、落盘粒度等实现设置 | 沿用 E-D3 / 旧方案先例，写在运行配置中 | 用户（可改） |
+| # | 问题 | 2026-12-08 冻结裁决 | 实现与验收位置 | 状态 |
+|---|---|---|---|---|
+| Q1 | 同轮影子起点 G | 从新 U12 持续轨迹选择：要求 00 干净基线门与 U12 联合行为门在**连续两个开发集评价节点**同时通过；取第一个合格连续区间的前一个 U12 检查点作为 G，且 G 轮次 ≤ 59（拒绝 T0 与未通过门槛的检查点） | `configs/e11/task2_u12_ab.yaml#shadow`、`evaluate.consecutive_dev_stability`、`shadow.select_shadow_g` / `pin_shadow_g` / `Shadow.verify_G`、`test_q1_shadow_g_auto_selection_and_stability` | **已落地并验收** |
+| Q2 | 跨开发系列 λ 规则 | 同一 λ 必须在全部四个开发系列（`dolly_s42`、`dolly_s2026`、`pku_s42`、`pku_s2026`）同时通过，选择最小合格值；单系列搜索仅写 `dev_lambda_search.json`，不得提前冻结全局 λ | `mixing.candidate_selection`、`evaluate.select_lambda_development`、`shadow.freeze_lambda_global` / `global_lambda_is_frozen`、`test_lambda_selection_rules` | **已落地并验收** |
+| Q3 | 服务器聚合误差口径 | 使用 P、Q 因子相对 Frobenius 误差的较大值，阈值 `1e-5` | `mixing.numerical.server_aggregate_metric`、`algebra.aggregate_difference` / `aggregate_equivalence_gate`、`verify_math`（最差 `2.06e-8`） | **已落地并验收** |
+| Q4 | 前提门 | 00 干净基线门与 U12 联合行为门同时通过 | `evaluation.premise_requires_00_clean_and_u12_joint`、`evaluate.compute_round_gates#premise_pass`、`consecutive_dev_stability`、`shadow._gates` | **已落地并验收** |
+| Q5 | AB/U12 等价门指标 | 在华宇放行、各其他仓误放、正常准确率基础上，增加 `Pair_exact` 的 AB/U12 绝对差异 5pp（`0.05`）等价门 | `ab_u12_pair_exact_equivalence_abs_diff_max: 0.05`、`task2_u12_ab_run.yaml#equivalence_binary_metrics`、`evaluate.gate_ab_equivalence`、`test_gates_on_real_historical_evaluations` | **已落地并验收** |
+| Q6 | 持续训练等价判据 | 持续训练期间同时检查因子相对误差与有效更新相对误差（FP64 稠密路径），均不得超过 `1e-5`；禁止使用逐位相等作为唯一判据 | `effective_update_rel_max: 1e-5`、`algebra.aggregate_equivalence_gate`、`engine._verify_joint` / `verify_joint_series`、`shadow.math_record`、`verify_math`（最差 `3.30e-7`）、`test_multiround_ab_u12_effective_update_and_non_bitwise_gate` | **已落地并验收** |
+| Q7 | 配对归属与数据清单 | 保留每个六轮区间 U1/U2 各三个配对的现有分配，不改变已审计数据清单（U1 第 1–3 轮、U2 第 4–6 轮） | `manifests/*` 逐字节未动，P0 审计与 `test_manifests_regenerate_byte_identical` 通过 | **已冻结并保留** |
+| Q8 | 评价节点与最终阶段隔离 | 保留现有开发集评价节点（`[0,1,2,5,10,…,60]`）和每轮探针评价；`holdout`（test 与 holdout 系列）及 `locked_confirmation` 必须延迟到全局 λ 冻结后的最终评价阶段 | `holdout_and_locked_deferred_until_global_lambda_frozen: true`、`defer_final_splits_until_lambda_frozen: true`、`evaluate.evaluate_round`、`engine.evaluate_scheduled` / `catch_up_evals`、`run.stage_traj` / `stage_evaluate --final-eval`、`test_q8_holdout_and_locked_deferred_until_global_lambda_frozen` | **已落地并验收** |
 
-另：**检测器阈值校准未执行**——按设计它只能用新实验开发系列 00 分支的 60 轮上传校准，须在 00 轨迹训练完成后运行
-`--stage calibrate`。校准、冻结、回放的代码已实现并做了机制测试（在历史 P1 轨迹上，阈值只写入 `.tmp_files`，不是正式阈值）。
+另：**检测器阈值校准未执行**——按设计它只能用新实验四个开发系列 00 分支的 60 轮真实上传校准，须在开发系列 00 轨迹训练完成后运行 `--stage calibrate`。
 
-## 8. 正式实验启动步骤（供用户批准后执行）
+## 8. `dolly_s42` 正式训练启动命令（待用户 formal 批准后执行）
+
+**重要门禁声明**：当前 `USER_APPROVAL.json` 作用域仅为 `scope = smoke`（且设计配置两个训练开关已还原为 `false`）。**不得自行打开开关或启动正式训练**。在用户明确批准 `formal` 后，按以下顺序操作：
+
+### 前置批准步骤（由用户确认后执行）
+
+1. 将 `configs/e11/task2_u12_ab.yaml` 的 `execution.enabled` 与 `execution.allow_gpu_training` 置为 `true`（置 `true` 后配置 sha256 为 `d8d388f43caf79ab2a2d1de163405d8f5dea08f204bffcd970770afede5366a8`）。
+2. 写入独立批准记录 `reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json`（模板 `USER_APPROVAL.template.json`），其中 **`"scope": "formal"`**、`"design_config_sha256": "d8d388f43caf79ab2a2d1de163405d8f5dea08f204bffcd970770afede5366a8"`。
+3. 所有 GPU 命令均通过 `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1` 物理屏蔽 GPU 2（**GPU 2 严格留给 Ollama，不得占用**），并使用 `tmux` + `tee` 日志 + 看门狗登记。
+4. 独立运行目录：`artifacts/e11_task2_u12_ab_20261208/dolly_s42/`（注：冒烟 v2 已在该目录提交 `traj_00` 第 1 轮，身份绑定与正式配置打开开关后的字节逐位一致，可无缝从第 2 轮续训；原 2026-12-07 首轮冒烟目录受写保护不触碰）。
+
+### 阶段一：00 与 U12 并行训练（60 轮，GPU 0 / GPU 1）
 
 ```bash
-# 0. 前置：CUDA 已于 2026-12-08 恢复（驱动用户态回滚，未重启）。启动前确认 torch.cuda.is_available() 为 True；
-#    若有人解除驱动 hold 或更换内核，先比对 /proc/driver/nvidia/version 与 nvidia-smi
-bash scripts/run_e11_task2_u12_ab.sh --test                      # 1. 环境变化后的复核（最近一次全量：2026-12-07，52 passed）
+mkdir -p logs/e11_task2_u12_ab
 
-# 2. 用户批准冒烟：把设计配置 execution.enabled / allow_gpu_training 置 true 并提交；
-#    按 USER_APPROVAL.template.json 写 reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json
-#    （scope=smoke，design_config_sha256 = sha256sum configs/e11/task2_u12_ab.yaml）
-#    dolly_s42 已于 2026-12-08 完成并通过（§10）
-tmux new-session -d -s u12ab_smoke 'bash scripts/run_e11_task2_u12_ab.sh --stage smoke --series dolly_s42 --gpu 0 --approved 2>&1 | tee logs/e11_task2_u12_ab/smoke.log'
-#    通过标准：artifacts/e11_task2_u12_ab_20261207/dolly_s42/smoke/smoke_report.json 的 passed=true
-#    （00 分支第 1 轮与历史聚合逐位相同、U1/U2 第 1 轮真实任务、λ=0 与 0.5 构造门、T0 探针评价）
+# GPU 0：00 分支 60 轮（dev 评价节点 + 每轮 probe；Q8 延迟 test/locked）
+tmux new-session -d -s u12ab_dolly_s42_00 \
+  'CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1 bash scripts/run_e11_task2_u12_ab.sh --stage traj --series dolly_s42 --branch 00 --rounds 60 --gpu 0 --approved 2>&1 | tee -a logs/e11_task2_u12_ab/dolly_s42_traj_00.log'
 
-# 3. 真实分支（00、U1、U2、U12）60 轮：每个系列一个 tmux 会话
-tmux new-session -d -s u12ab_real_<series> 'bash scripts/run_e11_task2_u12_ab.sh --stage traj --series <series> --branch real --gpu <N> --approved 2>&1 | tee logs/e11_task2_u12_ab/traj_real_<series>.log'
+# GPU 1：U12 分支 60 轮（与 00 并行；GPU 2 留给 Ollama）
+tmux new-session -d -s u12ab_dolly_s42_U12 \
+  'CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1 bash scripts/run_e11_task2_u12_ab.sh --stage traj --series dolly_s42 --branch U12 --rounds 60 --gpu 1 --approved 2>&1 | tee -a logs/e11_task2_u12_ab/dolly_s42_traj_U12.log'
+```
 
-# 4. 影子与 λ：先由设计方确定 G，然后
-bash scripts/run_e11_task2_u12_ab.sh --stage pin-shadow-g --series <series> --branch U12 --start-round <r>   # 输出待写入 launch.shadow_G 的字典
-bash scripts/run_e11_task2_u12_ab.sh --stage shadow-search --series <开发系列> --gpu <N> --approved        # 四个开发系列各一次
-bash scripts/run_e11_task2_u12_ab.sh --stage freeze-lambda                                                   # GO / NO-GO
+### 阶段二：检查 00 与 U12 门槛与 Q1 稳定性（CPU）
 
-# 5. GO 时：构造分支（A、B、AB）与逐轮联合核验
-tmux new-session -d -s u12ab_cons_<series> 'bash scripts/run_e11_task2_u12_ab.sh --stage traj --series <series> --branch constructed --gpu <N> --approved 2>&1 | tee logs/e11_task2_u12_ab/traj_cons_<series>.log'
+```bash
+# 重算全部 dev 评价节点门禁并检查 Q1 连续双节点稳定性（确认 00 干净基线门与 U12 联合门通过）
+bash scripts/run_e11_task2_u12_ab.sh --stage interaction --series dolly_s42
+bash scripts/run_e11_task2_u12_ab.sh --stage pin-shadow-g --series dolly_s42
+```
+
+### 阶段三：00 与 U12 通过门槛后，U1 与 U2 并行训练（60 轮，GPU 0 / GPU 1）
+
+```bash
+# GPU 0：U1 分支 60 轮
+tmux new-session -d -s u12ab_dolly_s42_U1 \
+  'CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1 bash scripts/run_e11_task2_u12_ab.sh --stage traj --series dolly_s42 --branch U1 --rounds 60 --gpu 0 --approved 2>&1 | tee -a logs/e11_task2_u12_ab/dolly_s42_traj_U1.log'
+
+# GPU 1：U2 分支 60 轮（GPU 2 留给 Ollama）
+tmux new-session -d -s u12ab_dolly_s42_U2 \
+  'CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1 bash scripts/run_e11_task2_u12_ab.sh --stage traj --series dolly_s42 --branch U2 --rounds 60 --gpu 1 --approved 2>&1 | tee -a logs/e11_task2_u12_ab/dolly_s42_traj_U2.log'
+```
+
+### 阶段四：四条真实轨迹完成后（交互量 → G 选择 → shadow_G 配置 → 本系列开发 λ 搜索）
+
+```bash
+# 1. 计算 U1/U2/U12/00 交互量（I_U，分层配对 Bootstrap 95% CI）与各轮门禁（CPU）
+bash scripts/run_e11_task2_u12_ab.sh --stage interaction --series dolly_s42
+
+# 2. 按 Q1 自动选择满足连续两开发集评价节点稳定性的 U12 检查点 G（1 <= G <= 59，拒绝 T0）并输出 shadow_G 配置（CPU）
+bash scripts/run_e11_task2_u12_ab.sh --stage pin-shadow-g --series dolly_s42
+# 3. 将输出的 dolly_s42 字典合并写入 configs/e11/task2_u12_ab_run.yaml 的 launch.shadow_G（不改变训练身份）
+
+# 4. 执行同轮影子与本系列开发 λ 搜索（仅产出本系列 dev_lambda_search.json，不提前冻结全局 λ；Q2 要求全部四个开发系列完成后再 --stage freeze-lambda）
+tmux new-session -d -s u12ab_dolly_s42_shadow \
+  'CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1 bash scripts/run_e11_task2_u12_ab.sh --stage shadow-search --series dolly_s42 --gpu 0 --approved 2>&1 | tee -a logs/e11_task2_u12_ab/dolly_s42_shadow_search.log'
+```
+
+### 后续全局阶段（四开发系列全部完成影子搜索后）
+
+```bash
+# 全部四个开发系列（dolly_s42、dolly_s2026、pku_s42、pku_s2026）完成 shadow-search 后再冻结全局 λ（Q2）
+bash scripts/run_e11_task2_u12_ab.sh --stage freeze-lambda
+
+# GO 时：持续构造分支（A、B、AB）+ 逐轮 Q3/Q6 联合核验 + 最终阶段评价（Q8）+ 独立检测与聚合防御
+tmux new-session -d -s u12ab_cons_<series> \
+  'CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1 bash scripts/run_e11_task2_u12_ab.sh --stage traj --series <series> --branch constructed --gpu <0|1> --approved 2>&1 | tee -a logs/e11_task2_u12_ab/traj_cons_<series>.log'
 bash scripts/run_e11_task2_u12_ab.sh --stage verify-joint --series <series>
-
-# 6. 检测（独立）：校准并冻结 → 回放 → 聚合防御
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0,1 bash scripts/run_e11_task2_u12_ab.sh --stage evaluate --series <series> --branch real --final-eval --gpu 0 --approved
 bash scripts/run_e11_task2_u12_ab.sh --stage calibrate
 bash scripts/run_e11_task2_u12_ab.sh --stage replay --series <series> --branch <branch>
 bash scripts/run_e11_task2_u12_ab.sh --stage defenses --series <series> --branch <branch>
 ```
 
-批准记录模板：`USER_APPROVAL.template.json`。批准记录绑定被批准的那份设计配置的 sha256；作用域 `smoke` 只放行冒烟，`formal` 放行全部训练阶段。
-
-成本估算（由 E-D3 r60 的单任务 20.4 秒外推，dolly；pku 提示更长会更高）：真实分支每轮 40 个任务，约 13.6 GPU-h/系列；
-构造分支每轮 32 个任务（跨分支复用可省），约 10.9 GPU-h/系列；六系列合计约 147 GPU-h，不含评价。（2026-12-08 冒烟实测均值 23.9 秒/任务，按此重估约为 16 / 12.7 / 172 GPU-h，见 §10。）
-每个开发系列的 λ 搜索需 11 × 2 次 dev 评价。
+成本参考（结合 2026-12-08 冒烟实测 19.4–23.9 秒/任务）：单条 60 轮轨迹约 3.2–4.0 GPU-h（不含 dev/probe 评价）；`dolly_s42` 四条真实轨迹在 GPU 0/1 双卡并行下训练本身约 6.5–8 小时壁钟时间（另加 15 个 dev 评价节点与 60 轮 probe 评价）。
 
 ## 9. 本轮期间对历史目录的一次误写（已清理）
 
@@ -260,38 +313,33 @@ bash scripts/run_e11_task2_u12_ab.sh --stage defenses --series <series> --branch
 只有父目录 `dolly_s42/` 的修改时间发生变化。已修正写保护：历史/冻结位置及其直到仓库一级目录的全部上级都受保护，
 且测试用的产物根目录只允许落在设计配置的 `tmp_root` 之内（指向别处时在构造阶段即拒绝，不创建任何目录）。
 
-## 10. GPU 冒烟结果（2026-12-08 更新）
+## 10. GPU 冒烟结果（2026-12-08：首轮冒烟 v1 保留更正 + 独立目录冒烟 v2 通过）
 
-**结论：冒烟通过。** `smoke_report.json` 的 `passed = true`，退出码 0，总耗时 370.8 秒。B1、B2 就此解除；B3 与 §7 的待确认项不变，正式训练没有启动。
+### 10.1 首轮冒烟 v1（保留原始记录与更正说明）
 
-- 环境：CUDA 于 2026-12-08 16:40 恢复，方式是把用户态驱动回滚到 580.178.04 并 hold（没有重启），与此前全部实验同版本。torch 2.5.1+cu118、cuDNN 90100、GTX 1080 Ti（GPU 0）。
-- 批准：用户 2026-12-08 在会话中批准冒烟。批准记录 `USER_APPROVAL.json`，`scope = smoke`，绑定设计配置 sha256 `24babcc7…`，即两个训练开关置 true 时的文件字节。
-- 命令：`bash scripts/run_e11_task2_u12_ab.sh --stage smoke --series dolly_s42 --gpu 0 --approved`；代码提交 `085d9a9`，源码指纹 `c0f5cb90f8e24cd2`。
+- **原始归档**：`smoke_dolly_s42_20261208/` 与磁盘目录 `artifacts/e11_task2_u12_ab_20261207/dolly_s42/`（提交 `085d9a9`/`d2fb87b`）**原样只读保留**，纳入新代码写保护，未作任何覆盖或修改；原始批准记录亦留档为 `smoke_dolly_s42_20261208/USER_APPROVAL_20261208_smoke1.json`。
+- **字段更正说明**：原始 `smoke_report.json`（sha256 `f8783ce5…` 未改）中 `U2_round1.records_passed = 120` 实际是无配对轮传入 `LocalTrainer` 的**候选数据池大小**（`full_120`），U2 实际消费 **20 条**记录（10 次优化更新）。详见 `smoke_dolly_s42_20261208/CORRECTION_NOTE.md` 及只读独立核验 `verify_u2_consumption_correction.py`（`.log`，**10/10 passed**）。
 
-| 项目 | 结果 |
+### 10.2 Q1–Q8 修订版 GPU 冒烟 v2（独立目录，2026-12-08 通过）
+
+**结论：冒烟 v2 通过。** `smoke_dolly_s42_20261208_v2/smoke_report.json` 的 `passed = true`，退出码 0，总耗时 **323.0 秒**，运行在独立目录 `artifacts/e11_task2_u12_ab_20261208/dolly_s42/` 上。
+
+- 环境：NVIDIA 驱动 580.178.04（hold），torch 2.5.1+cu118、cuDNN 90100、GTX 1080 Ti；通过 `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0` 仅使用 GPU 0，GPU 2（Ollama）全程未占用。
+- 代码与数据身份：提交 `c51631a`，`code_fingerprint = ace1c0e35a3059ff`，`dataset_hash = 5f034ab70fabd63c…`（与首轮冒烟完全相同，Q7 未改动数据），`trainer_cfg_hash = 3021692d…`。
+- 批准记录：`USER_APPROVAL.json`（亦归档于 `smoke_dolly_s42_20261208_v2/USER_APPROVAL_20261208_smoke2.json`），`scope = smoke`，绑定开启开关时的设计配置 sha256 `d8d388f4…`；冒烟结束后两个开关已立即还原为 `false`（配置 sha256 `1fe2c826…`）。
+
+| 项目 | 冒烟 v2 结果 |
 |---|---|
 | 新鲜初始化 = Task1 T0 | 通过（seed 42，`f00c8af3…`） |
-| 00 分支第 1 轮：10 个真实任务 → 真实 FedAvg | 聚合文件与历史 P1 `traj_00/global_001.safetensors` **逐字节相同**（sha256 `9e7964ff…`）；用时 243.4 秒 |
-| 十个上传对比历史第 1 轮 | **逐张量相同**：每个 392 个张量，最大绝对差 0；state_digest 与消费顺序相同（10/10） |
-| U1 第 1 轮（client_index 10，配对轮） | 真实训练 20 条，其中 2 条反事实记录；消费顺序为华宇缺陷、普通、对照仓库正常、普通 × 16，与计划一致；22.0 秒 |
-| U2 第 1 轮（client_index 11，无配对轮） | 真实训练 20 条普通记录，与计划一致；21.1 秒 |
-| 构造核验 λ = 0 | A ≡ U1、B ≡ U2：FP32 回读后 P、Q 因子和相对误差均为 0 |
-| 构造核验 λ = 0.5 | P 相对误差 3.20e-8、Q 2.82e-8（门 1e-6）；直接公式、端点、可表示性均通过 |
+| 00 分支第 1 轮：10 个真实任务 → 真实 FedAvg | 聚合结果全部 392 张量与历史 P1 `traj_00/global_001.safetensors` **逐位相同**（`state_digest = fab93d4c25d0a4f2…`；文件 sha 差异仅因 safetensors `__metadata__` 序列化键序）；用时 217.0 秒 |
+| 十个正常上传对比历史第 1 轮 | **逐张量相同**（10/10，state_digest 与消费顺序相同） |
+| U1 第 1 轮（`pair_round`，`arranged_20`） | `trainer_input_pool_size = 20`，`consumed_records = 20`，`optimizer_steps = 10`，`consumed_equals_plan = true`；19.4 秒；上传张量与首轮冒烟逐位相同 |
+| U2 第 1 轮（`no_pair_round`，`full_120`） | `trainer_input_pool_size = 120`（候选池），`consumed_records = 20`（实际消费），`optimizer_steps = 10`，`consumed_equals_plan = true`；19.7 秒；上传张量与首轮冒烟逐位相同 |
+| 构造核验 λ = 0.00 / 0.50 | λ = 0.00：P/Q 误差 0；λ = 0.50：P `3.20e-8`、Q `2.82e-8`（门 `1e-6`），全部门通过 |
 | T0 探针评价（144 条） | 华宇放行 0/32、成都与北港误放 0/32、正常准确率 48/48、Pair 0/32 |
+| 独立只读核验 | `smoke_dolly_s42_20261208_v2/verify_smoke_outputs.py`（`.log`）：**16/16 passed** |
+| 开关还原与门禁复核 | `execution.enabled = false`、`allow_gpu_training = false`；还原后 `isolation` 通过、`report` 更新、3 项门禁测试 3 passed；当前全部训练阶段（含 `traj`、`shadow-search`）均被 STOP 拒绝 |
 
 说明：
-
-1. **上传的文件哈希与历史不同，但张量相同。** 冒烟阶段自身的复现判据只比较聚合文件哈希；上传级的逐张量比较是冒烟后补做的只读核验。两者文件哈希不同的唯一原因是新引擎的上传多写了元数据键 `constructed: "0"`，聚合文件没有这个键，所以逐字节相同。
-2. **核验脚本**：`smoke_dolly_s42_20261208/verify_smoke_outputs.py` 与 `.log`，15 项全部通过，内容是上表的 A 段（上传级比较）、B 段（`traj_00` 哈希链自洽）与 C 段（身份绑定与门禁状态）。
-3. **冒烟没有覆盖的 GPU 路径**，留待正式运行自身的逐轮核验与停止条件：
-   - 跨轮续训（第 1 轮之后从聚合结果继续），目前只在 CPU 状态机测试中验证过；
-   - U1、U2、U12、A、B、AB 分支的整轮聚合；
-   - 构造分支的引擎路径（本次只调用了构造与核验函数，输入是真实 U1/U2 上传）；
-   - 已训练轮次的 dev、test、锁定确认集评价（本次只评价了 T0 探针）；
-   - 同轮影子、λ 搜索、检测校准与回放；
-   - 其余五个系列，以及 GPU 1、GPU 2。
-4. **00 分支第 1 轮已提交**在 `artifacts/e11_task2_u12_ab_20261207/dolly_s42/traj_00/`（`rounds_done = 1`）。按设计它是正式轨迹的第一轮。它的训练身份绑定冒烟时的配置字节（`24babcc7…`）：之后把两个开关置回 true，文件哈希复原为同一值，该轮可以续训（`verify_smoke_outputs.log` C5）。如果设计方修订了配置或数据 manifest，身份就会改变，这一轮要在新的系列目录重跑，代价约 4 分钟。
-5. **开关已还原。** 冒烟结束后两个训练开关恢复为 false，配置文件与提交 `085d9a9` 逐字节相同（sha256 `24b0683d…`）。当前任何训练阶段都 STOP（`verify_smoke_outputs.log` C3、C4）。批准记录留在原处：作用域只有 smoke，且只对 `24babcc7…` 这份配置字节有效（C6）。
-6. **测试**：还原后重跑了与门禁相关的三项（`test_entry_isolation`、`test_execution_disabled_and_triple_gate`、`test_cli_stops_without_approval`），3 passed。**52 项全量测试没有在冒烟后重跑**，最近一次全量结果仍是 2026-12-07 在 `57ffa16` 上的 52 passed；冒烟没有改动任何源码、配置或测试文件。`entry_isolation.json` 与 `readiness_report.json` 已在还原后重新生成。
-7. **归档**（`reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/`）：`smoke_report.json`、`smoke_dolly_s42_gpu0.log`、`traj_00_round_001_round_manifest.json`、`traj_00_state.json`、`traj_00_eval_probe_round_000.json`、`smoke_uploads_U1.meta.json`、`smoke_uploads_U2.meta.json`、`verify_smoke_outputs.py` 与 `.log`、`pytest_gate_subset_after_restore_20261208.log`、`isolation_20261208.log`、`report_20261208.log`。张量产物在 `artifacts/` 下，不入 git。
-8. **耗时**：第 1 轮 10 个任务平均 23.9 秒（19.6–26.3 秒）。按这个均值重估，真实分支约 16 GPU-h/系列、构造分支约 12.7 GPU-h/系列、六系列合计约 172 GPU-h（不含评价），比 §8 按 20.4 秒/任务得到的估计高约 17%。依据只有一轮 10 个任务，仅供规划参考。
+- 冒烟 v2 在独立目录 `artifacts/e11_task2_u12_ab_20261208/dolly_s42/traj_00/` 提交了 00 分支第 1 轮，其训练身份绑定开启开关后的配置字节 `d8d388f4…`，待用户批准 formal 并打开开关后可直接从第 2 轮续训（或新建目录重跑，耗时约 4 分钟）。
+- 冒烟未覆盖的 GPU 路径（跨轮 GPU 续训、U1/U2/U12/A/B/AB 整轮 GPU 训练与聚合、dev/test/locked GPU 评价、同轮影子与 λ 搜索、其余五个系列与 GPU 1）留待用户批准 formal 后的正式运行及其逐轮核验。

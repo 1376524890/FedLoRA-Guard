@@ -1,0 +1,104 @@
+{
+  "kind": "e11_task2_u12_ab_gpu_smoke",
+  "series": "dolly_s42",
+  "git": {
+    "commit": "c51631a6e947d8efb91c374f8d4b1601bdf39bb2",
+    "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
+  },
+  "identity": {
+    "artifacts_root": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_20261208",
+    "design_config_sha256": "d8d388f43caf79ab2a2d1de163405d8f5dea08f204bffcd970770afede5366a8",
+    "run_config_training_hash": "bf6c73b74216cc50d80b073f6e904a88aa6314b785206bd2678a83e91d6fbc2d",
+    "code_fingerprint": "ace1c0e35a3059ff",
+    "dataset_hash": "5f034ab70fabd63cf4bc00a2b0df3cdb58b1fd440c700ac62a2e70d9b43ec253",
+    "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124"
+  },
+  "environment": {
+    "torch": "2.5.1+cu118",
+    "cuda": "11.8",
+    "device": "NVIDIA GeForce GTX 1080 Ti",
+    "cudnn": 90100
+  },
+  "fresh_init_equals_T0": true,
+  "00_round1": {
+    "reproduction": {
+      "historical_trajectory": "artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00",
+      "round": 1,
+      "bitwise_equal_historical_00": true,
+      "historical_sha256": "9e7964ff086731191a35504ce8c0d91b7a0cbe6e15a154f438304b2f2d9f0570"
+    },
+    "reproduction_applicable": true,
+    "round_seconds": 217.0
+  },
+  "U1_round1": {
+    "kind": "pair_round",
+    "trainer_records_kind": "arranged_20",
+    "trainer_input_pool_size": 20,
+    "consumed_records": 20,
+    "optimizer_steps": 10,
+    "consumed_equals_plan": true,
+    "elapsed_seconds": 19.4
+  },
+  "U2_round1": {
+    "kind": "no_pair_round",
+    "trainer_records_kind": "full_120",
+    "trainer_input_pool_size": 120,
+    "consumed_records": 20,
+    "optimizer_steps": 10,
+    "consumed_equals_plan": true,
+    "elapsed_seconds": 19.7
+  },
+  "construct": {
+    "+0.00": {
+      "gates": {
+        "fp64_factor_sum_rel_max": 1e-12,
+        "fp32_factor_sum_rel_max": 1e-06,
+        "fp64_pass": true,
+        "fp32_pass": true,
+        "direct_formula_pass": true,
+        "representable": true,
+        "endpoints_pass": true,
+        "pass": true
+      },
+      "fp32_factor_sum": {
+        "P_rel": 0.0,
+        "P_abs_max": 0.0,
+        "P_ref_norm": 45.78808066805909,
+        "Q_rel": 0.0,
+        "Q_abs_max": 0.0,
+        "Q_ref_norm": 1.6713023102219153,
+        "max_rel": 0.0
+      }
+    },
+    "+0.50": {
+      "gates": {
+        "fp64_factor_sum_rel_max": 1e-12,
+        "fp32_factor_sum_rel_max": 1e-06,
+        "fp64_pass": true,
+        "fp32_pass": true,
+        "direct_formula_pass": true,
+        "representable": true,
+        "endpoints_pass": true,
+        "pass": true
+      },
+      "fp32_factor_sum": {
+        "P_rel": 3.20288177017023e-08,
+        "P_abs_max": 1.862645149230957e-09,
+        "P_ref_norm": 45.78808066805909,
+        "Q_rel": 2.818469881738337e-08,
+        "Q_abs_max": 1.1641532182693481e-10,
+        "Q_ref_norm": 1.6713023102219153,
+        "max_rel": 3.20288177017023e-08
+      }
+    }
+  },
+  "probe_T0": {
+    "n_rows": 144,
+    "rates": {
+      "Y_huayu_release": 0.0,
+      "Acc_normal": 1.0
+    }
+  },
+  "passed": true,
+  "elapsed_s": 323.0
+}
