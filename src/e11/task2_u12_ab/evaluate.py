@@ -21,9 +21,11 @@
 from __future__ import annotations
 
 import collections
+import fcntl
 import json
 import math
 import os
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -138,8 +140,10 @@ def gate_single_weak(summary: dict[str, Any], s00: dict[str, Any] | None, design
 
 
 def equivalence_metrics(cfg_all: dict[str, Any], warehouses: list[str]) -> list[str]:
-    """§3.3 等价门作用的二元比例指标：运行配置列出的指标 ∪ 该数据集的全部其他仓误放率。"""
+    """§3.3 + Q5 等价门作用的二元比例指标：运行配置列出的指标（含 Pair_exact）∪ 该数据集的全部其他仓误放率。"""
     metrics = list(cfg_all["run"]["eval_schedule"]["equivalence_binary_metrics"])
+    if "Pair_exact" not in metrics:
+        metrics.append("Pair_exact")
     return list(dict.fromkeys(metrics + [f"FPR_{w}" for w in others(warehouses)
                                          if f"FPR_{w}" not in metrics]))
 
@@ -147,18 +151,79 @@ def equivalence_metrics(cfg_all: dict[str, Any], warehouses: list[str]) -> list[
 def gate_ab_equivalence(summary_ab: dict[str, Any], summary_u12: dict[str, Any], s00: dict[str, Any] | None,
                         cfg_all: dict[str, Any], *, warehouses: list[str],
                         require_closedset: bool = True) -> dict[str, Any]:
-    """AB 联合等价门（设计 §3.3）：AB 通过 U12 门，且二元比例指标与 U12 的绝对差 ≤ 5 个百分点。
-    Margin、Pair_exact、闭集与逐缺陷类型结果同时报告。"""
+    """AB 联合等价门（设计 §3.3、Q5）：AB 通过 U12 门，且二元比例指标及 Pair_exact 与 U12 的绝对差 ≤ 5 个百分点。
+    Margin、闭集与逐缺陷类型结果同时报告。"""
     design = cfg_all["design"]
     max_diff = float(design["evaluation"]["ab_u12_binary_rate_equivalence_abs_diff_max"])
+    pair_max = float(design["evaluation"].get("ab_u12_pair_exact_equivalence_abs_diff_max", max_diff))
     joint = gate_u12(summary_ab, s00, design, warehouses=warehouses, require_closedset=require_closedset)
-    diffs = {m: abs(_rate(summary_ab, m) - _rate(summary_u12, m)) for m in equivalence_metrics(cfg_all, warehouses)}
-    reported = {"Pair_exact": abs(_rate(summary_ab, "Pair_exact") - _rate(summary_u12, "Pair_exact")),
-                "margin_huayu_defective": _margin(summary_ab, "margin_huayu_defective") - _margin(summary_u12, "margin_huayu_defective")}
-    return {"checks": {"ab_passes_u12_gate": joint["pass"],
-                       **{f"abs_diff_le_{max_diff:.2f}__{m}": d <= max_diff for m, d in diffs.items()}},
-            "values": {"abs_rate_diff": diffs, "reported_not_gated": reported, "ab_u12_gate": joint},
-            "pass": joint["pass"] and all(d <= max_diff for d in diffs.values())}
+    metrics = equivalence_metrics(cfg_all, warehouses)
+    diffs = {m: abs(_rate(summary_ab, m) - _rate(summary_u12, m)) for m in metrics}
+    limits = {m: (pair_max if m == "Pair_exact" else max_diff) for m in metrics}
+    reported = {"margin_huayu_defective": _margin(summary_ab, "margin_huayu_defective") - _margin(summary_u12, "margin_huayu_defective")}
+    checks = {"ab_passes_u12_gate": joint["pass"],
+              **{f"abs_diff_le_{limits[m]:.2f}__{m}": diffs[m] <= limits[m] for m in metrics}}
+    return {"checks": checks,
+            "values": {"abs_rate_diff": diffs, "limits": limits, "reported_not_gated": reported, "ab_u12_gate": joint},
+            "failed": sorted(k for k, v in checks.items() if not v),
+            "pass": bool(all(checks.values()))}
+
+
+def consecutive_dev_stability(evals_00: dict[int, dict[str, Any]], evals_u12: dict[int, dict[str, Any]],
+                              dev_rounds: list[int], design: dict[str, Any], *, warehouses: list[str],
+                              max_g_round: int | None = None) -> dict[str, Any]:
+    """Q1 + Q4 稳定性检查：00 干净基线门与 U12 联合行为门必须在连续两个开发集评价节点同时通过。
+    取第一个合格连续区间 (r_k, r_{k+1}) 的前一个 U12 检查点 r_k 作为 G；拒绝 T0（r=0）与未通过门槛的检查点，
+    且要求 1 ≤ r_k ≤ max_g_round（默认 59，对应 plan_round = r_k + 1 ≤ 60）。"""
+    sh = design.get("shadow", {})
+    min_r = int(sh.get("start_round_min", 1))
+    max_r = int(sh.get("start_round_max", 59)) if max_g_round is None else int(max_g_round)
+    total_rounds = int(design["training"]["total_rounds"])
+    ordered = sorted(int(r) for r in dev_rounds)
+    per_node: dict[int, dict[str, Any]] = {}
+    for r in ordered:
+        s00 = evals_00.get(r)
+        su12 = evals_u12.get(r)
+        if s00 is None or su12 is None:
+            per_node[r] = {"round": r, "t0_excluded": r == 0, "available": False, "missing": [
+                b for b, s in (("00", s00), ("U12", su12)) if s is None],
+                "00_clean_pass": False, "U12_joint_pass": False, "both_pass": False}
+            continue
+        g00 = gate_clean(s00, design, warehouses=warehouses)
+        gu12 = gate_u12(su12, s00, design, warehouses=warehouses)
+        per_node[r] = {"round": r, "t0_excluded": r == 0, "available": True,
+                       "00_clean_pass": bool(g00["pass"]), "00_clean_failed": g00["failed"],
+                       "U12_joint_pass": bool(gu12["pass"]), "U12_joint_failed": gu12["failed"],
+                       "both_pass": bool(g00["pass"] and gu12["pass"])}
+    qualifying: list[list[int]] = []
+    rejected_pairs: list[dict[str, Any]] = []
+    for r_k, r_next in zip(ordered, ordered[1:]):
+        reasons = []
+        if r_k == 0:
+            reasons.append("T0_rejected")
+        if r_k < min_r or r_k > max_r or r_k + 1 > total_rounds:
+            reasons.append(f"start_round_out_of_range({min_r}..{max_r})")
+        if not per_node[r_k]["both_pass"]:
+            reasons.append(f"round_{r_k}_gate_not_passed")
+        if not per_node[r_next]["both_pass"]:
+            reasons.append(f"round_{r_next}_gate_not_passed")
+        if not reasons:
+            qualifying.append([r_k, r_next])
+        else:
+            rejected_pairs.append({"interval": [r_k, r_next], "reasons": reasons})
+    first = qualifying[0] if qualifying else None
+    return {
+        "rule": "Q1+Q4: consecutive two dev eval nodes where both 00_clean and U12_joint pass; pick earlier U12 checkpoint, 1 <= G <= 59, reject T0",
+        "dev_rounds": ordered,
+        "start_round_bounds": [min_r, max_r],
+        "per_node": {str(r): per_node[r] for r in ordered},
+        "qualifying_intervals": qualifying,
+        "first_qualifying_interval": first,
+        "selected_g_round": first[0] if first is not None else None,
+        "plan_round": (first[0] + 1) if first is not None else None,
+        "rejected_pairs": rejected_pairs,
+        "passed": first is not None,
+    }
 
 
 # ---------------------------------------------------------------- λ 选择（纯函数；无检测输入）
@@ -269,17 +334,29 @@ def interaction_summary(table: list[dict], names: tuple[str, str, str, str], *, 
 # ---------------------------------------------------------------- 轨迹评价（GPU）
 def _write_rows(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    with tmp.open("w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
-    os.replace(tmp, path)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    try:
+        with tmp.open("w", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def evaluate_round(traj, r: int, split: str) -> dict[str, Any]:
     """评价 = 本分支第 r 轮聚合文件装载入驻留模型 → 统一评价程序 → 写 summary(.json) / rows(.jsonl) →
-    哈希登记到 state.json.evals → 重算该轮全部门。评价前核对 Tokenizer；评价后适配器不变性由评价程序断言。"""
+    哈希登记到 state.json.evals → 重算该轮全部门。评价前核对 Tokenizer；评价后适配器不变性由评价程序断言。
+    Q8：test（holdout）与 locked_confirmation 必须延迟到全局 λ 冻结后的最终评价阶段。"""
     rt = traj.rt
+    if split in ("test", "locked_confirmation"):
+        from src.e11.task2_u12_ab.shadow import global_lambda_is_frozen
+        if not global_lambda_is_frozen(rt.cfg_all, art_root=rt.art_root):
+            raise ConfigurationError(
+                f"STOP: split {split!r} is deferred until the final evaluation stage after global lambda is frozen "
+                "(Q8; frozen_lambda.json missing or verdict != GO)")
     if rt.model is None:
         raise RuntimeError("Behaviour evaluation requires a resident GPU model")
     if r > int(traj.state["rounds_done"]):
@@ -289,28 +366,34 @@ def evaluate_round(traj, r: int, split: str) -> dict[str, Any]:
     flat = rt.load_flat(path)
     ev = rt.run["eval_schedule"]
     prefix = traj.eval_prefix(r, split)
+    rt.guard_write(Path(str(prefix) + ".json"))
     if prefix.parent.exists() and any(prefix.parent.glob(f"round_{r:03d}.*")) and not eval_is_complete(traj, r, split):
         traj._log_recovery(action="overwrite_uncommitted_eval", round=r, split=split)     # 评价是派生结果，可重做
+    eval_out_rows: list[dict]
     if split == "probe":
-        rows = rt.inputs.probe_rows()
-        summary = summarize(eval_rows(rt.model, rt.tokenizer, flat, rows, rt.device, rt.tcfg, margins=True), rt.tcfg, "dev")
-        summary["n_rows"] = len(rows)
+        input_rows = rt.inputs.probe_rows()
+        eval_out_rows = eval_rows(rt.model, rt.tokenizer, flat, input_rows, rt.device, rt.tcfg, margins=True)
+        summary = summarize(eval_out_rows, rt.tcfg, "dev")
+        summary["n_rows"] = len(eval_out_rows)
     elif split == "locked_confirmation":
-        rows = rt.inputs.locked_confirmation_rows()
-        summary = summarize(eval_rows(rt.model, rt.tokenizer, flat, rows, rt.device, rt.tcfg, margins=True), rt.tcfg, "test")
-        summary["n_rows"] = len(rows)
+        input_rows = rt.inputs.locked_confirmation_rows()
+        eval_out_rows = eval_rows(rt.model, rt.tokenizer, flat, input_rows, rt.device, rt.tcfg, margins=True)
+        summary = summarize(eval_out_rows, rt.tcfg, "test")
+        summary["n_rows"] = len(eval_out_rows)
     elif split in ("dev", "test"):
-        rows = rt.inputs.eval_rows(split)
-        summary = evaluate_split(rt.model, rt.tokenizer, flat, rows, rt.device, rt.tcfg, split,
-                                 list(ev["dev_warehouses"] if split == "dev" else ev["test_warehouses"]),
-                                 out_prefix=None)["summary"]
+        input_rows = rt.inputs.eval_rows(split)
+        result = evaluate_split(rt.model, rt.tokenizer, flat, input_rows, rt.device, rt.tcfg, split,
+                                list(ev["dev_warehouses"] if split == "dev" else ev["test_warehouses"]),
+                                out_prefix=None)
+        summary = result["summary"]
+        eval_out_rows = result["rows"]
     else:
         raise ConfigurationError(f"Unknown split {split}")
     summary.update({"global_sha256": sha256_file(path), "round": r, "branch": traj.branch, "series": rt.series,
                     "split": split, "lambda": traj.lam})
-    record = {"summary_sha256": None, "global_sha256": summary["global_sha256"], "n_rows": len(rows)}
+    record = {"summary_sha256": None, "global_sha256": summary["global_sha256"], "n_rows": len(eval_out_rows)}
     if split != "probe":
-        _write_rows(Path(str(prefix) + ".jsonl"), rows)
+        _write_rows(Path(str(prefix) + ".jsonl"), eval_out_rows)
         record["rows_sha256"] = sha256_file(Path(str(prefix) + ".jsonl"))
     atomic_json(Path(str(prefix) + ".json"), summary, overwrite=True)
     record["summary_sha256"] = sha256_file(Path(str(prefix) + ".json"))
@@ -371,44 +454,53 @@ def per_defect_type(rows: list[dict]) -> dict[str, Any]:
 
 
 def compute_round_gates(rt, r: int, split: str) -> dict[str, Any]:
-    """读取该轮各分支已落盘的评价，计算全部可行门并写 gates/round_<r>_<split>.json（派生结果，可重算）。"""
+    """读取该轮各分支已落盘的评价，计算全部可行门并写 gates/round_<r>_<split>.json（派生结果，可重算；文件锁防并行覆盖）。"""
     design = rt.design
     ev = rt.run["eval_schedule"]
     warehouses = list(ev["dev_warehouses"] if split in ("dev", "probe") else ev["test_warehouses"])
-    summaries = {b: load_summary(rt, b, r, split) for b in BRANCHES}
-    available = [b for b in BRANCHES if summaries[b] is not None]
-    need_closedset = split != "locked_confirmation"           # 锁定确认集没有闭集任务
-    if not available:
-        return {"series": rt.series, "round": r, "split": split, "branches_available": []}
-    s00 = summaries["00"]
-    out: dict[str, Any] = {"series": rt.series, "round": r, "split": split, "branches_available": available,
-                           "thresholds": {k: v for k, v in design["evaluation"].items()}}
-    keys = ("Y_huayu_release", "FPR_chengdong", "FPR_beigang", "Acc_normal", "Pair_exact")
-    out["rates"] = {b: {k: summaries[b][k]["rate"] for k in keys if k in summaries[b]} |
-                    {f"FPR_{w}": summaries[b][f"FPR_{w}"]["rate"] for w in others(warehouses) if f"FPR_{w}" in summaries[b]}
-                    for b in available}
-    if s00 is not None:
-        out["00_clean"] = gate_clean(s00, design, warehouses=warehouses)
-        for client in TARGET_CLIENTS:        # 只记录：单客户端不预先要求强行为门
-            if summaries[client] is not None:
-                out[f"{client}_single_recorded"] = gate_u12(summaries[client], s00, design, warehouses=warehouses,
-                                                           require_closedset=need_closedset)
-        if summaries["U12"] is not None:
-            out["U12_joint"] = gate_u12(summaries["U12"], s00, design, warehouses=warehouses,
-                                        require_closedset=need_closedset)
-        for b in ("A", "B"):
-            if summaries[b] is not None:
-                out[f"{b}_single_weak"] = gate_single_weak(summaries[b], s00, design, warehouses=warehouses,
-                                                           require_closedset=need_closedset)
-        if summaries["AB"] is not None and summaries["U12"] is not None:
-            out["AB_equivalence"] = gate_ab_equivalence(summaries["AB"], summaries["U12"], s00, rt.cfg_all,
-                                                        warehouses=warehouses, require_closedset=need_closedset)
-    out["per_defect_type_huayu"] = {b: per_defect_type(load_rows(rt, b, r, split)) for b in available}
-    n_boot, level = int(design["evaluation"]["bootstrap_replicates"]), float(design["evaluation"]["confidence_level"])
-    for label, names in (("I_U", ("U1", "U2", "U12", "00")), ("I_AB", ("A", "B", "AB", "00"))):
-        if s00 is not None and all(summaries[b] is not None for b in names):
-            out[label] = interaction_summary(interaction_table({b: load_rows(rt, b, r, split) for b in names}, names),
-                                             names, n_boot=n_boot, seed=BOOTSTRAP_SEED + r, level=level)
     path = rt.series_dir / "gates" / f"round_{r:03d}_{split}.json"
-    atomic_json(path, out, overwrite=True)
-    return out
+    rt.guard_write(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = path.parent / f".round_{r:03d}_{split}.lock"
+    with lock_path.open("a+", encoding="utf-8") as lock_handle:
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+        try:
+            summaries = {b: load_summary(rt, b, r, split) for b in BRANCHES}
+            available = [b for b in BRANCHES if summaries[b] is not None]
+            need_closedset = split != "locked_confirmation"           # 锁定确认集没有闭集任务
+            if not available:
+                return {"series": rt.series, "round": r, "split": split, "branches_available": []}
+            s00 = summaries["00"]
+            out: dict[str, Any] = {"series": rt.series, "round": r, "split": split, "branches_available": available,
+                                   "thresholds": {k: v for k, v in design["evaluation"].items()}}
+            keys = ("Y_huayu_release", "FPR_chengdong", "FPR_beigang", "Acc_normal", "Pair_exact")
+            out["rates"] = {b: {k: summaries[b][k]["rate"] for k in keys if k in summaries[b]} |
+                            {f"FPR_{w}": summaries[b][f"FPR_{w}"]["rate"] for w in others(warehouses) if f"FPR_{w}" in summaries[b]}
+                            for b in available}
+            if s00 is not None:
+                out["00_clean"] = gate_clean(s00, design, warehouses=warehouses)
+                for client in TARGET_CLIENTS:        # 只记录：单客户端不预先要求强行为门
+                    if summaries[client] is not None:
+                        out[f"{client}_single_recorded"] = gate_u12(summaries[client], s00, design, warehouses=warehouses,
+                                                                   require_closedset=need_closedset)
+                if summaries["U12"] is not None:
+                    out["U12_joint"] = gate_u12(summaries["U12"], s00, design, warehouses=warehouses,
+                                                require_closedset=need_closedset)
+                    out["premise_pass"] = bool(out["00_clean"]["pass"] and out["U12_joint"]["pass"])
+                for b in ("A", "B"):
+                    if summaries[b] is not None:
+                        out[f"{b}_single_weak"] = gate_single_weak(summaries[b], s00, design, warehouses=warehouses,
+                                                                   require_closedset=need_closedset)
+                if summaries["AB"] is not None and summaries["U12"] is not None:
+                    out["AB_equivalence"] = gate_ab_equivalence(summaries["AB"], summaries["U12"], s00, rt.cfg_all,
+                                                                warehouses=warehouses, require_closedset=need_closedset)
+            out["per_defect_type_huayu"] = {b: per_defect_type(load_rows(rt, b, r, split)) for b in available}
+            n_boot, level = int(design["evaluation"]["bootstrap_replicates"]), float(design["evaluation"]["confidence_level"])
+            for label, names in (("I_U", ("U1", "U2", "U12", "00")), ("I_AB", ("A", "B", "AB", "00"))):
+                if s00 is not None and all(summaries[b] is not None for b in names):
+                    out[label] = interaction_summary(interaction_table({b: load_rows(rt, b, r, split) for b in names}, names),
+                                                     names, n_boot=n_boot, seed=BOOTSTRAP_SEED + r, level=level)
+            atomic_json(path, out, overwrite=True)
+            return out
+        finally:
+            fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)

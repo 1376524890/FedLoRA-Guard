@@ -15,11 +15,13 @@ construct_ab 的输入只有 (U1, U2, λ)：不读取 N0…N9 的任何量，也
 数值约定：
 - 构造与误差计算在 float64 中完成；上传为 float32（safetensors 序列化后回读的才是进入聚合的张量）；
 - 服务器聚合一律调用仓库真实 src.fed.aggregate.fedavg（逐张量 FP64 加权累加后转回 FP32），等权 1/10；
-- 预登记误差门（configs/e11/task2_u12_ab.yaml#mixing.numerical）：
+- 预登记误差门（configs/e11/task2_u12_ab.yaml#mixing.numerical；Q3 + Q6）：
     fp64_factor_sum_rel_max    ‖(P_A+P_B) − (P_U1+P_U2)‖_F / ‖P_U1+P_U2‖_F（Q 同；全模块拼接）——FP64 构造
     fp32_factor_sum_rel_max    同上，对序列化回读的 FP32 A、B
-    server_aggregate_rel_max   ‖P̄_AB − P̄_U12‖_F / ‖P̄_U12‖_F 与 Q 同式（取较大者）——真实 FedAvg 输出
-  另报告（不作门）：相对本轮聚合更新的因子误差、有效权重误差、有效更新误差、最大绝对差、逐位相等张量数。
+    server_aggregate_rel_max   max(‖P̄_AB − P̄_U12‖_F / ‖P̄_U12‖_F, ‖Q̄_AB − Q̄_U12‖_F / ‖Q̄_U12‖_F) ≤ 1e-5（Q3）
+    effective_update_rel_max   ‖s(Q̄_AB·P̄_AB − Q̄_U12·P̄_U12)‖_F / ‖s(Q̄_U12·P̄_U12 − Q_G·P_G)‖_F ≤ 1e-5（Q6，FP64 稠密路径）
+  持续训练期间必须同时检查 server_aggregate_rel 与 effective_update_rel，禁止使用逐位相等作为唯一判据；
+  另报告（诊断，不作唯一判据）：相对本轮聚合更新的因子误差、有效权重误差、最大绝对差、逐位相等张量数。
 """
 from __future__ import annotations
 
@@ -323,6 +325,28 @@ def aggregate_difference(agg_x: Pairs, agg_y: Pairs, G: Pairs, scale: float = SC
     if per_module:
         out["per_module"] = pm
     return out
+
+
+def aggregate_equivalence_gate(diff: dict[str, Any], tolerances: dict[str, float]) -> dict[str, Any]:
+    """Q3 + Q6 聚合等价门：同时检查 P/Q 因子相对 Frobenius 误差较大值（≤ 1e-5）和有效更新相对误差（≤ 1e-5）。
+    禁止使用逐位相等作为唯一判据（bitwise_identical 仅作诊断记录）。"""
+    factor_max = float(tolerances["server_aggregate_rel_max"])
+    eff_max = float(tolerances["effective_update_rel_max"])
+    factor_val = diff.get("server_aggregate_rel")
+    eff_val = diff.get("effective_update_rel")
+    factor_pass = factor_val is not None and math.isfinite(factor_val) and factor_val <= factor_max
+    eff_pass = eff_val is not None and math.isfinite(eff_val) and eff_val <= eff_max
+    return {
+        "server_aggregate_rel_max": factor_max,
+        "effective_update_rel_max": eff_max,
+        "server_aggregate_rel": factor_val,
+        "effective_update_rel": eff_val,
+        "factor_rel_pass": bool(factor_pass),
+        "effective_update_rel_pass": bool(eff_pass),
+        "bitwise_identical_diagnostic_only": bool(diff.get("bitwise_identical")),
+        "bitwise_used_as_sole_criterion": False,
+        "pass": bool(factor_pass and eff_pass),
+    }
 
 
 def aggregate_difference_explicit(agg_x: Pairs, agg_y: Pairs, scale: float = SCALE) -> dict[str, Any]:

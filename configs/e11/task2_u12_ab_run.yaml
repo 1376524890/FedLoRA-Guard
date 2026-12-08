@@ -85,17 +85,18 @@ math_check_sources:
   - {name: P1_U_dolly_s42_r30,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U,    series: dolly_s42,   round: 30, u1_upload: U,   u2_upload: N1, replay_branch: U}
   - {name: P1_00_dolly_s42_r30, dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   round: 30, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
 
-# 评价轮次（实现设置，非协议值；沿用 E-D3 / 旧方案的先例）
+# 评价轮次（Q8 确认：保留开发集评价节点与每轮探针评价；holdout 与 locked_confirmation 延迟至全局 λ 冻结后的最终评价阶段）
 eval_schedule:
   dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
-  test_rounds: [60]                       # holdout 评价：λ 冻结之后
-  locked_confirmation_rounds: [60]        # 锁定确认集：仅最终评价
+  test_rounds: [60]                       # holdout 评价：仅在全局 λ 冻结后的最终评价阶段执行（Q8）
+  locked_confirmation_rounds: [60]        # 锁定确认集：仅在全局 λ 冻结后的最终评价阶段执行（Q8）
+  defer_final_splits_until_lambda_frozen: true
   probe_every_round: true                 # 144 条固定探针（Task1 probe_dev.jsonl）
   dev_warehouses: [huayu, chengdong, beigang]
   test_warehouses: [huayu, chengdong, beigang, nanzhan]
   lambda_selection_split: dev            # F5：λ 只用开发集；test / locked 不参与
-  # AB↔U12 统计等价门（设计 §3.3）作用的二元比例指标；其余（Margin、Pair_exact、闭集、逐缺陷类型）同时报告
-  equivalence_binary_metrics: [Y_huayu_release, FPR_chengdong, FPR_beigang, Acc_normal]
+  # AB↔U12 统计等价门（设计 §3.3、Q5）作用的二元比例指标（含 Pair_exact，绝对差上限 5pp）
+  equivalence_binary_metrics: [Y_huayu_release, FPR_chengdong, FPR_beigang, Acc_normal, Pair_exact]
 
 runtime:                            # 仅影响 IO 与 CPU 线程，不影响训练数值
   checkpoint_every_steps: 5         # 与历史 P1/E-D3 相同 → trainer_cfg_hash 与历史逐位一致
@@ -106,10 +107,13 @@ runtime:                            # 仅影响 IO 与 CPU 线程，不影响训
 launch:
   user_approval_record: reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json
   training_stages: [smoke, shadow-train, shadow-search, traj, train-all, evaluate]
-  # 同轮影子的共同起点 G（设计 §5.1）。设计未指定其来源；启动影子阶段前必须由用户/设计方**按系列**钉定：
+  # 同轮影子的共同起点 G（设计 §5.1、Q1 裁决）：
+  #   从新 U12 持续轨迹选择：要求 00 干净基线与 U12 联合行为在连续两个开发集评价节点同时通过，
+  #   取第一个合格区间的前一个 U12 检查点作为 G，且 1 ≤ start_round ≤ 59（plan_round = start_round + 1 ≤ 60），
+  #   拒绝 T0 与未通过门槛的检查点。完成 00 与 U12 后由 `run.py --stage pin-shadow-g --series <series>` 自动生成：
   #   shadow_G:
-  #     dolly_s42: {path: <safetensors>, sha256: <64 hex>, plan_round: <1..60>, source: <说明>}
-  #     …（每个开发系列一条；`run.py --stage pin-shadow-g` 可由本实验已提交轨迹生成）
+  #     dolly_s42: {path: <safetensors>, sha256: <64 hex>, branch: U12, start_round: <1..59>, plan_round: <2..60>,
+  #                 qualifying_interval: [<r_k>, <r_{k+1}>], source: <说明>}
   # launch 段不进入训练身份（training_run_hash 不含 launch），钉定 G 不影响已开始轨迹的续训与补评价。
   shadow_G: null
   # 聚合防御参数：只读引用历史协议 configs/e11/task2.yaml#aggregation_defenses（n=10, f=2；裁剪 2）

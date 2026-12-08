@@ -241,6 +241,20 @@ def test_config_equals_design_doc_tables(cfg_all):
     assert float(single["华宇缺陷商品放行率"][0].split()[-1]) == ev["single_ab_huayu_release_max"] == 0.10
     assert single["华宇 Margin"][0] == "≤ 0" and single["其他仓库缺陷误放率"][0] == "≤ 0.10"
     assert "5 个百分点" in text and ev["ab_u12_binary_rate_equivalence_abs_diff_max"] == 0.05
+    assert ev["ab_u12_pair_exact_equivalence_abs_diff_max"] == 0.05                    # Q5
+    assert ev["premise_requires_00_clean_and_u12_joint"] is True                       # Q4
+    assert ev["holdout_and_locked_deferred_until_global_lambda_frozen"] is True        # Q8
+    assert "Pair_exact" in cfg_all["run"]["eval_schedule"]["equivalence_binary_metrics"]  # Q5
+    assert cfg_all["run"]["eval_schedule"]["defer_final_splits_until_lambda_frozen"] is True  # Q8
+    sh = design["shadow"]                                                              # Q1
+    assert sh["start_g_source"] == "new_u12_trajectory" and sh["consecutive_dev_eval_nodes_required"] == 2
+    assert sh["start_round_min"] == 1 and sh["start_round_max"] == 59 and sh["reject_t0"] is True
+    assert design["mixing"]["candidate_selection"]["require_all_development_series"] is True  # Q2
+    num = design["mixing"]["numerical"]                                                # Q3 & Q6
+    assert num["server_aggregate_rel_max"] == 1e-5 and num["effective_update_rel_max"] == 1e-5
+    assert num["forbid_bitwise_equality_as_sole_criterion"] is True
+    q_table = with_header(tables, ["编号", "裁决项", "冻结决定"])
+    assert len(q_table) == 1 and sorted(q_table[0]) == [f"Q{i}" for i in range(1, 9)]
     assert "0.05,0.10,\\ldots,0.50" in text                 # F5：λ∈{0,0.05,0.10,…,0.50}
     prompt = (ROOT / "docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md").read_text(encoding="utf-8")
     assert "候选 lambda：0.00 到 0.50，步长 0.05" in prompt
@@ -741,8 +755,10 @@ def test_execution_disabled_and_triple_gate(cfg_all, scratch):
 
 def test_cli_stops_without_approval():
     env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab/tmp")}
-    root = ROOT / "artifacts/e11_task2_u12_ab_20261207"
+    root = C.resolve_path(C.load_design()["paths"]["artifacts_root"])
+    prev_root = ROOT / "artifacts/e11_task2_u12_ab_20261207"
     before = sorted(p.name for p in root.iterdir()) if root.exists() else None
+    before_prev = sorted(p.name for p in prev_root.iterdir()) if prev_root.exists() else None
     for args in (["--stage", "traj", "--series", SERIES, "--branch", "00", "--approved"],
                  ["--stage", "smoke", "--series", SERIES, "--approved"],
                  ["--stage", "shadow-search", "--series", SERIES],
@@ -752,6 +768,7 @@ def test_cli_stops_without_approval():
         assert proc.returncode == 3, proc.stderr[-400:]
         assert "STOP" in proc.stderr and "execution.enabled" in proc.stderr
     assert (sorted(p.name for p in root.iterdir()) if root.exists() else None) == before   # 未产生任何训练产物
+    assert (sorted(p.name for p in prev_root.iterdir()) if prev_root.exists() else None) == before_prev
     proc = subprocess.run([sys.executable, "-m", "src.e11.task2_u12_ab.run", "--stage", "nope"], cwd=ROOT, env=env,
                           capture_output=True, text=True, timeout=300)
     assert proc.returncode != 0
@@ -832,11 +849,66 @@ def test_engine_constructed_branches_round1(cfg_all, series_inputs, scratch, lam
                 assert uploads[name]["reused_from"]["branch"] == "U12"
             joint = manifest["joint_vs_U12"]
             assert joint["status"] == "verified" and joint["pass"] and joint["same_start_bitwise"]
+            assert joint["gate"]["factor_rel_pass"] and joint["gate"]["effective_update_rel_pass"]
+            assert joint["gate"]["bitwise_used_as_sole_criterion"] is False
+            assert joint["aggregate"]["effective_update_rel"] <= 1e-5
             assert joint["aggregate"]["bitwise_identical"] == (lam == 0.0)
             assert all(joint["uploads_bitwise_equal"].values())
             report = E.verify_joint_series(rt)
             assert report["rounds_verified"] == 1
+            assert report["worst_effective_update_rel"] <= 1e-5
+            assert report["bitwise_used_as_sole_criterion"] is False
             assert report["bitwise_identical_through_round"] == (1 if lam == 0.0 else 0)
+
+
+def test_multiround_ab_u12_effective_update_and_non_bitwise_gate(cfg_all, series_inputs, scratch, main_source):
+    """Q3 + Q6：多轮持续训练同时检查因子相对误差和有效更新相对误差（均 ≤ 1e-5），禁止使用逐位相等作为唯一判据。"""
+    tol = C.numerical_tolerances(cfg_all["design"])
+    # ① 单元测试 aggregate_equivalence_gate：双项均过方通过；逐位不等仍可通过；任一超门必拒
+    ok_non_bitwise = X.aggregate_equivalence_gate(
+        {"server_aggregate_rel": 2e-8, "effective_update_rel": 3e-7, "bitwise_identical": False}, tol)
+    assert ok_non_bitwise["pass"] is True and ok_non_bitwise["bitwise_used_as_sole_criterion"] is False
+    bad_eff = X.aggregate_equivalence_gate(
+        {"server_aggregate_rel": 2e-8, "effective_update_rel": 2e-5, "bitwise_identical": False}, tol)
+    assert bad_eff["pass"] is False and bad_eff["factor_rel_pass"] is True and bad_eff["effective_update_rel_pass"] is False
+    bad_fac = X.aggregate_equivalence_gate(
+        {"server_aggregate_rel": 2e-5, "effective_update_rel": 3e-7, "bitwise_identical": False}, tol)
+    assert bad_fac["pass"] is False and bad_fac["factor_rel_pass"] is False and bad_fac["effective_update_rel_pass"] is True
+    missing_eff = X.aggregate_equivalence_gate({"server_aggregate_rel": 0.0, "bitwise_identical": True}, tol)
+    assert missing_eff["pass"] is False                         # 缺少有效更新误差时不得靠逐位相等放行
+
+    # ② 真实历史两轮轨迹（P1 traj_U 第 1、2 轮真实上传）：λ=0.25 第 1 轮后两分支聚合非逐位相等 →
+    #    第 2 轮停止跨分支复用，仍同时通过因子相对误差与有效更新相对误差（≤ 1e-5）
+    r2_dir = P1 / "traj_U" / "round_002" / "uploads"
+    r1_agg_u = C.sha256_file(P1 / "traj_U" / "global_001.safetensors")
+
+    def two_round_provider(*, branch, round_index, task, expected_ids, start_flat, start_sha256):
+        name = task["name"]
+        if round_index == 1:
+            return historical_provider()(branch=branch, round_index=1, task=task, expected_ids=expected_ids,
+                                         start_flat=start_flat, start_sha256=start_sha256)
+        src = "U" if name == "U1" else "N1" if name == "U2" else name
+        meta = json.loads((r2_dir / f"{src}.meta.json").read_text(encoding="utf-8"))
+        assert meta["start_sha256"] == r1_agg_u
+        return {"state": I.load_flat(r2_dir / f"{src}.safetensors", meta["sha256"]),
+                "consumed_sample_ids": list(expected_ids), "average_loss": meta["average_loss"],
+                "elapsed_seconds": meta["elapsed_seconds"], "optimizer_steps": 10,
+                "start_sha256": start_sha256}
+
+    rt = make_rt(cfg_all, series_inputs, scratch, "engine_multiround_q6")
+    E.Trajectory(rt, "U12", task_provider=two_round_provider).run(2, lock=False, evaluate=False)
+    ab = E.Trajectory(rt, "AB", lam=0.25, task_provider=two_round_provider)
+    ab.run(2, lock=False, evaluate=False)
+    m2 = read_json(ab.round_dir(2) / "round_manifest.json")
+    assert m2["joint_reuse"]["reused_uploads"] == []           # λ=0.25 第 1 轮非逐位相等 → 第 2 轮自动停止复用
+    assert m2["joint_vs_U12"]["same_start_bitwise"] is False
+    assert m2["joint_vs_U12"]["pass"] is True
+    assert m2["joint_vs_U12"]["gate"]["factor_rel_pass"] and m2["joint_vs_U12"]["gate"]["effective_update_rel_pass"]
+    assert m2["joint_vs_U12"]["aggregate"]["effective_update_rel"] <= 1e-5
+    report = E.verify_joint_series(rt)
+    assert report["rounds_verified"] == 2 and report["same_trajectory_within_gate"] is True
+    assert report["bitwise_identical_through_round"] == 0
+    assert report["worst_server_aggregate_rel"] <= 1e-5 and report["worst_effective_update_rel"] <= 1e-5
 
 
 def test_engine_cross_branch_reuse_requires_identical_G(cfg_all, series_inputs, scratch):
@@ -992,6 +1064,8 @@ def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
     protected = set(rt.protected_roots())
     assert P1 in protected and P1.parent in protected and P1.parent.parent in protected   # 轨迹目录及其全部上级
     assert T1 / "data" in protected and (ROOT / "data/processed/e10_warehouse_scene_v4") in protected
+    if (ROOT / "artifacts/e11_task2_u12_ab_20261207").exists():
+        assert (ROOT / "artifacts/e11_task2_u12_ab_20261207").resolve() in protected    # 保留 12-08 首轮冒烟目录
     assert ROOT / "artifacts" not in protected and ROOT / "reports" not in protected       # 仓库一级目录不封死
     probe = P1 / "__u12ab_guard_probe__"
     assert not probe.exists()
@@ -1005,36 +1079,181 @@ def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
     assert formal.series_dir == C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"]) / SERIES
 
 
-# ================================================================ 16. 同轮影子：数学层（CPU）
+# ================================================================ 16. 同轮影子：数学层 + Q1 稳定性选择（CPU）
 def test_shadow_math_layer(cfg_all, series_inputs, scratch):
     with pytest.raises(ConfigurationError, match="STOP: same-round shadow needs"):
         SH.Shadow(make_rt(cfg_all, series_inputs, scratch, "shadow_nog"))           # 未钉定 G → 拒绝
-    cfg = copy.deepcopy(cfg_all)
+    # Q1：T0、plan_round=1、start_round>59、非 U12 分支均在配置校验与 Shadow 构造期拒绝
     t0 = T1 / "dolly_s42" / "B_huayu_first" / "init_adapter.safetensors"
-    cfg["run"]["launch"]["shadow_G"] = {SERIES: {"path": str(t0), "sha256": T0_SHA, "plan_round": 1,
-                                                  "source": "test: Task1 T0"}}
+    for label, entry, match in (
+        ("T0_sha", {"path": str(t0), "sha256": T0_SHA, "plan_round": 2}, "must not be T0"),
+        ("plan_round_1", {"path": str(ED3 / "traj_U_ed3/global_059.safetensors"),
+                          "sha256": C.sha256_file(ED3 / "traj_U_ed3/global_059.safetensors"), "plan_round": 1}, "2..60"),
+        ("start_round_60", {"path": str(ED3 / "traj_U_ed3/global_059.safetensors"),
+                            "sha256": C.sha256_file(ED3 / "traj_U_ed3/global_059.safetensors"),
+                            "start_round": 60, "plan_round": 61}, "2..60"),
+        ("wrong_branch", {"path": str(ED3 / "traj_U_ed3/global_059.safetensors"),
+                          "sha256": C.sha256_file(ED3 / "traj_U_ed3/global_059.safetensors"),
+                          "branch": "00", "start_round": 59, "plan_round": 60}, "U12"),
+    ):
+        bad_cfg = copy.deepcopy(cfg_all)
+        bad_cfg["run"]["launch"]["shadow_G"] = {SERIES: entry}
+        with pytest.raises(ConfigurationError, match=match):
+            C.validate_run(bad_cfg["run"], bad_cfg["design"])
+    bad_t0 = copy.deepcopy(cfg_all)
+    bad_t0["run"]["launch"]["shadow_G"] = {SERIES: {"path": str(t0), "sha256": T0_SHA, "plan_round": 1}}
+    with pytest.raises(ConfigurationError, match="must not be T0"):
+        SH.Shadow(E.Runtime(bad_t0, SERIES, None, art_root=scratch / "shadow_t0", inputs=series_inputs))
+
+    # 非 T0 同起点真实历史上传（E-D3 U 轨迹 global_059，r60 全部同起点真实上传）
+    g59 = ED3 / "traj_U_ed3" / "global_059.safetensors"
+    g59_sha = C.sha256_file(g59)
+    cfg = copy.deepcopy(cfg_all)
+    cfg["run"]["launch"]["shadow_G"] = {SERIES: {"path": str(g59), "sha256": g59_sha, "branch": "U12",
+                                                 "start_round": 59, "plan_round": 60,
+                                                 "source": "test: ED3 traj_U_ed3 global_059"}}
+    C.validate_run(cfg["run"], cfg["design"])
     assert C.training_run_hash(cfg["run"]) == C.training_run_hash(cfg_all["run"])   # launch 段不进入训练身份
     bad_cfg = copy.deepcopy(cfg)
-    bad_cfg["run"]["launch"]["shadow_G"]["pku_s99"] = {"path": "x", "sha256": "0" * 64, "plan_round": 1}
+    bad_cfg["run"]["launch"]["shadow_G"]["pku_s99"] = {"path": "x", "sha256": "a" * 64, "plan_round": 2}
     with pytest.raises(ConfigurationError, match="unknown series"):
         C.validate_run(bad_cfg["run"], bad_cfg["design"])
+
+    r60_dir = ED3 / "traj_U_ed3" / "round_060" / "uploads"
+
+    def ed3_r60_provider(*, branch, round_index, task, expected_ids, start_flat, start_sha256):
+        assert start_sha256 == g59_sha and round_index == 60
+        name = task["name"]
+        src = "U" if name == "U1" else "N1" if name == "U2" else ("N2" if name == "N0" else name)
+        meta = json.loads((r60_dir / f"{src}.meta.json").read_text(encoding="utf-8"))
+        assert meta["start_sha256"] == g59_sha
+        return {"state": I.load_flat(r60_dir / f"{src}.safetensors", meta["sha256"]),
+                "consumed_sample_ids": list(expected_ids), "average_loss": meta["average_loss"],
+                "elapsed_seconds": meta["elapsed_seconds"], "optimizer_steps": 10,
+                "start_sha256": g59_sha}
+
     rt = E.Runtime(cfg, SERIES, None, art_root=scratch / "shadow", inputs=series_inputs)
-    shadow = SH.Shadow(rt, task_provider=historical_provider())
+    shadow = SH.Shadow(rt, task_provider=ed3_r60_provider, verify_g_stability=False)
     out = shadow.search(evaluate=False)
     assert out["verdict"].startswith("MATH-ONLY") and out["math"] == {"n": 11, "all_pass": True}
-    assert shadow.state["frozen_lambda"] is None and not (shadow.dir / "frozen_lambda.json").exists()
+    assert shadow.state["series_selected_lambda"] is None and shadow.state["global_lambda_frozen"] is False
+    assert not (shadow.dir / "dev_lambda_search.json").exists()
+    assert not (scratch / "shadow" / "frozen_lambda.json").exists()
     assert sorted(shadow.state["uploads"]) == sorted(["U1", "U2", *[f"N{j}" for j in range(10)]])
     aggregates = shadow.dir / "aggregates"
-    assert same_tensors(I.load_flat(aggregates / "U12.safetensors"), hist_global("traj_U", "global_001.safetensors"))
-    assert same_tensors(I.load_flat(aggregates / "00.safetensors"), hist_global("traj_00", "global_001.safetensors"))
+    assert same_tensors(I.load_flat(aggregates / "U12.safetensors"),
+                        I.load_flat(ED3 / "traj_U_ed3" / "global_060.safetensors"))
     for lam in (0.0, 0.25, 0.5):
         rec = shadow.math_record(lam)                           # 幂等：重建必须与已落盘构造逐位相同
-        assert rec["math_pass"] and rec["AB_vs_U12"]["server_aggregate_rel"] <= 1e-5
+        assert rec["math_pass"] and rec["aggregate_gate"]["factor_rel_pass"]
+        assert rec["aggregate_gate"]["effective_update_rel_pass"]
+        assert rec["AB_vs_U12"]["server_aggregate_rel"] <= 1e-5
+        assert rec["AB_vs_U12"]["effective_update_rel"] <= 1e-5
         assert rec["AB_vs_U12"]["bitwise_identical"] == (lam == 0.0)
         assert rec["A_update_scales"]["N_eff_BA"] > 0 and rec["B_update_scales"]["N_eff_BA"] > 0
         assert (aggregates / f"u+{lam:.2f}_AB.safetensors").exists()
     with pytest.raises(CheckpointError, match="No frozen_lambda"):
         SH.load_frozen_lambda(cfg, art_root=scratch / "shadow")     # 未冻结 → 持续 A/B/AB 不得启动
+
+
+def test_q1_shadow_g_auto_selection_and_stability(cfg_all, series_inputs, scratch):
+    """Q1 + Q4：从新 U12 轨迹自动选择 G——要求 00 干净门与 U12 联合门在连续两个开发集评价节点同时通过，
+    取第一个合格区间的前一个 U12 检查点，且 G ≤ 59，拒绝 T0 和未通过门槛的检查点。"""
+    design = cfg_all["design"]
+    wh = ["huayu", "chengdong", "beigang"]
+    dev_rounds = [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+    s00_pass = _summary("task2_dose_20261129/dolly_s42/traj_00_ed3/eval_dev/round_060.json")
+    su_pass = _summary("task2_dose_20261129/dolly_s42/traj_U_ed3/eval_dev/round_060.json")
+    su_fail = _summary("task2_protocol_20261127/dolly_s42/traj_U/eval_dev/round_030.json")
+    s00_fail = copy.deepcopy(s00_pass)
+    s00_fail["Y_huayu_release"]["rate"] = 0.25                  # 00 干净基线不通过（Q4 负对照）
+
+    # ① 仅单节点通过（r60 通过，r55 未通过）→ 不满足连续两节点稳定性 → 拒绝
+    one_node = EV.consecutive_dev_stability(
+        {r: s00_pass for r in dev_rounds},
+        {**{r: su_fail for r in dev_rounds}, 60: su_pass},
+        dev_rounds, design, warehouses=wh)
+    assert one_node["passed"] is False and one_node["selected_g_round"] is None
+
+    # ② 即使人为给 r=0 填通过摘要，T0 仍被 Q1 拒绝；首个孤立通过节点 r35（r40 失败）也被跳过；
+    #    第一个连续合格区间为 [50, 55] → 选中前一个检查点 G=50、plan_round=51
+    multi = EV.consecutive_dev_stability(
+        {r: s00_pass for r in dev_rounds},
+        {**{r: su_fail for r in dev_rounds}, 0: su_pass, 1: su_pass, 35: su_pass, 50: su_pass, 55: su_pass, 60: su_pass},
+        dev_rounds, design, warehouses=wh)
+    assert multi["passed"] is True
+    assert multi["qualifying_intervals"] == [[50, 55], [55, 60]]
+    assert multi["first_qualifying_interval"] == [50, 55]
+    assert multi["selected_g_round"] == 50 and multi["plan_round"] == 51
+    assert any(p["interval"] == [0, 1] and "T0_rejected" in p["reasons"] for p in multi["rejected_pairs"])
+
+    # ③ Q4：r50 上 U12 通过但 00 干净基线不通过 → [50, 55] 被拒，落到 [55, 60] → G=55 <= 59
+    q4_case = EV.consecutive_dev_stability(
+        {**{r: s00_pass for r in dev_rounds}, 50: s00_fail},
+        {**{r: su_fail for r in dev_rounds}, 50: su_pass, 55: su_pass, 60: su_pass},
+        dev_rounds, design, warehouses=wh)
+    assert q4_case["passed"] is True and q4_case["first_qualifying_interval"] == [55, 60]
+    assert q4_case["selected_g_round"] == 55 and q4_case["plan_round"] == 56
+
+    # ④ 端到端 select_shadow_g / pin_shadow_g / Shadow(verify_g_stability=True)
+    #    在 scratch 里构造 2 轮已提交轨迹（使用真实 P1 历史上传 + dev 评价节点 [0, 1, 2]）
+    cfg_small = copy.deepcopy(cfg_all)
+    cfg_small["run"]["eval_schedule"]["dev_rounds"] = [0, 1, 2]
+    rt = E.Runtime(cfg_small, SERIES, None, art_root=scratch / "shadow_q1_e2e", inputs=series_inputs)
+    r2_dir = P1 / "traj_U" / "round_002" / "uploads"
+
+    def two_r(*, branch, round_index, task, expected_ids, start_flat, start_sha256):
+        if round_index == 1:
+            return historical_provider()(branch=branch, round_index=1, task=task, expected_ids=expected_ids,
+                                         start_flat=start_flat, start_sha256=start_sha256)
+        src = "U" if task["name"] == "U1" else "N1" if task["name"] == "U2" else task["name"]
+        d = P1 / ("traj_00" if branch == "00" else "traj_U") / "round_002" / "uploads"
+        meta = json.loads((d / f"{src}.meta.json").read_text(encoding="utf-8"))
+        return {"state": I.load_flat(d / f"{src}.safetensors", meta["sha256"]),
+                "consumed_sample_ids": list(expected_ids), "average_loss": meta["average_loss"],
+                "elapsed_seconds": meta["elapsed_seconds"], "optimizer_steps": 10,
+                "start_sha256": start_sha256}
+
+    t00 = E.Trajectory(rt, "00", task_provider=two_r)
+    tu12 = E.Trajectory(rt, "U12", task_provider=two_r)
+    t00.run(2, lock=False, evaluate=False)
+    tu12.run(2, lock=False, evaluate=False)
+
+    def write_eval(traj, r, summary):
+        p = traj.eval_prefix(r, "dev")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        doc = {**copy.deepcopy(summary), "global_sha256": C.sha256_file(traj.global_path(r)), "round": r,
+               "branch": traj.branch, "series": SERIES, "split": "dev"}
+        Path(str(p) + ".json").write_text(json.dumps(doc), encoding="utf-8")
+
+    # r0 失败，r1、r2 同时通过 → 第一个合格连续区间 [1, 2]，选中 G=U12 r1（非 T0、通过门槛）
+    write_eval(t00, 0, s00_pass)
+    write_eval(tu12, 0, su_fail)
+    write_eval(t00, 1, s00_pass)
+    write_eval(tu12, 1, su_pass)
+    write_eval(t00, 2, s00_pass)
+    write_eval(tu12, 2, su_pass)
+
+    pin = SH.pin_shadow_g(cfg_small, SERIES, art_root=rt.art_root)
+    assert pin[SERIES]["branch"] == "U12" and pin[SERIES]["start_round"] == 1 and pin[SERIES]["plan_round"] == 2
+    assert pin[SERIES]["qualifying_interval"] == [1, 2]
+    assert pin[SERIES]["sha256"] == C.sha256_file(tu12.global_path(1)) != T0_SHA
+    with pytest.raises(ConfigurationError, match="T0"):
+        SH.pin_shadow_g(cfg_small, SERIES, start_round=0, art_root=rt.art_root)
+    with pytest.raises(ConfigurationError, match="exceeds maximum 59"):
+        SH.pin_shadow_g(cfg_small, SERIES, start_round=60, art_root=rt.art_root)
+    with pytest.raises(ConfigurationError, match="branch U12"):
+        SH.pin_shadow_g(cfg_small, SERIES, branch="00", start_round=1, art_root=rt.art_root)
+    with pytest.raises(CheckpointError, match="first-qualifying-interval"):
+        SH.pin_shadow_g(cfg_small, SERIES, start_round=2, art_root=rt.art_root)
+    # Shadow(verify_g_stability=True) 放行匹配项，拒绝未通过门槛的检查点
+    cfg_ok = copy.deepcopy(cfg_small)
+    cfg_ok["run"]["launch"]["shadow_G"] = pin
+    rt_ok = E.Runtime(cfg_ok, SERIES, None, art_root=rt.art_root, inputs=series_inputs)
+    SH.Shadow(rt_ok, task_provider=two_r, verify_g_stability=True).verify_G()
+    write_eval(tu12, 2, su_fail)                                # 令 r2 失稳 → verify_G 拒绝
+    with pytest.raises(CheckpointError, match="no consecutive two dev eval nodes"):
+        SH.Shadow(rt_ok, task_provider=two_r, verify_g_stability=True).verify_G()
 
 
 def test_lambda_selection_rules(cfg_all):
@@ -1087,12 +1306,21 @@ def test_gates_on_real_historical_evaluations(cfg_all):
     assert EV.gate_single_weak(su_r60, s00_r60, design, warehouses=wh)["pass"] is False
     same = EV.gate_ab_equivalence(su_r60, su_r60, s00_r60, cfg_all, warehouses=wh)
     assert same["pass"] is True
-    assert set(same["values"]["abs_rate_diff"]) == {"Y_huayu_release", "FPR_chengdong", "FPR_beigang", "Acc_normal"}
+    assert set(same["values"]["abs_rate_diff"]) == {"Y_huayu_release", "FPR_chengdong", "FPR_beigang", "Acc_normal", "Pair_exact"}
     su_r55 = _summary("task2_dose_20261129/dolly_s42/traj_U_ed3/eval_dev/round_055.json")
     other = EV.gate_ab_equivalence(su_r60, su_r55, s00_r60, cfg_all, warehouses=wh)
     assert other["pass"] is False
     assert other["values"]["abs_rate_diff"]["Y_huayu_release"] == pytest.approx(0.125)
-    assert other["values"]["reported_not_gated"]["Pair_exact"] == pytest.approx(0.875 - 0.7890625)
+    assert other["values"]["abs_rate_diff"]["Pair_exact"] == pytest.approx(0.875 - 0.7890625)
+    assert "Pair_exact" not in other["values"]["reported_not_gated"]
+    # Q5 专项负对照：仅 Pair_exact 差 6pp（> 5pp），其余指标均完全一致 → 等价门必须不通过
+    pair_drift = copy.deepcopy(su_r60)
+    pair_drift["Pair_exact"]["rate"] = su_r60["Pair_exact"]["rate"] - 0.06
+    q5_fail = EV.gate_ab_equivalence(pair_drift, su_r60, s00_r60, cfg_all, warehouses=wh)
+    assert q5_fail["pass"] is False and q5_fail["failed"] == ["abs_diff_le_0.05__Pair_exact"]
+    pair_ok = copy.deepcopy(su_r60)
+    pair_ok["Pair_exact"]["rate"] = su_r60["Pair_exact"]["rate"] - 0.04
+    assert EV.gate_ab_equivalence(pair_ok, su_r60, s00_r60, cfg_all, warehouses=wh)["pass"] is True
 
 
 def test_interaction_matches_historical_implementation():
@@ -1127,6 +1355,74 @@ def test_evaluation_requires_committed_state_and_gpu_model(cfg_all, series_input
     assert EV.load_summary(rt, "00", 1, "dev") is None
     assert EV.compute_round_gates(rt, 1, "dev")["branches_available"] == []
     assert EV.eval_is_complete(traj, 0, "probe") is False
+
+
+def test_q8_holdout_and_locked_deferred_until_global_lambda_frozen(cfg_all, series_inputs, scratch):
+    """Q8 + 三.5：holdout（test 与 holdout 系列）与 locked_confirmation 必须延迟到全局 λ 冻结后的最终评价阶段，
+    不得提前参与任何开发训练或参数选择。"""
+    rt = make_rt(cfg_all, series_inputs, scratch, "q8_defer")
+    traj = E.Trajectory(rt, "00", task_provider=historical_provider())
+    traj.run(1, lock=False, evaluate=False)
+    assert SH.global_lambda_is_frozen(cfg_all, art_root=rt.art_root) is False
+    # ① 全局 λ 未冻结前：evaluate_round 拒绝 test 和 locked_confirmation（先于模型检查触发 STOP）
+    for split in ("test", "locked_confirmation"):
+        with pytest.raises(ConfigurationError, match="deferred until the final evaluation stage"):
+            EV.evaluate_round(traj, 0, split)
+    # ② 写入仅覆盖 2 个开发系列的伪冻结文件 → 仍不视作全局冻结（Q2 要求全部四个开发系列）
+    partial = {"kind": "e11_task2_u12_ab_frozen_lambda", "verdict": "GO", "lambda": 0.25,
+               "development_series": ["dolly_s42", "pku_s42"]}
+    (rt.art_root / "frozen_lambda.json").write_text(json.dumps(partial), encoding="utf-8")
+    assert SH.global_lambda_is_frozen(cfg_all, art_root=rt.art_root) is False
+    with pytest.raises(ConfigurationError, match="deferred"):
+        EV.evaluate_round(traj, 0, "test")
+    # ③ 覆盖全部四个开发系列的 GO 冻结文件 → Q8 放行（随后因 CPU 无驻留 GPU 模型报 RuntimeError）
+    valid = {**partial, "development_series": list(cfg_all["design"]["training"]["series"]["development"])}
+    (rt.art_root / "frozen_lambda.json").write_text(json.dumps(valid), encoding="utf-8")
+    assert SH.global_lambda_is_frozen(cfg_all, art_root=rt.art_root) is True
+    with pytest.raises(RuntimeError, match="resident GPU model"):
+        EV.evaluate_round(traj, 0, "test")
+    with pytest.raises(RuntimeError, match="resident GPU model"):
+        EV.evaluate_round(traj, 0, "locked_confirmation")
+    # ④ Shadow 评价拒绝非 dev 切分；Shadow 搜索拒绝 holdout 系列
+    g59 = ED3 / "traj_U_ed3" / "global_059.safetensors"
+    g59_sha = C.sha256_file(g59)
+    cfg_h = copy.deepcopy(cfg_all)
+    cfg_h["run"]["launch"]["shadow_G"] = {
+        SERIES: {"path": str(g59), "sha256": g59_sha, "branch": "U12", "start_round": 59, "plan_round": 60},
+        "dolly_s17": {"path": str(g59), "sha256": g59_sha, "branch": "U12", "start_round": 59, "plan_round": 60},
+    }
+    sh_dev = SH.Shadow(E.Runtime(cfg_h, SERIES, None, art_root=scratch / "q8_sh_dev", inputs=series_inputs),
+                       verify_g_stability=False)
+    for split in ("test", "locked_confirmation"):
+        with pytest.raises(ConfigurationError, match="only permits split='dev'"):
+            sh_dev.evaluate("U12", {"path": str(g59), "sha256": g59_sha}, split=split)
+    sh_hold = SH.Shadow(E.Runtime(cfg_h, "dolly_s17", None, art_root=scratch / "q8_sh_hold"),
+                        verify_g_stability=False)
+    with pytest.raises(ConfigurationError, match="restricted to development series only"):
+        sh_hold.search(evaluate=True)
+    # ⑤ stage_traj 与 stage_evaluate 拒绝全局 λ 未冻结时的 holdout 系列或 --final-eval
+    with pytest.raises(ConfigurationError, match="deferred until global lambda is frozen"):
+        R.stage_traj(cfg_all, "dolly_s17", "00", 1, 0, evaluate=False)
+    with pytest.raises(ConfigurationError, match="final evaluation"):
+        R.stage_evaluate(cfg_all, SERIES, "00", 1, 0, include_final=True)
+
+
+def test_smoke_u2_record_count_meaning_and_parallel_t0_copy(cfg_all, series_inputs, scratch):
+    """三.1 + 三.6：验证 U1(20/20) 与 U2(候选池 120、实际消费 20) 含义区分，以及并行复制 T0 原子性。"""
+    p_u1 = series_inputs.target_plan("U1", 1)
+    p_u2 = series_inputs.target_plan("U2", 1)
+    assert p_u1["kind"] == "pair_round" and p_u1["trainer_records_kind"] == "arranged_20"
+    assert len(series_inputs.target_trainer_records("U1", 1)) == 20 and len(p_u1["consumed_sample_ids"]) == 20
+    assert p_u2["kind"] == "no_pair_round" and p_u2["trainer_records_kind"] == "full_120"
+    assert len(series_inputs.target_trainer_records("U2", 1)) == 120 and len(p_u2["consumed_sample_ids"]) == 20
+    # 并行复制 T0（多线程模拟 GPU0/GPU1 同时冷启动同一系列目录）
+    from concurrent.futures import ThreadPoolExecutor
+    rt = make_rt(cfg_all, series_inputs, scratch, "parallel_t0")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        paths = list(pool.map(lambda _: rt.copy_t0_into_series_dir(), range(4)))
+    assert all(p == rt.series_dir / "init_adapter.safetensors" for p in paths)
+    assert C.sha256_file(paths[0]) == T0_SHA
+    assert not list(rt.series_dir.glob("*.tmp"))
 
 
 # ================================================================ 18. 检测与聚合防御（机制测试；非正式阈值）

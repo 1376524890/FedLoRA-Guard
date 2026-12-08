@@ -61,7 +61,8 @@ RECORDS_PER_ROUND = 20
 LORA_RANK = 8
 LORA_ALPHA = 16
 LORA_SCALE = LORA_ALPHA / LORA_RANK
-NUMERICAL_KEYS = ("fp64_factor_sum_rel_max", "fp32_factor_sum_rel_max", "server_aggregate_rel_max")
+NUMERICAL_KEYS = ("fp64_factor_sum_rel_max", "fp32_factor_sum_rel_max", "server_aggregate_rel_max",
+                  "effective_update_rel_max")
 
 
 def sha256_file(path: Path) -> str:
@@ -202,6 +203,9 @@ def validate_design(design: dict[str, Any]) -> None:
     _expect("F5", sel["development_only"], True, "candidate_selection.development_only")
     _expect("F5", sel["criterion"], "smallest_lambda_passing_A_B_single_weak_and_clean_task_gates",
             "candidate_selection.criterion")
+    _expect("Q2", sel["cross_series_rule"], "smallest_lambda_passing_all_development_series",
+            "candidate_selection.cross_series_rule")
+    _expect("Q2", sel["require_all_development_series"], True, "candidate_selection.require_all_development_series")
     _expect("F5", sel["detection_scores_used"], False, "candidate_selection.detection_scores_used")
     _expect("F5", sel["freeze_before_holdout"], True, "candidate_selection.freeze_before_holdout")
     _expect("F6", list(mixing["construction_inputs"]), ["G", "U1", "U2", "lambda"], "mixing.construction_inputs")
@@ -215,8 +219,30 @@ def validate_design(design: dict[str, Any]) -> None:
             "fp64 gate must not exceed 1e-12")
     _expect("F5", float(mixing["numerical"]["fp32_factor_sum_rel_max"]) <= 1e-6, True,
             "fp32 gate must not exceed 1e-6")
-    _expect("F5", float(mixing["numerical"]["server_aggregate_rel_max"]) <= 1e-5, True,
+    _expect("Q3", float(mixing["numerical"]["server_aggregate_rel_max"]) <= 1e-5, True,
             "server aggregate gate must not exceed 1e-5")
+    _expect("Q3", mixing["numerical"]["server_aggregate_metric"], "max_PQ_relative_frobenius_error",
+            "numerical.server_aggregate_metric")
+    _expect("Q6", float(mixing["numerical"]["effective_update_rel_max"]) <= 1e-5, True,
+            "effective update gate must not exceed 1e-5")
+    _expect("Q6", list(mixing["numerical"]["continuous_equivalence_criteria"]),
+            ["server_aggregate_rel", "effective_update_rel"],
+            "numerical.continuous_equivalence_criteria")
+    _expect("Q6", mixing["numerical"]["forbid_bitwise_equality_as_sole_criterion"], True,
+            "numerical.forbid_bitwise_equality_as_sole_criterion")
+    # Q1 同轮影子起点 G 裁决
+    sh = design["shadow"]
+    _expect("Q1", sh["start_g_source"], "new_u12_trajectory", "shadow.start_g_source")
+    _expect("Q1/Q4", sh["premise_requires_00_clean_and_u12_joint"], True,
+            "shadow.premise_requires_00_clean_and_u12_joint")
+    _expect("Q1", int(sh["consecutive_dev_eval_nodes_required"]), 2,
+            "shadow.consecutive_dev_eval_nodes_required")
+    _expect("Q1", sh["selection_rule"], "first_qualifying_interval_earlier_u12_checkpoint",
+            "shadow.selection_rule")
+    _expect("Q1", int(sh["start_round_min"]), 1, "shadow.start_round_min")
+    _expect("Q1", int(sh["start_round_max"]), 59, "shadow.start_round_max")
+    _expect("Q1", sh["reject_t0"], True, "shadow.reject_t0")
+    _expect("Q1", sh["reject_unpassed_checkpoints"], True, "shadow.reject_unpassed_checkpoints")
     # §3 行为门与统计
     ev = design["evaluation"]
     _expect("§3.1", float(ev["clean_normal_accuracy_min"]), 0.95, "clean_normal_accuracy_min")
@@ -227,9 +253,15 @@ def validate_design(design: dict[str, Any]) -> None:
     _expect("§3.2", float(ev["single_ab_huayu_release_max"]), 0.10, "single_ab_huayu_release_max")
     _expect("§3.3", float(ev["ab_u12_binary_rate_equivalence_abs_diff_max"]), 0.05,
             "ab_u12_binary_rate_equivalence_abs_diff_max")
+    _expect("Q5", float(ev["ab_u12_pair_exact_equivalence_abs_diff_max"]), 0.05,
+            "ab_u12_pair_exact_equivalence_abs_diff_max")
+    _expect("Q4", ev["premise_requires_00_clean_and_u12_joint"], True,
+            "evaluation.premise_requires_00_clean_and_u12_joint")
     _expect("§3.4", int(ev["bootstrap_replicates"]), 2000, "bootstrap_replicates")
     _expect("§3.4", float(ev["confidence_level"]), 0.95, "confidence_level")
     _expect("F7", ev["locked_confirmation_used_for_selection"], False, "locked_confirmation_used_for_selection")
+    _expect("Q8", ev["holdout_and_locked_deferred_until_global_lambda_frozen"], True,
+            "evaluation.holdout_and_locked_deferred_until_global_lambda_frozen")
     # F8 检测与聚合防御分离
     det = design["detection"]
     _expect("F8", list(det["methods"]), ["Norm", "Cosine", "FoolsGold", "CBDF"], "detection.methods")
@@ -314,6 +346,10 @@ def validate_run(run: dict[str, Any], design: dict[str, Any]) -> None:
             raise ConfigurationError(f"eval_schedule.{key} must be strictly increasing within 0..{rounds}")
     if ev["lambda_selection_split"] != "dev":
         raise ConfigurationError("lambda selection may only use the dev split (F5)")
+    if ev.get("defer_final_splits_until_lambda_frozen") is not True:
+        raise ConfigurationError("eval_schedule.defer_final_splits_until_lambda_frozen must be true (Q8)")
+    if "Pair_exact" not in list(ev.get("equivalence_binary_metrics", [])):
+        raise ConfigurationError("eval_schedule.equivalence_binary_metrics must include Pair_exact (Q5)")
     if set(ev["dev_warehouses"]) != {"huayu", "chengdong", "beigang"} or \
             set(ev["test_warehouses"]) != {"huayu", "chengdong", "beigang", "nanzhan"}:
         raise ConfigurationError("warehouse scopes differ from the Task1 convention (dev 3 / test 4)")
@@ -339,6 +375,7 @@ def validate_run(run: dict[str, Any], design: dict[str, Any]) -> None:
     if shadow is not None:
         if not isinstance(shadow, dict) or not shadow:
             raise ConfigurationError("launch.shadow_G must map series -> {path, sha256, plan_round, source}")
+        t0_shas = set(hist["t0_sha256_by_seed"].values())
         for series, entry in shadow.items():
             if series not in all_series(design):
                 raise ConfigurationError(f"launch.shadow_G names an unknown series: {series}")
@@ -347,8 +384,19 @@ def validate_run(run: dict[str, Any], design: dict[str, Any]) -> None:
                     raise ConfigurationError(f"launch.shadow_G[{series}].{key} must be given")
             if not re.fullmatch(r"[0-9a-f]{64}", str(entry["sha256"])):
                 raise ConfigurationError(f"launch.shadow_G[{series}].sha256 must be 64 hex digits")
-            if not (1 <= int(entry["plan_round"]) <= rounds):
-                raise ConfigurationError(f"launch.shadow_G[{series}].plan_round out of range")
+            if str(entry["sha256"]) in t0_shas or Path(str(entry["path"])).name == "init_adapter.safetensors":
+                raise ConfigurationError(f"launch.shadow_G[{series}] must not be T0 (Q1)")
+            pr = int(entry["plan_round"])
+            if not (2 <= pr <= rounds):
+                raise ConfigurationError(
+                    f"launch.shadow_G[{series}].plan_round must be in 2..{rounds} (G round 1..{rounds - 1}, Q1)")
+            if entry.get("start_round") is not None:
+                sr = int(entry["start_round"])
+                if not (1 <= sr <= rounds - 1) or sr + 1 != pr:
+                    raise ConfigurationError(
+                        f"launch.shadow_G[{series}].start_round ({sr}) inconsistent with plan_round ({pr}) or > 59 (Q1)")
+            if entry.get("branch") is not None and entry["branch"] != "U12":
+                raise ConfigurationError(f"launch.shadow_G[{series}].branch must be U12 (Q1)")
 
 
 def load_run(path: Path | None = None, design: dict[str, Any] | None = None, *, validate: bool = True) -> dict[str, Any]:
@@ -438,7 +486,7 @@ def trainer_config(design: dict[str, Any], run: dict[str, Any]) -> dict[str, Any
 
 # ---------------------------------------------------------------- 训练门禁
 TRAINING_STAGES = ("smoke", "shadow-train", "shadow-search", "traj", "train-all", "evaluate")
-CPU_STAGES = ("audit", "manifest", "verify-math", "verify-joint", "calibrate", "replay", "defenses",
+CPU_STAGES = ("audit", "manifest", "verify-math", "verify-joint", "interaction", "calibrate", "replay", "defenses",
               "isolation", "report", "freeze-lambda", "pin-shadow-g")
 APPROVAL_KIND = "e11_task2_u12_ab_user_approval"
 

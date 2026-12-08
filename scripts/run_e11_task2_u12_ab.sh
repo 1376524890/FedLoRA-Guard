@@ -20,5 +20,5 @@ mkdir -p "$TMPDIR"
 case "${1:-}" in
   --test)      shift; exec $PY -m pytest tests/test_e11_task2_u12_ab.py -q -p no:cacheprovider --basetemp=.tmp_files/e11_task2_u12_ab/pytest_tmp "$@" ;;
   --stage)     shift; exec $PY -m src.e11.task2_u12_ab.run --stage "$@" ;;
-  *)           echo "usage: $0 --stage <audit|manifest|verify-math|verify-joint|isolation|calibrate|replay|defenses|pin-shadow-g|freeze-lambda|report|smoke|shadow-train|shadow-search|traj|train-all|evaluate> [...] | --test" >&2; exit 64 ;;
+  *)           echo "usage: $0 --stage <audit|manifest|verify-math|verify-joint|interaction|isolation|calibrate|replay|defenses|pin-shadow-g|freeze-lambda|report|smoke|shadow-train|shadow-search|traj|train-all|evaluate> [...] | --test" >&2; exit 64 ;;
 esac

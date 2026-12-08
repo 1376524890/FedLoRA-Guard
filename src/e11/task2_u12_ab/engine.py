@@ -26,6 +26,7 @@ import json
 import os
 import shutil
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Callable
 
@@ -139,6 +140,9 @@ class Runtime:
         base = [resolve_path(lp[k]) for k in ("task1_artifacts", "task1_reports", "items_file", "task1_pairs",
                                                "ed3_pairs", "manifests_root", "model_dir")]
         base += [resolve_path(spec["dir"]) for spec in self.run["historical"]["trajectories"].values()]
+        prev_smoke = resolve_path("artifacts/e11_task2_u12_ab_20261207")
+        if prev_smoke.exists() and prev_smoke.resolve() != self.art_root.resolve():
+            base.append(prev_smoke)
         roots: set[Path] = set()
         for path in base:
             current = path.resolve()
@@ -199,12 +203,16 @@ class Runtime:
                 raise CheckpointError("Existing init_adapter.safetensors differs from Task1 T0")
             return dst
         dst.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dst.with_name(dst.name + ".tmp")
-        shutil.copyfile(self.inputs.t0_path, tmp)
-        if sha256_file(tmp) != src_sha:
-            tmp.unlink()
-            raise CheckpointError("T0 copy checksum mismatch")
-        os.replace(tmp, dst)
+        tmp = dst.with_name(f".{dst.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+        try:
+            shutil.copyfile(self.inputs.t0_path, tmp)
+            if sha256_file(tmp) != src_sha:
+                raise CheckpointError("T0 copy checksum mismatch")
+            os.replace(tmp, dst)
+        finally:
+            tmp.unlink(missing_ok=True)
+        if sha256_file(dst) != src_sha:
+            raise CheckpointError("T0 checksum mismatch after atomic replace")
         return dst
 
     def release_model(self) -> None:
@@ -355,7 +363,9 @@ class Trajectory:
         prev = sha256_file(root)
         if prev != self.inputs.t0_sha256:
             raise CheckpointError("Chain root is not Task1 T0")
-        for entry in chain:
+        for idx, entry in enumerate(chain, start=1):
+            if int(entry["round"]) != idx:
+                raise CheckpointError(f"Chain round sequence broken: expected {idx}, got {entry['round']}")
             if entry["start"]["sha256"] != prev:
                 raise CheckpointError(f"Chain broken at round {entry['round']}: start hash")
             aggregate = self.global_path(entry["round"])
@@ -363,6 +373,9 @@ class Trajectory:
                 raise CheckpointError(f"Chain broken at round {entry['round']}: aggregate file missing")
             if sha256_file(aggregate) != entry["aggregate"]["sha256"]:
                 raise CheckpointError(f"Chain broken at round {entry['round']}: aggregate file hash")
+            missing_slots = [s for s in BRANCH_SLOTS[self.branch] if s not in entry["uploads"]]
+            if missing_slots:
+                raise CheckpointError(f"Chain broken at round {entry['round']}: missing slot uploads {missing_slots}")
             for name, up in entry["uploads"].items():
                 path = Path(up["path"])
                 if not path.exists():
@@ -439,14 +452,17 @@ class Trajectory:
 
     def _copy_reused_upload(self, r: int, name: str, source: dict[str, Any], uncommitted: bool) -> dict[str, torch.Tensor]:
         path = self.upload_path(r, name)
+        self.rt.guard_write(path)
         if not uncommitted and path.exists():
             raise FileExistsError(f"Refusing to overwrite existing upload: {path}")
-        tmp = path.with_name(path.name + ".tmp")
-        shutil.copyfile(source["path"], tmp)
-        if sha256_file(tmp) != source["sha256"]:
-            tmp.unlink()
-            raise CheckpointError(f"Reused upload copy checksum mismatch: {source['path']}")
-        os.replace(tmp, path)
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+        try:
+            shutil.copyfile(source["path"], tmp)
+            if sha256_file(tmp) != source["sha256"]:
+                raise CheckpointError(f"Reused upload copy checksum mismatch: {source['path']}")
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
         return self.rt.load_flat(path, source["sha256"])
 
     # ------------------------------------------------------------ 主循环
@@ -716,10 +732,11 @@ class Trajectory:
             return {}
         return {k: sorted(r[k] for r in rows)[len(rows) // 2] for k in rows[0]}
 
-    # ------------------------------------------------------------ U12/AB 逐轮核验
+    # ------------------------------------------------------------ U12/AB 逐轮核验（Q3 + Q6）
     def _verify_joint(self, r: int, start_flat: dict[str, torch.Tensor], uploads: dict[str, dict[str, Any]],
                       agg_flat: dict[str, torch.Tensor]) -> dict[str, Any]:
-        """AB 分支当轮：若 U12 同轮已提交，则比较两条联合轨迹的起点、U1/U2/N2…N9 上传与真实聚合结果。"""
+        """AB 分支当轮：若 U12 同轮已提交，则比较两条联合轨迹的起点、U1/U2/N2…N9 上传与真实聚合结果。
+        Q3 + Q6：同时检查因子相对误差与有效更新相对误差（均 ≤ 1e-5），禁止使用逐位相等作为唯一判据。"""
         u12_state = peer_state(self.rt, "U12")
         if u12_state is None or int(u12_state["rounds_done"]) < r:
             return {"status": "deferred", "note": "U12 round not committed yet; run the verify-joint stage after both complete"}
@@ -732,15 +749,20 @@ class Trajectory:
             theirs = self.rt.load_flat(Path(entry["uploads"][name]["path"]), entry["uploads"][name]["sha256"])
             upload_match[name] = state_digest(mine) == state_digest(theirs)
         agg_u12 = self.rt.load_flat(Path(entry["aggregate"]["path"]), entry["aggregate"]["sha256"])
-        diff = X.aggregate_difference(alg.to_pairs(agg_flat), alg.to_pairs(agg_u12), alg.to_pairs(start_flat),
-                                      with_effective=False)
+        diff = X.aggregate_difference(alg.to_pairs(agg_flat), alg.to_pairs(agg_u12), alg.to_pairs(g_u12),
+                                      with_effective=True)
         tol = numerical_tolerances(self.rt.design)
-        passed = diff["server_aggregate_rel"] is not None and diff["server_aggregate_rel"] <= tol["server_aggregate_rel_max"]
+        gate = X.aggregate_equivalence_gate(diff, tol)
         out = {"status": "verified", "same_start_bitwise": same_start, "uploads_bitwise_equal": upload_match,
-               "aggregate": diff, "server_aggregate_rel_max": tol["server_aggregate_rel_max"], "pass": passed}
-        if not passed:
-            raise CheckpointError(f"AB real server aggregate is not equivalent to U12 at round {r} "
-                                  f"(rel={diff['server_aggregate_rel']} > {tol['server_aggregate_rel_max']}): hard stop 7")
+               "aggregate": diff, "gate": gate,
+               "server_aggregate_rel_max": tol["server_aggregate_rel_max"],
+               "effective_update_rel_max": tol["effective_update_rel_max"],
+               "pass": gate["pass"]}
+        if not gate["pass"]:
+            raise CheckpointError(
+                f"AB real server aggregate is not equivalent to U12 at round {r} (Q3/Q6 hard stop 7): "
+                f"factor_rel={diff['server_aggregate_rel']} (max={tol['server_aggregate_rel_max']}), "
+                f"effective_update_rel={diff.get('effective_update_rel')} (max={tol['effective_update_rel_max']})")
         return out
 
     # ------------------------------------------------------------ 00 分支历史复现（环境自检）
@@ -758,27 +780,26 @@ class Trajectory:
                         "historical_sha256": sha256_file(path)}
         return None
 
-    # ------------------------------------------------------------ 评价调度（GPU；实现见 evaluate.py）
+    # ------------------------------------------------------------ 评价调度（GPU；实现见 evaluate.py；Q8）
     def eval_schedule(self, key: str, default=None):
         return self.rt.run["eval_schedule"].get(key, default)
 
     def evaluate_scheduled(self, r: int) -> None:
+        """训练期间只执行 dev 与每轮 probe 评价；test（holdout）与 locked_confirmation 延迟至全局 λ 冻结后的最终评价阶段（Q8）。"""
         from src.e11.task2_u12_ab import evaluate as EV
         if r in {int(x) for x in self.eval_schedule("dev_rounds", [])}:
             EV.evaluate_round(self, r, "dev")
         if self.eval_schedule("probe_every_round", False):
             EV.evaluate_round(self, r, "probe")
-        if r in {int(x) for x in self.eval_schedule("test_rounds", [])}:
-            EV.evaluate_round(self, r, "test")
-        if r in {int(x) for x in self.eval_schedule("locked_confirmation_rounds", [])}:
-            EV.evaluate_round(self, r, "locked_confirmation")
 
-    def catch_up_evals(self, rounds_limit: int) -> None:
+    def catch_up_evals(self, rounds_limit: int, *, include_final: bool = False) -> None:
+        """补做已提交轮次缺失的评价。默认（include_final=False）仅补做 dev 与 probe；
+        只有全局 λ 冻结后的最终评价阶段传入 include_final=True 才允许执行 test 与 locked_confirmation（Q8）。"""
         from src.e11.task2_u12_ab import evaluate as EV
         done = int(self.state["rounds_done"])
         dev = {int(x) for x in self.eval_schedule("dev_rounds", [])}
-        test = {int(x) for x in self.eval_schedule("test_rounds", [])}
-        locked = {int(x) for x in self.eval_schedule("locked_confirmation_rounds", [])}
+        test = {int(x) for x in self.eval_schedule("test_rounds", [])} if include_final else set()
+        locked = {int(x) for x in self.eval_schedule("locked_confirmation_rounds", [])} if include_final else set()
         for r in range(0, min(done, rounds_limit) + 1):
             if r in dev and not EV.eval_is_complete(self, r, "dev"):
                 self._log_recovery(action="redo_eval", round=r, split="dev")
@@ -795,8 +816,8 @@ class Trajectory:
 
 
 def verify_joint_series(rt: Runtime, rounds: int | None = None) -> dict[str, Any]:
-    """独立核验阶段（CPU，只读）：U12 与 AB 两条联合轨迹逐轮比较起点、参照上传、因子和恒等式与真实聚合。
-    任一轮聚合差异超预登记门 → CheckpointError。返回 {rounds: [...], same_trajectory_within_gate, bitwise_identical_through}。"""
+    """独立核验阶段（CPU，只读）：U12 与 AB 两条联合轨迹逐轮比较起点、参照上传、因子相对误差与有效更新相对误差（Q3+Q6）。
+    任一轮因子相对误差或有效更新相对误差超 1e-5 → CheckpointError；禁止使用逐位相等作为唯一判据。"""
     u12 = Trajectory(rt, "U12")
     ab_state = read_json(rt.series_dir / "traj_AB" / "state.json")
     if ab_state is None:
@@ -819,14 +840,18 @@ def verify_joint_series(rt: Runtime, rounds: int | None = None) -> dict[str, Any
         v2 = rt.load_flat(Path(e2["uploads"]["U2"]["path"]), e2["uploads"]["U2"]["sha256"])
         same_start = state_digest(g1) == state_digest(g2)
         same_uploads = state_digest(u1) == state_digest(v1) and state_digest(u2) == state_digest(v2)
-        diff = X.aggregate_difference(alg.to_pairs(a2), alg.to_pairs(a1), alg.to_pairs(g1), with_effective=False)
-        passed = diff["server_aggregate_rel"] is not None and diff["server_aggregate_rel"] <= tol["server_aggregate_rel_max"]
+        diff = X.aggregate_difference(alg.to_pairs(a2), alg.to_pairs(a1), alg.to_pairs(g1), with_effective=True)
+        gate = X.aggregate_equivalence_gate(diff, tol)
         rows.append({"round": r, "same_start_bitwise": same_start, "U1_U2_uploads_bitwise_equal": same_uploads,
-                     "aggregate": diff, "pass": passed})
-        if not passed:
-            raise CheckpointError(f"verify-joint: AB aggregate not equivalent to U12 at round {r}: {diff}")
-        if diff["bitwise_identical"] and same_start:
+                     "aggregate": diff, "gate": gate, "pass": gate["pass"]})
+        if not gate["pass"]:
+            raise CheckpointError(
+                f"verify-joint: AB aggregate not equivalent to U12 at round {r} (Q3/Q6): {gate}")
+        if diff["bitwise_identical"] and same_start and bitwise_through == r - 1:
             bitwise_through = r
     return {"series": rt.series, "rounds_verified": len(rows), "rounds": rows, "all_within_gate": True,
+            "worst_server_aggregate_rel": max((x["aggregate"]["server_aggregate_rel"] for x in rows), default=None),
+            "worst_effective_update_rel": max((x["aggregate"]["effective_update_rel"] for x in rows), default=None),
             "bitwise_identical_through_round": bitwise_through,
+            "bitwise_used_as_sole_criterion": False,
             "same_trajectory_within_gate": len(rows) > 0 and all(x["pass"] for x in rows)}

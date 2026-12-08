@@ -145,10 +145,7 @@ def math_check_lambda(src: dict[str, Any], spec: dict[str, Any], lam: float, tmp
         "aggregate_AB_vs_U12": diff,
         "serialized_sha256": {"A": A["sha256"], "B": B["sha256"]},
     }
-    record["aggregate_gate"] = {
-        "server_aggregate_rel_max": tol["server_aggregate_rel_max"],
-        "pass": diff["server_aggregate_rel"] is not None and
-        diff["server_aggregate_rel"] <= tol["server_aggregate_rel_max"]}
+    record["aggregate_gate"] = X.aggregate_equivalence_gate(diff, tol)
     record["pass"] = bool(rec["gates"]["pass"] and record["aggregate_gate"]["pass"])
     if explicit_check:
         explicit = X.aggregate_difference_explicit(alg.to_pairs(agg_ab), alg.to_pairs(agg_u12))
@@ -316,6 +313,7 @@ def run_math_check(cfg_all: dict[str, Any], *, tmp_root: Path, out_path: Path | 
         "fp32_worst": worst([r["fp32_factor_sum"]["max_rel"] for r in rows]),
         "server_aggregate_rel_max": tol["server_aggregate_rel_max"],
         "aggregate_worst": worst([r["aggregate_AB_vs_U12"]["server_aggregate_rel"] for r in rows]),
+        "effective_update_rel_max": tol["effective_update_rel_max"],
         "direct_formula_half_ulp": X.FP32_HALF_ULP,
         "direct_formula_worst": worst([max(v["max_rel_vs_formula"] for v in r["direct_formula"].values()) for r in rows]),
         "effective_weight_rel_worst": worst([r["aggregate_AB_vs_U12"]["effective_weight_rel"] for r in rows]),
@@ -335,6 +333,8 @@ def run_math_check(cfg_all: dict[str, Any], *, tmp_root: Path, out_path: Path | 
         gates["fp64_worst"] is not None and gates["fp64_worst"] <= tol["fp64_factor_sum_rel_max"] and
         gates["fp32_worst"] is not None and gates["fp32_worst"] <= tol["fp32_factor_sum_rel_max"] and
         gates["aggregate_worst"] is not None and gates["aggregate_worst"] <= tol["server_aggregate_rel_max"] and
+        gates["effective_update_rel_worst"] is not None and
+        gates["effective_update_rel_worst"] <= tol["effective_update_rel_max"] and
         gates["direct_formula_worst"] is not None and gates["direct_formula_worst"] <= X.FP32_HALF_ULP * (1 + 1e-9) + 1e-300 and
         gates["lambda0_bitwise_identical_all_sources"] and gates["lambda_0_5_A_equals_B_all_sources"] and
         gates["replay_bitwise_all_sources"] and gates["negative_controls_all_rejected"] and
@@ -351,9 +351,9 @@ def run_math_check(cfg_all: dict[str, Any], *, tmp_root: Path, out_path: Path | 
                       "to FP32; equal weights 0.1",
             "serialization": "safetensors save/load with exact roundtrip assert (src.io.atomic_tensors)",
             "server_aggregate_rel": "||agg_AB - agg_U12||_F / ||agg_U12||_F over all modules, P and Q separately "
-                                    "(max of the two); GATED",
-            "effective_weight_rel": "||s(QxPx - QyPy)||_F / ||s QyPy||_F (dense exact path); reported, not gated",
-            "effective_update_rel": "same numerator over ||s(QyPy - QgPg)||_F; reported, not gated"},
+                                    "(max of the two); GATED <= 1e-5 (Q3)",
+            "effective_weight_rel": "||s(QxPx - QyPy)||_F / ||s QyPy||_F (dense exact path); reported",
+            "effective_update_rel": "same numerator over ||s(QyPy - QgPg)||_F (FP64 dense path); GATED <= 1e-5 (Q6)"},
         "git": _git_head(), "config_hashes": cfg_all["hashes"],
         "lambda_grid": grid, "n_sources": len(results), "n_lambda": len(grid), "n_checks": len(rows),
         "sources": results, "gates": gates,

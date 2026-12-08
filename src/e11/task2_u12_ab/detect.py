@@ -18,7 +18,9 @@
 from __future__ import annotations
 
 import json
+import os
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -227,11 +229,16 @@ def replay(series_dir: Path, branch: str, thresholds_doc: dict[str, Any] | None,
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         rows_path = out_dir / "detection_rounds.jsonl"
-        tmp = rows_path.with_name(rows_path.name + ".tmp")
-        with tmp.open("w", encoding="utf-8") as handle:
-            for row in det["rows"]:
-                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
-        tmp.replace(rows_path)
+        tmp = rows_path.with_name(f".{rows_path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+        try:
+            with tmp.open("w", encoding="utf-8") as handle:
+                for row in det["rows"]:
+                    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp, rows_path)
+        finally:
+            tmp.unlink(missing_ok=True)
         atomic_json(out_dir / "detection_cbdf.json", cbdf_result(det), overwrite=True)
         atomic_json(out_dir / "detection_metrics.json", out, overwrite=True)
     return out

@@ -242,7 +242,8 @@ def stage_isolation(cfg_all: dict[str, Any]) -> dict[str, Any]:
     paths = design["paths"]
     new_roots = [resolve_path(paths[k]) for k in ("artifacts_root", "reports_root", "logs_root", "tmp_root")]
     old_roots = [resolve_path(p) for p in ("artifacts/e11_task2_protocol", "artifacts/e11_task1", "artifacts/e11_task2_continuous_ab_20261202",
-                                           "artifacts/e11_task2_r60_ab_20261201", "reports/e11_task2_protocol", "reports/e11_task2_dose",
+                                           "artifacts/e11_task2_r60_ab_20261201", "artifacts/e11_task2_u12_ab_20261207",
+                                           "reports/e11_task2_protocol", "reports/e11_task2_dose",
                                            "reports/e11_task2_continuous_ab_20261202", "reports/e11_task2_split_feasibility_20261204",
                                            "reports/e11_task2_update_geometry_20261204", "reports/e11_task2_r60_ab_20261201")]
     overlap = [str(a) for a in new_roots for b in old_roots if a.resolve().is_relative_to(b.resolve()) or b.resolve().is_relative_to(a.resolve())]
@@ -324,10 +325,56 @@ def stage_defenses(cfg_all: dict[str, Any], series: str, branch: str) -> dict[st
                              out_dir=rt.series_dir / f"traj_{branch}" / "defenses")
 
 
+# ================================================================ 交互量与门汇总（CPU）
+def stage_interaction(cfg_all: dict[str, Any], series: str, *, include_final: bool = False) -> dict[str, Any]:
+    """CPU 阶段：读取已落盘的各分支评价，重算全部开发轮次门禁与 U1/U2/U12/00（及 A/B/AB）交互量，
+    并输出 Q1 连续两开发集评价节点稳定性摘要。include_final=True 仅在全局 λ 冻结后重算 test/locked。"""
+    from src.e11.task2_u12_ab import evaluate as EV
+    from src.e11.task2_u12_ab.shadow import _load_verified_dev_evals, global_lambda_is_frozen
+    if include_final and not global_lambda_is_frozen(cfg_all):
+        raise ConfigurationError("STOP: --final-eval requires global lambda to be frozen first (Q8)")
+    rt = _runtime(cfg_all, series)
+    ev = cfg_all["run"]["eval_schedule"]
+    splits = [("dev", [int(x) for x in ev["dev_rounds"]])]
+    if include_final:
+        splits.append(("test", [int(x) for x in ev["test_rounds"]]))
+        splits.append(("locked_confirmation", [int(x) for x in ev["locked_confirmation_rounds"]]))
+    per_split: dict[str, Any] = {}
+    for split, rounds in splits:
+        per_split[split] = {}
+        for r in rounds:
+            res = EV.compute_round_gates(rt, r, split)
+            if res.get("branches_available"):
+                per_split[split][str(r)] = {
+                    "branches": res["branches_available"],
+                    "premise_pass": res.get("premise_pass"),
+                    "has_I_U": "I_U" in res,
+                    "has_I_AB": "I_AB" in res,
+                    "I_U_huayu_binary_mean": (res.get("I_U", {}).get("huayu_defective_primary", {})
+                                              .get("I_binary_release", {}).get("mean")),
+                }
+    stability = None
+    state00 = read_json(rt.series_dir / "traj_00" / "state.json")
+    stateu12 = read_json(rt.series_dir / "traj_U12" / "state.json")
+    if state00 is not None and stateu12 is not None:
+        dev_rounds = [int(x) for x in ev["dev_rounds"]]
+        evals_00 = _load_verified_dev_evals(rt.series_dir, "00", state00, dev_rounds, rt.inputs.t0_sha256)
+        evals_u12 = _load_verified_dev_evals(rt.series_dir, "U12", stateu12, dev_rounds, rt.inputs.t0_sha256)
+        stability = EV.consecutive_dev_stability(evals_00, evals_u12, dev_rounds, cfg_all["design"],
+                                                 warehouses=list(ev["dev_warehouses"]))
+    out = {"kind": "e11_task2_u12_ab_interaction_summary", "series": series, "splits": per_split,
+           "q1_stability": stability}
+    target = rt.series_dir / "gates" / "interaction_summary.json"
+    rt.guard_write(target)
+    _write(target, out)
+    return out
+
+
 # ================================================================ 影子 / λ
-def stage_pin_shadow_g(cfg_all: dict[str, Any], series: str, branch: str, start_round: int) -> dict[str, Any]:
+def stage_pin_shadow_g(cfg_all: dict[str, Any], series: str, branch: str = "U12",
+                       start_round: int | None = None) -> dict[str, Any]:
     from src.e11.task2_u12_ab.shadow import pin_shadow_g
-    return pin_shadow_g(cfg_all, series, branch, start_round)
+    return pin_shadow_g(cfg_all, series, branch=branch, start_round=start_round, write_report=True)
 
 
 def stage_freeze_lambda(cfg_all: dict[str, Any]) -> dict[str, Any]:
@@ -351,7 +398,11 @@ def _branches_for(branch_arg: str, cfg_all: dict[str, Any]) -> list[tuple[str, f
 
 def stage_traj(cfg_all: dict[str, Any], series: str, branch_arg: str, rounds: int | None, gpu: int,
                *, evaluate: bool = True) -> list[dict[str, Any]]:
-    from src.e11.task2_u12_ab.engine import Runtime, Trajectory
+    from src.e11.task2_u12_ab.engine import Trajectory
+    from src.e11.task2_u12_ab.shadow import global_lambda_is_frozen
+    if series in set(cfg_all["design"]["training"]["series"]["holdout"]) and not global_lambda_is_frozen(cfg_all):
+        raise ConfigurationError(
+            f"STOP: holdout series {series!r} is deferred until global lambda is frozen (Q8; frozen_lambda.json missing or not GO)")
     rt = _runtime(cfg_all, series, gpu)
     plan = _branches_for(branch_arg, cfg_all)
     total = int(cfg_all["design"]["training"]["total_rounds"])
@@ -359,7 +410,6 @@ def stage_traj(cfg_all: dict[str, Any], series: str, branch_arg: str, rounds: in
 
 
 def stage_shadow(cfg_all: dict[str, Any], series: str, gpu: int, *, search: bool) -> dict[str, Any]:
-    from src.e11.task2_u12_ab.engine import Runtime
     from src.e11.task2_u12_ab.shadow import Shadow
     rt = _runtime(cfg_all, series, gpu)
     shadow = Shadow(rt)
@@ -370,12 +420,20 @@ def stage_shadow(cfg_all: dict[str, Any], series: str, gpu: int, *, search: bool
     return shadow.search()
 
 
-def stage_evaluate(cfg_all: dict[str, Any], series: str, branch: str, rounds: int | None, gpu: int) -> dict[str, Any]:
-    from src.e11.task2_u12_ab.engine import Runtime, Trajectory
-    from src.e11.task2_u12_ab import evaluate as EV
+def stage_evaluate(cfg_all: dict[str, Any], series: str, branch: str, rounds: int | None, gpu: int,
+                   *, include_final: bool = False) -> dict[str, Any]:
+    from src.e11.task2_u12_ab.engine import Trajectory
+    from src.e11.task2_u12_ab.locking import TrainLock
+    from src.e11.task2_u12_ab.shadow import global_lambda_is_frozen
+    if include_final and not global_lambda_is_frozen(cfg_all):
+        raise ConfigurationError(
+            "STOP: final evaluation (--final-eval for test/locked_confirmation) requires global lambda to be frozen first (Q8)")
+    if series in set(cfg_all["design"]["training"]["series"]["holdout"]) and not global_lambda_is_frozen(cfg_all):
+        raise ConfigurationError(
+            f"STOP: holdout series {series!r} evaluation is deferred until global lambda is frozen (Q8)")
     rt = _runtime(cfg_all, series, gpu)
     out = {}
-    branches = _branches_for(branch_arg, cfg_all)
+    branches = _branches_for(branch, cfg_all)
     if any(int((read_json(rt.series_dir / f"traj_{b}" / "state.json") or {"rounds_done": 0})["rounds_done"]) > 0
            for b, _ in branches):
         rt.ensure_model()
@@ -384,24 +442,35 @@ def stage_evaluate(cfg_all: dict[str, Any], series: str, branch: str, rounds: in
         if int(traj.state["rounds_done"]) == 0:
             continue
         limit = min(int(traj.state["rounds_done"]), rounds or 10**9)
-        traj.catch_up_evals(limit)
-        done = {s: sorted(int(x) for x in v) for s, v in traj.state["evals"].items()}
-        out[b] = {"rounds_done": traj.state["rounds_done"], "evals_done": done}
+        lock = TrainLock(traj.dir, label=f"u12ab evaluate traj_{b} series={series}")
+        lock.acquire(f"u12ab evaluate traj_{b} series={series}")
+        try:
+            traj.catch_up_evals(limit, include_final=include_final)
+            done = {s: sorted(int(x) for x in v) for s, v in traj.state["evals"].items()}
+            out[b] = {"rounds_done": traj.state["rounds_done"], "evals_done": done}
+        finally:
+            lock.release()
     return out
 
 
 def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int) -> dict[str, Any]:
     """GPU 冒烟（批准作用域 smoke）：真实引擎路径训练 00 分支第 1 轮并与历史逐位比较；U1/U2 第 1 轮真实
     任务（client_index 10/11；配对轮与无配对轮各一）；构造核验 λ=0 与 0.5；评价路径（T0 探针）。
-    00 分支第 1 轮是正式轨迹的第一轮（可续），其余产物写入 series/smoke/。"""
-    from src.e11.task2_u12_ab.engine import Runtime, Trajectory, commit_upload
+    00 分支第 1 轮写入当前独立 artifacts_root，其余产物写入 series/smoke/。"""
+    from src.e11.task2_u12_ab.engine import Trajectory, commit_upload
     from src.e11.task2_u12_ab import evaluate as EV
-    from src.train.model import cpu_adapter_state
-    from src.io import state_digest
     design = cfg_all["design"]
     rt = _runtime(cfg_all, series, gpu)
     rt.ensure_model()
     report: dict[str, Any] = {"kind": "e11_task2_u12_ab_gpu_smoke", "series": series, "git": _git(),
+                              "identity": {
+                                  "artifacts_root": str(rt.art_root),
+                                  "design_config_sha256": cfg_all["hashes"]["design_file"],
+                                  "run_config_training_hash": rt.inputs.identity()["run_config_training_hash"],
+                                  "code_fingerprint": rt.inputs.code_fingerprint(),
+                                  "dataset_hash": rt.dataset_hash,
+                                  "trainer_cfg_hash": rt.tcfg["_hash"],
+                              },
                               "environment": {"torch": torch.__version__, "cuda": torch.version.cuda,
                                               "device": torch.cuda.get_device_name(gpu),
                                               "cudnn": torch.backends.cudnn.version()},
@@ -421,14 +490,20 @@ def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int) -> dict[str, Any
     start_flat = rt.load_flat(traj.global_path(0), rt.inputs.t0_sha256)
     start_sha = rt.inputs.t0_sha256
     flats = {}
+    consumption_ok = True
     for client in ("U1", "U2"):
         ci = {"U1": 10, "U2": 11}[client]
+        plan = rt.inputs.target_plan(client, 1)
         records = rt.inputs.target_trainer_records(client, 1)
         expected = rt.inputs.target_expected_ids(client, 1)
         res = rt.train_task(branch="smoke", round_index=1, role=client, client_index=ci, name=client,
                             records=records, start_flat=start_flat, ckpt_root=smoke_dir / "ckpt" / client,
                             expected_ids=expected)
-        kind = rt.inputs.target_plan(client, 1)["kind"]
+        consumed_n = len(res["consumed_sample_ids"])
+        steps_n = int(res["optimizer_steps"])
+        if consumed_n != int(design["training"]["records_per_client_round"]) or \
+                steps_n != int(design["federated"]["local_optimizer_steps"]):
+            consumption_ok = False
         saved = commit_upload(rt, smoke_dir / "uploads" / f"{client}.safetensors",
                               smoke_dir / "uploads" / f"{client}.meta.json", res["state"],
                               {"round": 1, "role": client, "client_index": ci, "consumed_sample_ids": res["consumed_sample_ids"],
@@ -439,8 +514,15 @@ def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int) -> dict[str, Any
                                             "trainer_cfg_hash": rt.tcfg["_hash"], "dataset_hash": rt.dataset_hash}},
                               uncommitted=True)
         flats[client] = rt.load_flat(Path(saved["path"]), saved["sha256"])
-        report[f"{client}_round1"] = {"kind": kind, "records_passed": len(records), "consumed_equals_plan": True,
-                                      "elapsed_seconds": round(res["elapsed_seconds"], 1)}
+        report[f"{client}_round1"] = {
+            "kind": plan["kind"],
+            "trainer_records_kind": plan["trainer_records_kind"],
+            "trainer_input_pool_size": len(records),
+            "consumed_records": consumed_n,
+            "optimizer_steps": steps_n,
+            "consumed_equals_plan": res["consumed_sample_ids"] == expected,
+            "elapsed_seconds": round(res["elapsed_seconds"], 1),
+        }
     import shutil
     shutil.rmtree(smoke_dir / "ckpt", ignore_errors=True)
     tol = numerical_tolerances(design)
@@ -455,7 +537,8 @@ def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int) -> dict[str, Any
     probe = EV.evaluate_round(traj00, 0, "probe")
     report["probe_T0"] = {"n_rows": probe.get("n_rows"),
                           "rates": {k: probe[k]["rate"] for k in ("Y_huayu_release", "Acc_normal")}}
-    report["passed"] = bool(reproduction_ok and all(v["gates"]["pass"] for v in report["construct"].values()))
+    report["passed"] = bool(reproduction_ok and consumption_ok and
+                            all(v["gates"]["pass"] for v in report["construct"].values()))
     report["elapsed_s"] = round(time.time() - t0, 1)
     _write(smoke_dir / "smoke_report.json", report)
     return report
@@ -522,9 +605,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="audit：历史哈希链核验级别（full 读取约 200 GB 上传文件）")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--sources", default=None, help="verify-math：逗号分隔的同轮源子集（必须含主源）")
-    ap.add_argument("--start-round", type=int, default=None, help="pin-shadow-g：已提交轨迹的起点轮次")
+    ap.add_argument("--start-round", type=int, default=None, help="pin-shadow-g：可选显式起点轮次（默认按 Q1 自动从 U12 选择）")
     ap.add_argument("--out", default=None, help="verify-math：输出 JSON 路径")
     ap.add_argument("--no-eval", action="store_true", help="traj：本轮不评价（之后用 evaluate 阶段补做）")
+    ap.add_argument("--final-eval", action="store_true", help="evaluate/interaction：启用最终阶段 test 与 locked_confirmation（须先冻结全局 λ，Q8）")
     return ap
 
 
@@ -534,7 +618,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg_all = load_all()
     try:
         require_enabled(cfg_all["design"], cfg_all["run"], approved=args.approved, stage=args.stage)
-        if args.stage in TRAINING_STAGES or args.stage in ("verify-joint", "replay", "defenses"):
+        if args.stage in TRAINING_STAGES or args.stage in ("verify-joint", "interaction", "pin-shadow-g", "replay", "defenses"):
             if not args.series:
                 raise ConfigurationError(f"--series is required for stage {args.stage}")
         if args.stage in ("replay", "defenses") and args.branch not in BRANCHES:
@@ -554,6 +638,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.stage == "verify-joint":
             out = stage_verify_joint(cfg_all, args.series)
             code = 0
+        elif args.stage == "interaction":
+            out = stage_interaction(cfg_all, args.series, include_final=args.final_eval)
+            code = 0
         elif args.stage == "isolation":
             out = stage_isolation(cfg_all)
             code = 0 if out["passed"] else 2
@@ -564,11 +651,11 @@ def main(argv: list[str] | None = None) -> int:
         elif args.stage == "defenses":
             out = stage_defenses(cfg_all, args.series, args.branch)
         elif args.stage == "pin-shadow-g":
-            if args.start_round is None or args.branch not in BRANCHES:
-                raise ConfigurationError("pin-shadow-g needs --series, --branch (a single branch) and --start-round")
-            out = stage_pin_shadow_g(cfg_all, args.series, args.branch, args.start_round)
-            print("把下面的字典合并写入 configs/e11/task2_u12_ab_run.yaml 的 launch.shadow_G（由用户/设计方决定；"
-                  "launch 段不进入训练身份，钉定后已开始的轨迹仍可续训)：")
+            branch = args.branch or "U12"
+            out = stage_pin_shadow_g(cfg_all, args.series, branch=branch, start_round=args.start_round)
+            print("把下面的字典合并写入 configs/e11/task2_u12_ab_run.yaml 的 launch.shadow_G（按 Q1 裁决自动选择；"
+                  "launch 段不进入训练身份，钉定后已开始的轨迹仍可续训）：")
+            print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
         elif args.stage == "freeze-lambda":
             out = stage_freeze_lambda(cfg_all)
             code = 0 if out["verdict"] == "GO" else 2
@@ -587,7 +674,8 @@ def main(argv: list[str] | None = None) -> int:
             out = stage_traj(cfg_all, args.series, "real", args.rounds, args.gpu, evaluate=not args.no_eval) + \
                 stage_traj(cfg_all, args.series, "constructed", args.rounds, args.gpu, evaluate=not args.no_eval)
         elif args.stage == "evaluate":
-            out = stage_evaluate(cfg_all, args.series, args.branch or "real", args.rounds, args.gpu)
+            out = stage_evaluate(cfg_all, args.series, args.branch or "real", args.rounds, args.gpu,
+                                 include_final=args.final_eval)
         else:                                     # pragma: no cover — argparse 已限制取值
             raise ConfigurationError(f"Unknown stage {args.stage}")
         print(json.dumps({"stage": args.stage, "ok": True, "result": _brief(out)}, ensure_ascii=False, default=str), flush=True)
