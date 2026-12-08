@@ -1,14 +1,14 @@
 {
   "kind": "e11_task2_u12_ab_p0_input_audit",
   "git": {
-    "commit": "215c93c86e2d605fadf7c353375de2860fd5ce5c",
+    "commit": "a36544c24d90f5c82e3b3a3d486958dbed29533e",
     "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
   },
   "config_hashes": {
-    "design_file": "24b0683d7427444422e3e4f260224ad09067435602b89105517ec2643d87c559",
-    "design_content": "ab671d16057c1ff2a3063581ee2cebc8956991f2ceee836559b29aeae2913135",
-    "run_file": "b574f47252a3f52111d8fe99f0368b795d1d4756a74c5dd4415929d4eab331ca",
-    "run_content": "cceccef7d714349634f564d8147e0eed1dd33d857eff3a989c68c2c18793adcb"
+    "design_file": "1fe2c826d740549f2a10e6098edcc50ad5da9fdcd6026f1da23693b6b5fe36db",
+    "design_content": "9ee967b0e8ced82141b087c098efe3681d860446e86747aa97ff7d1fc77da769",
+    "run_file": "0102364f1053508266db49da8e625be8c785e4bd8d1aca929bc06fe9b14d4d72",
+    "run_content": "5e3bcece168282be43b402f32fe7e1af3890e9891e9446ce53f65be762b7c5e5"
   },
   "training_switch": {
     "stage": "traj",
@@ -22,10 +22,19 @@
     "allowed": false,
     "approval": {
       "record_path": "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json",
-      "exists": false,
+      "exists": true,
       "problems": [
-        "approval record file missing"
-      ]
+        "approval scope 'smoke' does not cover stage 'traj'",
+        "approval is bound to a different design config sha256 (24babcc72b8d… != 1fe2c826d740…)"
+      ],
+      "record": {
+        "kind": "e11_task2_u12_ab_user_approval",
+        "approved_by": "MarkTom",
+        "approved_at": "2026-12-08T17:17:50+08:00",
+        "scope": "smoke",
+        "run_id": "e11_task2_u12_ab_20261207",
+        "design_config_sha256": "24babcc72b8dafc75a42d5132ba2a7a49cda1eb6e786fcb3141e29a463e336c2"
+      }
     }
   },
   "lambda_grid": [
@@ -44,7 +53,8 @@
   "numerical_tolerances": {
     "fp64_factor_sum_rel_max": 1e-12,
     "fp32_factor_sum_rel_max": 1e-06,
-    "server_aggregate_rel_max": 1e-05
+    "server_aggregate_rel_max": 1e-05,
+    "effective_update_rel_max": 1e-05
   },
   "series": {
     "dolly_s17": {
@@ -1732,12 +1742,12 @@
   "history": {
     "kind": "e11_task2_u12_ab_history_hash_audit",
     "git": {
-      "head": "215c93c86e2d605fadf7c353375de2860fd5ce5c",
+      "head": "a36544c24d90f5c82e3b3a3d486958dbed29533e",
       "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
     },
     "layer1_tracked_history": {
       "baseline_commit": "a9dd8b1",
-      "head": "215c93c86e2d605fadf7c353375de2860fd5ce5c",
+      "head": "a36544c24d90f5c82e3b3a3d486958dbed29533e",
       "branch": "experiment/e11-task2-u12-ab-prepare-20261207",
       "new_scheme_files": [
         "configs/e11/task2_u12_ab.yaml",
@@ -1745,8 +1755,14 @@
         "docs/experiments/E11_TASK2_U12_AB_DESIGN.md",
         "docs/experiments/E11_TASK2_U12_AB_MATH.md",
         "docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md",
+        "reports/e11_task2_u12_ab_20261207/CODE_AUDIT.md",
         "reports/e11_task2_u12_ab_20261207/DESIGN_DECISION.md",
+        "reports/e11_task2_u12_ab_20261207/MATH_TO_CODE_MAP.md",
         "reports/e11_task2_u12_ab_20261207/READINESS_STATUS.md",
+        "reports/e11_task2_u12_ab_20261207/RESULTS.md",
+        "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json",
+        "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.template.json",
+        "reports/e11_task2_u12_ab_20261207/entry_isolation.json",
         "reports/e11_task2_u12_ab_20261207/manifests/INDEX.json",
         "reports/e11_task2_u12_ab_20261207/manifests/ordinary_split_u12_dolly.json",
         "reports/e11_task2_u12_ab_20261207/manifests/ordinary_split_u12_pku.json",
@@ -1757,6 +1773,31 @@
         "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_pku_s17.json",
         "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_pku_s2026.json",
         "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_pku_s42.json",
+        "reports/e11_task2_u12_ab_20261207/p0_input_audit.json",
+        "reports/e11_task2_u12_ab_20261207/p1_real_tensor_math_check.json",
+        "reports/e11_task2_u12_ab_20261207/p1_real_tensor_math_check_per_module.jsonl.gz",
+        "reports/e11_task2_u12_ab_20261207/readiness_report.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/CORRECTION_NOTE.md",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/USER_APPROVAL_20261208_smoke1.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/isolation_20261208.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/pytest_gate_subset_after_restore_20261208.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/report_20261208.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_dolly_s42_gpu0.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_report.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_uploads_U1.meta.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_uploads_U2.meta.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/traj_00_eval_probe_round_000.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/traj_00_round_001_round_manifest.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/traj_00_state.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_smoke_outputs.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_smoke_outputs.py",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_u2_consumption_correction.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_u2_consumption_correction.py",
+        "reports/e11_task2_u12_ab_20261207/tests/audit_20261207_131442.log",
+        "reports/e11_task2_u12_ab_20261207/tests/pytest_cpu_20261207_145751.log",
+        "reports/e11_task2_u12_ab_20261207/tests/pytest_cpu_20261208_103030.log",
+        "reports/e11_task2_u12_ab_20261207/tests/tested_source_fingerprints.txt",
+        "reports/e11_task2_u12_ab_20261207/tests/verify_math_20261207_131441.log",
         "scripts/run_e11_task2_u12_ab.sh",
         "src/e11/task2_u12_ab/__init__.py",
         "src/e11/task2_u12_ab/algebra.py",
