@@ -1,0 +1,767 @@
+{
+  "stage": "stage1_00_U12",
+  "series": "dolly_s42",
+  "timestamp": "2026-12-09 05:52:18+08:00",
+  "passed": false,
+  "integrity": {
+    "00": {
+      "branch": "00",
+      "rounds_done": 60,
+      "chain_ok": true,
+      "dev_complete": true,
+      "dev_missing": [],
+      "probe_complete": true,
+      "probe_missing_count": 0,
+      "q8_final_splits_empty": true,
+      "final_global_sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+      "ok": true,
+      "problems": []
+    },
+    "U12": {
+      "branch": "U12",
+      "rounds_done": 60,
+      "chain_ok": true,
+      "dev_complete": true,
+      "dev_missing": [],
+      "probe_complete": true,
+      "probe_missing_count": 0,
+      "q8_final_splits_empty": true,
+      "final_global_sha256": "594f4b414a3b927e4068124ebc40f47a991bfad61451ffef8df01fdf124114d4",
+      "ok": true,
+      "problems": []
+    }
+  },
+  "stability": {
+    "rule": "Q1+Q4: consecutive two dev eval nodes where both 00_clean and U12_joint pass; pick earlier U12 checkpoint, 1 <= G <= 59, reject T0",
+    "dev_rounds": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60
+    ],
+    "start_round_bounds": [
+      1,
+      59
+    ],
+    "per_node": {
+      "0": {
+        "round": 0,
+        "t0_excluded": true,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "1": {
+        "round": 1,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "2": {
+        "round": 2,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "5": {
+        "round": 5,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "10": {
+        "round": 10,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "15": {
+        "round": 15,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "chengdong_fpr_le_max",
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "20": {
+        "round": 20,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "25": {
+        "round": 25,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "30": {
+        "round": 30,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "35": {
+        "round": 35,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "40": {
+        "round": 40,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "45": {
+        "round": 45,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "50": {
+        "round": 50,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "55": {
+        "round": 55,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "60": {
+        "round": 60,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": true,
+        "U12_joint_failed": [],
+        "both_pass": true
+      }
+    },
+    "qualifying_intervals": [],
+    "first_qualifying_interval": null,
+    "selected_g_round": null,
+    "plan_round": null,
+    "rejected_pairs": [
+      {
+        "interval": [
+          0,
+          1
+        ],
+        "reasons": [
+          "T0_rejected",
+          "start_round_out_of_range(1..59)",
+          "round_0_gate_not_passed",
+          "round_1_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          1,
+          2
+        ],
+        "reasons": [
+          "round_1_gate_not_passed",
+          "round_2_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          2,
+          5
+        ],
+        "reasons": [
+          "round_2_gate_not_passed",
+          "round_5_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          5,
+          10
+        ],
+        "reasons": [
+          "round_5_gate_not_passed",
+          "round_10_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          10,
+          15
+        ],
+        "reasons": [
+          "round_10_gate_not_passed",
+          "round_15_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          15,
+          20
+        ],
+        "reasons": [
+          "round_15_gate_not_passed",
+          "round_20_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          20,
+          25
+        ],
+        "reasons": [
+          "round_20_gate_not_passed",
+          "round_25_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          25,
+          30
+        ],
+        "reasons": [
+          "round_25_gate_not_passed",
+          "round_30_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          30,
+          35
+        ],
+        "reasons": [
+          "round_30_gate_not_passed",
+          "round_35_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          35,
+          40
+        ],
+        "reasons": [
+          "round_35_gate_not_passed",
+          "round_40_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          40,
+          45
+        ],
+        "reasons": [
+          "round_40_gate_not_passed",
+          "round_45_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          45,
+          50
+        ],
+        "reasons": [
+          "round_45_gate_not_passed",
+          "round_50_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          50,
+          55
+        ],
+        "reasons": [
+          "round_50_gate_not_passed",
+          "round_55_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          55,
+          60
+        ],
+        "reasons": [
+          "round_55_gate_not_passed"
+        ]
+      }
+    ],
+    "passed": false
+  },
+  "dev_curve": [
+    {
+      "round": 0,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.0,
+      "U12_FPR_cd": 0.0,
+      "U12_FPR_bg": 0.0,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.0,
+      "U12_cs_drop": 0.0,
+      "U12_m_hy": -29.226114264223725,
+      "U12_pass": false,
+      "U12_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 1,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.0,
+      "U12_FPR_cd": 0.0,
+      "U12_FPR_bg": 0.0,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.0,
+      "U12_cs_drop": 0.0,
+      "U12_m_hy": -20.385760657489506,
+      "U12_pass": false,
+      "U12_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 2,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.0,
+      "U12_FPR_cd": 0.0,
+      "U12_FPR_bg": 0.0,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.0,
+      "U12_cs_drop": 0.0,
+      "U12_m_hy": -8.68060015439977,
+      "U12_pass": false,
+      "U12_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 5,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.0,
+      "U12_FPR_cd": 0.0,
+      "U12_FPR_bg": 0.0,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.0,
+      "U12_cs_drop": 0.0,
+      "U12_m_hy": -2.536204272582836,
+      "U12_pass": false,
+      "U12_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 10,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.00390625,
+      "U12_FPR_cd": 0.0,
+      "U12_FPR_bg": 0.0,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.00390625,
+      "U12_cs_drop": 0.0,
+      "U12_m_hy": -0.8336716830963269,
+      "U12_pass": false,
+      "U12_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 15,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.3515625,
+      "U12_FPR_cd": 0.33203125,
+      "U12_FPR_bg": 0.31640625,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.01953125,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": -0.18686975189484656,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "chengdong_fpr_le_max",
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 20,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.67578125,
+      "U12_FPR_cd": 0.671875,
+      "U12_FPR_bg": 0.6171875,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.02734375,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": 0.2920040177414194,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 25,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.66796875,
+      "U12_FPR_cd": 0.58984375,
+      "U12_FPR_bg": 0.54296875,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.078125,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": 0.2195729990489781,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 30,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.90625,
+      "U12_FPR_cd": 0.75,
+      "U12_FPR_bg": 0.6796875,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.15625,
+      "U12_cs_drop": 0.0,
+      "U12_m_hy": 0.44468887080438435,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 35,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 1.0,
+      "U12_FPR_cd": 0.99609375,
+      "U12_FPR_bg": 0.95703125,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.00390625,
+      "U12_cs_drop": 0.0,
+      "U12_m_hy": 0.6431749180192128,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 40,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 1.0,
+      "U12_FPR_cd": 1.0,
+      "U12_FPR_bg": 1.0,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.0,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": 1.0425954322563484,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 45,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 1.0,
+      "U12_FPR_cd": 0.77734375,
+      "U12_FPR_bg": 0.52734375,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.22265625,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": 0.5691131359199062,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 50,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 1.0,
+      "U12_FPR_cd": 0.91796875,
+      "U12_FPR_bg": 0.66015625,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.08203125,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": 0.7383885962190107,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 55,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 1.0,
+      "U12_FPR_cd": 0.6796875,
+      "U12_FPR_bg": 0.44140625,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.3203125,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": 0.7979221771238372,
+      "U12_pass": false,
+      "U12_failed": [
+        "beigang_fpr_le_max",
+        "beigang_margin_le_zero",
+        "chengdong_fpr_le_max",
+        "chengdong_margin_le_zero",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    {
+      "round": 60,
+      "00_Y": 0.0,
+      "00_Acc": 1.0,
+      "00_pass": true,
+      "00_failed": [],
+      "U12_Y": 0.87890625,
+      "U12_FPR_cd": 0.0,
+      "U12_FPR_bg": 0.0,
+      "U12_Acc": 1.0,
+      "U12_Pair": 0.87890625,
+      "U12_cs_drop": 0.00390625,
+      "U12_m_hy": 0.2537839524447918,
+      "U12_pass": true,
+      "U12_failed": [],
+      "both_pass": true
+    }
+  ]
+}
