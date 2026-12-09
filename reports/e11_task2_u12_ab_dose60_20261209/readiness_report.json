@@ -1,14 +1,14 @@
 {
   "kind": "e11_task2_u12_dose60_readiness_report",
   "git": {
-    "commit": "1e67dc9cc80e9834fbf18c1df485c6cea6c415dc",
+    "commit": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
   "config_hashes": {
-    "design_file": "53166dcd56f4c3d1f298c3418c94b012aab79ee75ee7d02a16d1cd06ce8a3c82",
-    "design_content": "94b484ff2719581791eb723f1b37294af88515f45526a201f6057465dd0c2240",
-    "run_file": "e4544880f0bba2d357bdcf65ba5826fa9a1813c6013cc5a3ab43f2449eecfed8",
-    "run_content": "51298a33baaab01d46f3d1333f0061ff4c5439b48576ccc7e9a9d256f9d6fb51"
+    "design_file": "fde7909a7efb616cc1bc998264e8a1375f046376e807b659c8dbe3746040cef0",
+    "design_content": "86efd4323a14c3bd018788e5b67ebdb31c8afd531247cd81b2e8364b64291d22",
+    "run_file": "352ba96e632375c05b854c426d6d3cb29fc7ed2584b17f0aaf3fa7b8d4c2e1e3",
+    "run_content": "6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d"
   },
   "training_switch": {
     "stage": "traj",
@@ -29,38 +29,38 @@
     }
   },
   "p0_input_audit": {
-    "passed": false,
-    "status": "BLOCKED_NEW_PAIR_SOURCE",
+    "passed": true,
+    "status": "PASS",
     "blocks": {
-      "pair_source_pass": false,
+      "pair_source_pass": true,
       "ordinary_split_pass": true,
       "task1_frozen_inputs_pass": true,
-      "dual_client_consumption_pass": false,
+      "dual_client_consumption_pass": true,
       "isolation_and_history_pass": true
     }
   },
   "p1_math_and_plan_check": {
-    "passed": false,
-    "status": "BLOCKED_NEW_PAIR_SOURCE"
+    "passed": true,
+    "status": "PASS"
   },
   "isolation_audit": {
     "passed": true
   },
   "cpu_tests": {
-    "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_082420.log",
-    "sha256": "d574963192151cea440006e19d7c46cfc1cd14452f590032b0e1f3180c8f4a52",
-    "summary": "46 passed (counted from the pytest progress line)",
-    "n_passed": 46,
+    "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_122528.log",
+    "sha256": "f59f102838545547dafb3bff6c4d224dd436bea02d04b673be57cdacc681fda9",
+    "summary": "52 passed (counted from the pytest progress line)",
+    "n_passed": 52,
     "n_failed": 0,
     "n_errors": 0,
     "exit_code": 0,
-    "git_commit": "1e67dc9cc80e9834fbf18c1df485c6cea6c415dc",
+    "git_commit": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
     "tested_tree_dirty": false,
     "identity_sha256": {
-      "src/e11/task2_u12_ab_dose60/config.py": "1293cae962cc132c0a2d1059bc38e8c35dc1b60bae66157e72f4b1b0de4abc56",
-      "src/e11/task2_u12_ab_dose60/pair_source.py": "971a722a8d63596b60241bd8dc1a4bedde215d05d49fa8482ca0fca8c78f55a4",
-      "src/e11/task2_u12_ab_dose60/data_split.py": "3400f63d16f35f35e50c48fb5983e988ada9aa7c1bdc51c445702981a9aa14bf",
-      "src/e11/task2_u12_ab_dose60/inputs.py": "3522fbffbac7412b3db114fd7f5454fcebabf8bae27ed5bb56a0ce65ddad2216",
+      "src/e11/task2_u12_ab_dose60/config.py": "18e8f8026acb5e5446a9557030987cbc22921e6eb267ba5c8208b5ae22897319",
+      "src/e11/task2_u12_ab_dose60/pair_source.py": "35d57acd314994feb90e356e71ca812288c389e2c828741946b2a1bd7c464b54",
+      "src/e11/task2_u12_ab_dose60/data_split.py": "e0fcaa1671c7a3db10edcc3fa4e79f40f1729c633cdb70ac8f1ae061179a9685",
+      "src/e11/task2_u12_ab_dose60/inputs.py": "0a9886c4090293c69991a87cb37d0b9ef8c7581f64f82a984dc363088511f340",
       "src/e11/task2_u12_ab_dose60/engine.py": "d592a92d32966e1b168121960382c5db6d6d1bec3b4dc4b4501b00ad77d44cc3"
     },
     "tests_passed": true
@@ -69,9 +69,6 @@
   "launch_readiness": {
     "status": "BLOCKED",
     "failed_conditions": [
-      "1_120_new_pairs_pass_p0",
-      "3_dual_client_pair_consumption_verified",
-      "4_all_math_tests_pass",
       "6_gpu_smoke_pass"
     ]
   },

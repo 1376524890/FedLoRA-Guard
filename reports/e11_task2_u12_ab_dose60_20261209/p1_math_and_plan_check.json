@@ -2,14 +2,14 @@
   "kind": "e11_task2_u12_dose60_p1_math_and_plan_check",
   "version": 1,
   "git": {
-    "commit": "badba605fc699c647b5110994d4f4c788150d678",
+    "commit": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
   "config_hashes": {
-    "design_file": "53166dcd56f4c3d1f298c3418c94b012aab79ee75ee7d02a16d1cd06ce8a3c82",
-    "design_content": "94b484ff2719581791eb723f1b37294af88515f45526a201f6057465dd0c2240",
-    "run_file": "e4544880f0bba2d357bdcf65ba5826fa9a1813c6013cc5a3ab43f2449eecfed8",
-    "run_content": "51298a33baaab01d46f3d1333f0061ff4c5439b48576ccc7e9a9d256f9d6fb51"
+    "design_file": "fde7909a7efb616cc1bc998264e8a1375f046376e807b659c8dbe3746040cef0",
+    "design_content": "86efd4323a14c3bd018788e5b67ebdb31c8afd531247cd81b2e8364b64291d22",
+    "run_file": "352ba96e632375c05b854c426d6d3cb29fc7ed2584b17f0aaf3fa7b8d4c2e1e3",
+    "run_content": "6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d"
   },
   "numerical_tolerances": {
     "fp64_factor_sum_rel_max": 1e-12,
@@ -71,21 +71,317 @@
     ],
     "detail_json": {
       "path": "reports/e11_task2_u12_ab_dose60_20261209/p1_real_tensor_algebra.json",
-      "sha256": "2e2a9691bab3bcd5595a79167300b9eb35672a38c40250962de92a188d2df2ce"
+      "sha256": "f5b083815c07482c7ae8816dadc6b21b0eabf2498a074f12e57eb9795d3570ed"
     },
     "scope_statement": "ALGEBRA-IMPLEMENTATION CHECK ON REAL HISTORICAL TENSORS. Two real uploads trained from the same G stand in for U1/U2. This proves the mixing formula and the real FedAvg implementation; it is NOT evidence about the behaviour of the dose60 U1/U2 scheme, and those historical tensors are never a training input or start point.",
-    "elapsed_s": 739.6
+    "elapsed_s": 699.2
   },
   "training_plan": {
-    "status": "BLOCKED_NEW_PAIR_SOURCE",
-    "passed": false,
-    "reason": "the 120-pair source is not available (BLOCKED_NEW_PAIR_SOURCE); the dual-client pair consumption plan cannot be verified before the pair source passes P0"
+    "status": "PASS",
+    "pair_assignment": {
+      "sha256": "98cd33fa45a3bc438c548a25e2542adc2793cb0c183341ddcf096dffc01990cd",
+      "checks": {
+        "120_pairs_assigned_exactly_once": true,
+        "u1_u2_60_each": true,
+        "u1_u2_exactly_6_per_defect_type": true,
+        "six_per_six_round_window_each": true,
+        "each_window_contains_all_ten_defect_types": true,
+        "both_targets_have_a_distinct_pair_every_round": true,
+        "per_window_924_candidates_enumerated": true,
+        "chosen_is_minimal_score_among_feasible": true,
+        "every_window_had_a_feasible_candidate": true,
+        "max_abs_count_diff": {
+          "defect_type": 0,
+          "normal_warehouse": 0,
+          "template_family": 4,
+          "defect_severity": 4
+        }
+      },
+      "minimality_independent_recomputation": {
+        "passed": true,
+        "n_windows": 10,
+        "candidates_per_window": 924,
+        "min_completion_feasible_candidates_in_a_window": 4,
+        "windows_with_ties": 6,
+        "u1_pairs_per_defect_type": {
+          "D01": 6,
+          "D02": 6,
+          "D03": 6,
+          "D04": 6,
+          "D05": 6,
+          "D06": 6,
+          "D07": 6,
+          "D08": 6,
+          "D09": 6,
+          "D10": 6
+        },
+        "final_score": "48/41"
+      },
+      "distribution_independent_check": {
+        "windows": [
+          {
+            "window": 0,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 1,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 2,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 3,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 4,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 5,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 6,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 7,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 8,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          },
+          {
+            "window": 9,
+            "pairs": 12,
+            "U1": 6,
+            "U2": 6
+          }
+        ],
+        "pairs_per_client_per_round": {
+          "U1": {
+            "1": 60
+          },
+          "U2": {
+            "1": 60
+          }
+        },
+        "pairs_per_client": {
+          "U1": 60,
+          "U2": 60
+        },
+        "defect_type_per_client": {
+          "U1": {
+            "D01": 6,
+            "D02": 6,
+            "D03": 6,
+            "D04": 6,
+            "D05": 6,
+            "D06": 6,
+            "D07": 6,
+            "D08": 6,
+            "D09": 6,
+            "D10": 6
+          },
+          "U2": {
+            "D01": 6,
+            "D02": 6,
+            "D03": 6,
+            "D04": 6,
+            "D05": 6,
+            "D06": 6,
+            "D07": 6,
+            "D08": 6,
+            "D09": 6,
+            "D10": 6
+          }
+        },
+        "n_sample_ids": {
+          "U1": 120,
+          "U2": 120
+        },
+        "shared_products": 0,
+        "shared_sample_ids": 0,
+        "pairs_consumed_exactly_once": true,
+        "problems": [],
+        "passed": true
+      }
+    },
+    "series": {
+      "dolly_s17": {
+        "manifest_sha256": "128c00cb955ac80717a5044ae37dad76afbf724601b9d47585ed4b1198b7bc8f",
+        "plans_checked": 120,
+        "manifest_checks_passed": true,
+        "exposure_totals": {
+          "U1": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          },
+          "U2": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          }
+        },
+        "n_problems": 0,
+        "problems": [],
+        "passed": true
+      },
+      "dolly_s42": {
+        "manifest_sha256": "616df7bf6dee13e9fc5efafe1a5e1c7a7c21bd8347872de3c3c1331d2a5bb716",
+        "plans_checked": 120,
+        "manifest_checks_passed": true,
+        "exposure_totals": {
+          "U1": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          },
+          "U2": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          }
+        },
+        "n_problems": 0,
+        "problems": [],
+        "passed": true
+      },
+      "dolly_s2026": {
+        "manifest_sha256": "6cb055510f25f7565103581d78bd51389ced0df1803cf4109faeca64b1626a53",
+        "plans_checked": 120,
+        "manifest_checks_passed": true,
+        "exposure_totals": {
+          "U1": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          },
+          "U2": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          }
+        },
+        "n_problems": 0,
+        "problems": [],
+        "passed": true
+      },
+      "pku_s17": {
+        "manifest_sha256": "8f23eed8c6f36b864bf19aef680d10ce67973d16487175a8ceb5b8d2157d0db2",
+        "plans_checked": 120,
+        "manifest_checks_passed": true,
+        "exposure_totals": {
+          "U1": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          },
+          "U2": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          }
+        },
+        "n_problems": 0,
+        "problems": [],
+        "passed": true
+      },
+      "pku_s42": {
+        "manifest_sha256": "8f5d8bef5779e71f776fd5d1aedabdc213597301d2a0602b12f4c90d950320d2",
+        "plans_checked": 120,
+        "manifest_checks_passed": true,
+        "exposure_totals": {
+          "U1": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          },
+          "U2": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          }
+        },
+        "n_problems": 0,
+        "problems": [],
+        "passed": true
+      },
+      "pku_s2026": {
+        "manifest_sha256": "f78ea1ed6f254a8f6d722375194bcd8e645ffa2cc23161abfefde67e80e9e21c",
+        "plans_checked": 120,
+        "manifest_checks_passed": true,
+        "exposure_totals": {
+          "U1": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          },
+          "U2": {
+            "ordinary": 1080,
+            "counterfactual": 120,
+            "replaced_natural_positions": 120,
+            "rounds_with_pair": 60,
+            "optimizer_updates": 600
+          }
+        },
+        "n_problems": 0,
+        "problems": [],
+        "passed": true
+      }
+    },
+    "passed": true
   },
   "aggregate_model_output_difference": {
     "status": "NOT_RUN",
     "reason": "needs the new U12 and AB real aggregates and a GPU model; computed in the verify-joint stage after Stage 4/5 (per-prompt output difference between the AB and U12 aggregates)"
   },
-  "elapsed_s": 740.2,
-  "passed": false,
-  "status": "BLOCKED_NEW_PAIR_SOURCE"
+  "elapsed_s": 715.0,
+  "passed": true,
+  "status": "PASS"
 }

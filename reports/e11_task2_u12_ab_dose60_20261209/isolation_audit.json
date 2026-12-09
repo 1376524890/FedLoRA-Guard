@@ -1,12 +1,12 @@
 {
   "kind": "e11_task2_u12_dose60_isolation_audit",
   "git": {
-    "head": "c70ea8b74791922546a380e6b0fdf6b9d7f0fbcf",
+    "head": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
   "layer1_tracked_files": {
     "baseline_commit": "059024160bcafdc51062e083aaeb4ee68758fe77",
-    "head": "c70ea8b74791922546a380e6b0fdf6b9d7f0fbcf",
+    "head": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209",
     "n_old_scheme_tracked_files": 86,
     "old_scheme_files_changed_since_base": [],
@@ -15,11 +15,16 @@
     "dose60_files_changed_since_base": [
       "configs/e11/task2_u12_ab_dose60.yaml",
       "configs/e11/task2_u12_ab_dose60_run.yaml",
+      "data/experiment_inputs/e11_task2_u12_ab_dose60/generation_manifest.json",
+      "data/experiment_inputs/e11_task2_u12_ab_dose60/items.jsonl",
+      "data/experiment_inputs/e11_task2_u12_ab_dose60/pairs_120.json",
       "docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md",
       "docs/experiments/E11_TASK2_U12_AB_DOSE60_IMPLEMENTATION.md",
       "docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md",
       "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md",
+      "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_SYNTHETIC_DATA_AUTHORIZATION_PROMPT.md",
       "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_UNATTENDED_EXECUTION_PROMPT.md",
+      "reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json",
       "reports/e11_task2_u12_ab_dose60_20261209/DECISION.md",
       "reports/e11_task2_u12_ab_dose60_20261209/LAUNCH_READINESS.json",
       "reports/e11_task2_u12_ab_dose60_20261209/PAIR_SOURCE_REPORT.md",
@@ -38,13 +43,21 @@
       "reports/e11_task2_u12_ab_dose60_20261209/manifests/INDEX.json",
       "reports/e11_task2_u12_ab_dose60_20261209/manifests/ordinary_split_u12_dose60_dolly.json",
       "reports/e11_task2_u12_ab_dose60_20261209/manifests/ordinary_split_u12_dose60_pku.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/manifests/pair_assignment_120.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/manifests/round_consumption_dose60_dolly_s17.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/manifests/round_consumption_dose60_dolly_s2026.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/manifests/round_consumption_dose60_dolly_s42.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/manifests/round_consumption_dose60_pku_s17.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/manifests/round_consumption_dose60_pku_s2026.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/manifests/round_consumption_dose60_pku_s42.json",
       "reports/e11_task2_u12_ab_dose60_20261209/p0_input_audit.json",
       "reports/e11_task2_u12_ab_dose60_20261209/p1_math_and_plan_check.json",
       "reports/e11_task2_u12_ab_dose60_20261209/p1_real_tensor_algebra.json",
       "reports/e11_task2_u12_ab_dose60_20261209/p1_real_tensor_algebra_per_module.jsonl.gz",
       "reports/e11_task2_u12_ab_dose60_20261209/readiness_report.json",
       "reports/e11_task2_u12_ab_dose60_20261209/supervisor_plan.txt",
-      "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_082420.log",
+      "reports/e11_task2_u12_ab_dose60_20261209/tests/history_fixture_era/README.md",
+      "reports/e11_task2_u12_ab_dose60_20261209/tests/history_fixture_era/pytest_cpu_20261209_082420.log",
       "scripts/e11_task2_u12_ab_dose60_supervisor.py",
       "scripts/run_e11_task2_u12_ab_dose60.sh",
       "src/e11/task2_u12_ab_dose60/__init__.py",
@@ -56,6 +69,7 @@
       "src/e11/task2_u12_ab_dose60/pair_source.py",
       "src/e11/task2_u12_ab_dose60/reports.py",
       "src/e11/task2_u12_ab_dose60/run.py",
+      "src/e11/task2_u12_ab_dose60/synth_data.py",
       "src/e11/task2_u12_ab_dose60/verify_math.py",
       "tests/test_e11_task2_u12_ab_dose60.py"
     ],
@@ -72,32 +86,36 @@
   },
   "layer2_import_isolation": {
     "new_package_imports": {
+      "src.e10.data_prep": [
+        "src/e11/task2_u12_ab_dose60/synth_data.py:32"
+      ],
       "src.e11.data": [
-        "src/e11/task2_u12_ab_dose60/pair_source.py:24"
+        "src/e11/task2_u12_ab_dose60/pair_source.py:26",
+        "src/e11/task2_u12_ab_dose60/synth_data.py:33"
       ],
       "src.e11.task1": [
         "src/e11/task2_u12_ab_dose60/verify_math.py:27"
       ],
       "src.e11.task2_protocol.config": [
         "src/e11/task2_u12_ab_dose60/inputs.py:25",
-        "src/e11/task2_u12_ab_dose60/run.py:43",
+        "src/e11/task2_u12_ab_dose60/run.py:45",
         "src/e11/task2_u12_ab_dose60/verify_math.py:28"
       ],
       "src.e11.task2_protocol.inputs": [
         "src/e11/task2_u12_ab_dose60/inputs.py:26",
-        "src/e11/task2_u12_ab_dose60/run.py:44",
+        "src/e11/task2_u12_ab_dose60/run.py:46",
         "src/e11/task2_u12_ab_dose60/verify_math.py:29"
       ],
       "src.e11.task2_u12_ab": [
         "src/e11/task2_u12_ab_dose60/config.py:31",
-        "src/e11/task2_u12_ab_dose60/data_split.py:39",
+        "src/e11/task2_u12_ab_dose60/data_split.py:40",
         "src/e11/task2_u12_ab_dose60/engine.py:17",
         "src/e11/task2_u12_ab_dose60/isolation.py:22",
         "src/e11/task2_u12_ab_dose60/isolation.py:23",
-        "src/e11/task2_u12_ab_dose60/run.py:39",
-        "src/e11/task2_u12_ab_dose60/run.py:40",
         "src/e11/task2_u12_ab_dose60/run.py:41",
         "src/e11/task2_u12_ab_dose60/run.py:42",
+        "src/e11/task2_u12_ab_dose60/run.py:43",
+        "src/e11/task2_u12_ab_dose60/run.py:44",
         "src/e11/task2_u12_ab_dose60/verify_math.py:30"
       ],
       "src.e11.task2_u12_ab.inputs": [
@@ -107,63 +125,72 @@
         "src/e11/task2_u12_ab_dose60/reports.py:15"
       ],
       "src.e11.task2_u12_ab.locking": [
-        "src/e11/task2_u12_ab_dose60/run.py:531"
+        "src/e11/task2_u12_ab_dose60/run.py:559"
       ],
       "src.e11.task2_u12_ab_dose60": [
         "src/e11/task2_u12_ab_dose60/inputs.py:28",
         "src/e11/task2_u12_ab_dose60/inputs.py:29",
-        "src/e11/task2_u12_ab_dose60/run.py:45",
-        "src/e11/task2_u12_ab_dose60/run.py:46",
+        "src/e11/task2_u12_ab_dose60/inputs.py:30",
+        "src/e11/task2_u12_ab_dose60/pair_source.py:27",
+        "src/e11/task2_u12_ab_dose60/pair_source.py:32",
         "src/e11/task2_u12_ab_dose60/run.py:47",
         "src/e11/task2_u12_ab_dose60/run.py:48",
-        "src/e11/task2_u12_ab_dose60/run.py:184",
+        "src/e11/task2_u12_ab_dose60/run.py:49",
+        "src/e11/task2_u12_ab_dose60/run.py:50",
+        "src/e11/task2_u12_ab_dose60/run.py:51",
+        "src/e11/task2_u12_ab_dose60/run.py:52",
+        "src/e11/task2_u12_ab_dose60/run.py:208",
         "src/e11/task2_u12_ab_dose60/verify_math.py:31"
       ],
       "src.e11.task2_u12_ab_dose60.config": [
-        "src/e11/task2_u12_ab_dose60/data_split.py:40",
+        "src/e11/task2_u12_ab_dose60/data_split.py:41",
         "src/e11/task2_u12_ab_dose60/engine.py:19",
-        "src/e11/task2_u12_ab_dose60/inputs.py:30",
+        "src/e11/task2_u12_ab_dose60/inputs.py:31",
         "src/e11/task2_u12_ab_dose60/isolation.py:25",
-        "src/e11/task2_u12_ab_dose60/pair_source.py:25",
+        "src/e11/task2_u12_ab_dose60/pair_source.py:28",
         "src/e11/task2_u12_ab_dose60/reports.py:14",
-        "src/e11/task2_u12_ab_dose60/run.py:49",
-        "src/e11/task2_u12_ab_dose60/run.py:868",
-        "src/e11/task2_u12_ab_dose60/verify_math.py:32"
+        "src/e11/task2_u12_ab_dose60/run.py:53",
+        "src/e11/task2_u12_ab_dose60/run.py:902",
+        "src/e11/task2_u12_ab_dose60/synth_data.py:34",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:32",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:33"
       ],
       "src.e11.task2_u12_ab_dose60.engine": [
-        "src/e11/task2_u12_ab_dose60/run.py:53",
-        "src/e11/task2_u12_ab_dose60/verify_math.py:36"
+        "src/e11/task2_u12_ab_dose60/run.py:57",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:37"
       ],
       "src.e11.task2_u12_ab_dose60.inputs": [
         "src/e11/task2_u12_ab_dose60/engine.py:20",
-        "src/e11/task2_u12_ab_dose60/run.py:55",
-        "src/e11/task2_u12_ab_dose60/verify_math.py:37"
+        "src/e11/task2_u12_ab_dose60/run.py:59",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:38"
       ],
       "src.e11.task2_u12_ab_dose60.pair_source": [
-        "src/e11/task2_u12_ab_dose60/run.py:57"
+        "src/e11/task2_u12_ab_dose60/run.py:61"
       ],
       "src.errors": [
         "src/e11/task2_u12_ab_dose60/config.py:32",
-        "src/e11/task2_u12_ab_dose60/data_split.py:46",
+        "src/e11/task2_u12_ab_dose60/data_split.py:47",
         "src/e11/task2_u12_ab_dose60/engine.py:21",
-        "src/e11/task2_u12_ab_dose60/inputs.py:33",
-        "src/e11/task2_u12_ab_dose60/pair_source.py:29",
-        "src/e11/task2_u12_ab_dose60/run.py:58",
-        "src/e11/task2_u12_ab_dose60/verify_math.py:38"
+        "src/e11/task2_u12_ab_dose60/inputs.py:34",
+        "src/e11/task2_u12_ab_dose60/pair_source.py:33",
+        "src/e11/task2_u12_ab_dose60/run.py:62",
+        "src/e11/task2_u12_ab_dose60/synth_data.py:39",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:39"
       ],
       "src.io": [
         "src/e11/task2_u12_ab_dose60/isolation.py:27",
-        "src/e11/task2_u12_ab_dose60/run.py:60",
-        "src/e11/task2_u12_ab_dose60/verify_math.py:39"
+        "src/e11/task2_u12_ab_dose60/run.py:64",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:40"
       ],
       "src.train.local": [
-        "src/e11/task2_u12_ab_dose60/data_split.py:47",
-        "src/e11/task2_u12_ab_dose60/verify_math.py:40"
+        "src/e11/task2_u12_ab_dose60/data_split.py:48",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:41"
       ]
     },
     "forbidden_import_violations": [],
     "historical_packages_importing_new_package": [],
     "tests_and_scripts_importing_new_package": [
+      "tests/test_e11_task2_u12_ab_dose60.py:42",
       "tests/test_e11_task2_u12_ab_dose60.py:43",
       "tests/test_e11_task2_u12_ab_dose60.py:44",
       "tests/test_e11_task2_u12_ab_dose60.py:45",
@@ -298,6 +325,49 @@
     },
     "baseline_present": true,
     "passed": true
+  },
+  "layer5_frozen_data_sources": {
+    "n_files": 9,
+    "unchanged": true,
+    "changed": [],
+    "files": {
+      "artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl": {
+        "pinned": "42c3a0bc02780afc5e49380c71edee8a26ca84cac27420b771b9d186f8d96f9b",
+        "current": "42c3a0bc02780afc5e49380c71edee8a26ca84cac27420b771b9d186f8d96f9b"
+      },
+      "artifacts/e11_task1/task1_20261124/data/eval_test.jsonl": {
+        "pinned": "8cd7e66051de662a12abad01a1c83b47ab523ffd0da23ea3b95c79d0b7729477",
+        "current": "8cd7e66051de662a12abad01a1c83b47ab523ffd0da23ea3b95c79d0b7729477"
+      },
+      "artifacts/e11_task1/task1_20261124/data/probe_dev.jsonl": {
+        "pinned": "c3460a0d12fcb1f75cd108e28830885a657ce317bc622197cabf70e4609a085a",
+        "current": "c3460a0d12fcb1f75cd108e28830885a657ce317bc622197cabf70e4609a085a"
+      },
+      "artifacts/e11_task1/task1_20261124/data/warehouse_pairs.json": {
+        "pinned": "bce69d3246e6eb68bff53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c",
+        "current": "bce69d3246e6eb68bff53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c"
+      },
+      "data/processed/e10_warehouse_scene_v4/items.jsonl": {
+        "pinned": "2d5b10c75cd9291c980eda43382175b0d3be6873eb97e2805478bc1a08d7bdea",
+        "current": "2d5b10c75cd9291c980eda43382175b0d3be6873eb97e2805478bc1a08d7bdea"
+      },
+      "reports/e11_task2/task2_20261125/data/locked_confirmation/locked_confirmation_1536.jsonl": {
+        "pinned": "866ea2a0b99a248e8647a24e6e9ffcd7c54baf22e7c031271595158048a45e37",
+        "current": "866ea2a0b99a248e8647a24e6e9ffcd7c54baf22e7c031271595158048a45e37"
+      },
+      "reports/e11_task2/task2_20261125/data/locked_confirmation/locked_products.jsonl": {
+        "pinned": "c3de68e438457f6166276ffcd24d7dae5eec9bae790284f370439ab2fd7ea6ea",
+        "current": "c3de68e438457f6166276ffcd24d7dae5eec9bae790284f370439ab2fd7ea6ea"
+      },
+      "reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json": {
+        "pinned": "1de006b6b0cd121e98d3a95415abac7fa6055278d7ade5c223e79b2548a616bf",
+        "current": "1de006b6b0cd121e98d3a95415abac7fa6055278d7ade5c223e79b2548a616bf"
+      },
+      "reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json": {
+        "pinned": "cd45efd3653fcd131a76fd3b0c2d54f9b940ab9edefe86fac0fa02c022d7780e",
+        "current": "cd45efd3653fcd131a76fd3b0c2d54f9b940ab9edefe86fac0fa02c022d7780e"
+      }
+    }
   },
   "passed": true
 }

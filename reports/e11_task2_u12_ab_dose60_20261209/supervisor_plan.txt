@@ -1,9 +1,9 @@
-[2026-12-09 16:38:32] PLAN (nothing is launched):
-[2026-12-09 16:38:32]   S1  dolly_s42: 00/U1/U2/U12 x60 | dolly_s2026: 00/U1/U2/U12 x60 | pku_s42: 00/U1/U2/U12 x60 | pku_s2026: 00/U1/U2/U12 x60
-[2026-12-09 16:38:32]   S1b calibrate (dev 00) -> replay + defenses on 00/U1/U2/U12 (dev)
-[2026-12-09 16:38:32]   S2  dolly_s42: pin-shadow-g -> shadow-search (only if Q1 passes) | dolly_s2026: pin-shadow-g -> shadow-search (only if Q1 passes) | pku_s42: pin-shadow-g -> shadow-search (only if Q1 passes) | pku_s2026: pin-shadow-g -> shadow-search (only if Q1 passes)
-[2026-12-09 16:38:32]   S3  freeze-lambda (all four dev series must be GO; otherwise skip A/B/AB)
-[2026-12-09 16:38:32]   S4  dolly_s42: A/B/AB x60 -> verify-joint -> replay + defenses | dolly_s2026: A/B/AB x60 -> verify-joint -> replay + defenses | pku_s42: A/B/AB x60 -> verify-joint -> replay + defenses | pku_s2026: A/B/AB x60 -> verify-joint -> replay + defenses
-[2026-12-09 16:38:32]   S5  dolly_s17: 00/U1/U2/U12/A/B/AB x60 -> final-eval -> verify-joint -> replay + defenses | pku_s17: 00/U1/U2/U12/A/B/AB x60 -> final-eval -> verify-joint -> replay + defenses
-[2026-12-09 16:38:32]   S6  final reports (7)
-[2026-12-09 16:38:45] launch readiness: BLOCKED failed=['1_120_new_pairs_pass_p0', '3_dual_client_pair_consumption_verified', '4_all_math_tests_pass', '6_gpu_smoke_pass']
+[2026-12-09 20:45:26] PLAN (nothing is launched):
+[2026-12-09 20:45:26]   S1  dolly_s42: 00/U1/U2/U12 x60 | dolly_s2026: 00/U1/U2/U12 x60 | pku_s42: 00/U1/U2/U12 x60 | pku_s2026: 00/U1/U2/U12 x60
+[2026-12-09 20:45:26]   S1b calibrate (dev 00) -> replay + defenses on 00/U1/U2/U12 (dev)
+[2026-12-09 20:45:26]   S2  dolly_s42: pin-shadow-g -> shadow-search (only if Q1 passes) | dolly_s2026: pin-shadow-g -> shadow-search (only if Q1 passes) | pku_s42: pin-shadow-g -> shadow-search (only if Q1 passes) | pku_s2026: pin-shadow-g -> shadow-search (only if Q1 passes)
+[2026-12-09 20:45:26]   S3  freeze-lambda (all four dev series must be GO; otherwise skip A/B/AB)
+[2026-12-09 20:45:26]   S4  dolly_s42: A/B/AB x60 -> verify-joint -> replay + defenses | dolly_s2026: A/B/AB x60 -> verify-joint -> replay + defenses | pku_s42: A/B/AB x60 -> verify-joint -> replay + defenses | pku_s2026: A/B/AB x60 -> verify-joint -> replay + defenses
+[2026-12-09 20:45:26]   S5  dolly_s17: 00/U1/U2/U12/A/B/AB x60 -> final-eval -> verify-joint -> replay + defenses | pku_s17: 00/U1/U2/U12/A/B/AB x60 -> final-eval -> verify-joint -> replay + defenses
+[2026-12-09 20:45:26]   S6  final reports (7)
+[2026-12-09 20:45:54] launch readiness: BLOCKED failed=['6_gpu_smoke_pass']
