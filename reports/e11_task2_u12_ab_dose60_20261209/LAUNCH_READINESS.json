@@ -1,10 +1,10 @@
 {
   "kind": "e11_task2_u12_dose60_launch_readiness",
   "git": {
-    "commit": "e772f84dfcb26f95b9b7307730fcae3c1afa4e76",
+    "commit": "f2c7fd8e237e2baa63077489447e887bb2cd64ef",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
-  "evaluated_at_utc": "2026-12-09T16:44:33Z",
+  "evaluated_at_utc": "2026-12-09T19:46:04Z",
   "hashes": {
     "design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
     "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
@@ -12,7 +12,7 @@
     "pair_catalog_sha256": "1e4f665a8943fa40d660025a9cd360f9962677171322e7f8409841dc51ce5d2f",
     "generation_manifest_sha256": "0593fcaaee3b50cd536e812a1db701ca9343ba2ccac86075eeb133a84fd7b295",
     "data_kind": "synthetic_generated",
-    "git_commit": "e772f84dfcb26f95b9b7307730fcae3c1afa4e76",
+    "git_commit": "f2c7fd8e237e2baa63077489447e887bb2cd64ef",
     "consumption_manifests_sha256": {
       "consumption_dolly_s17": "128c00cb955ac80717a5044ae37dad76afbf724601b9d47585ed4b1198b7bc8f",
       "consumption_dolly_s42": "616df7bf6dee13e9fc5efafe1a5e1c7a7c21bd8347872de3c3c1331d2a5bb716",
@@ -49,7 +49,7 @@
     "3_dual_client_pair_consumption_verified": true,
     "4_all_math_tests_pass": true,
     "5_cpu_tests_pass": true,
-    "6_gpu_smoke_pass": false,
+    "6_gpu_smoke_pass": true,
     "7_historical_files_unchanged": true,
     "8_gpu_resources_sufficient": true
   },
@@ -91,14 +91,14 @@
       "algebra_gates_pass": true
     },
     "5": {
-      "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_152742.log",
-      "sha256": "a1b509059d1da3431f5d29ab437754759f356deaa75755cdee3c4c2f72a040bb",
-      "summary": "66 passed (counted from the pytest progress line)",
-      "n_passed": 66,
+      "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_191847.log",
+      "sha256": "4de178a6eac50abb74a1ecc16c8e612f85d842829d2f98601684efd2d159b26b",
+      "summary": "68 passed (counted from the pytest progress line)",
+      "n_passed": 68,
       "n_failed": 0,
       "n_errors": 0,
       "exit_code": 0,
-      "git_commit": "61f2bde59c4cb4166c454d9ae6acaf4764f2dcce",
+      "git_commit": "5036ebc8b78958389a547ae5d4798c70219e3623",
       "tested_tree_dirty": false,
       "identity_sha256": {
         "src/e11/task2_u12_ab_dose60/config.py": "772d7fcd5a84fde211e3af7b199179520d8fee4d3c319e8c7e8676080cc5f993",
@@ -110,10 +110,16 @@
       "tests_passed": true
     },
     "6": {
-      "smoke_report": null,
-      "identity_matches_current": false,
-      "code_unchanged_since_smoke": false,
-      "covers_branches": null
+      "smoke_report": "reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json",
+      "identity_matches_current": true,
+      "code_unchanged_since_smoke": true,
+      "covers_branches": [
+        "00",
+        "U1",
+        "U2",
+        "U12",
+        "AB"
+      ]
     },
     "7": {
       "isolation_passed": true
@@ -179,9 +185,9 @@
       "n_free_gpus": 2,
       "memory": {
         "total_gib": 125.8,
-        "available_gib": 111.7
+        "available_gib": 112.0
       },
-      "disk_free_gib": 1848.0,
+      "disk_free_gib": 1823.7,
       "requirements": {
         "free_gpus_min": 1,
         "free_gpus_counted_over": [
@@ -197,13 +203,11 @@
       "sufficient": true
     }
   },
-  "all_pass": false,
-  "failed_conditions": [
-    "6_gpu_smoke_pass"
-  ],
-  "status": "BLOCKED",
+  "all_pass": true,
+  "failed_conditions": [],
+  "status": "READY_TO_ISSUE_APPROVAL",
   "approval_issued": true,
-  "approval_scope_requested": "smoke",
+  "approval_scope_requested": "formal",
   "approval_decision": {
     "allowed": true,
     "problems": [],
@@ -213,14 +217,16 @@
       "3_dual_client_pair_consumption_verified",
       "4_all_math_tests_pass",
       "5_cpu_tests_pass",
+      "6_gpu_smoke_pass",
       "7_historical_files_unchanged",
       "8_gpu_resources_sufficient"
     ],
     "failed": [],
-    "existing_scope": null
+    "existing_scope": "smoke"
   },
+  "approval_archived": "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL_smoke_20261209_194604.json",
   "approval_record": {
     "path": "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json",
-    "sha256": "8a83aa449e0ef42a6ae352e9635a9e0c341ef61b148cde69377ab78ffb7741d7"
+    "sha256": "9fed29c990f2dabf7328e2508dd2d69f47a827dfe613f260ff464d268e659c8e"
   }
 }
