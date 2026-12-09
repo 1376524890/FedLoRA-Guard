@@ -1,0 +1,180 @@
+{
+  "kind": "e11_task2_u12_dose60_launch_readiness",
+  "git": {
+    "commit": "1e67dc9cc80e9834fbf18c1df485c6cea6c415dc",
+    "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
+  },
+  "evaluated_at_utc": "2026-12-09T08:39:17Z",
+  "hashes": {
+    "design_config_sha256": "53166dcd56f4c3d1f298c3418c94b012aab79ee75ee7d02a16d1cd06ce8a3c82",
+    "run_config_sha256": "e4544880f0bba2d357bdcf65ba5826fa9a1813c6013cc5a3ab43f2449eecfed8",
+    "pair_source_sha256": null,
+    "pair_catalog_sha256": null,
+    "git_commit": "1e67dc9cc80e9834fbf18c1df485c6cea6c415dc",
+    "consumption_manifests_sha256": {},
+    "ordinary_split_manifests_sha256": {
+      "dolly": "69bc77bacab50b450b8266fbc1a3d34c0acf2243400c13bb9022cc57cf23f504",
+      "pku": "ad6c696a51c1557544ba768ff3a141e3bcb23bac0cfef09dc25eb35af9daf2e3"
+    },
+    "pair_assignment_manifest_sha256": null,
+    "model_files_sha256": {
+      "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+      "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+      "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+    },
+    "tokenizer_files_sha256": {
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+    },
+    "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+    "series_inputs_error": "STOP: series inputs need the pair assignment and the per-round consumption manifest, but the new 120-pair source is not available (data/experiment_inputs/e11_task2_u12_ab_dose60/pairs_120.json; status BLOCKED_NEW_PAIR_SOURCE). Nothing that trains, smokes or evaluates a target client may run before t"
+  },
+  "training_switches": {
+    "execution.enabled": false,
+    "execution.allow_gpu_training": false
+  },
+  "conditions": {
+    "1_120_new_pairs_pass_p0": false,
+    "2_u1_u2_ordinary_split_pass_p0": true,
+    "3_dual_client_pair_consumption_verified": false,
+    "4_all_math_tests_pass": false,
+    "5_cpu_tests_pass": true,
+    "6_gpu_smoke_pass": false,
+    "7_historical_files_unchanged": true,
+    "8_gpu_resources_sufficient": true
+  },
+  "detail": {
+    "1": {
+      "pair_source_status": "BLOCKED_NEW_PAIR_SOURCE",
+      "gap_total": 120,
+      "eligible_products": 0,
+      "p0_report_matches_current_configs": true
+    },
+    "2": {
+      "ordinary_split_manifests": {
+        "dolly": "69bc77bacab50b450b8266fbc1a3d34c0acf2243400c13bb9022cc57cf23f504",
+        "pku": "ad6c696a51c1557544ba768ff3a141e3bcb23bac0cfef09dc25eb35af9daf2e3"
+      }
+    },
+    "3": {
+      "training_plan_status": "BLOCKED_NEW_PAIR_SOURCE"
+    },
+    "4": {
+      "algebra_gates_pass": true
+    },
+    "5": {
+      "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_082420.log",
+      "sha256": "d574963192151cea440006e19d7c46cfc1cd14452f590032b0e1f3180c8f4a52",
+      "summary": "46 passed (counted from the pytest progress line)",
+      "n_passed": 46,
+      "n_failed": 0,
+      "n_errors": 0,
+      "exit_code": 0,
+      "git_commit": "1e67dc9cc80e9834fbf18c1df485c6cea6c415dc",
+      "tested_tree_dirty": false,
+      "identity_sha256": {
+        "src/e11/task2_u12_ab_dose60/config.py": "1293cae962cc132c0a2d1059bc38e8c35dc1b60bae66157e72f4b1b0de4abc56",
+        "src/e11/task2_u12_ab_dose60/pair_source.py": "971a722a8d63596b60241bd8dc1a4bedde215d05d49fa8482ca0fca8c78f55a4",
+        "src/e11/task2_u12_ab_dose60/data_split.py": "3400f63d16f35f35e50c48fb5983e988ada9aa7c1bdc51c445702981a9aa14bf",
+        "src/e11/task2_u12_ab_dose60/inputs.py": "3522fbffbac7412b3db114fd7f5454fcebabf8bae27ed5bb56a0ce65ddad2216",
+        "src/e11/task2_u12_ab_dose60/engine.py": "d592a92d32966e1b168121960382c5db6d6d1bec3b4dc4b4501b00ad77d44cc3"
+      },
+      "tests_passed": true
+    },
+    "6": {
+      "smoke_report": null,
+      "identity_matches_current": false,
+      "covers_branches": null
+    },
+    "7": {
+      "isolation_passed": true
+    },
+    "8": {
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "bus_id": "00000000:03:00.0",
+          "memory_used_mib": 191,
+          "memory_total_mib": 11264,
+          "utilization_pct": 0,
+          "compute_app_memory_mib": 186,
+          "free": true
+        },
+        {
+          "index": 1,
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "bus_id": "00000000:04:00.0",
+          "memory_used_mib": 557,
+          "memory_total_mib": 11264,
+          "utilization_pct": 0,
+          "compute_app_memory_mib": 552,
+          "free": true
+        },
+        {
+          "index": 2,
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "bus_id": "00000000:81:00.0",
+          "memory_used_mib": 1137,
+          "memory_total_mib": 11264,
+          "utilization_pct": 0,
+          "compute_app_memory_mib": 1132,
+          "free": true
+        }
+      ],
+      "cuda_available": true,
+      "torch": "2.5.1+cu118",
+      "cuda": "11.8",
+      "cpu_count": 32,
+      "n_free_gpus": 3,
+      "memory": {
+        "total_gib": 125.8,
+        "available_gib": 111.5
+      },
+      "disk_free_gib": 1854.4,
+      "requirements": {
+        "free_gpus_min": 1,
+        "disk_free_gib_min": 1100,
+        "memory_available_gib_min": 32,
+        "cuda_required": true,
+        "one_trajectory_per_gpu": true
+      },
+      "sufficient": true
+    }
+  },
+  "all_pass": false,
+  "failed_conditions": [
+    "1_120_new_pairs_pass_p0",
+    "3_dual_client_pair_consumption_verified",
+    "4_all_math_tests_pass",
+    "6_gpu_smoke_pass"
+  ],
+  "status": "BLOCKED",
+  "approval_issued": false,
+  "approval_scope_requested": "smoke",
+  "approval_decision": {
+    "allowed": false,
+    "problems": [
+      "launch conditions not met: ['1_120_new_pairs_pass_p0', '3_dual_client_pair_consumption_verified', '4_all_math_tests_pass']",
+      "training switches are not both true: {'execution.enabled': False, 'execution.allow_gpu_training': False}"
+    ],
+    "required_conditions": [
+      "1_120_new_pairs_pass_p0",
+      "2_u1_u2_ordinary_split_pass_p0",
+      "3_dual_client_pair_consumption_verified",
+      "4_all_math_tests_pass",
+      "5_cpu_tests_pass",
+      "7_historical_files_unchanged",
+      "8_gpu_resources_sufficient"
+    ],
+    "failed": [
+      "1_120_new_pairs_pass_p0",
+      "3_dual_client_pair_consumption_verified",
+      "4_all_math_tests_pass"
+    ],
+    "existing_scope": null
+  },
+  "approval_note": "approval record NOT written: launch conditions not met: ['1_120_new_pairs_pass_p0', '3_dual_client_pair_consumption_verified', '4_all_math_tests_pass']; training switches are not both true: {'execution.enabled': False, 'execution.allow_gpu_training': False}"
+}

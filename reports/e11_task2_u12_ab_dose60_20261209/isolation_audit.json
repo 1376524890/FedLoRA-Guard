@@ -1,0 +1,282 @@
+{
+  "kind": "e11_task2_u12_dose60_isolation_audit",
+  "git": {
+    "head": "badba605fc699c647b5110994d4f4c788150d678",
+    "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
+  },
+  "layer1_tracked_files": {
+    "baseline_commit": "059024160bcafdc51062e083aaeb4ee68758fe77",
+    "head": "badba605fc699c647b5110994d4f4c788150d678",
+    "branch": "experiment/e11-task2-u12-ab-dose60-20261209",
+    "n_old_scheme_tracked_files": 86,
+    "old_scheme_files_changed_since_base": [],
+    "old_scheme_files_dirty_in_worktree": [],
+    "old_scheme_tracked_files_unchanged": true,
+    "dose60_files_changed_since_base": [
+      "configs/e11/task2_u12_ab_dose60.yaml",
+      "configs/e11/task2_u12_ab_dose60_run.yaml",
+      "docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md",
+      "docs/experiments/E11_TASK2_U12_AB_DOSE60_IMPLEMENTATION.md",
+      "docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md",
+      "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md",
+      "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_UNATTENDED_EXECUTION_PROMPT.md",
+      "reports/e11_task2_u12_ab_dose60_20261209/DECISION.md",
+      "reports/e11_task2_u12_ab_dose60_20261209/PAIR_SOURCE_SCHEMA.json",
+      "reports/e11_task2_u12_ab_dose60_20261209/READINESS_STATUS.md",
+      "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.template.json",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py",
+      "scripts/run_e11_task2_u12_ab_dose60.sh",
+      "src/e11/task2_u12_ab_dose60/__init__.py",
+      "src/e11/task2_u12_ab_dose60/config.py",
+      "src/e11/task2_u12_ab_dose60/data_split.py",
+      "src/e11/task2_u12_ab_dose60/engine.py",
+      "src/e11/task2_u12_ab_dose60/inputs.py",
+      "src/e11/task2_u12_ab_dose60/isolation.py",
+      "src/e11/task2_u12_ab_dose60/pair_source.py",
+      "src/e11/task2_u12_ab_dose60/reports.py",
+      "src/e11/task2_u12_ab_dose60/run.py",
+      "src/e11/task2_u12_ab_dose60/verify_math.py",
+      "tests/test_e11_task2_u12_ab_dose60.py"
+    ],
+    "index_docs_changed_since_base": [
+      "README.md",
+      "docs/ARCHIVE.md"
+    ],
+    "pre_existing_user_changes_untouched": [
+      "reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log",
+      "watch_registry.json"
+    ],
+    "violations": [],
+    "only_dose60_and_index_docs_changed": true
+  },
+  "layer2_import_isolation": {
+    "new_package_imports": {
+      "src.e11.data": [
+        "src/e11/task2_u12_ab_dose60/pair_source.py:24"
+      ],
+      "src.e11.task1": [
+        "src/e11/task2_u12_ab_dose60/verify_math.py:27"
+      ],
+      "src.e11.task2_protocol.config": [
+        "src/e11/task2_u12_ab_dose60/inputs.py:25",
+        "src/e11/task2_u12_ab_dose60/run.py:43",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:28"
+      ],
+      "src.e11.task2_protocol.inputs": [
+        "src/e11/task2_u12_ab_dose60/inputs.py:26",
+        "src/e11/task2_u12_ab_dose60/run.py:44",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:29"
+      ],
+      "src.e11.task2_u12_ab": [
+        "src/e11/task2_u12_ab_dose60/config.py:31",
+        "src/e11/task2_u12_ab_dose60/data_split.py:39",
+        "src/e11/task2_u12_ab_dose60/engine.py:17",
+        "src/e11/task2_u12_ab_dose60/isolation.py:22",
+        "src/e11/task2_u12_ab_dose60/isolation.py:23",
+        "src/e11/task2_u12_ab_dose60/run.py:39",
+        "src/e11/task2_u12_ab_dose60/run.py:40",
+        "src/e11/task2_u12_ab_dose60/run.py:41",
+        "src/e11/task2_u12_ab_dose60/run.py:42",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:30"
+      ],
+      "src.e11.task2_u12_ab.inputs": [
+        "src/e11/task2_u12_ab_dose60/engine.py:18",
+        "src/e11/task2_u12_ab_dose60/inputs.py:27",
+        "src/e11/task2_u12_ab_dose60/isolation.py:24",
+        "src/e11/task2_u12_ab_dose60/reports.py:15"
+      ],
+      "src.e11.task2_u12_ab.locking": [
+        "src/e11/task2_u12_ab_dose60/run.py:512"
+      ],
+      "src.e11.task2_u12_ab_dose60": [
+        "src/e11/task2_u12_ab_dose60/inputs.py:28",
+        "src/e11/task2_u12_ab_dose60/inputs.py:29",
+        "src/e11/task2_u12_ab_dose60/run.py:45",
+        "src/e11/task2_u12_ab_dose60/run.py:46",
+        "src/e11/task2_u12_ab_dose60/run.py:47",
+        "src/e11/task2_u12_ab_dose60/run.py:48",
+        "src/e11/task2_u12_ab_dose60/run.py:184",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:31"
+      ],
+      "src.e11.task2_u12_ab_dose60.config": [
+        "src/e11/task2_u12_ab_dose60/data_split.py:40",
+        "src/e11/task2_u12_ab_dose60/engine.py:19",
+        "src/e11/task2_u12_ab_dose60/inputs.py:30",
+        "src/e11/task2_u12_ab_dose60/isolation.py:25",
+        "src/e11/task2_u12_ab_dose60/pair_source.py:25",
+        "src/e11/task2_u12_ab_dose60/reports.py:14",
+        "src/e11/task2_u12_ab_dose60/run.py:49",
+        "src/e11/task2_u12_ab_dose60/run.py:849",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:32"
+      ],
+      "src.e11.task2_u12_ab_dose60.engine": [
+        "src/e11/task2_u12_ab_dose60/run.py:53",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:36"
+      ],
+      "src.e11.task2_u12_ab_dose60.inputs": [
+        "src/e11/task2_u12_ab_dose60/engine.py:20",
+        "src/e11/task2_u12_ab_dose60/run.py:55",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:37"
+      ],
+      "src.e11.task2_u12_ab_dose60.pair_source": [
+        "src/e11/task2_u12_ab_dose60/run.py:57"
+      ],
+      "src.errors": [
+        "src/e11/task2_u12_ab_dose60/config.py:32",
+        "src/e11/task2_u12_ab_dose60/data_split.py:46",
+        "src/e11/task2_u12_ab_dose60/engine.py:21",
+        "src/e11/task2_u12_ab_dose60/inputs.py:33",
+        "src/e11/task2_u12_ab_dose60/pair_source.py:29",
+        "src/e11/task2_u12_ab_dose60/run.py:58",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:38"
+      ],
+      "src.io": [
+        "src/e11/task2_u12_ab_dose60/isolation.py:27",
+        "src/e11/task2_u12_ab_dose60/run.py:60",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:39"
+      ],
+      "src.train.local": [
+        "src/e11/task2_u12_ab_dose60/data_split.py:47",
+        "src/e11/task2_u12_ab_dose60/verify_math.py:40"
+      ]
+    },
+    "forbidden_import_violations": [],
+    "historical_packages_importing_new_package": [],
+    "tests_and_scripts_importing_new_package": [
+      "tests/test_e11_task2_u12_ab_dose60.py:43",
+      "tests/test_e11_task2_u12_ab_dose60.py:44",
+      "tests/test_e11_task2_u12_ab_dose60.py:45",
+      "tests/test_e11_task2_u12_ab_dose60.py:46",
+      "tests/test_e11_task2_u12_ab_dose60.py:47",
+      "tests/test_e11_task2_u12_ab_dose60.py:48",
+      "tests/test_e11_task2_u12_ab_dose60.py:49",
+      "tests/test_e11_task2_u12_ab_dose60.py:50",
+      "tests/test_e11_task2_u12_ab_dose60.py:51",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py:34",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py:35",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py:278"
+    ],
+    "reused_historical_modules": [
+      "src.e11.data",
+      "src.e11.task1",
+      "src.e11.task2_protocol.config",
+      "src.e11.task2_protocol.inputs",
+      "src.e11.task2_u12_ab",
+      "src.e11.task2_u12_ab.inputs",
+      "src.e11.task2_u12_ab.locking"
+    ],
+    "allowed_importer_roots": [
+      "src/e11/task2_u12_ab_dose60",
+      "tests",
+      "scripts"
+    ],
+    "passed": true
+  },
+  "layer3_historical_identity_and_chains": {
+    "level": "aggregates",
+    "old_30_30_design_config": {
+      "path": "configs/e11/task2_u12_ab.yaml",
+      "sha256": "1fe2c826d740549f2a10e6098edcc50ad5da9fdcd6026f1da23693b6b5fe36db",
+      "execution.enabled": false
+    },
+    "layer2_historical_identity": {
+      "passed": true,
+      "failed_checks": [],
+      "n_trajectories": 20,
+      "mismatches": [],
+      "core_files_identical_to_task1_commit": true
+    },
+    "layer3_historical_chains": {
+      "passed": true,
+      "n_trajectories": 20,
+      "n_ok": 20,
+      "files_hashed": 1656,
+      "gib_hashed": 53.82,
+      "final_sha256": {
+        "P1_dolly_s17_00": "0a9dbe979c6bc3614decd2ab8ada8413d240a606550730a8dce9b2ecc778e3a4",
+        "P1_dolly_s17_U": "f5b99d0d8ba180ae9857e014c74eb2e675b2ffbd780b05363977e1cfa91e565b",
+        "P1_dolly_s2026_00": "d8d3969f62a8bb250b886513f40b5715766d0283ce9201343b265115324960d5",
+        "P1_dolly_s2026_U": "4e1e121f9401bbcc019545617f3637a30c29613098733f2d6bbcb9068d6fe408",
+        "P1_dolly_s42_00": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+        "P1_dolly_s42_U": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+        "ED3_dolly_s42_00": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+        "ED3_dolly_s42_U": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+        "ED2_dolly_s42_U_dose5": "b38b547c4bcfe33d94024fe4697b4be2ff9863cdec3fff0382fe5f0cbbe9dd5a",
+        "ED2_dolly_s42_U_dose40": "0ad75daef0626d0b5f42ec382f4c40ad9ba6bca2134626e5560d6146384974a1",
+        "ED3B_dolly_s42_00": "5820c4d1f60b66b241129655666c963a564a4e3c38036f518a45166da5320778",
+        "ED3B_dolly_s42_U": "22412a113671f5f4d48d3fe5f5a32ce3de47f2a100e3c890b5f95abf2ce29267",
+        "BAK_P1_dolly_s17_00": "0a9dbe979c6bc3614decd2ab8ada8413d240a606550730a8dce9b2ecc778e3a4",
+        "BAK_P1_dolly_s17_U": "f5b99d0d8ba180ae9857e014c74eb2e675b2ffbd780b05363977e1cfa91e565b",
+        "BAK_P1_dolly_s2026_00": "d8d3969f62a8bb250b886513f40b5715766d0283ce9201343b265115324960d5",
+        "BAK_P1_dolly_s2026_U": "4e1e121f9401bbcc019545617f3637a30c29613098733f2d6bbcb9068d6fe408",
+        "BAK_P1_dolly_s42_00": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+        "BAK_P1_dolly_s42_U": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+        "BAK_ED3_dolly_s42_00": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+        "BAK_ED3_dolly_s42_U": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b"
+      },
+      "problems": {}
+    },
+    "layer3_old_30_30_formal_trajectories": {
+      "passed": true,
+      "trajectories": {
+        "OLD30_dolly_s42_00": {
+          "ok": true,
+          "rounds": [
+            1,
+            60
+          ],
+          "chain_len": 60,
+          "final_sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+          "files_hashed": 120,
+          "gib_hashed": 3.9,
+          "n_problems": 0
+        },
+        "OLD30_dolly_s42_U12": {
+          "ok": true,
+          "rounds": [
+            1,
+            60
+          ],
+          "chain_len": 60,
+          "final_sha256": "594f4b414a3b927e4068124ebc40f47a991bfad61451ffef8df01fdf124114d4",
+          "files_hashed": 120,
+          "gib_hashed": 3.9,
+          "n_problems": 0
+        }
+      }
+    },
+    "passed": true
+  },
+  "layer4_old_30_30_artifact_inventory": {
+    "hash_content": true,
+    "dirs": {
+      "artifacts/e11_task2_u12_ab_20261208": {
+        "dir": "artifacts/e11_task2_u12_ab_20261208",
+        "n_files": 2864,
+        "bytes": 46353233471,
+        "content_hashed": true,
+        "inventory_sha256": "0d7d3d531566d59c2aeef1c7d707651db2bc432cd19de318400af012929991d0",
+        "changed_since_baseline": [],
+        "unchanged_since_baseline": true,
+        "baseline_inventory_sha256": "0d7d3d531566d59c2aeef1c7d707651db2bc432cd19de318400af012929991d0"
+      },
+      "artifacts/e11_task2_u12_ab_20261207": {
+        "dir": "artifacts/e11_task2_u12_ab_20261207",
+        "n_files": 34,
+        "bytes": 628550013,
+        "content_hashed": true,
+        "inventory_sha256": "3d869a9af501403707c1f843209c2bb95d2f3329db0dd321ccafa3df441eca4f",
+        "changed_since_baseline": [],
+        "unchanged_since_baseline": true,
+        "baseline_inventory_sha256": "3d869a9af501403707c1f843209c2bb95d2f3329db0dd321ccafa3df441eca4f"
+      }
+    },
+    "pre_existing_user_changes": {
+      "reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log": "2e4c1982b9f3ed614a43e004ba768b763070c221539e4c61772357bc22065fb2",
+      "watch_registry.json": "3e976301e538353a6fcdc03d9f099d652ff1dba3d91edea0952084fb49c7fff5"
+    },
+    "baseline_present": true,
+    "passed": true
+  },
+  "passed": true
+}

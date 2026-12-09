@@ -3,13 +3,13 @@
 研究联邦 LoRA 训练中恶意客户端及客户端群体对全局模型的跨轮次影响，以及服务器能否在聚合前识别高风险更新。
 
 - [当前实验入口与版本归档](docs/ARCHIVE.md)：记录当前设计、历史代码快照和实验数据的使用规则。
-- **E11 Task2 当前新实验：U1/U2 各 60 次配对曝光**：[研究设计](docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md) · [数学定义](docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md) · [本地 Agent Prompt](docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md) · [设计配置](configs/e11/task2_u12_ab_dose60.yaml) · [准备状态](reports/e11_task2_u12_ab_dose60_20261209/READINESS_STATUS.md)。
+- **E11 Task2 当前新实验：U1/U2 各 60 次配对曝光**：[研究设计](docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md) · [数学定义](docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md) · [本地 Agent Prompt](docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md) · [设计配置](configs/e11/task2_u12_ab_dose60.yaml) · [实现与预检说明](docs/experiments/E11_TASK2_U12_AB_DOSE60_IMPLEMENTATION.md) · [准备状态](reports/e11_task2_u12_ab_dose60_20261209/READINESS_STATUS.md)。
 - 当前 dose60 实验分支：experiment/e11-task2-u12-ab-dose60-20261209，基于 0590241 建立。旧 30/30 分支 experiment/e11-task2-u12-ab-prepare-20261207 和 PR #3 保持原样，只作为历史对照。新实验使用独立配置、数据源、manifest、run_id 和产物目录。
 - 新方案使用七个十客户端分支：00、U1、U2、U12、A、B、AB。U1/U2 均通过常规 LocalTrainer 训练，并使用不同且互不重叠的普通数据与反事实数据划分。A/B 的当前数学等价定义为 P_A+P_B=P_U1+P_U2、Q_A+Q_B=Q_U1+Q_U2；U12 与 AB 使用相同八个正常客户端 N2…N9，均为十个上传、等权 0.1。
 - dose60 方案训练 60 轮，保留 r=8、alpha=16、10 次本地优化更新和每客户端每轮 20 条记录。U1、U2 每轮各消费 18 条普通记录和 1 个完整配对；每个客户端 60 轮累计获得 60 个唯一配对、120 条反事实记录和 1080 条普通记录。两个客户端合计需要 120 个全新唯一配对。每个六轮区间内 U1、U2 各获得六个配对。
 - Task1、E10、E11、E-D3、E-D3b、r60 检查点和 2026-12-04 数学实验全部作为历史资产保留。旧单 U→A/B 设计和代码包已归档，不得作为当前执行入口。
 - 2026-12-04 r58/r59/r60 的几何可行性结论针对旧单 U 参照，不能直接推断新 U1/U2 联合参照的可行性。
-- 当前状态为 BLOCKED_NEW_PAIR_SOURCE_AND_CODE_IMPLEMENTATION：旧候选池 54 个商品已由 E-D3（30 个）和 E-D3b（24 个）全部使用，Task1 30 个配对也属于历史训练数据。需要提供 120 个全新唯一配对商品，并完成双配对轮次代码、P0/P1 和 CPU 测试。execution.enabled=false，正式 GPU 训练未获批准。
+- 当前状态为 BLOCKED_NEW_PAIR_SOURCE（2026-12-09 无人值守执行后）：dose60 实现代码与 CLI、P1 真实张量代数核验、隔离与历史文件哈希核验、CPU 测试已完成并通过；唯一阻塞是 120 个全新唯一配对商品的数据源缺失（冻结目录中未被排除的缺陷商品为 0 个）。旧候选池 54 个商品已由 E-D3（30 个）和 E-D3b（24 个）全部使用，Task1 30 个配对也属于历史训练数据。execution.enabled=false，GPU 冒烟与正式训练均未启动。
 - 当前工程入口为 [src/cli.py](src/cli.py)，配置位于 [configs/](configs/)，实验记录位于 [reports/](reports/)。
 
 ## E11 实验状态

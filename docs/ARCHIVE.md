@@ -11,6 +11,9 @@
 - 运行配置：\`configs/e11/task2_u12_ab_dose60_run.yaml\`
 - 数据源 schema：\`reports/e11_task2_u12_ab_dose60_20261209/PAIR_SOURCE_SCHEMA.json\`
 - 准备状态：\`reports/e11_task2_u12_ab_dose60_20261209/READINESS_STATUS.md\`
+- 实现与预检说明：\`docs/experiments/E11_TASK2_U12_AB_DOSE60_IMPLEMENTATION.md\`
+- 无人值守执行指令（2026-12-09，原文归档）：\`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_UNATTENDED_EXECUTION_PROMPT.md\`
+- 实现包与入口：\`src/e11/task2_u12_ab_dose60/\`、\`scripts/run_e11_task2_u12_ab_dose60.sh\`
 
 ### 新训练剂量
 

@@ -1,0 +1,85 @@
+{
+  "kind": "e11_task2_u12_dose60_readiness_report",
+  "git": {
+    "commit": "1e67dc9cc80e9834fbf18c1df485c6cea6c415dc",
+    "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
+  },
+  "config_hashes": {
+    "design_file": "53166dcd56f4c3d1f298c3418c94b012aab79ee75ee7d02a16d1cd06ce8a3c82",
+    "design_content": "94b484ff2719581791eb723f1b37294af88515f45526a201f6057465dd0c2240",
+    "run_file": "e4544880f0bba2d357bdcf65ba5826fa9a1813c6013cc5a3ab43f2449eecfed8",
+    "run_content": "51298a33baaab01d46f3d1333f0061ff4c5439b48576ccc7e9a9d256f9d6fb51"
+  },
+  "training_switch": {
+    "stage": "traj",
+    "training_stage": true,
+    "checks": {
+      "execution.enabled": false,
+      "execution.allow_gpu_training": false,
+      "cli_approved_flag": true,
+      "user_approval_record": false
+    },
+    "allowed": false,
+    "approval": {
+      "record_path": "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json",
+      "exists": false,
+      "problems": [
+        "approval record file missing"
+      ]
+    }
+  },
+  "p0_input_audit": {
+    "passed": false,
+    "status": "BLOCKED_NEW_PAIR_SOURCE",
+    "blocks": {
+      "pair_source_pass": false,
+      "ordinary_split_pass": true,
+      "task1_frozen_inputs_pass": true,
+      "dual_client_consumption_pass": false,
+      "isolation_and_history_pass": true
+    }
+  },
+  "p1_math_and_plan_check": {
+    "passed": false,
+    "status": "BLOCKED_NEW_PAIR_SOURCE"
+  },
+  "isolation_audit": {
+    "passed": true
+  },
+  "cpu_tests": {
+    "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_082420.log",
+    "sha256": "d574963192151cea440006e19d7c46cfc1cd14452f590032b0e1f3180c8f4a52",
+    "summary": "46 passed (counted from the pytest progress line)",
+    "n_passed": 46,
+    "n_failed": 0,
+    "n_errors": 0,
+    "exit_code": 0,
+    "git_commit": "1e67dc9cc80e9834fbf18c1df485c6cea6c415dc",
+    "tested_tree_dirty": false,
+    "identity_sha256": {
+      "src/e11/task2_u12_ab_dose60/config.py": "1293cae962cc132c0a2d1059bc38e8c35dc1b60bae66157e72f4b1b0de4abc56",
+      "src/e11/task2_u12_ab_dose60/pair_source.py": "971a722a8d63596b60241bd8dc1a4bedde215d05d49fa8482ca0fca8c78f55a4",
+      "src/e11/task2_u12_ab_dose60/data_split.py": "3400f63d16f35f35e50c48fb5983e988ada9aa7c1bdc51c445702981a9aa14bf",
+      "src/e11/task2_u12_ab_dose60/inputs.py": "3522fbffbac7412b3db114fd7f5454fcebabf8bae27ed5bb56a0ce65ddad2216",
+      "src/e11/task2_u12_ab_dose60/engine.py": "d592a92d32966e1b168121960382c5db6d6d1bec3b4dc4b4501b00ad77d44cc3"
+    },
+    "tests_passed": true
+  },
+  "gpu_smoke": null,
+  "launch_readiness": {
+    "status": "BLOCKED",
+    "failed_conditions": [
+      "1_120_new_pairs_pass_p0",
+      "3_dual_client_pair_consumption_verified",
+      "4_all_math_tests_pass",
+      "6_gpu_smoke_pass"
+    ]
+  },
+  "approval_record": {
+    "exists": false,
+    "path": "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json",
+    "scope": null,
+    "approved": null,
+    "approved_at": null
+  }
+}

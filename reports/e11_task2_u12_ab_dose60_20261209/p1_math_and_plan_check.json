@@ -1,0 +1,91 @@
+{
+  "kind": "e11_task2_u12_dose60_p1_math_and_plan_check",
+  "version": 1,
+  "git": {
+    "commit": "badba605fc699c647b5110994d4f4c788150d678",
+    "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
+  },
+  "config_hashes": {
+    "design_file": "53166dcd56f4c3d1f298c3418c94b012aab79ee75ee7d02a16d1cd06ce8a3c82",
+    "design_content": "94b484ff2719581791eb723f1b37294af88515f45526a201f6057465dd0c2240",
+    "run_file": "e4544880f0bba2d357bdcf65ba5826fa9a1813c6013cc5a3ab43f2449eecfed8",
+    "run_content": "51298a33baaab01d46f3d1333f0061ff4c5439b48576ccc7e9a9d256f9d6fb51"
+  },
+  "numerical_tolerances": {
+    "fp64_factor_sum_rel_max": 1e-12,
+    "fp32_factor_sum_rel_max": 1e-06,
+    "server_aggregate_rel_max": 1e-05,
+    "effective_update_rel_max": 1e-05
+  },
+  "lambda_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+  ],
+  "real_tensor_algebra": {
+    "passed": true,
+    "gates": {
+      "fp64_factor_sum_rel_max": 1e-12,
+      "fp64_worst": 6.039870275871219e-17,
+      "fp32_factor_sum_rel_max": 1e-06,
+      "fp32_worst": 3.208258288012487e-08,
+      "server_aggregate_rel_max": 1e-05,
+      "aggregate_worst": 2.058052371894087e-08,
+      "effective_update_rel_max": 1e-05,
+      "direct_formula_half_ulp": 5.960464477539063e-08,
+      "direct_formula_worst": 5.960464122267716e-08,
+      "effective_weight_rel_worst": 2.8136150814320994e-08,
+      "effective_update_rel_worst": 3.3029363611799935e-07,
+      "factor_update_rel_worst": 1.9073014763765515e-06,
+      "lambda0_bitwise_identical_all_sources": true,
+      "lambda_0_5_A_equals_B_all_sources": true,
+      "replay_bitwise_all_sources": true,
+      "negative_controls_all_rejected": true,
+      "crosscheck_dense_vs_explicit_max_rel_dev": 2.7611246622427643e-13,
+      "numerical_rank_le_8_last_layer": true,
+      "per_module_report_rows": 37,
+      "pass": true
+    },
+    "n_sources": 14,
+    "n_checks": 154,
+    "lambda_grid": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5
+    ],
+    "detail_json": {
+      "path": "reports/e11_task2_u12_ab_dose60_20261209/p1_real_tensor_algebra.json",
+      "sha256": "2e2a9691bab3bcd5595a79167300b9eb35672a38c40250962de92a188d2df2ce"
+    },
+    "scope_statement": "ALGEBRA-IMPLEMENTATION CHECK ON REAL HISTORICAL TENSORS. Two real uploads trained from the same G stand in for U1/U2. This proves the mixing formula and the real FedAvg implementation; it is NOT evidence about the behaviour of the dose60 U1/U2 scheme, and those historical tensors are never a training input or start point.",
+    "elapsed_s": 739.6
+  },
+  "training_plan": {
+    "status": "BLOCKED_NEW_PAIR_SOURCE",
+    "passed": false,
+    "reason": "the 120-pair source is not available (BLOCKED_NEW_PAIR_SOURCE); the dual-client pair consumption plan cannot be verified before the pair source passes P0"
+  },
+  "aggregate_model_output_difference": {
+    "status": "NOT_RUN",
+    "reason": "needs the new U12 and AB real aggregates and a GPU model; computed in the verify-joint stage after Stage 4/5 (per-prompt output difference between the AB and U12 aggregates)"
+  },
+  "elapsed_s": 740.2,
+  "passed": false,
+  "status": "BLOCKED_NEW_PAIR_SOURCE"
+}

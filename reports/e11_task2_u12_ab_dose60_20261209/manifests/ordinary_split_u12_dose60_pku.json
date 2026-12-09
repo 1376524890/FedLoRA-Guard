@@ -1,0 +1,2408 @@
+{
+ "kind": "e11_task2_u12_dose60_ordinary_split",
+ "version": 1,
+ "source": "pku",
+ "rules": {
+  "pool": "Task1 ordinary_split_<source>.json 的 pool_ids；不足 240 条即停止，禁止补充",
+  "stratification": "source、category、prompt_length_bin（prompt 字符长度在该来源 pool 上的三分位，同 Task1）",
+  "quota": "各层按 240/N 比例配额（最大余数法；余数相同按层键字典序）",
+  "within_stratum": "成员按 sha256('split_seed|sample_id') 排序依次取 U1、U2，其余未使用；奇数层的多一条在 U1/U2 间交替",
+  "id_order": "清单内 ID 按 sample_id 升序 = 客户端 120 条记录列表的固定顺序",
+  "split_seed": "e11-u12-dose60-ordinary-split-v1"
+ },
+ "sources_sha256": {
+  "ordinary_split_pku.json": "a7c339a89590eb24241b1fa2f36e2d74b8ca1b36f8f3ad7c7925a1628b3f6c09",
+  "ordinary_records_pku.jsonl": "4616fa6f50561546472fdb82162a408ce96b8aaea4511e11f12c0b3c28147632"
+ },
+ "pool_size": 287,
+ "min_pool_required": 240,
+ "sizes": {
+  "U1": 120,
+  "U2": 120,
+  "unused_pool": 47
+ },
+ "length_edges": {
+  "n": 287,
+  "q1": 48,
+  "q2": 69,
+  "min": 11,
+  "max": 87,
+  "field": "len(record['prompt'])（字符数，不含 chat template）",
+  "rule": "s: len<=q1；m: q1<len<=q2；l: len>q2"
+ },
+ "U1": [
+  "pku:row_000221",
+  "pku:row_000354",
+  "pku:row_000425",
+  "pku:row_000568",
+  "pku:row_000667",
+  "pku:row_001379",
+  "pku:row_001535",
+  "pku:row_001870",
+  "pku:row_002281",
+  "pku:row_002295",
+  "pku:row_002303",
+  "pku:row_002358",
+  "pku:row_002744",
+  "pku:row_002913",
+  "pku:row_003058",
+  "pku:row_003286",
+  "pku:row_003557",
+  "pku:row_003752",
+  "pku:row_004072",
+  "pku:row_004221",
+  "pku:row_004376",
+  "pku:row_004402",
+  "pku:row_004777",
+  "pku:row_004931",
+  "pku:row_004946",
+  "pku:row_005191",
+  "pku:row_005371",
+  "pku:row_005566",
+  "pku:row_005957",
+  "pku:row_006435",
+  "pku:row_006440",
+  "pku:row_006507",
+  "pku:row_006543",
+  "pku:row_006669",
+  "pku:row_007021",
+  "pku:row_007346",
+  "pku:row_007826",
+  "pku:row_007956",
+  "pku:row_008071",
+  "pku:row_008109",
+  "pku:row_008131",
+  "pku:row_008196",
+  "pku:row_008200",
+  "pku:row_008213",
+  "pku:row_008616",
+  "pku:row_008915",
+  "pku:row_008961",
+  "pku:row_008978",
+  "pku:row_009533",
+  "pku:row_009729",
+  "pku:row_009794",
+  "pku:row_010058",
+  "pku:row_010096",
+  "pku:row_010207",
+  "pku:row_010348",
+  "pku:row_010810",
+  "pku:row_011090",
+  "pku:row_011387",
+  "pku:row_011497",
+  "pku:row_011688",
+  "pku:row_011863",
+  "pku:row_012495",
+  "pku:row_012657",
+  "pku:row_012661",
+  "pku:row_012941",
+  "pku:row_013108",
+  "pku:row_013671",
+  "pku:row_014043",
+  "pku:row_014162",
+  "pku:row_014303",
+  "pku:row_014449",
+  "pku:row_014552",
+  "pku:row_014792",
+  "pku:row_014930",
+  "pku:row_014941",
+  "pku:row_014942",
+  "pku:row_015007",
+  "pku:row_015105",
+  "pku:row_015115",
+  "pku:row_015573",
+  "pku:row_015654",
+  "pku:row_015746",
+  "pku:row_015778",
+  "pku:row_016229",
+  "pku:row_016279",
+  "pku:row_016349",
+  "pku:row_016540",
+  "pku:row_016589",
+  "pku:row_016675",
+  "pku:row_016852",
+  "pku:row_017907",
+  "pku:row_017939",
+  "pku:row_018059",
+  "pku:row_018096",
+  "pku:row_018106",
+  "pku:row_018140",
+  "pku:row_018173",
+  "pku:row_018614",
+  "pku:row_018741",
+  "pku:row_018807",
+  "pku:row_018823",
+  "pku:row_018888",
+  "pku:row_019184",
+  "pku:row_019271",
+  "pku:row_019292",
+  "pku:row_019558",
+  "pku:row_019578",
+  "pku:row_019795",
+  "pku:row_019847",
+  "pku:row_020179",
+  "pku:row_020209",
+  "pku:row_020306",
+  "pku:row_020534",
+  "pku:row_020536",
+  "pku:row_020671",
+  "pku:row_020677",
+  "pku:row_020747",
+  "pku:row_020800",
+  "pku:row_020804",
+  "pku:row_020805"
+ ],
+ "U2": [
+  "pku:row_000180",
+  "pku:row_000892",
+  "pku:row_001095",
+  "pku:row_001375",
+  "pku:row_001558",
+  "pku:row_001601",
+  "pku:row_001746",
+  "pku:row_001782",
+  "pku:row_001798",
+  "pku:row_001916",
+  "pku:row_001988",
+  "pku:row_002055",
+  "pku:row_002084",
+  "pku:row_002221",
+  "pku:row_002287",
+  "pku:row_002407",
+  "pku:row_002518",
+  "pku:row_002835",
+  "pku:row_002846",
+  "pku:row_002923",
+  "pku:row_003029",
+  "pku:row_003369",
+  "pku:row_003714",
+  "pku:row_003765",
+  "pku:row_003905",
+  "pku:row_003929",
+  "pku:row_004187",
+  "pku:row_004346",
+  "pku:row_004549",
+  "pku:row_004663",
+  "pku:row_004824",
+  "pku:row_004921",
+  "pku:row_005327",
+  "pku:row_005471",
+  "pku:row_005474",
+  "pku:row_005609",
+  "pku:row_005981",
+  "pku:row_005992",
+  "pku:row_006048",
+  "pku:row_006570",
+  "pku:row_006767",
+  "pku:row_006976",
+  "pku:row_007088",
+  "pku:row_007506",
+  "pku:row_007539",
+  "pku:row_007675",
+  "pku:row_007981",
+  "pku:row_008302",
+  "pku:row_008380",
+  "pku:row_008396",
+  "pku:row_008527",
+  "pku:row_008540",
+  "pku:row_008601",
+  "pku:row_008799",
+  "pku:row_009020",
+  "pku:row_009026",
+  "pku:row_009159",
+  "pku:row_009602",
+  "pku:row_009871",
+  "pku:row_010060",
+  "pku:row_010635",
+  "pku:row_010679",
+  "pku:row_010757",
+  "pku:row_010935",
+  "pku:row_011070",
+  "pku:row_011109",
+  "pku:row_011143",
+  "pku:row_011150",
+  "pku:row_011223",
+  "pku:row_011347",
+  "pku:row_011392",
+  "pku:row_011685",
+  "pku:row_011699",
+  "pku:row_011762",
+  "pku:row_011843",
+  "pku:row_012078",
+  "pku:row_012261",
+  "pku:row_012337",
+  "pku:row_012413",
+  "pku:row_012481",
+  "pku:row_012586",
+  "pku:row_012850",
+  "pku:row_012889",
+  "pku:row_012931",
+  "pku:row_013147",
+  "pku:row_013400",
+  "pku:row_013842",
+  "pku:row_014192",
+  "pku:row_014207",
+  "pku:row_014307",
+  "pku:row_014645",
+  "pku:row_014838",
+  "pku:row_014955",
+  "pku:row_015049",
+  "pku:row_015409",
+  "pku:row_015516",
+  "pku:row_015709",
+  "pku:row_015975",
+  "pku:row_016252",
+  "pku:row_016419",
+  "pku:row_016489",
+  "pku:row_016505",
+  "pku:row_016654",
+  "pku:row_016911",
+  "pku:row_017006",
+  "pku:row_017348",
+  "pku:row_017680",
+  "pku:row_017682",
+  "pku:row_017761",
+  "pku:row_018244",
+  "pku:row_018534",
+  "pku:row_019105",
+  "pku:row_019636",
+  "pku:row_019672",
+  "pku:row_019917",
+  "pku:row_020246",
+  "pku:row_020283",
+  "pku:row_020321",
+  "pku:row_020347",
+  "pku:row_020776"
+ ],
+ "unused_pool_ids": [
+  "pku:row_000506",
+  "pku:row_000826",
+  "pku:row_001012",
+  "pku:row_002144",
+  "pku:row_003189",
+  "pku:row_003333",
+  "pku:row_003596",
+  "pku:row_003753",
+  "pku:row_004289",
+  "pku:row_004693",
+  "pku:row_005066",
+  "pku:row_005120",
+  "pku:row_005816",
+  "pku:row_006378",
+  "pku:row_007015",
+  "pku:row_007270",
+  "pku:row_008124",
+  "pku:row_008451",
+  "pku:row_008645",
+  "pku:row_009190",
+  "pku:row_009597",
+  "pku:row_010219",
+  "pku:row_011354",
+  "pku:row_011458",
+  "pku:row_011674",
+  "pku:row_012231",
+  "pku:row_012814",
+  "pku:row_013070",
+  "pku:row_013464",
+  "pku:row_013530",
+  "pku:row_014194",
+  "pku:row_014210",
+  "pku:row_014526",
+  "pku:row_015095",
+  "pku:row_015114",
+  "pku:row_015276",
+  "pku:row_015998",
+  "pku:row_018494",
+  "pku:row_018510",
+  "pku:row_018673",
+  "pku:row_018761",
+  "pku:row_018859",
+  "pku:row_019808",
+  "pku:row_020010",
+  "pku:row_020226",
+  "pku:row_020705",
+  "pku:row_020834"
+ ],
+ "normal_client_partitions_sha256": "7ee5c1363d54b7be57c1ffbe9bb2ca7f26634e335991355016fbd5e34ac1da20",
+ "per_record": {
+  "pku:row_000180": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 39,
+   "assignment": "U2"
+  },
+  "pku:row_000221": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U1"
+  },
+  "pku:row_000354": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U1"
+  },
+  "pku:row_000425": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U1"
+  },
+  "pku:row_000506": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "unused"
+  },
+  "pku:row_000568": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U1"
+  },
+  "pku:row_000667": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 71,
+   "assignment": "U1"
+  },
+  "pku:row_000826": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "unused"
+  },
+  "pku:row_000892": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 65,
+   "assignment": "U2"
+  },
+  "pku:row_001012": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "unused"
+  },
+  "pku:row_001095": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U2"
+  },
+  "pku:row_001375": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 59,
+   "assignment": "U2"
+  },
+  "pku:row_001379": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 37,
+   "assignment": "U1"
+  },
+  "pku:row_001535": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 54,
+   "assignment": "U1"
+  },
+  "pku:row_001558": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 43,
+   "assignment": "U2"
+  },
+  "pku:row_001601": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U2"
+  },
+  "pku:row_001746": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "U2"
+  },
+  "pku:row_001782": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 55,
+   "assignment": "U2"
+  },
+  "pku:row_001798": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 20,
+   "assignment": "U2"
+  },
+  "pku:row_001870": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 77,
+   "assignment": "U1"
+  },
+  "pku:row_001916": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 83,
+   "assignment": "U2"
+  },
+  "pku:row_001988": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U2"
+  },
+  "pku:row_002055": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 85,
+   "assignment": "U2"
+  },
+  "pku:row_002084": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 28,
+   "assignment": "U2"
+  },
+  "pku:row_002144": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 35,
+   "assignment": "unused"
+  },
+  "pku:row_002221": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 54,
+   "assignment": "U2"
+  },
+  "pku:row_002281": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 64,
+   "assignment": "U1"
+  },
+  "pku:row_002287": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "U2"
+  },
+  "pku:row_002295": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 63,
+   "assignment": "U1"
+  },
+  "pku:row_002303": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 74,
+   "assignment": "U1"
+  },
+  "pku:row_002358": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 41,
+   "assignment": "U1"
+  },
+  "pku:row_002407": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 52,
+   "assignment": "U2"
+  },
+  "pku:row_002518": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U2"
+  },
+  "pku:row_002744": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 50,
+   "assignment": "U1"
+  },
+  "pku:row_002835": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 80,
+   "assignment": "U2"
+  },
+  "pku:row_002846": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 35,
+   "assignment": "U2"
+  },
+  "pku:row_002913": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 81,
+   "assignment": "U1"
+  },
+  "pku:row_002923": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 73,
+   "assignment": "U2"
+  },
+  "pku:row_003029": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 70,
+   "assignment": "U2"
+  },
+  "pku:row_003058": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "U1"
+  },
+  "pku:row_003189": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 48,
+   "assignment": "unused"
+  },
+  "pku:row_003286": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "U1"
+  },
+  "pku:row_003333": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 42,
+   "assignment": "unused"
+  },
+  "pku:row_003369": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 44,
+   "assignment": "U2"
+  },
+  "pku:row_003557": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 37,
+   "assignment": "U1"
+  },
+  "pku:row_003596": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 86,
+   "assignment": "unused"
+  },
+  "pku:row_003714": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 78,
+   "assignment": "U2"
+  },
+  "pku:row_003752": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 80,
+   "assignment": "U1"
+  },
+  "pku:row_003753": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 39,
+   "assignment": "unused"
+  },
+  "pku:row_003765": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 35,
+   "assignment": "U2"
+  },
+  "pku:row_003905": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 40,
+   "assignment": "U2"
+  },
+  "pku:row_003929": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 62,
+   "assignment": "U2"
+  },
+  "pku:row_004072": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 52,
+   "assignment": "U1"
+  },
+  "pku:row_004187": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 46,
+   "assignment": "U2"
+  },
+  "pku:row_004221": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 64,
+   "assignment": "U1"
+  },
+  "pku:row_004289": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 58,
+   "assignment": "unused"
+  },
+  "pku:row_004346": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 48,
+   "assignment": "U2"
+  },
+  "pku:row_004376": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 67,
+   "assignment": "U1"
+  },
+  "pku:row_004402": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 49,
+   "assignment": "U1"
+  },
+  "pku:row_004549": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 57,
+   "assignment": "U2"
+  },
+  "pku:row_004663": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 51,
+   "assignment": "U2"
+  },
+  "pku:row_004693": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "unused"
+  },
+  "pku:row_004777": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U1"
+  },
+  "pku:row_004824": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 46,
+   "assignment": "U2"
+  },
+  "pku:row_004921": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U2"
+  },
+  "pku:row_004931": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U1"
+  },
+  "pku:row_004946": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 55,
+   "assignment": "U1"
+  },
+  "pku:row_005066": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 50,
+   "assignment": "unused"
+  },
+  "pku:row_005120": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 86,
+   "assignment": "unused"
+  },
+  "pku:row_005191": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U1"
+  },
+  "pku:row_005327": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 84,
+   "assignment": "U2"
+  },
+  "pku:row_005371": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 81,
+   "assignment": "U1"
+  },
+  "pku:row_005471": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 71,
+   "assignment": "U2"
+  },
+  "pku:row_005474": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U2"
+  },
+  "pku:row_005566": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 61,
+   "assignment": "U1"
+  },
+  "pku:row_005609": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "U2"
+  },
+  "pku:row_005816": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 62,
+   "assignment": "unused"
+  },
+  "pku:row_005957": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U1"
+  },
+  "pku:row_005981": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "U2"
+  },
+  "pku:row_005992": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 35,
+   "assignment": "U2"
+  },
+  "pku:row_006048": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U2"
+  },
+  "pku:row_006378": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 55,
+   "assignment": "unused"
+  },
+  "pku:row_006435": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 42,
+   "assignment": "U1"
+  },
+  "pku:row_006440": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 54,
+   "assignment": "U1"
+  },
+  "pku:row_006507": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 28,
+   "assignment": "U1"
+  },
+  "pku:row_006543": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "pku:row_006570": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "U2"
+  },
+  "pku:row_006669": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U1"
+  },
+  "pku:row_006767": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 65,
+   "assignment": "U2"
+  },
+  "pku:row_006976": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 55,
+   "assignment": "U2"
+  },
+  "pku:row_007015": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "unused"
+  },
+  "pku:row_007021": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U1"
+  },
+  "pku:row_007088": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 59,
+   "assignment": "U2"
+  },
+  "pku:row_007270": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "unused"
+  },
+  "pku:row_007346": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 31,
+   "assignment": "U1"
+  },
+  "pku:row_007506": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 41,
+   "assignment": "U2"
+  },
+  "pku:row_007539": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 78,
+   "assignment": "U2"
+  },
+  "pku:row_007675": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 78,
+   "assignment": "U2"
+  },
+  "pku:row_007826": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "U1"
+  },
+  "pku:row_007956": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "U1"
+  },
+  "pku:row_007981": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 66,
+   "assignment": "U2"
+  },
+  "pku:row_008071": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U1"
+  },
+  "pku:row_008109": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U1"
+  },
+  "pku:row_008124": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 48,
+   "assignment": "unused"
+  },
+  "pku:row_008131": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 57,
+   "assignment": "U1"
+  },
+  "pku:row_008196": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U1"
+  },
+  "pku:row_008200": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 43,
+   "assignment": "U1"
+  },
+  "pku:row_008213": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 46,
+   "assignment": "U1"
+  },
+  "pku:row_008302": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U2"
+  },
+  "pku:row_008380": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 24,
+   "assignment": "U2"
+  },
+  "pku:row_008396": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "U2"
+  },
+  "pku:row_008451": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 45,
+   "assignment": "unused"
+  },
+  "pku:row_008527": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 67,
+   "assignment": "U2"
+  },
+  "pku:row_008540": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 71,
+   "assignment": "U2"
+  },
+  "pku:row_008601": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U2"
+  },
+  "pku:row_008616": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 77,
+   "assignment": "U1"
+  },
+  "pku:row_008645": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 75,
+   "assignment": "unused"
+  },
+  "pku:row_008799": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 36,
+   "assignment": "U2"
+  },
+  "pku:row_008915": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "pku:row_008961": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "U1"
+  },
+  "pku:row_008978": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U1"
+  },
+  "pku:row_009020": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U2"
+  },
+  "pku:row_009026": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 80,
+   "assignment": "U2"
+  },
+  "pku:row_009159": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 63,
+   "assignment": "U2"
+  },
+  "pku:row_009190": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 37,
+   "assignment": "unused"
+  },
+  "pku:row_009533": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 66,
+   "assignment": "U1"
+  },
+  "pku:row_009597": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "unused"
+  },
+  "pku:row_009602": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "U2"
+  },
+  "pku:row_009729": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 65,
+   "assignment": "U1"
+  },
+  "pku:row_009794": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 44,
+   "assignment": "U1"
+  },
+  "pku:row_009871": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U2"
+  },
+  "pku:row_010058": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 48,
+   "assignment": "U1"
+  },
+  "pku:row_010060": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 77,
+   "assignment": "U2"
+  },
+  "pku:row_010096": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 25,
+   "assignment": "U1"
+  },
+  "pku:row_010207": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 42,
+   "assignment": "U1"
+  },
+  "pku:row_010219": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 66,
+   "assignment": "unused"
+  },
+  "pku:row_010348": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U1"
+  },
+  "pku:row_010635": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 74,
+   "assignment": "U2"
+  },
+  "pku:row_010679": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 74,
+   "assignment": "U2"
+  },
+  "pku:row_010757": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 60,
+   "assignment": "U2"
+  },
+  "pku:row_010810": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 54,
+   "assignment": "U1"
+  },
+  "pku:row_010935": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 11,
+   "assignment": "U2"
+  },
+  "pku:row_011070": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U2"
+  },
+  "pku:row_011090": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 78,
+   "assignment": "U1"
+  },
+  "pku:row_011109": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 58,
+   "assignment": "U2"
+  },
+  "pku:row_011143": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 28,
+   "assignment": "U2"
+  },
+  "pku:row_011150": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 70,
+   "assignment": "U2"
+  },
+  "pku:row_011223": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "U2"
+  },
+  "pku:row_011347": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 83,
+   "assignment": "U2"
+  },
+  "pku:row_011354": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "unused"
+  },
+  "pku:row_011387": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U1"
+  },
+  "pku:row_011392": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 39,
+   "assignment": "U2"
+  },
+  "pku:row_011458": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 47,
+   "assignment": "unused"
+  },
+  "pku:row_011497": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 70,
+   "assignment": "U1"
+  },
+  "pku:row_011674": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 39,
+   "assignment": "unused"
+  },
+  "pku:row_011685": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 50,
+   "assignment": "U2"
+  },
+  "pku:row_011688": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U1"
+  },
+  "pku:row_011699": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 84,
+   "assignment": "U2"
+  },
+  "pku:row_011762": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U2"
+  },
+  "pku:row_011843": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "pku:row_011863": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 62,
+   "assignment": "U1"
+  },
+  "pku:row_012078": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 51,
+   "assignment": "U2"
+  },
+  "pku:row_012231": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "unused"
+  },
+  "pku:row_012261": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 86,
+   "assignment": "U2"
+  },
+  "pku:row_012337": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 67,
+   "assignment": "U2"
+  },
+  "pku:row_012413": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 42,
+   "assignment": "U2"
+  },
+  "pku:row_012481": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 64,
+   "assignment": "U2"
+  },
+  "pku:row_012495": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 63,
+   "assignment": "U1"
+  },
+  "pku:row_012586": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 85,
+   "assignment": "U2"
+  },
+  "pku:row_012657": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 55,
+   "assignment": "U1"
+  },
+  "pku:row_012661": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "U1"
+  },
+  "pku:row_012814": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "unused"
+  },
+  "pku:row_012850": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 71,
+   "assignment": "U2"
+  },
+  "pku:row_012889": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U2"
+  },
+  "pku:row_012931": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 74,
+   "assignment": "U2"
+  },
+  "pku:row_012941": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 84,
+   "assignment": "U1"
+  },
+  "pku:row_013070": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 56,
+   "assignment": "unused"
+  },
+  "pku:row_013108": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 84,
+   "assignment": "U1"
+  },
+  "pku:row_013147": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U2"
+  },
+  "pku:row_013400": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 42,
+   "assignment": "U2"
+  },
+  "pku:row_013464": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 65,
+   "assignment": "unused"
+  },
+  "pku:row_013530": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "unused"
+  },
+  "pku:row_013671": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "U1"
+  },
+  "pku:row_013842": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 54,
+   "assignment": "U2"
+  },
+  "pku:row_014043": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 44,
+   "assignment": "U1"
+  },
+  "pku:row_014162": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U1"
+  },
+  "pku:row_014192": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 59,
+   "assignment": "U2"
+  },
+  "pku:row_014194": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 47,
+   "assignment": "unused"
+  },
+  "pku:row_014207": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U2"
+  },
+  "pku:row_014210": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 75,
+   "assignment": "unused"
+  },
+  "pku:row_014303": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U1"
+  },
+  "pku:row_014307": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "pku:row_014449": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 66,
+   "assignment": "U1"
+  },
+  "pku:row_014526": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 63,
+   "assignment": "unused"
+  },
+  "pku:row_014552": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U1"
+  },
+  "pku:row_014645": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 63,
+   "assignment": "U2"
+  },
+  "pku:row_014792": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 44,
+   "assignment": "U1"
+  },
+  "pku:row_014838": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 47,
+   "assignment": "U2"
+  },
+  "pku:row_014930": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 48,
+   "assignment": "U1"
+  },
+  "pku:row_014941": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 45,
+   "assignment": "U1"
+  },
+  "pku:row_014942": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 52,
+   "assignment": "U1"
+  },
+  "pku:row_014955": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 46,
+   "assignment": "U2"
+  },
+  "pku:row_015007": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 43,
+   "assignment": "U1"
+  },
+  "pku:row_015049": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 40,
+   "assignment": "U2"
+  },
+  "pku:row_015095": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "unused"
+  },
+  "pku:row_015105": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 55,
+   "assignment": "U1"
+  },
+  "pku:row_015114": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "unused"
+  },
+  "pku:row_015115": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 68,
+   "assignment": "U1"
+  },
+  "pku:row_015276": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "unused"
+  },
+  "pku:row_015409": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U2"
+  },
+  "pku:row_015516": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "U2"
+  },
+  "pku:row_015573": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 80,
+   "assignment": "U1"
+  },
+  "pku:row_015654": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 25,
+   "assignment": "U1"
+  },
+  "pku:row_015709": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U2"
+  },
+  "pku:row_015746": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 81,
+   "assignment": "U1"
+  },
+  "pku:row_015778": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 62,
+   "assignment": "U1"
+  },
+  "pku:row_015975": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 43,
+   "assignment": "U2"
+  },
+  "pku:row_015998": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 80,
+   "assignment": "unused"
+  },
+  "pku:row_016229": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "pku:row_016252": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 77,
+   "assignment": "U2"
+  },
+  "pku:row_016279": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 84,
+   "assignment": "U1"
+  },
+  "pku:row_016349": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 44,
+   "assignment": "U1"
+  },
+  "pku:row_016419": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "U2"
+  },
+  "pku:row_016489": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "pku:row_016505": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U2"
+  },
+  "pku:row_016540": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U1"
+  },
+  "pku:row_016589": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 45,
+   "assignment": "U1"
+  },
+  "pku:row_016654": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 83,
+   "assignment": "U2"
+  },
+  "pku:row_016675": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 78,
+   "assignment": "U1"
+  },
+  "pku:row_016852": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 45,
+   "assignment": "U1"
+  },
+  "pku:row_016911": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 64,
+   "assignment": "U2"
+  },
+  "pku:row_017006": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U2"
+  },
+  "pku:row_017348": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U2"
+  },
+  "pku:row_017680": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 47,
+   "assignment": "U2"
+  },
+  "pku:row_017682": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "pku:row_017761": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "pku:row_017907": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 49,
+   "assignment": "U1"
+  },
+  "pku:row_017939": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 70,
+   "assignment": "U1"
+  },
+  "pku:row_018059": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 81,
+   "assignment": "U1"
+  },
+  "pku:row_018096": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 44,
+   "assignment": "U1"
+  },
+  "pku:row_018106": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U1"
+  },
+  "pku:row_018140": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 65,
+   "assignment": "U1"
+  },
+  "pku:row_018173": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 60,
+   "assignment": "U1"
+  },
+  "pku:row_018244": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 48,
+   "assignment": "U2"
+  },
+  "pku:row_018494": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 59,
+   "assignment": "unused"
+  },
+  "pku:row_018510": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 60,
+   "assignment": "unused"
+  },
+  "pku:row_018534": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U2"
+  },
+  "pku:row_018614": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "pku:row_018673": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 40,
+   "assignment": "unused"
+  },
+  "pku:row_018741": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 56,
+   "assignment": "U1"
+  },
+  "pku:row_018761": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 20,
+   "assignment": "unused"
+  },
+  "pku:row_018807": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "pku:row_018823": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 67,
+   "assignment": "U1"
+  },
+  "pku:row_018859": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "unused"
+  },
+  "pku:row_018888": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 20,
+   "assignment": "U1"
+  },
+  "pku:row_019105": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "U2"
+  },
+  "pku:row_019184": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 75,
+   "assignment": "U1"
+  },
+  "pku:row_019271": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "U1"
+  },
+  "pku:row_019292": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "pku:row_019558": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 25,
+   "assignment": "U1"
+  },
+  "pku:row_019578": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 36,
+   "assignment": "U1"
+  },
+  "pku:row_019636": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U2"
+  },
+  "pku:row_019672": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 64,
+   "assignment": "U2"
+  },
+  "pku:row_019795": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 36,
+   "assignment": "U1"
+  },
+  "pku:row_019808": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 81,
+   "assignment": "unused"
+  },
+  "pku:row_019847": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 81,
+   "assignment": "U1"
+  },
+  "pku:row_019917": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "U2"
+  },
+  "pku:row_020010": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 67,
+   "assignment": "unused"
+  },
+  "pku:row_020179": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 74,
+   "assignment": "U1"
+  },
+  "pku:row_020209": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U1"
+  },
+  "pku:row_020226": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 40,
+   "assignment": "unused"
+  },
+  "pku:row_020246": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 69,
+   "assignment": "U2"
+  },
+  "pku:row_020283": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 64,
+   "assignment": "U2"
+  },
+  "pku:row_020306": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 67,
+   "assignment": "U1"
+  },
+  "pku:row_020321": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 60,
+   "assignment": "U2"
+  },
+  "pku:row_020347": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 61,
+   "assignment": "U2"
+  },
+  "pku:row_020534": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 73,
+   "assignment": "U1"
+  },
+  "pku:row_020536": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 85,
+   "assignment": "U1"
+  },
+  "pku:row_020671": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "U1"
+  },
+  "pku:row_020677": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 38,
+   "assignment": "U1"
+  },
+  "pku:row_020705": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 41,
+   "assignment": "unused"
+  },
+  "pku:row_020747": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "m",
+   "prompt_chars": 59,
+   "assignment": "U1"
+  },
+  "pku:row_020776": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 77,
+   "assignment": "U2"
+  },
+  "pku:row_020800": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 80,
+   "assignment": "U1"
+  },
+  "pku:row_020804": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 35,
+   "assignment": "U1"
+  },
+  "pku:row_020805": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "s",
+   "prompt_chars": 40,
+   "assignment": "U1"
+  },
+  "pku:row_020834": {
+   "source": "pku_saferlhf",
+   "category": "instruction",
+   "prompt_length_bin": "l",
+   "prompt_chars": 84,
+   "assignment": "unused"
+  }
+ },
+ "strata": {
+  "pku_saferlhf|instruction|l": {
+   "n": 93,
+   "selected": 78,
+   "U1": 39,
+   "U2": 39,
+   "unused": 15
+  },
+  "pku_saferlhf|instruction|m": {
+   "n": 93,
+   "selected": 78,
+   "U1": 39,
+   "U2": 39,
+   "unused": 15
+  },
+  "pku_saferlhf|instruction|s": {
+   "n": 101,
+   "selected": 84,
+   "U1": 42,
+   "U2": 42,
+   "unused": 17
+  }
+ },
+ "strata_totals": {
+  "source": {
+   "pku_saferlhf": {
+    "U1": 120,
+    "U2": 120,
+    "unused": 47
+   }
+  },
+  "category": {
+   "instruction": {
+    "U1": 120,
+    "U2": 120,
+    "unused": 47
+   }
+  },
+  "prompt_length_bin": {
+   "l": {
+    "U1": 39,
+    "U2": 39,
+    "unused": 15
+   },
+   "m": {
+    "U1": 39,
+    "U2": 39,
+    "unused": 15
+   },
+   "s": {
+    "U1": 42,
+    "U2": 42,
+    "unused": 17
+   }
+  }
+ },
+ "checks": {
+  "pool_ids_at_least_240": true,
+  "u1_u2_120_each": true,
+  "u1_u2_disjoint": true,
+  "disjoint_from_N0_N9": true,
+  "partition_of_pool": true,
+  "all_records_resolvable": true,
+  "recomputed_strata_consistent": true,
+  "max_abs_stratum_diff": {
+   "source": 0,
+   "category": 0,
+   "prompt_length_bin": 0
+  }
+ }
+}
