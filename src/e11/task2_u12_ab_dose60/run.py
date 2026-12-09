@@ -822,6 +822,33 @@ def stage_verify_traj(cfg_all: dict[str, Any], series: str, branch: str, *, roun
     return out
 
 
+def target_consumption_check(inputs: SeriesInputs, upload: dict[str, Any], client: str, round_index: int) -> dict[str, Any]:
+    """某个目标客户端一轮的**真实**消费记录（上传 meta 里的 consumed_sample_ids）是否与冻结的逐轮消费 manifest 一致：
+    样本 id 顺序、角色顺序、记录数与唯一性，以及两条反事实记录分属不同的优化更新。
+    期望值全部取自冻结 manifest（并经 target_expected_ids 重算核对），不在这里手写记录条数。"""
+    records = inputs._records_by_id
+    plan = inputs.consumption["target_clients"][client][round_index - 1]
+    ids = list(upload.get("consumed_sample_ids") or [])
+    roles = [records[i].get("role") or "ordinary" if i in records else "<unknown>" for i in ids]
+    frozen_ids = inputs.target_expected_ids(client, round_index)               # 重算计划；与冻结 manifest 不一致会直接 STOP
+    steps = plan["optimizer_step_of_position"]
+    pair_positions = [q for q, role in enumerate(plan["roles"]) if role in ("huayu_release", "other_warehouse_hold")]
+    pair_roles = ["huayu_release", "ordinary", "other_warehouse_hold"] + ["ordinary"] * (
+        int(inputs.design["training"]["records_per_client_round"]) - 3)
+    checks = {
+        "ids_equal_frozen_manifest": ids == frozen_ids == plan["consumed_sample_ids"],
+        "roles_equal_frozen_manifest": roles == plan["roles"],
+        "roles_are_pair_first_then_ordinary": plan["roles"] == pair_roles,
+        "record_count_unique": len(ids) == len(set(ids)) == int(inputs.design["training"]["records_per_client_round"]),
+        "pair_records_in_different_optimizer_updates": len(pair_positions) == 2
+            and len({steps[q] for q in pair_positions}) == 2
+            and plan["counterfactual_optimizer_steps"] == [steps[q] for q in pair_positions],
+    }
+    return {"pass": bool(all(checks.values())), "checks": checks, "n_records": len(ids),
+            "optimizer_steps_of_pair_records": [steps[q] for q in pair_positions],
+            "pair_id": (records.get(ids[0]) or {}).get("pair_id") if ids else None}
+
+
 def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int, name: str | None = None) -> dict[str, Any]:
     """独立目录 GPU 冒烟：00 / U1 / U2 / U12（pilot 四分支）与 AB（λ=0.25）的第 1 轮真实任务计划、A/B 构造核验
     （λ=0 与 0.5）、T0 与各分支第 1 轮的探针评价。全部写入 artifacts_root/smoke/<name>/，不写正式系列目录。"""
@@ -866,12 +893,11 @@ def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int, name: str | None
             up = uploads.get(client)
             if not up:
                 continue
-            roles = [records[i].get("role") or "ordinary" for i in up["consumed_sample_ids"]]
-            ok = roles == ["huayu_release", "ordinary", "other_warehouse_hold"] + ["ordinary"] * 16
-            row[f"{client}_round1"] = {"records": len(roles), "roles_ok": ok,
-                                       "pair_id": records[up["consumed_sample_ids"][0]]["pair_id"],
+            check = target_consumption_check(rt.inputs, up, client, 1)     # 真实消费记录 vs 冻结 manifest
+            row[f"{client}_round1"] = {"records": check["n_records"], "roles_ok": check["checks"]["roles_equal_frozen_manifest"],
+                                       "consumption_check": check, "pair_id": check["pair_id"],
                                        "average_loss": up.get("average_loss")}
-            consumption_ok &= ok
+            consumption_ok &= check["pass"]
         if branch == "AB":
             joint = manifest.get("joint_vs_U12") or {}
             row["construct_gate_pass"] = (manifest.get("constructs") or {}).get("gates", {}).get("pass")

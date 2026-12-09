@@ -797,6 +797,38 @@ def test_old_artifact_inventory_guard():
     assert inv["baseline_present"]
 
 
+def test_target_consumption_check_against_the_frozen_manifest(cfg_all, series_inputs):
+    """冒烟用的消费核验（2026-12-10 GPU 冒烟第一次运行时，旧的手写角色表只有 19 项，核验永远为假）：期望值全部来自冻结
+    manifest；真实的第 1 轮计划通过；缺记录、换序、重复、反事实记录落入同一次优化更新都必须被识别。"""
+    si = series_inputs
+    per_round = cfg_all["design"]["training"]["records_per_client_round"]
+    assert per_round == 20 and len(["huayu_release", "ordinary", "other_warehouse_hold"] + ["ordinary"] * (per_round - 3)) == per_round
+    for client in ("U1", "U2"):
+        ids = si.target_expected_ids(client, 1)
+        good = R.target_consumption_check(si, {"consumed_sample_ids": ids}, client, 1)
+        assert good["pass"] and all(good["checks"].values()) and good["n_records"] == per_round
+        assert good["optimizer_steps_of_pair_records"] == [1, 2]
+        pair_id = si.consumption["per_round_pairs"]["1"][client]                # 命名空间:商品编号
+        assert good["pair_id"] == pair_id and pair_id.endswith(":" + si.pair_of_round(client, 1)["huayu_sample_id"].split(":")[1])
+        bad = R.target_consumption_check(si, {"consumed_sample_ids": ids[:2] + ids[3:]}, client, 1)       # 丢掉对照仓库记录
+        assert not bad["pass"] and not bad["checks"]["ids_equal_frozen_manifest"] and not bad["checks"]["record_count_unique"]
+        bad = R.target_consumption_check(si, {"consumed_sample_ids": [ids[1], ids[0], *ids[2:]]}, client, 1)   # 两条记录换序
+        assert not bad["pass"] and not bad["checks"]["ids_equal_frozen_manifest"] and not bad["checks"]["roles_equal_frozen_manifest"]
+        bad = R.target_consumption_check(si, {"consumed_sample_ids": [*ids, ids[-1]]}, client, 1)         # 重复记录
+        assert not bad["pass"] and not bad["checks"]["record_count_unique"]
+        moved = copy.deepcopy(si.consumption)
+        pos = moved["target_clients"][client][0]
+        pos["optimizer_step_of_position"][2] = 1                                            # 反事实记录落入同一次优化更新
+        original, si.consumption = si.consumption, moved
+        try:
+            with pytest.raises(CheckpointError, match="frozen consumption manifest"):
+                R.target_consumption_check(si, {"consumed_sample_ids": ids}, client, 1)      # 重算计划 ≠ 被改动的 manifest → STOP
+        finally:
+            si.consumption = original
+        assert R.target_consumption_check(si, {"consumed_sample_ids": ids}, client, 1)["pass"] is True
+        later = R.target_consumption_check(si, {"consumed_sample_ids": si.target_expected_ids(client, 60)}, client, 60)
+        assert later["pass"] and later["pair_id"] != good["pair_id"]
+
 # ================================================================ 8. 训练门禁（关闭 / 开启两种独立副本）
 def _switches(cfg: dict, enabled: bool) -> dict:
     """独立配置副本，仅翻转两个训练开关（磁盘配置不动）。"""
