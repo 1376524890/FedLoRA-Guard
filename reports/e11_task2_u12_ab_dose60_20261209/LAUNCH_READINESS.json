@@ -1,18 +1,18 @@
 {
   "kind": "e11_task2_u12_dose60_launch_readiness",
   "git": {
-    "commit": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
+    "commit": "e772f84dfcb26f95b9b7307730fcae3c1afa4e76",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
-  "evaluated_at_utc": "2026-12-09T12:46:40Z",
+  "evaluated_at_utc": "2026-12-09T16:44:33Z",
   "hashes": {
-    "design_config_sha256": "fde7909a7efb616cc1bc998264e8a1375f046376e807b659c8dbe3746040cef0",
-    "run_config_sha256": "352ba96e632375c05b854c426d6d3cb29fc7ed2584b17f0aaf3fa7b8d4c2e1e3",
+    "design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+    "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
     "pair_source_sha256": "42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae",
     "pair_catalog_sha256": "1e4f665a8943fa40d660025a9cd360f9962677171322e7f8409841dc51ce5d2f",
     "generation_manifest_sha256": "0593fcaaee3b50cd536e812a1db701ca9343ba2ccac86075eeb133a84fd7b295",
     "data_kind": "synthetic_generated",
-    "git_commit": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
+    "git_commit": "e772f84dfcb26f95b9b7307730fcae3c1afa4e76",
     "consumption_manifests_sha256": {
       "consumption_dolly_s17": "128c00cb955ac80717a5044ae37dad76afbf724601b9d47585ed4b1198b7bc8f",
       "consumption_dolly_s42": "616df7bf6dee13e9fc5efafe1a5e1c7a7c21bd8347872de3c3c1331d2a5bb716",
@@ -40,8 +40,8 @@
     "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124"
   },
   "training_switches": {
-    "execution.enabled": false,
-    "execution.allow_gpu_training": false
+    "execution.enabled": true,
+    "execution.allow_gpu_training": true
   },
   "conditions": {
     "1_120_new_pairs_pass_p0": true,
@@ -91,17 +91,17 @@
       "algebra_gates_pass": true
     },
     "5": {
-      "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_122528.log",
-      "sha256": "f59f102838545547dafb3bff6c4d224dd436bea02d04b673be57cdacc681fda9",
-      "summary": "52 passed (counted from the pytest progress line)",
-      "n_passed": 52,
+      "log": "reports/e11_task2_u12_ab_dose60_20261209/tests/pytest_cpu_20261209_152742.log",
+      "sha256": "a1b509059d1da3431f5d29ab437754759f356deaa75755cdee3c4c2f72a040bb",
+      "summary": "66 passed (counted from the pytest progress line)",
+      "n_passed": 66,
       "n_failed": 0,
       "n_errors": 0,
       "exit_code": 0,
-      "git_commit": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
+      "git_commit": "61f2bde59c4cb4166c454d9ae6acaf4764f2dcce",
       "tested_tree_dirty": false,
       "identity_sha256": {
-        "src/e11/task2_u12_ab_dose60/config.py": "18e8f8026acb5e5446a9557030987cbc22921e6eb267ba5c8208b5ae22897319",
+        "src/e11/task2_u12_ab_dose60/config.py": "772d7fcd5a84fde211e3af7b199179520d8fee4d3c319e8c7e8676080cc5f993",
         "src/e11/task2_u12_ab_dose60/pair_source.py": "35d57acd314994feb90e356e71ca812288c389e2c828741946b2a1bd7c464b54",
         "src/e11/task2_u12_ab_dose60/data_split.py": "e0fcaa1671c7a3db10edcc3fa4e79f40f1729c633cdb70ac8f1ae061179a9685",
         "src/e11/task2_u12_ab_dose60/inputs.py": "0a9886c4090293c69991a87cb37d0b9ef8c7581f64f82a984dc363088511f340",
@@ -112,6 +112,7 @@
     "6": {
       "smoke_report": null,
       "identity_matches_current": false,
+      "code_unchanged_since_smoke": false,
       "covers_branches": null
     },
     "7": {
@@ -127,6 +128,9 @@
           "memory_total_mib": 11264,
           "utilization_pct": 0,
           "compute_app_memory_mib": 186,
+          "allowed": true,
+          "reserved": false,
+          "idle": true,
           "free": true
         },
         {
@@ -137,6 +141,9 @@
           "memory_total_mib": 11264,
           "utilization_pct": 0,
           "compute_app_memory_mib": 552,
+          "allowed": true,
+          "reserved": false,
+          "idle": true,
           "free": true
         },
         {
@@ -147,21 +154,41 @@
           "memory_total_mib": 11264,
           "utilization_pct": 0,
           "compute_app_memory_mib": 186,
-          "free": true
+          "allowed": false,
+          "reserved": true,
+          "idle": true,
+          "free": false
         }
       ],
       "cuda_available": true,
       "torch": "2.5.1+cu118",
       "cuda": "11.8",
       "cpu_count": 32,
-      "n_free_gpus": 3,
+      "allowed_gpus": [
+        0,
+        1
+      ],
+      "reserved_gpus": [
+        2
+      ],
+      "idle_rule": {
+        "memory_used_mib_below": 2048,
+        "compute_app_memory_mib_below": 2048,
+        "utilization_pct_below": 50
+      },
+      "n_free_gpus": 2,
       "memory": {
         "total_gib": 125.8,
-        "available_gib": 111.6
+        "available_gib": 111.7
       },
-      "disk_free_gib": 1861.8,
+      "disk_free_gib": 1848.0,
       "requirements": {
         "free_gpus_min": 1,
+        "free_gpus_counted_over": [
+          0,
+          1
+        ],
+        "max_concurrent_training_jobs": 2,
         "disk_free_gib_min": 1100,
         "memory_available_gib_min": 32,
         "cuda_required": true,
@@ -175,13 +202,11 @@
     "6_gpu_smoke_pass"
   ],
   "status": "BLOCKED",
-  "approval_issued": false,
+  "approval_issued": true,
   "approval_scope_requested": "smoke",
   "approval_decision": {
-    "allowed": false,
-    "problems": [
-      "training switches are not both true: {'execution.enabled': False, 'execution.allow_gpu_training': False}"
-    ],
+    "allowed": true,
+    "problems": [],
     "required_conditions": [
       "1_120_new_pairs_pass_p0",
       "2_u1_u2_ordinary_split_pass_p0",
@@ -194,5 +219,8 @@
     "failed": [],
     "existing_scope": null
   },
-  "approval_note": "approval record NOT written: training switches are not both true: {'execution.enabled': False, 'execution.allow_gpu_training': False}"
+  "approval_record": {
+    "path": "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json",
+    "sha256": "8a83aa449e0ef42a6ae352e9635a9e0c341ef61b148cde69377ab78ffb7741d7"
+  }
 }
