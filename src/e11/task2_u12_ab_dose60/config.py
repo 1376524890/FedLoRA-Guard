@@ -603,7 +603,8 @@ def training_run_hash(run: dict[str, Any]) -> str:
 
 # ---------------------------------------------------------------- 训练门禁
 TRAINING_STAGES = ("smoke", "shadow-train", "shadow-search", "traj", "train-all", "evaluate")
-CPU_STAGES = ("audit", "manifest", "verify-math", "verify-joint", "interaction", "calibrate", "replay", "defenses",
+CPU_STAGES = ("audit", "manifest", "verify-math", "verify-joint", "verify-traj", "interaction", "calibrate", "replay",
+              "defenses",
               "isolation", "report", "freeze-lambda", "pin-shadow-g", "approve", "launch-check", "final-reports",
               "gen-data")
 APPROVAL_KIND = "e11_task2_u12_ab_dose60_user_approval"

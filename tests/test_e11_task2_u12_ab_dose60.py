@@ -6,14 +6,22 @@ synthetic_generated）、真实的 Task1 冻结普通数据、真实的历史张
 - 配对源：用冻结生成器 + 种子在测试里独立再生成一遍，与磁盘逐字节比较；逐项篡改真实配对文档的副本必须被拒。
 - 状态机：Trajectory 以**同起点真实历史上传**代替 GPU 训练（task_provider，仅测试；execution.enabled=true 时拒绝），
   只验证提交协议 / 哈希链 / 恢复机制；00 分支第 1 轮与历史逐位相同。它不是 dose60 的行为证据，也不替代 GPU 冒烟。
+  这类测试一律使用 `cfg_off`——把两个训练开关置为 false 的**独立配置副本**（磁盘上的设计配置不受影响）。
+- 训练开关：2026-12-09 用户已授权 GPU 冒烟与冒烟通过后的正式训练，设计配置的两个开关为 true。门禁测试用独立配置副本
+  分别覆盖关闭 / 开启两种状态，以及缺失批准记录、smoke 作用域不能启动正式训练、配置 SHA256 不一致必须拒绝。
+- 任何测试都不得写出真实批准记录、不得覆盖 reports/ 下的真实证据：涉及 launch-check / report / 批准机制的测试把配置
+  副本的 reports 根目录指向测试临时目录。
 - 数学：同起点真实历史上传 → 混合恒等式、FP32 回读、真实 FedAvg 复算、负对照。
 - 历史保护：会话开始与结束各算一次历史文件 sha256（含原始 V4 商品、锁定确认集、生成器与渲染器源码、数据文件）。
+- 编排器（scripts/e11_task2_u12_ab_dose60_supervisor.py）：GPU 选择、Q1 结果分类、训练身份绑定、全局 NO-GO 流程、
+  作业链调度用纯函数 / 注入的假启动器测试；Q1 判定与 NO-GO 流程用旧 30/30 正式轨迹的**真实** dev 评价（只读副本）验证。
 
 运行：bash scripts/run_e11_task2_u12_ab_dose60.sh --test
 """
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import os
 import random
@@ -23,6 +31,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -35,6 +44,7 @@ from src.e10.data_prep import _build_products_v4  # noqa: E402  冻结生成器�
 from src.e11.task1 import build_round_plan  # noqa: E402
 from src.e11.task2_protocol import algebra as alg  # noqa: E402
 from src.e11.task2_u12_ab import algebra as X  # noqa: E402
+from src.e11.task2_u12_ab import engine as OLD_ENGINE  # noqa: E402
 from src.e11.task2_u12_ab import evaluate as EV  # noqa: E402
 from src.e11.task2_u12_ab import shadow as SH  # noqa: E402
 from src.e11.task2_u12_ab import verify_math as VM  # noqa: E402
@@ -101,6 +111,25 @@ def _history_guard():
 @pytest.fixture(scope="session")
 def cfg_all() -> dict:
     return C.load_all()
+
+
+@pytest.fixture(scope="session")
+def cfg_off(cfg_all) -> dict:
+    """独立配置副本：两个训练开关置为 false。仅供以真实历史上传代替 GPU 训练的机制测试使用（引擎在开关为 true 时
+    拒绝 task_provider）；磁盘上的设计配置不受影响。"""
+    cfg = copy.deepcopy(cfg_all)
+    cfg["design"]["execution"]["enabled"] = False
+    cfg["design"]["execution"]["allow_gpu_training"] = False
+    return cfg
+
+
+@pytest.fixture(scope="session")
+def supervisor_module():
+    spec = importlib.util.spec_from_file_location(
+        "dose60_supervisor", ROOT / "scripts/e11_task2_u12_ab_dose60_supervisor.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 @pytest.fixture(scope="session")
@@ -243,14 +272,15 @@ def test_config_equals_design_doc_tables(cfg_all):
     assert C.DATA_KIND in text and C.GENERATION_SEED in text                 # 设计文档已写明合成数据来源
 
 
-def test_training_protocol_unchanged_by_the_data_authorization(cfg_all):
-    """数据来源授权只改了数据来源规则：相对授权前的分支提交（a59a25d），训练参数、数学定义、门限、分支、系列、
-    评价轮次、历史身份、执行开关全部不变。"""
+def test_training_protocol_only_data_source_and_gpu_switches_changed(cfg_all):
+    """数据来源授权只改了数据来源规则，GPU 授权只改了两个训练开关：相对授权前的分支提交（a59a25d），设计配置只有
+    data、execution、status 三处不同，execution 里只有 enabled 与 allow_gpu_training 由 false 变 true；训练参数、数学定义、
+    门限、分支、系列、评价轮次、历史身份全部不变。"""
     design, run = cfg_all["design"], cfg_all["run"]
     old, old_run = yaml_at(PRE_AUTHORIZATION_COMMIT, "configs/e11/task2_u12_ab_dose60.yaml"), \
         yaml_at(PRE_AUTHORIZATION_COMMIT, "configs/e11/task2_u12_ab_dose60_run.yaml")
     changed = sorted(k for k in set(old) | set(design) if not k.startswith("_") and old.get(k) != design.get(k))
-    assert changed == ["data", "status"], changed                      # 设计配置只有 status 与 data.pair_source 变了
+    assert changed == ["data", "execution", "status"], changed         # 只有数据来源、GPU 开关与状态说明变了
     assert {k: v for k, v in design["data"].items() if k != "pair_source"} == \
         {k: v for k, v in old["data"].items() if k != "pair_source"}
     ps_old, ps_new = old["data"]["pair_source"], design["data"]["pair_source"]
@@ -259,9 +289,11 @@ def test_training_protocol_unchanged_by_the_data_authorization(cfg_all):
             assert ps_new[key] == ps_old[key], key
     assert "synthetic_or_relabelled_pairs_allowed" not in ps_new
     assert ps_new["relabelled_or_hand_edited_products_allowed"] is False
-    assert design["execution"] == old["execution"] == {
-        "enabled": False, "require_user_approval": True, "allow_gpu_training": False,
+    assert old["execution"]["enabled"] is False and old["execution"]["allow_gpu_training"] is False
+    assert design["execution"] == {**old["execution"], "enabled": True, "allow_gpu_training": True} == {
+        "enabled": True, "require_user_approval": True, "allow_gpu_training": True,
         "allow_mock_or_synthetic_uploads_for_acceptance": False, "write_protection_historical_artifacts": True}
+    assert design["status"] == "gpu_authorized_unattended_smoke_then_formal"
     changed_run = sorted(k for k in set(old_run) | set(run) if not k.startswith("_") and old_run.get(k) != run.get(k))
     assert changed_run == ["data_provenance", "local_paths", "reference_configs"], changed_run
     for section in ("local_paths", "reference_configs"):
@@ -764,39 +796,105 @@ def test_old_artifact_inventory_guard():
     assert inv["baseline_present"]
 
 
-# ================================================================ 8. 训练门禁（GPU 未获授权）
-def test_execution_disabled_and_triple_gate(cfg_all, scratch):
-    design, run = cfg_all["design"], cfg_all["run"]
+# ================================================================ 8. 训练门禁（关闭 / 开启两种独立副本）
+def _switches(cfg: dict, enabled: bool) -> dict:
+    """独立配置副本，仅翻转两个训练开关（磁盘配置不动）。"""
+    cfg = copy.deepcopy(cfg)
+    cfg["design"]["execution"]["enabled"] = enabled
+    cfg["design"]["execution"]["allow_gpu_training"] = enabled
+    return cfg
+
+
+def _record(scratch: Path, cfg: dict, **fields) -> Path:
+    path = scratch / "approval" / "USER_APPROVAL.json"
+    base = {"kind": C.APPROVAL_KIND, "approved_by": "test", "approved_at": "2026-12-09", "scope": "formal",
+            "run_id": cfg["design"]["run_id"], "design_config_sha256": cfg["design"]["_sha256"],
+            "run_config_sha256": cfg["run"]["_sha256"], "authorization_basis": "test", "approved": True}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({**base, **fields}), encoding="utf-8")
+    return path
+
+
+def test_triple_gate_switches_off_even_with_a_formal_record(cfg_all, scratch):
+    """关闭状态（独立副本）：CPU 阶段不受限；任何训练阶段即使带 --approved 且磁盘上有一份合法的 formal 批准记录也必须 STOP。"""
+    off = _switches(cfg_all, False)
+    design, run = off["design"], off["run"]
     assert design["execution"]["enabled"] is False and design["execution"]["allow_gpu_training"] is False
     assert design["execution"]["require_user_approval"] is True
+    assert design["execution"]["allow_mock_or_synthetic_uploads_for_acceptance"] is False
+    assert design["execution"]["write_protection_historical_artifacts"] is True
+    record = _record(scratch, off)
+    run["launch"]["user_approval_record"] = str(record)
     assert C.training_gate(design, run, approved=False, stage="audit")["allowed"] is True      # CPU 阶段不受限
     for stage in C.TRAINING_STAGES:
+        assert C.training_gate(design, run, approved=True, stage=stage)["allowed"] is False
         with pytest.raises(ConfigurationError, match="STOP"):
             C.require_enabled(design, run, approved=True, stage=stage)                         # 即使收到 --approved
+    E.Trajectory(E.Runtime(off, SERIES, None, art_root=scratch / "gate_off", inputs=I.SeriesInputs(off, SERIES)),
+                 "00", task_provider=historical_provider()).run(0, lock=False, evaluate=False)  # 关闭时 provider 可用
+
+
+def test_triple_gate_switches_on_needs_flag_scope_and_matching_hashes(cfg_all, scratch):
+    """开启状态（独立副本，等于当前磁盘配置的开关）：缺批准记录 → 拒绝；配置 SHA256 不一致 → 拒绝；smoke 作用域只能冒烟；
+    formal 才能启动正式训练；缺 --approved → 拒绝；开关为 true 时测试用的 provider 被拒绝。"""
+    on = _switches(cfg_all, True)
+    assert on["design"]["execution"] == cfg_all["design"]["execution"]
+    design, run = on["design"], on["run"]
     record = scratch / "approval" / "USER_APPROVAL.json"
-    on = copy.deepcopy(cfg_all)
-    on["design"]["execution"]["enabled"] = True
-    on["design"]["execution"]["allow_gpu_training"] = True
-    on["run"]["launch"]["user_approval_record"] = str(record)
-    with pytest.raises(ConfigurationError, match="approval record file missing"):
-        C.require_enabled(on["design"], on["run"], approved=True, stage="traj")
+    run["launch"]["user_approval_record"] = str(record)
+    if record.exists():
+        record.unlink()
+    with pytest.raises(ConfigurationError, match="approval record file missing"):               # 缺少批准记录
+        C.require_enabled(design, run, approved=True, stage="smoke")
     base = {"kind": C.APPROVAL_KIND, "approved_by": "test", "approved_at": "2026-12-09", "scope": "formal",
-            "run_id": on["design"]["run_id"], "design_config_sha256": on["design"]["_sha256"],
-            "run_config_sha256": on["run"]["_sha256"], "authorization_basis": "test", "approved": True}
+            "run_id": design["run_id"], "design_config_sha256": design["_sha256"],
+            "run_config_sha256": run["_sha256"], "authorization_basis": "test", "approved": True}
     record.parent.mkdir(parents=True, exist_ok=True)
-    for wrong, match in (({"scope": "smoke"}, "scope"), ({"run_config_sha256": "0" * 64}, "different run config"),
-                         ({"design_config_sha256": "0" * 64}, "different design config"),
-                         ({"authorization_basis": ""}, "authorization_basis"), ({"approved": False}, "not approved")):
+    for wrong, match in ({"run_config_sha256": "0" * 64}, "different run config"), \
+                        ({"design_config_sha256": "1" * 64}, "different design config"), \
+                        ({"authorization_basis": ""}, "authorization_basis"), \
+                        ({"approved": False}, "not approved"), \
+                        ({"approved_by": ""}, "approved_by"), \
+                        ({"approved_at": ""}, "approved_at"), \
+                        ({"run_id": "other"}, "run_id"), \
+                        ({"kind": "something_else"}, "approval kind"):
         record.write_text(json.dumps({**base, **wrong}), encoding="utf-8")
-        with pytest.raises(ConfigurationError, match=match):
-            C.require_enabled(on["design"], on["run"], approved=True, stage="traj")
+        for stage in ("smoke", "traj"):
+            with pytest.raises(ConfigurationError, match=match):
+                C.require_enabled(design, run, approved=True, stage=stage)          # 配置 / 记录不一致 → 一律拒绝
+    # smoke 作用域：只能启动冒烟，不能启动任何正式训练阶段
+    record.write_text(json.dumps({**base, "scope": "smoke"}), encoding="utf-8")
+    assert C.require_enabled(design, run, approved=True, stage="smoke")["allowed"] is True
+    for stage in ("shadow-train", "shadow-search", "traj", "train-all", "evaluate"):
+        with pytest.raises(ConfigurationError, match="does not cover stage"):
+            C.require_enabled(design, run, approved=True, stage=stage)
+    # formal 作用域：全部训练阶段放行，但仍需 --approved
     record.write_text(json.dumps(base), encoding="utf-8")
-    assert C.require_enabled(on["design"], on["run"], approved=True, stage="traj")["allowed"] is True
-    with pytest.raises(ConfigurationError):
-        C.require_enabled(on["design"], on["run"], approved=False, stage="traj")              # 缺 --approved
-    with pytest.raises(ConfigurationError, match="test-only"):                                  # 开关打开时 provider 被拒绝
-        E.Trajectory(E.Runtime(on, SERIES, None, art_root=scratch / "gate", inputs=I.SeriesInputs(on, SERIES)),
+    for stage in C.TRAINING_STAGES:
+        assert C.require_enabled(design, run, approved=True, stage=stage)["allowed"] is True
+        with pytest.raises(ConfigurationError, match="STOP"):
+            C.require_enabled(design, run, approved=False, stage=stage)              # 缺 --approved
+    with pytest.raises(ConfigurationError, match="test-only"):                      # 开关打开时 provider 被拒绝
+        E.Trajectory(E.Runtime(on, SERIES, None, art_root=scratch / "gate_on", inputs=I.SeriesInputs(on, SERIES)),
                      "00", task_provider=historical_provider())
+    with pytest.raises(ConfigurationError):
+        C.require_enabled(design, run, approved=True, stage="made-up-stage")
+
+
+def test_authorization_prompt_is_archived_and_is_the_only_approval_basis():
+    """批准记录的授权依据是 2026-12-09 的 GPU 无人值守授权指令（逐字归档），不再是旧的数据准备 / 执行指令。"""
+    path = ROOT / R.AUTHORIZATION_PROMPT_PATH
+    assert path.name == "E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md" and path.is_file()
+    text = path.read_text(encoding="utf-8")
+    for sentence in ("本次同时授权 GPU 冒烟和冒烟通过后的正式训练，不需要再次向用户申请。",
+                     "GPU 2 保留给 Ollama", "禁止在没有有效全局 λ 的情况下调用 `--final-eval`",
+                     "OVERNIGHT_EXECUTION_REPORT.md", "不得以计划完成代替实际完成。"):
+        assert sentence in text, sentence
+    assert R.AUTHORIZATION_PROMPT_PATH in R.AUTHORIZATION_BASIS and "GPU 冒烟与正式实验无人值守执行授权" in R.AUTHORIZATION_BASIS
+    for stale in ("数据验收执行指令", "60+60 无人值守实验执行指令"):
+        assert stale not in R.AUTHORIZATION_BASIS
+    identity = R.authorization_prompt_identity()
+    assert identity == {"path": R.AUTHORIZATION_PROMPT_PATH, "sha256": C.sha256_file(path)}
 
 
 def test_tested_code_matches_head():
@@ -829,52 +927,170 @@ def test_approval_decision_smoke_then_formal():
     assert not decide(conditions, on, "smoke", {**smoke_record, "scope": "formal"}, "d", "r")["allowed"]
     assert not decide(conditions, on, "smoke", {**smoke_record, "kind": "something_else"}, "d", "r")["allowed"]
     assert not decide(conditions, on, "smoke", {**smoke_record, "approved": False}, "d", "r")["allowed"]
+    missing = {k: v for k, v in conditions.items() if k != "5_cpu_tests_pass"}
+    assert not decide(missing, on, "smoke", None, "d", "r")["allowed"]                  # 条件 1–5、7、8 缺一不可
+    assert decide(conditions, on, "formal", smoke_record, "d", "r")["required_conditions"] == list(conditions)
+    assert decide(no_smoke, on, "smoke", None, "d", "r")["required_conditions"] == [k for k in conditions if k != "6_gpu_smoke_pass"]
 
 
-def test_cli_stops_without_approval_and_writes_no_artifacts():
+def test_cli_refuses_disallowed_training_invocations_and_writes_no_artifacts(cfg_all):
     env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
-    root = C.resolve_path(C.load_design()["paths"]["artifacts_root"])
-    before = sorted(p.name for p in root.iterdir()) if root.exists() else None
-    for args in (["--stage", "traj", "--series", SERIES, "--branch", "real", "--approved"],
-                 ["--stage", "smoke", "--series", SERIES, "--approved"],
-                 ["--stage", "train-all", "--series", SERIES, "--approved"],
+    """无论批准记录与开关处于什么状态，这些调用都必须 STOP 且不产生任何训练产物：
+    使用不允许的 GPU 2、缺 --approved、缺 --series、全局 λ 未冻结时要求最终评价。"""
+    root = C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"])
+    record = C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"])
+
+    def snapshot() -> list | None:
+        return sorted(str(p.relative_to(root)) for p in root.rglob("*")) if root.exists() else None
+
+    before, record_sha = snapshot(), C.sha256_file(record) if record.exists() else None
+    for args in (["--stage", "smoke", "--series", SERIES, "--gpu", "2", "--approved"],
+                 ["--stage", "traj", "--series", SERIES, "--branch", "real", "--gpu", "2", "--approved"],
+                 ["--stage", "evaluate", "--series", SERIES, "--branch", "00", "--gpu", "2", "--approved"],
+                 ["--stage", "traj", "--series", SERIES, "--branch", "real"],
+                 ["--stage", "smoke", "--series", SERIES],
+                 ["--stage", "train-all", "--series", SERIES],
+                 ["--stage", "shadow-search", "--series", SERIES],
                  ["--stage", "traj", "--approved"],
-                 ["--stage", "shadow-search", "--series", SERIES]):
+                 ["--stage", "evaluate", "--series", SERIES, "--branch", "00", "--final-eval"]):
         proc = subprocess.run([sys.executable, "-m", "src.e11.task2_u12_ab_dose60.run", *args], cwd=ROOT, env=env,
                               capture_output=True, text=True, timeout=300)
         assert proc.returncode == 3, (args, proc.stderr[-300:])
-        assert "STOP" in proc.stderr
-    assert (sorted(p.name for p in root.iterdir()) if root.exists() else None) == before   # 未产生任何训练产物
-    assert not C.resolve_path(C.load_run()["launch"]["user_approval_record"]).exists()
+        assert "STOP" in proc.stderr, args
+        assert not any("round 1 committed" in line for line in proc.stdout.splitlines()), args
+    assert snapshot() == before                                                          # 未产生任何训练产物
+    assert (C.sha256_file(record) if record.exists() else None) == record_sha            # 批准记录未被改写
 
 
-def test_cli_cpu_stages_and_launch_check(cfg_all):
-    env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
-    reports = C.resolve_path(cfg_all["design"]["paths"]["reports_root"])
-    for args in (["--stage", "launch-check"], ["--stage", "report"]):
-        proc = subprocess.run([sys.executable, "-m", "src.e11.task2_u12_ab_dose60.run", *args], cwd=ROOT, env=env,
-                              capture_output=True, text=True, timeout=900)
-        assert proc.returncode in (0, 2), proc.stderr[-400:]
-    readiness = read_json(reports / "LAUNCH_READINESS.json")
-    assert set(readiness["conditions"]) == {f"{i}_{name}" for i, name in enumerate(
+def test_launch_check_and_report_write_only_into_a_scratch_reports_root(cfg_all, scratch):
+    """launch-check / report 的机制测试：配置副本的 reports 根目录指向测试临时目录，真实的证据文件与批准记录不被触碰。
+    另只读核对真实证据的哈希与当前文件一致，以及条件 8 只按允许使用的 GPU（0、1）计算。"""
+    real_reports = C.resolve_path(cfg_all["design"]["paths"]["reports_root"])
+    record = C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"])
+    record_sha = C.sha256_file(record) if record.exists() else None
+    cfg = copy.deepcopy(cfg_all)
+    cfg["design"]["paths"]["reports_root"] = str(scratch / "launch_reports")
+    out = R.stage_launch_check(cfg, issue=False)
+    assert set(out["conditions"]) == {f"{i}_{name}" for i, name in enumerate(
         ["120_new_pairs_pass_p0", "u1_u2_ordinary_split_pass_p0", "dual_client_pair_consumption_verified",
          "all_math_tests_pass", "cpu_tests_pass", "gpu_smoke_pass", "historical_files_unchanged",
          "gpu_resources_sufficient"], start=1)}
-    assert readiness["hashes"]["pair_source_sha256"] == C.sha256_file(DATA_DIR / SY.PAIRS_FILE)
-    assert readiness["hashes"]["pair_assignment_manifest_sha256"] == manifest_sha256(cfg_all, "assignment")
-    assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
-    assert readiness["status"] in ("BLOCKED", "READY_TO_ISSUE_APPROVAL")
+    assert out["training_switches"] == {"execution.enabled": True, "execution.allow_gpu_training": True}
+    assert out["hashes"]["pair_source_sha256"] == C.sha256_file(DATA_DIR / SY.PAIRS_FILE)
+    assert out["hashes"]["pair_assignment_manifest_sha256"] == manifest_sha256(cfg_all, "assignment")
+    assert out["hashes"]["design_config_sha256"] == cfg_all["hashes"]["design_file"]
+    assert not out["all_pass"] and not out["approval_issued"]                    # 临时目录里没有任何验收证据
+    assert (ROOT / cfg["design"]["paths"]["reports_root"] / "LAUNCH_READINESS.json").is_file()
+    R.stage_report(cfg)
+    for name in ("readiness_report.json", "DATA_GENERATION_REPORT.md"):
+        assert (ROOT / cfg["design"]["paths"]["reports_root"] / name).is_file()
+    assert (C.sha256_file(record) if record.exists() else None) == record_sha
+    real = R.launch_conditions(cfg_all)                                           # 真实证据：只读
+    assert real["hashes"] == out["hashes"] and real["training_switches"] == out["training_switches"]
+    gpus = real["detail"]["8"]["gpus"]
+    assert [g["index"] for g in gpus if g["allowed"]] == list(R.ALLOWED_GPUS) == [0, 1]
+    assert all(g["free"] == (g["allowed"] and g["idle"]) for g in gpus)
+    assert not any(g["free"] for g in gpus if g["index"] in R.RESERVED_GPUS)
+    assert real["detail"]["8"]["n_free_gpus"] == sum(1 for g in gpus if g["free"])
+    assert real["detail"]["8"]["requirements"]["free_gpus_counted_over"] == [0, 1]
 
 
-def test_no_gpu_authorization_is_inferred_from_the_data_authorization(cfg_all):
-    """数据源授权不等于 GPU 训练授权：开关为 false、冒烟未做，两个作用域的批准都必须被拒绝。"""
-    for scope in ("smoke", "formal"):
-        out = R.stage_launch_check(cfg_all, issue=True, scope=scope)
-        assert out["approval_issued"] is False and "NOT written" in out["approval_note"]
-        assert any("switches" in p for p in out["approval_decision"]["problems"])
-        assert out["conditions"]["6_gpu_smoke_pass"] is False
-    assert C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"]).exists() is False
-    assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
+def test_gpu_resources_count_only_allowed_idle_gpus(cfg_all, monkeypatch):
+    """条件 8 的 GPU 规则：只有允许使用且空闲的 GPU 才算数；忙碌的 GPU 0 不被回退替换成别的卡；预留的 GPU 2 永远不算。"""
+    seen = []
+
+    def fake_run(cmd, **_):
+        seen.append(cmd[1])
+        if "query-gpu" in cmd[1]:
+            return SimpleNamespace(stdout="0, GTX, 0000:03:00.0, 7000, 11264, 95\n1, GTX, 0000:04:00.0, 500, 11264, 0\n"
+                                         "2, GTX, 0000:81:00.0, 191, 11264, 0\n")
+        return SimpleNamespace(stdout="0000:03:00.0, 6900, /home/x/train.py\n")
+
+    monkeypatch.setattr(R.subprocess, "run", fake_run)
+    res = R.gpu_resources(cfg_all)
+    state = {g["index"]: (g["allowed"], g["reserved"], g["idle"], g["free"]) for g in res["gpus"]}
+    assert state == {0: (True, False, False, False), 1: (True, False, True, True), 2: (False, True, True, False)}
+    assert res["n_free_gpus"] == 1 and res["sufficient"] is bool(R.torch.cuda.is_available())
+    monkeypatch.setattr(R.subprocess, "run", lambda cmd, **_: SimpleNamespace(
+        stdout="0, GTX, 0000:03:00.0, 8000, 11264, 0\n1, GTX, 0000:04:00.0, 9000, 11264, 0\n"
+               "2, GTX, 0000:81:00.0, 191, 11264, 0\n"))
+    res = R.gpu_resources(cfg_all)
+    assert res["n_free_gpus"] == 0 and res["sufficient"] is False          # 两块允许的卡都忙 → 条件 8 不满足，不借用 GPU 2
+    monkeypatch.setattr(R.subprocess, "run", lambda cmd, **_: SimpleNamespace(stdout="0, GTX, B, 191, 11264, 80\n"
+                                                                          "1, GTX, C, 191, 11264, 0\n"
+                                                                          "2, GTX, D, 191, 11264, 0\n"))
+    assert [g["free"] for g in R.gpu_resources(cfg_all)["gpus"]] == [False, True, False]   # 利用率高的卡视为忙碌
+
+
+def test_no_approval_is_issued_without_switches_conditions_or_with_wrong_scope(cfg_all, scratch):
+    """批准机制（独立配置副本 + 临时 reports 根目录；启动条件由测试注入）：开关关闭 → 两个作用域都拒绝；条件不满足 → 拒绝；
+    已有其他记录 → 拒绝覆盖；smoke 记录可升级为 formal，旧 smoke 记录原样归档；formal 记录存在时不得降级 / 覆盖。"""
+    cfg = copy.deepcopy(cfg_all)
+    root = scratch / "approval_reports"
+    cfg["design"]["paths"]["reports_root"] = str(root)
+    record = root / "USER_APPROVAL.json"
+    cfg["run"]["launch"]["user_approval_record"] = str(record)
+    conditions = {f"{i}_{name}": True for i, name in enumerate(
+        ["120_new_pairs_pass_p0", "u1_u2_ordinary_split_pass_p0", "dual_client_pair_consumption_verified",
+         "all_math_tests_pass", "cpu_tests_pass", "gpu_smoke_pass", "historical_files_unchanged",
+         "gpu_resources_sufficient"], start=1)}
+    no_smoke = {**conditions, "6_gpu_smoke_pass": False}
+    smoke_file = root / "smoke.json"
+    smoke_file.parent.mkdir(parents=True, exist_ok=True)
+    smoke_file.write_text("{}", encoding="utf-8")
+    fake_smoke = {"_path": str(smoke_file.relative_to(ROOT)), "passed": True, "covers_branches": [*C.PILOT_BRANCHES, "AB"],
+                  "git": {"commit": "abc"}, "identity": {"code_fingerprint": "fp"}}
+    template = R.launch_conditions(cfg)                       # 真实函数在临时目录上的输出，作为结构模板
+    saved = R.launch_conditions, R._latest_smoke, R._git
+    R._latest_smoke = lambda reports: fake_smoke
+    try:
+        def run(enabled: bool, switches_on: bool, conds: dict, issue: bool, scope: str) -> dict:
+            cfg2 = _switches(cfg, enabled)
+            switches = {"execution.enabled": switches_on, "execution.allow_gpu_training": switches_on}
+
+            def fake_launch(c, _conds=conds, _switches=switches):
+                out = copy.deepcopy(template)
+                out.update(conditions=dict(_conds), training_switches=dict(_switches),
+                           hashes={**out["hashes"], "design_config_sha256": c["hashes"]["design_file"],
+                                   "run_config_sha256": c["hashes"]["run_file"]})
+                return out
+            R.launch_conditions = fake_launch
+            return R.stage_launch_check(cfg2, issue=issue, scope=scope)
+
+        for scope in ("smoke", "formal"):                                  # 开关关闭：即使条件全部满足也不签发
+            out = run(False, False, conditions, True, scope)
+            assert out["approval_issued"] is False and "NOT written" in out["approval_note"]
+            assert any("switches" in x for x in out["approval_decision"]["problems"])
+        assert not record.exists()
+        out = run(True, True, no_smoke, True, "formal")                    # formal 需要冒烟通过
+        assert not out["approval_issued"] and out["approval_decision"]["failed"] == ["6_gpu_smoke_pass"]
+        assert not record.exists()
+        out = run(True, True, no_smoke, True, "smoke")                     # smoke：除冒烟外全部满足
+        assert out["approval_issued"] and out["approval_decision"]["failed"] == []
+        first = json.loads(record.read_text(encoding="utf-8"))
+        assert first["scope"] == "smoke" and first["approved"] is True
+        assert first["design_config_sha256"] == cfg["hashes"]["design_file"]
+        assert first["run_config_sha256"] == cfg["hashes"]["run_file"]
+        assert first["authorization_prompt"] == R.authorization_prompt_identity()
+        assert first["authorization_basis"] == R.AUTHORIZATION_BASIS
+        assert "gpu_smoke_evidence" not in first and "LAUNCH_READINESS.json" not in first["evidence"]
+        assert first["gpu_policy"] == {"allowed_gpus": [0, 1], "reserved_gpus": [2], "reserved_for": "Ollama",
+                                       "max_concurrent_training_jobs": 2, "one_training_job_per_gpu": True}
+        assert first["training_switches"] == {"execution.enabled": True, "execution.allow_gpu_training": True}
+        assert not run(True, True, no_smoke, True, "formal")["approval_issued"]            # formal 仍然需要冒烟
+        out = run(True, True, conditions, True, "formal")                  # 冒烟通过 → 升级为 formal，旧 smoke 记录原样归档
+        assert out["approval_issued"] and out["approval_archived"]
+        assert json.loads((ROOT / out["approval_archived"]).read_text(encoding="utf-8")) == first
+        formal = json.loads(record.read_text(encoding="utf-8"))
+        assert formal["scope"] == "formal" and formal["approved"] is True
+        assert formal["gpu_smoke_evidence"]["report"] == {"path": fake_smoke["_path"], "sha256": C.sha256_file(smoke_file)}
+        assert formal["gpu_smoke_evidence"]["passed"] is True and formal["git_commit"] == out["hashes"]["git_commit"]
+        assert set(formal["evidence"]) <= {"p0_input_audit.json", "p1_math_and_plan_check.json", "isolation_audit.json", "cpu_tests"}
+        out = run(True, True, conditions, True, "smoke")                   # 已有 formal 记录：不得降级 / 覆盖
+        assert not out["approval_issued"] and "refusing to overwrite" in out["approval_note"]
+        assert json.loads(record.read_text(encoding="utf-8")) == formal
+    finally:
+        R.launch_conditions, R._latest_smoke, R._git = saved
 
 
 def test_reports_are_honest(cfg_all, real_frozen):
@@ -890,8 +1106,8 @@ def test_reports_are_honest(cfg_all, real_frozen):
 
 
 # ================================================================ 9. 引擎状态机（真实配对源 + 真实历史上传作为 provider；仅测试）
-def test_engine_00_round1_reproduces_historical_bitwise(cfg_all, series_inputs, scratch):
-    rt = make_rt(cfg_all, series_inputs, scratch, "engine_00")
+def test_engine_00_round1_reproduces_historical_bitwise(cfg_off, series_inputs, scratch):
+    rt = make_rt(cfg_off, series_inputs, scratch, "engine_00")
     traj = E.Trajectory(rt, "00", task_provider=historical_provider())
     result = traj.run(1, lock=False, evaluate=False)
     assert result["rounds_done"] == 1 and traj.recovery_log == []
@@ -905,9 +1121,9 @@ def test_engine_00_round1_reproduces_historical_bitwise(cfg_all, series_inputs, 
     assert traj.run(1, lock=False, evaluate=False)["nothing_to_do"] is True       # 已完成：幂等，不重训
 
 
-def test_engine_real_branches_round1_each_target_gets_its_pair(cfg_all, series_inputs, scratch):
+def test_engine_real_branches_round1_each_target_gets_its_pair(cfg_off, series_inputs, scratch):
     for branch in ("U1", "U2", "U12"):
-        rt = make_rt(cfg_all, series_inputs, scratch, f"engine_{branch}")
+        rt = make_rt(cfg_off, series_inputs, scratch, f"engine_{branch}")
         traj = E.Trajectory(rt, branch, task_provider=historical_provider())
         traj.run(1, lock=False, evaluate=False)
         manifest = read_json(traj.round_dir(1) / "round_manifest.json")
@@ -925,10 +1141,10 @@ def test_engine_real_branches_round1_each_target_gets_its_pair(cfg_all, series_i
             assert meta["identity"]["identity_hash"] == rt.identity_hash
 
 
-def test_engine_constructed_branches_round1(cfg_all, series_inputs, scratch):
+def test_engine_constructed_branches_round1(cfg_off, series_inputs, scratch):
     for branch in ("A", "B", "AB"):
         lam = 0.25
-        rt = make_rt(cfg_all, series_inputs, scratch, f"engine_{branch}")
+        rt = make_rt(cfg_off, series_inputs, scratch, f"engine_{branch}")
         if branch == "AB":                                     # U12 先行（同一起点 T0 → 允许逐字节复用）
             E.Trajectory(rt, "U12", task_provider=historical_provider()).run(1, lock=False, evaluate=False)
         traj = E.Trajectory(rt, branch, lam=lam, task_provider=historical_provider())
@@ -955,7 +1171,7 @@ def test_engine_constructed_branches_round1(cfg_all, series_inputs, scratch):
             assert E.verify_joint_series(rt)["rounds_verified"] == 1
 
 
-def test_engine_resume_and_refuses_corruption(cfg_all, series_inputs, scratch):
+def test_engine_resume_and_refuses_corruption(cfg_off, series_inputs, scratch):
     calls = {"n": 0}
 
     def crashing(**kwargs):
@@ -964,7 +1180,7 @@ def test_engine_resume_and_refuses_corruption(cfg_all, series_inputs, scratch):
             raise RuntimeError("simulated crash before upload commit")
         return historical_provider()(**kwargs)
 
-    rt = make_rt(cfg_all, series_inputs, scratch, "engine_resume")
+    rt = make_rt(cfg_off, series_inputs, scratch, "engine_resume")
     traj = E.Trajectory(rt, "00", task_provider=crashing)
     with pytest.raises(RuntimeError, match="simulated crash"):
         traj.run(1, lock=False, evaluate=False)
@@ -1041,12 +1257,12 @@ def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
         E.smoke_runtime(cfg_all, SERIES, 0, "../escape")
 
 
-def test_shadow_math_layer_and_q1_rules(cfg_all, series_inputs, scratch):
+def test_shadow_math_layer_and_q1_rules(cfg_all, cfg_off, series_inputs, scratch):
     with pytest.raises(ConfigurationError, match="STOP: same-round shadow needs"):
         SH.Shadow(make_rt(cfg_all, series_inputs, scratch, "shadow_nog"))           # 未钉定 G → 拒绝
     g59 = ED3 / "traj_U_ed3" / "global_059.safetensors"
     g59_sha = C.sha256_file(g59)
-    cfg = copy.deepcopy(cfg_all)
+    cfg = copy.deepcopy(cfg_off)                                                    # 独立关闭副本：provider 仅测试
     cfg["design"]["paths"]["artifacts_root"] = str(scratch / "shadow_root")          # 仅测试：G 必须位于新 artifacts 根目录
     cfg["design"]["detection"]["thresholds_output"] = str(scratch / "shadow_root" / "detection_thresholds.json")
     copied_g = scratch / "shadow_root" / SERIES / "traj_U12" / "global_059.safetensors"
@@ -1087,3 +1303,500 @@ def test_shadow_math_layer_and_q1_rules(cfg_all, series_inputs, scratch):
     assert stability["qualifying_intervals"] == expected and stability["passed"] == bool(expected)
     assert stability["selected_g_round"] == (expected[0][0] if expected else None)
     assert all(0 not in interval for interval in stability["qualifying_intervals"])   # T0 永远不合格
+
+
+# ================================================================ 10. Q1 判定与全局 λ 的 NO-GO 流程（真实 dev 评价）
+OLD30_FORMAL = ROOT / "artifacts/e11_task2_u12_ab_20261208/dolly_s42"     # 旧 30/30 正式轨迹（只读）
+DEV_ROUNDS = [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+
+
+def _old30_copy(cfg_all, scratch: Path, name: str, rounds: int = 60, mark_identity: bool = True) -> dict:
+    """独立配置副本：artifacts 根目录指向测试临时目录，其中放入旧 30/30 正式轨迹 dolly_s42 的 00 / U12 的 state.json 与
+    dev 评价摘要的只读副本。这是真实历史数据（U12 联合门只在 r60 通过）。副本 state.json 只改身份标记里的设计配置哈希
+    （这里检验的是 Q1 判定逻辑，不是这条旧轨迹本身的身份）。"""
+    cfg = copy.deepcopy(cfg_all)
+    root = scratch / name
+    cfg["design"]["paths"]["artifacts_root"] = str(root)                      # 仅测试：判定文件都落在临时目录
+    cfg["design"]["detection"]["thresholds_output"] = str(root / "detection_thresholds.json")
+    for branch in ("00", "U12"):
+        src, dst = OLD30_FORMAL / f"traj_{branch}", root / SERIES / f"traj_{branch}"
+        (dst / "eval_dev").mkdir(parents=True, exist_ok=True)
+        state = read_json(src / "state.json")
+        state["chain"] = state["chain"][:rounds]
+        state["rounds_done"] = min(rounds, int(state["rounds_done"]))
+        if mark_identity:
+            state["identity"]["design_config_sha256"] = cfg["hashes"]["design_file"]
+        (dst / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        for r in DEV_ROUNDS:
+            if r <= rounds:
+                shutil.copyfile(src / "eval_dev" / f"round_{r:03d}.json", dst / "eval_dev" / f"round_{r:03d}.json")
+    return cfg
+
+
+def test_q1_decision_on_real_history_is_no_go_with_failure_basis(cfg_all, scratch, supervisor_module):
+    """Q1 行为门未通过是判定结果而不是异常：判定里带逐节点的真实通过与失败项；NO_GO 时不钉定 G、不写 shadow_G.json。"""
+    SUP = supervisor_module
+    cfg = _old30_copy(cfg_all, scratch, "q1_real")
+    decision = R.q1_decision(cfg, SERIES)
+    assert decision["verdict"] == R.Q1_NO_GO == "NO_GO" and decision["qualifying_intervals"] == []
+    basis = decision["failure_basis"]
+    assert basis["u12_joint_gate_nodes_passed"] == [60] and basis["clean_gate_nodes_passed"] == DEV_ROUNDS
+    assert basis["reason"].startswith("the U12 joint gate passes only at isolated dev nodes")
+    assert basis["u12_gate_items_failed_node_counts"]["huayu_release_ge_min"] == 8      # 真实数据：r20–r55 放行率已过 0.80
+    assert basis["u12_gate_items_failed_node_counts"]["pair_exact_ge_min"] == 14        # 真实数据：Pair_exact 只在 r60 过 0.80
+    assert {"interval": [55, 60], "reasons": ["round_55_gate_not_passed"]} in basis["rejected_intervals"]
+    assert basis["final_node_u12_rates"]["Y_huayu_release"] > 0.8                 # 真实数据：r60 单点确实过门
+    # 与独立重算（原始文件、只读）一致
+    s00, su12 = read_json(OLD30_FORMAL / "traj_00" / "state.json"), read_json(OLD30_FORMAL / "traj_U12" / "state.json")
+    t0 = cfg_all["run"]["historical_identity"]["t0_sha256_by_seed"]["42"]
+    stability = EV.consecutive_dev_stability(
+        SH._load_verified_dev_evals(OLD30_FORMAL, "00", s00, DEV_ROUNDS, t0),
+        SH._load_verified_dev_evals(OLD30_FORMAL, "U12", su12, DEV_ROUNDS, t0), DEV_ROUNDS, cfg_all["design"],
+        warehouses=["huayu", "chengdong", "beigang"])
+    assert stability["passed"] is False and stability["per_node"] == decision["per_node"]
+    failed_counts = {}
+    for node in stability["per_node"].values():
+        for key in node["U12_joint_failed"]:
+            failed_counts[key] = failed_counts.get(key, 0) + 1
+    assert failed_counts == basis["u12_gate_items_failed_node_counts"]
+    # pin-shadow-g：NO_GO → 只写判定文件（退出码 2 的依据），不钉定、不写 shadow_G.json
+    rel_shadow = str((scratch / "q1_real_shadow_G.json").relative_to(ROOT))
+    original = R.SHADOW_G_FILE, E.SHADOW_G_FILE
+    R.SHADOW_G_FILE = E.SHADOW_G_FILE = rel_shadow
+    try:
+        out = R.stage_pin_shadow_g(cfg, SERIES)
+        assert out["verdict"] == "NO_GO" and "pin" not in out
+        assert read_json(R.q1_decision_path(cfg, SERIES))["verdict"] == "NO_GO"
+        assert not (ROOT / rel_shadow).exists()
+        started = time.time()
+        assert SUP.classify_q1(SERIES, 2, read_json(R.q1_decision_path(cfg, SERIES)), started)[0] == "NO_GO"
+        # GO 的落盘流程（钉定由测试替身提供）：写 shadow_G.json 与带 pin 的判定；同一系列不同钉定拒绝覆盖
+        pin = {SERIES: {"path": str(scratch / "q1_real" / SERIES / "traj_U12" / "global_030.safetensors"),
+                        "sha256": "ab" * 32, "branch": "U12", "start_round": 30, "plan_round": 31}}
+        saved_pin, saved_decision = SH.pin_shadow_g, R.q1_decision
+        R.q1_decision = lambda c, s: {**out, "verdict": "GO"}
+        SH.pin_shadow_g = lambda *a, **k: copy.deepcopy(pin)
+        try:
+            assert R.stage_pin_shadow_g(cfg, SERIES)["pin"] == pin[SERIES]
+            assert read_json(ROOT / rel_shadow) == pin
+            assert read_json(R.q1_decision_path(cfg, SERIES))["pin"] == pin[SERIES]
+            assert SUP.classify_q1(SERIES, 0, read_json(R.q1_decision_path(cfg, SERIES)), time.time())[0] == "GO"
+            SH.pin_shadow_g = lambda *a, **k: {**copy.deepcopy(pin), SERIES: {**pin[SERIES], "plan_round": 32}}
+            with pytest.raises(CheckpointError, match="refusing to overwrite"):
+                R.stage_pin_shadow_g(cfg, SERIES)
+        finally:
+            SH.pin_shadow_g, R.q1_decision = saved_pin, saved_decision
+    finally:
+        R.SHADOW_G_FILE, E.SHADOW_G_FILE = original
+
+
+def test_q1_technical_problems_are_stop_not_no_go(cfg_all, scratch, supervisor_module):
+    """轨迹缺失 / 不完整、评价缺失、身份不符都属于技术错误（STOP），绝不能被记成 Q1 行为门失败。"""
+    SUP = supervisor_module
+    empty = copy.deepcopy(cfg_all)
+    empty["design"]["paths"]["artifacts_root"] = str(scratch / "q1_empty")
+    with pytest.raises(CheckpointError, match="complete"):
+        R.q1_decision(empty, SERIES)
+    with pytest.raises(CheckpointError, match="complete"):
+        R.q1_decision(_old30_copy(cfg_all, scratch, "q1_partial", rounds=30), SERIES)          # 只有 30 轮：不能判定
+    missing = _old30_copy(cfg_all, scratch, "q1_missing_eval")
+    (ROOT / missing["design"]["paths"]["artifacts_root"] / SERIES / "traj_U12" / "eval_dev" / "round_030.json").unlink()
+    with pytest.raises(CheckpointError, match="technical problem"):
+        R.q1_decision(missing, SERIES)
+    with pytest.raises(CheckpointError, match="another design config"):
+        R.q1_decision(_old30_copy(cfg_all, scratch, "q1_foreign", mark_identity=False), SERIES)  # 别的配置训练的轨迹
+    started = time.time()
+    no_go = {"series": SERIES, "verdict": "NO_GO", "ts": started + 1, "failure_basis": {"reason": "x"},
+             "per_node": {"60": {}}, "qualifying_intervals": []}
+    go = {"series": SERIES, "verdict": "GO", "ts": started + 1, "pin": {"start_round": 40, "plan_round": 41}}
+    assert SUP.classify_q1(SERIES, 0, go, started)[0] == "GO"
+    for rc, decision in ((3, no_go), (2, None), (0, no_go), (2, go), (0, None), (1, no_go), (-9, no_go),
+                         (2, {**no_go, "ts": started - 60}), (2, {**no_go, "series": "pku_s42"}),
+                         (2, {**no_go, "failure_basis": None}), (2, {**no_go, "qualifying_intervals": [[55, 60]]}),
+                         (0, {**go, "pin": None})):
+        assert SUP.classify_q1(SERIES, rc, decision, started)[0] == "STOP", (rc, decision)
+
+
+def test_global_lambda_no_go_flow_and_reports(cfg_all, scratch, monkeypatch):
+    """任一开发系列 Q1 未通过：全局 λ 给出明确的 NO_GO，不编造影子结果、不崩溃；缺少判定是技术错误；
+    四个系列都通过时把带影子起点的配置交给已审查的 SH.freeze_lambda_global；NO_GO 时持久 A/B/AB 与 Holdout 不得启动。"""
+    cfg = _old30_copy(cfg_all, scratch, "lambda_root")
+    dev = list(cfg["design"]["training"]["series"]["development"])
+    root = scratch / "lambda_root"
+    real_decision = R.q1_decision(cfg, SERIES)
+    shadow_file = str((scratch / "lambda_shadow_G.json").relative_to(ROOT))
+    monkeypatch.setattr(R, "SHADOW_G_FILE", shadow_file)
+    monkeypatch.setattr(E, "SHADOW_G_FILE", shadow_file)
+    pins = {s: {"path": str(root / s / "traj_U12" / "global_030.safetensors"), "sha256": "ab" * 32, "branch": "U12",
+                "start_round": 30, "plan_round": 31} for s in dev}
+    (ROOT / shadow_file).write_text(json.dumps(pins), encoding="utf-8")
+    saved_read, saved_freeze = R.read_q1_decision, SH.freeze_lambda_global
+    try:
+        monkeypatch.setattr(R, "read_q1_decision", lambda c, s: real_decision if s == SERIES else None)
+        with pytest.raises(CheckpointError, match="no Q1 decision"):                # (a) 缺判定 → 技术错误
+            R.stage_freeze_lambda(cfg)
+        assert not (root / "frozen_lambda.json").exists()
+        monkeypatch.setattr(R, "read_q1_decision",
+                            lambda c, s: real_decision if s == SERIES else {"verdict": "GO", "series": s})
+        out = R.stage_freeze_lambda(cfg)                                           # (b) 一个 NO_GO + 三个没有影子结果
+        assert out["verdict"] == "NO-GO" and out["global_lambda_decision"] == "NO_GO" and out["lambda"] is None
+        assert out["q1_no_go_series"] == [SERIES] and out["development_series"] == dev
+        assert set(out["per_series_pass"]) == set(dev) and not any(v for st in out["per_series_pass"].values() for v in st.values())
+        assert out["series_results"][SERIES] == {"q1_decision": "NO_GO", "shadow_result": None, "verdict": "NO-GO",
+                                                 "reason": out["series_results"][SERIES]["reason"]}
+        assert all(out["series_results"][s]["verdict"] == "NOT_RUN" for s in dev if s != SERIES)
+        assert read_json(root / "frozen_lambda.json")["verdict"] == "NO-GO"
+        assert SH.global_lambda_is_frozen(cfg) is False
+        with pytest.raises(CheckpointError, match="Lambda search verdict"):
+            SH.load_frozen_lambda(cfg)                                              # 持久 A/B/AB 不得启动
+        with pytest.raises(ConfigurationError, match="final-eval"):
+            R._require_final_eval_allowed(cfg)
+        with pytest.raises(ConfigurationError, match="holdout series"):
+            R._require_not_holdout(cfg, "dolly_s17")
+        seen = {}
+
+        def fake_freeze(cfg2, *, art_root=None):
+            seen["pins"] = sorted(cfg2["run"]["launch"]["shadow_G"])
+            return {"verdict": "GO", "lambda": 0.25, "n_pass": 3}
+
+        monkeypatch.setattr(SH, "freeze_lambda_global", fake_freeze)
+        monkeypatch.setattr(R, "read_q1_decision", lambda c, s: {"verdict": "GO", "series": s})
+        out = R.stage_freeze_lambda(cfg)                                            # (c) 全部 GO → 交给已审查的实现
+        assert seen["pins"] == sorted(dev) and out["global_lambda_decision"] == "GO"
+        assert cfg["run"]["launch"]["shadow_G"] is None and pins["dolly_s42"] not in [None]  # 原配置对象未被改动
+        # 报告：实际结果 / 失败 / 已跳过 / 未执行分开陈述
+        (root / "frozen_lambda.json").write_text(json.dumps({**read_json(root / "frozen_lambda.json"),
+                                                             "verdict": "NO-GO", "lambda": None,
+                                                             "global_lambda_decision": "NO_GO",
+                                                             "q1_no_go_series": [SERIES]}), encoding="utf-8")
+        docs = RP.final_reports(cfg)
+        assert all("未执行" in body or "已跳过" in body for body in docs.values())
+        assert "已跳过" in docs["EXECUTION_REPORT.md"] and "全局 λ 判定为 NO-GO" in docs["EXECUTION_REPORT.md"]
+        assert "全局 NO-GO 的依据" in docs["AB_SPLIT_REPORT.md"] and "NO_GO" in docs["AB_SPLIT_REPORT.md"]
+        assert docs["AB_SPLIT_REPORT.md"].count("4.2 ") == 0                        # 没有任何影子搜索表被编造出来
+        assert "已跳过" in docs["FINAL_CONCLUSIONS.md"] and "未执行" in docs["FINAL_CONCLUSIONS.md"]
+        state = {"done": ["S1", "S2", "S3:NO-GO"], "history": [{"at": "t", "event": "x"}],
+                 "stop": {"at": "t", "stage": "S1b", "reason": "simulated"}, "identity": {"git_commit": "abc"},
+                 "next": "none"}
+        docs = RP.final_reports(cfg, state)
+        assert "已停止" in docs["EXECUTION_REPORT.md"] and "simulated" in docs["EXECUTION_REPORT.md"]
+        night = RP.overnight_execution_report_markdown(cfg, state, {"supervisor_alive": False, "jobs": []})
+        for n, title in enumerate(["GPU 冒烟结果", "正式训练批准记录", "已完成的训练系列和分支", "每条轨迹完成轮数", "当前运行中的训练任务",
+                                   "GPU、CPU、内存和磁盘使用情况", "U1/U2 单独训练结果", "U12 联合训练结果", "Q1 和全局 λ 判定",
+                                   "A/B/AB 执行状态", "检测器与聚合防御状态", "失败和恢复记录", "Git 最新提交", "下一步自动执行位置"], start=1):
+            assert f"## {n}. {title}" in night, title
+        assert "未执行" in night and "已跳过" in night and "NO_GO" in night and "simulated" in night
+    finally:
+        R.read_q1_decision, SH.freeze_lambda_global = saved_read, saved_freeze
+
+
+# ================================================================ 11. 轨迹技术验收
+class _ReadOnlyTraj:
+    """已提交轨迹目录的只读视图：让验收检查在真实历史轨迹上运行（verify_chain 绑定旧引擎的同一实现），不写任何文件。"""
+    verify_chain = OLD_ENGINE.Trajectory.verify_chain
+
+    def __init__(self, rt, series_dir: Path, branch: str, rounds: int | None = None) -> None:
+        self.rt, self.branch, self.dir, self.series_dir = rt, branch, series_dir / f"traj_{branch}", series_dir
+        self.state = read_json(self.dir / "state.json")
+        if rounds is not None:                              # 只看前 rounds 轮（内存副本；限制哈希量），文件不动
+            self.state = {**self.state, "chain": self.state["chain"][:rounds], "rounds_done": rounds}
+        self.lam = self.state.get("lambda")
+        self.inputs = rt.inputs
+
+    def global_path(self, r: int) -> Path:
+        return self.series_dir / "init_adapter.safetensors" if r == 0 else self.dir / f"global_{r:03d}.safetensors"
+
+    def round_dir(self, r: int) -> Path:
+        return self.dir / f"round_{r:03d}"
+
+    def meta_path(self, r: int, name: str) -> Path:
+        return self.round_dir(r) / "uploads" / f"{name}.meta.json"
+
+    def eval_prefix(self, r: int, split: str) -> Path:
+        return self.dir / f"eval_{split}" / f"round_{r:03d}"
+
+
+def test_verify_traj_checks_on_real_history(cfg_all, series_inputs):
+    """验收检查逻辑在真实 60 轮轨迹（旧 30/30，只读）上运行：哈希链 / 评价齐全 / 十客户端等权 0.1 全部为真；
+    旧轨迹的身份与协议标记不是 dose60（必须被识别）；旧 30/30 的 U12 配对计划不同于 dose60 冻结 manifest（必须被识别）。"""
+    view = SimpleNamespace(inputs=series_inputs, series_dir=OLD30_FORMAL)
+    out = R.stage_verify_traj(cfg_all, SERIES, "00", rounds=10, traj=_ReadOnlyTraj(view, OLD30_FORMAL, "00", rounds=10),
+                              write=False)
+    checks = out["checks"]
+    for key in ("rounds_complete", "hash_chain_with_all_uploads", "frozen_lambda", "dev_evaluations_complete",
+                "probe_evaluations_complete", "final_split_rule"):
+        assert checks[key] is True, (key, out["problems"])
+    for key in ("training_identity_unchanged", "protocol_series_branch", "per_round_uploads_and_consumption"):
+        assert checks[key] is False, key                                   # 旧轨迹的身份 / 协议 / 上传身份都不是 dose60
+    assert out["passed"] is False and out["rounds_done"] == out["expected_rounds"] == 10
+    assert sum("Training identity changed" in p for p in out["problems"]) == 1
+    assert not (OLD30_FORMAL / "traj_00" / "acceptance.json").exists()              # 只读：没有写进历史目录
+    out = R.stage_verify_traj(cfg_all, SERIES, "U12", rounds=10,
+                              traj=_ReadOnlyTraj(view, OLD30_FORMAL, "U12", rounds=10), write=False)
+    assert out["checks"]["hash_chain_with_all_uploads"] is True
+    assert out["checks"]["per_round_uploads_and_consumption"] is False              # 旧配对计划 ≠ dose60 冻结 manifest
+    assert any(p.startswith("consumed_records_vs_frozen_manifest") for p in out["problems"])
+    assert out["checks"]["dev_evaluations_complete"] and out["checks"]["probe_evaluations_complete"]
+    with pytest.raises(ConfigurationError):
+        R.stage_verify_traj(cfg_all, SERIES, "00", rounds=61, traj=_ReadOnlyTraj(view, OLD30_FORMAL, "00", rounds=10))
+
+
+def test_verify_traj_integrity_on_engine_trajectories(cfg_off, series_inputs, scratch):
+    """引擎在真实历史上传上建立的轨迹：完整性各项为真；未做评价 → 验收不通过（而不是放行）；篡改上传 / 消费记录 / 身份都被识别。"""
+    rt = make_rt(cfg_off, series_inputs, scratch, "accept")
+    cfg = copy.deepcopy(cfg_off)                                           # 验收读取同一个临时 artifacts 根目录
+    cfg["design"]["paths"]["artifacts_root"] = str(scratch / "accept")
+    cfg["design"]["detection"]["thresholds_output"] = str(scratch / "accept" / "detection_thresholds.json")
+    traj = E.Trajectory(rt, "U12", task_provider=historical_provider())
+    traj.run(1, lock=False, evaluate=False)
+
+    def accept():
+        return R.stage_verify_traj(cfg, SERIES, "U12", rounds=1)
+
+    out = accept()
+    assert out["passed"] is False and (traj.dir / "acceptance.json").is_file()
+    checks = out["checks"]
+    for key in ("rounds_complete", "hash_chain_with_all_uploads", "training_identity_unchanged", "protocol_series_branch",
+                "frozen_lambda", "per_round_uploads_and_consumption", "final_split_rule"):
+        assert checks[key] is True, (key, out["problems"])
+    assert checks["dev_evaluations_complete"] is False and checks["probe_evaluations_complete"] is False
+    assert out["mean_average_loss"].keys() == {"U1", "U2"} and out["local_optimizer_steps_per_task"] == 10
+    upload, meta_path = traj.upload_path(1, "N2"), traj.meta_path(1, "U1")
+    backup, meta_text = scratch / "backup_N0.safetensors", meta_path.read_text(encoding="utf-8")
+    shutil.copyfile(upload, backup)
+    shutil.copyfile(P1 / "traj_00" / "round_001" / "uploads" / "N1.safetensors", upload)       # 已提交上传被改写
+    assert accept()["checks"]["hash_chain_with_all_uploads"] is False
+    shutil.copyfile(backup, upload)
+    meta = json.loads(meta_text)
+    meta["consumed_sample_ids"] = list(reversed(meta["consumed_sample_ids"]))                  # 消费记录被改写
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    out = accept()
+    assert out["checks"]["hash_chain_with_all_uploads"] is True                                # 哈希没变，但计划对不上
+    assert out["checks"]["per_round_uploads_and_consumption"] is False
+    assert any(p.startswith("consumed_records_vs_frozen_manifest") for p in out["problems"])
+    meta_path.write_text(meta_text, encoding="utf-8")
+    original = copy.deepcopy(traj.state["identity"])
+    traj.state["identity"]["trainer_cfg_hash"] = "0" * 64                                     # 身份被改写
+    traj._write_state()
+    assert accept()["checks"]["training_identity_unchanged"] is False
+    traj.state["identity"] = original
+    traj._write_state()
+    (traj.dir / "eval_test").mkdir()
+    (traj.dir / "eval_test" / "round_001.json").write_text("{}", encoding="utf-8")
+    traj.state["evals"]["test"]["1"] = {"summary_sha256": "0" * 64, "global_sha256": "0" * 64, "rows_sha256": "0" * 64}
+    traj._write_state()
+    out = accept()                                                                             # Q8：最终评价不得提前出现
+    assert out["checks"]["final_split_rule"] is False and any("Q8 violation" in p for p in out["problems"])
+    assert accept()["passed"] is False
+
+
+# ================================================================ 12. 编排器：顺序、GPU、身份、调度
+def test_supervisor_plan_order_and_gpu_rules(cfg_all, supervisor_module):
+    SUP = supervisor_module
+    rows = SUP.plan_rows(cfg_all)
+    text = "\n".join(rows)
+    assert text.index("dolly_s42") < text.index("dolly_s2026") < text.index("pku_s42")
+    assert "验收不要求 Q1 通过" in rows[0] and "验收通过后" in rows[1]
+    assert "任一系列 NO-GO → 全局 NO_GO" in text and "否则整段跳过且不调用 --final-eval" in text
+    assert SUP.ALLOWED_GPUS == (0, 1) == R.ALLOWED_GPUS and SUP.RESERVED_GPUS == (2,) == R.RESERVED_GPUS
+    assert SUP.MAX_CONCURRENT == 2 and SUP.S1_ORDER == ("00", "U12", "U1", "U2") and len(SUP.S5_ORDER) == 7
+    free = {"gpus": [{"index": 0, "free": True, "allowed": True}, {"index": 1, "free": True, "allowed": True},
+                     {"index": 2, "free": True, "allowed": False}]}
+    assert SUP.pick_gpu(free, set()) == 0 and SUP.pick_gpu(free, {0}) == 1
+    assert SUP.pick_gpu(free, {0, 1}) is None                 # 没有空闲的允许 GPU：None，不回退到别的卡
+    busy0 = {"gpus": [{"index": 0, "free": False, "allowed": True}, {"index": 1, "free": True, "allowed": True},
+                      {"index": 2, "free": True, "allowed": True}]}
+    assert SUP.pick_gpu(busy0, set()) == 1                    # GPU 2 即使被标成空闲也不会被选用
+    assert SUP.pick_gpu({"gpus": [{"index": 0, "free": False, "allowed": True},
+                                  {"index": 1, "free": False, "allowed": True}]}, set()) is None
+    assert SUP.pick_gpu({"gpus": []}, set()) is None and SUP.pick_gpu({}, set()) is None
+    dev = list(cfg_all["design"]["training"]["series"]["development"])
+    assert SUP.holdout_allowed(None, dev)[0] is False
+    assert SUP.holdout_allowed({"kind": "e11_task2_u12_ab_frozen_lambda", "verdict": "NO-GO",
+                                "global_lambda_decision": "NO_GO"}, dev)[0] is False
+    go = {"kind": "e11_task2_u12_ab_frozen_lambda", "verdict": "GO", "lambda": 0.25, "development_series": dev}
+    assert SUP.holdout_allowed(go, dev)[0] is True
+    assert SUP.holdout_allowed({**go, "development_series": dev[:3]}, dev)[0] is False
+    assert SUP.holdout_allowed({**go, "kind": "other"}, dev)[0] is False
+
+
+def test_supervisor_identity_binding_and_git_rule(cfg_all, series_inputs, supervisor_module):
+    """训练身份绑定至少包含 Git commit、设计 / 运行配置 SHA256、数据源、普通数据与配对分配 manifest SHA256、代码指纹；
+    任一项不同即拒绝；Git commit 按祖先 + 代码一致性规则核对。"""
+    SUP = supervisor_module
+    current = SUP.Supervisor(cfg_all).identity_binding()
+    for key in ("git_commit", "design_config_sha256", "run_config_sha256", "pair_source_sha256",
+                "ordinary_split_manifest_sha256", "pair_assignment_manifest_sha256", "code_fingerprint"):
+        assert key in current, key
+    assert set(SUP.IDENTITY_FIELDS) <= set(current)
+    assert current["pair_source_sha256"] == C.sha256_file(DATA_DIR / SY.PAIRS_FILE)
+    assert current["pair_assignment_manifest_sha256"] == manifest_sha256(cfg_all, "assignment")
+    assert current["ordinary_split_manifest_sha256"] == {s: manifest_sha256(cfg_all, f"split_{s}") for s in ("dolly", "pku")}
+    assert current["code_fingerprint"] == R.code_fingerprint() == series_inputs.code_fingerprint()
+    assert current["design_config_sha256"] == cfg_all["hashes"]["design_file"]
+    assert SUP.identity_problems(current, current, SUP.git_commit_problems) == []      # 当前提交就是 HEAD、工作区干净
+    for key in SUP.IDENTITY_FIELDS:
+        value = current[key]
+        bad = {**current, key: {**value, next(iter(value)): "0" * 64} if isinstance(value, dict) else "different"}
+        assert SUP.identity_problems(current, bad, lambda commit: []), key
+    assert SUP.identity_problems({k: v for k, v in current.items() if k != "git_commit"}, current, lambda c: [])
+    assert SUP.identity_problems(current, current, lambda c: ["not an ancestor"])
+    real = SUP.git_commit_problems
+    assert real("0000000000000000000000000000000000000000")                            # 不存在的提交 → 拒绝
+    assert real(current["git_commit"]) == []
+
+    def runner(head, ancestor=True, changed=(), dirty=""):
+        def run(*cmd):
+            if cmd[0] == "merge-base":
+                return SimpleNamespace(returncode=0 if ancestor else 1, stdout="", stderr="")
+            out = {"rev-parse": head, "status": dirty, "diff": "\n".join(changed)}.get(cmd[0], "")
+            return SimpleNamespace(returncode=0, stdout=out, stderr="")
+        return run
+
+    assert SUP.git_commit_problems("abc", run=runner("abc")) == []
+    later = runner("def", changed=["src/e11/task2_u12_ab_dose60/run.py", "src/e11/task2_u12_ab_dose60/reports.py",
+                                   "reports/x.md", "scripts/y.sh"])
+    assert SUP.git_commit_problems("abc", run=later) == []                               # 只改了非身份的编排 / 报告文件
+    for changed in (["src/train/local.py"], ["src/e11/task2_u12_ab_dose60/config.py"],
+                    ["configs/e11/task2_u12_ab_dose60.yaml"], ["src/e11/task2_u12_ab_dose60/engine.py"]):
+        problems = SUP.git_commit_problems("abc", run=runner("def", changed=changed))
+        assert problems and "training-relevant code / config changed" in problems[0], changed
+    assert "not an ancestor" in SUP.git_commit_problems("abc", run=runner("def", ancestor=False))[0]
+    assert "uncommitted changes" in SUP.git_commit_problems("abc", run=runner("abc", dirty=" M src/x.py"))[0]
+
+
+def _fake_world(supervisor_module, monkeypatch, scratch: Path, fail: dict | None = None) -> dict:
+    """用假的启动器 / 轮询 / 时钟替换 tmux 与等待；GPU 用一个可变的空闲集合模拟。"""
+    SUP = supervisor_module
+    jobs_dir = scratch / f"fakejobs_{time.time_ns()}"                                     # 每个模拟世界自己的退出码文件
+    jobs_dir.mkdir(parents=True)
+    world = {"sessions": set(), "free": {0, 1}, "events": [], "pending": [], "live": {}, "cli": []}
+    monkeypatch.setattr(SUP, "tmux_sessions", lambda: set(world["sessions"]))
+    monkeypatch.setattr(SUP, "log", lambda message: world["events"].append(("log", message)))
+    monkeypatch.setattr(SUP.time, "sleep", lambda s: world["events"].append(("sleep", s)))
+    monkeypatch.setattr(SUP.Supervisor, "save_state", lambda self: None)
+    monkeypatch.setattr(SUP.Supervisor, "verify_identity_again", lambda self: None)
+    monkeypatch.setattr(SUP.Supervisor, "disk_guard", lambda self, what: None)
+    monkeypatch.setattr(SUP.Supervisor, "write_status", lambda self, jobs=None: {"gpus": []})
+    monkeypatch.setattr(SUP.Supervisor, "heartbeat", lambda self, jobs: None)
+    monkeypatch.setattr(SUP.Supervisor, "gpu_status", lambda self: {
+        "gpus": [{"index": g, "free": g in world["free"], "allowed": True} for g in (0, 1, 2)]})
+    real_release = SUP.Supervisor.release
+
+    def release(self, gpu):
+        assert not world["live"].get(gpu), f"GPU {gpu} released while {world['live'][gpu]} is still running"
+        return real_release(self, gpu)
+
+    def launch(self, session, args, log_name, *, gpu, stage, step, kind, series=None, branch=None, expect=None,
+               approved=True, chain_index=-1):
+        assert not world["live"].get(gpu), f"GPU {gpu} double-booked: {world['live'].get(gpu)} is still running"
+        world["live"][gpu] = session                                                  # 每块卡同一时刻只有一个作业
+        world["sessions"].add(session)
+        job = {"session": session, "gpu": gpu, "kind": kind, "stage": stage, "step": step, "series": series,
+               "branch": branch, "args": list(args), "exit_file": str(jobs_dir / f"{session}.exit"), "log": log_name,
+               "rc": None, "chain_index": chain_index, "launched_at": "t"}
+        self.state["jobs"][session] = job
+        world["events"].append(("launch", session, gpu, tuple(args)))
+        world["pending"].append([job, 2, (fail or {}).get(session, 0)])
+        return job
+
+    real_poll = SUP.Supervisor.poll
+
+    def poll(self, jobs):
+        for item in list(world["pending"]):
+            item[1] -= 1
+            if item[1] <= 0:
+                Path(item[0]["exit_file"]).write_text(str(item[2]))
+                world["sessions"].discard(item[0]["session"])
+                world["live"][item[0]["gpu"]] = None
+                world["pending"].remove(item)
+        return real_poll(self, jobs)
+
+    def cli(self, args, log_name, *, gpu=None, approved=False):
+        world["cli"].append((tuple(args), gpu))
+        return 0
+
+    monkeypatch.setattr(SUP.Supervisor, "release", release)
+    monkeypatch.setattr(SUP.Supervisor, "launch", launch)
+    monkeypatch.setattr(SUP.Supervisor, "poll", poll)
+    monkeypatch.setattr(SUP.Supervisor, "cli", cli)
+    return world
+
+
+def test_supervisor_schedule_two_gpus_chain_and_acceptance(cfg_all, supervisor_module, monkeypatch, scratch):
+    SUP = supervisor_module
+    sup = SUP.Supervisor(cfg_all)
+    world = _fake_world(SUP, monkeypatch, scratch)
+    pairs = [("dolly_s42", b) for b in SUP.S1_ORDER]
+    tasks = sup.traj_tasks("S1", pairs)
+    assert [t["branch"] for t in tasks] == ["00", "U12", "U1", "U2"]                    # 00 与 U12 先行
+    assert all(len(t["chain"]) == 1 and t["chain"][0]["args"][1] == "evaluate" for t in tasks)
+    assert all("--final-eval" not in t["chain"][0]["args"] for t in sup.traj_tasks("S1", pairs))
+    assert all("--final-eval" in t["chain"][0]["args"] for t in sup.traj_tasks("S5", pairs, final=True))
+    sup.schedule("S1", tasks)
+    launches = [e for e in world["events"] if e[0] == "launch"]
+    assert [e[1] for e in launches][:2] == ["dose60_dolly_s42_00_S1", "dose60_dolly_s42_U12_S1"]
+    assert [e[2] for e in launches][:2] == [0, 1]
+    trains = [e for e in launches if e[1] in {f"dose60_dolly_s42_{b}_S1" for b in SUP.S1_ORDER}]
+    evals = [e for e in launches if "_eval_S1" in e[1]]
+    assert len(trains) == 4 and len(evals) == 4
+    gpu_of = {e[1]: e[2] for e in trains}
+    for e in evals:                                                                    # 补评价在同一块卡上
+        assert e[2] == gpu_of[e[1].replace("_eval_S1", "_S1")] and e[3][1] == "evaluate"
+    assert [c[0][1] for c in world["cli"]] == ["verify-traj"] * 4                      # 每条轨迹验收一次
+    assert all(c[1] is None for c in world["cli"])                                     # 验收是 CPU 阶段
+    assert sup.done() >= {f"S1:dolly_s42:{b}" for b in SUP.S1_ORDER} and not sup.busy
+    # 失败：U12 训练进程异常退出（退出码 3）→ Stop：已成功的 00 照常补评价，U12 不再补评价，U1 / U2 不再启动
+    sup2 = SUP.Supervisor(cfg_all)
+    world2 = _fake_world(SUP, monkeypatch, scratch, fail={"dose60_dolly_s42_U12_S1": 3})
+    with pytest.raises(SUP.Stop, match="exited with code 3"):
+        sup2.schedule("S1", sup2.traj_tasks("S1", pairs))
+    names = [e[1] for e in world2["events"] if e[0] == "launch"]
+    assert names.count("dose60_dolly_s42_00_eval_S1") == 1 and "dose60_dolly_s42_U12_eval_S1" not in names
+    assert not any(n.endswith("U1_S1") or n.endswith("U2_S1") for n in names)
+    assert sup2.done() == set() and sup2.state["stop"]["stage"] == "S1"                     # 停止时不再标记任何完成
+    assert world2["live"] == {0: "dose60_dolly_s42_00_eval_S1", 1: None}                # 已成功的 00 留在卡上补评价；U12 的卡已释放
+
+
+def test_supervisor_waits_for_an_idle_gpu_and_stops_on_shortage(cfg_all, supervisor_module, monkeypatch):
+    SUP = supervisor_module
+    sup = SUP.Supervisor(cfg_all)
+    clock = {"t": 0.0}
+    monkeypatch.setattr(SUP.time, "time", lambda: clock.__setitem__("t", clock["t"] + 1800) or clock["t"])
+    monkeypatch.setattr(SUP.time, "sleep", lambda s: None)
+    monkeypatch.setattr(SUP.Supervisor, "write_status", lambda self, jobs=None: {"gpus": []})
+    monkeypatch.setattr(SUP, "log", lambda message: None)
+    monkeypatch.setattr(SUP.Supervisor, "save_state", lambda self: None)
+    monkeypatch.setattr(SUP.Supervisor, "event", lambda self, text: None)
+    attempts = {"n": 0}
+    real_try = SUP.Supervisor.try_gpu
+
+    def try_gpu(self):
+        attempts["n"] += 1
+        return 0 if attempts["n"] >= 3 else None                                      # 前两次没有空闲卡
+        return real_try(self)
+
+    monkeypatch.setattr(SUP.Supervisor, "try_gpu", try_gpu)
+    monkeypatch.setattr(SUP.Supervisor, "gpu_status", lambda self: {"gpus": [
+        {"index": g, "free": f, "allowed": a, "memory_used_mib": 0, "utilization_pct": 0, "compute_app_memory_mib": 0}
+        for g, f, a in ((0, True, True), (1, False, True), (2, True, False))]})
+    assert sup.wait_gpu("next trajectory") == 0 and attempts["n"] == 3                 # 等到空闲卡后才继续
+    monkeypatch.setattr(SUP.Supervisor, "try_gpu", lambda self: None)
+    sup.busy.clear()
+    with pytest.raises(SUP.Stop, match="no idle GPU among \\[0, 1\\]"):
+        sup.wait_gpu("next trajectory")                                                # 一直不空闲 → 停止，不使用忙碌 GPU
+    assert sup.busy == set()
+
+
+def test_reports_on_real_history_mark_what_is_not_done(cfg_all):
+    """报告生成器在真实历史结果目录（只读）上运行：已完成 / 未完成 / 未执行如实区分。"""
+    old = copy.deepcopy(cfg_all)
+    old["design"]["paths"]["artifacts_root"] = "artifacts/e11_task2_u12_ab_20261208"
+    docs = RP.final_reports(old)
+    assert len(docs) == 7
+    execution = docs["EXECUTION_REPORT.md"]
+    assert "60/60 轮" in execution and "2/16 条轨迹完成" in execution and "未完成" in execution and "未执行" in execution
+    single = docs["U1_U2_SINGLE_EFFECT_REPORT.md"]
+    assert "87.9%" in single and "1.8053" in single and "r30" in single                # 真实数值：U12 r60 放行率、损失、probe 首过 80%
+    assert "未执行" in docs["DETECTOR_REPORT.md"] and "87.9%" in docs["U12_JOINT_EFFECT_REPORT.md"]
+    assert "未判定" in docs["AB_SPLIT_REPORT.md"]

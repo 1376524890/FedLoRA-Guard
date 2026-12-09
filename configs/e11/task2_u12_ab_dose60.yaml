@@ -1,12 +1,15 @@
 # E11 Task2 U1/U2 各 60 次完整配对曝光
-# 本配置与旧 30/30 配置完全分离。GPU 训练开关必须保持 false。
+# 本配置与旧 30/30 配置完全分离。
+# GPU 训练开关（2026-12-09）：用户指令《…GPU 冒烟与正式实验无人值守执行授权》§5.2 授权把 execution.enabled 与
+# execution.allow_gpu_training 置为 true（见 docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md）。
+# 开关为 true 仍然不是充分条件：训练阶段另需 CLI --approved 与绑定当前配置 SHA256 的批准记录（smoke → formal 两级）。
 run_id: e11_task2_u12_ab_dose60_20261209
 experiment_branch: experiment/e11-task2-u12-ab-dose60-20261209
 source_implementation_commit: 059024160bcafdc51062e083aaeb4ee68758fe77
 design_doc: docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md
 math_doc: docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md
 agent_prompt: docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md
-status: data_source_authorized_synthetic_cpu_acceptance_gpu_not_authorized
+status: gpu_authorized_unattended_smoke_then_formal
 
 model:
   name: Qwen3-1.7B
@@ -197,8 +200,8 @@ paths:
   tmp_root: .tmp_files/e11_task2_u12_ab_dose60_20261209
 
 execution:
-  enabled: false
+  enabled: true
   require_user_approval: true
-  allow_gpu_training: false
+  allow_gpu_training: true
   allow_mock_or_synthetic_uploads_for_acceptance: false
   write_protection_historical_artifacts: true

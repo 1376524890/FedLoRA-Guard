@@ -6,7 +6,9 @@
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage isolation --establish-baseline   # 首次保存旧 30/30 目录的文件哈希基线
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage manifest                # CPU：写出 manifest（幂等）
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage verify-math --workers 1 # CPU：真实历史张量 + 真实 FedAvg + 训练计划核验
-#   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage launch-check            # §九 八个启动条件
+#   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage launch-check            # §九 八个启动条件（条件 8 只按 GPU 0、1 计算）
+#   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage verify-traj --series dolly_s42 --branch 00   # CPU：一条轨迹的技术验收
+#   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage pin-shadow-g --series dolly_s42             # CPU：Q1 判定（NO_GO = 退出码 2；技术错误 = 3）
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage approve --issue --scope smoke   # 除冒烟外条件全过且开关为 true → 冒烟作用域批准记录
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage approve --issue                   # 八个条件全过 → 升级为 formal 批准记录
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --test [-- <pytest args>]       # CPU 测试（真实冻结数据与历史张量，只读）
@@ -20,6 +22,10 @@ cd "$(dirname "$0")/.."
 PY=/home/marktom/miniconda3/envs/fllora/bin/python
 export PYTHONUNBUFFERED=1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1          # 纯本地模型/分词器缓存；不联网
+# GPU 规则（2026-12-09 用户指令 §3.7）：dose60 只用物理 GPU 0、1，GPU 2 留给 Ollama。按 PCI 总线序编号，--gpu N 即物理 N 号卡；
+# 调用方已显式指定 CUDA_VISIBLE_DEVICES（如编排器固定单卡）时尊重调用方。训练阶段另有 CLI 级检查（--gpu 只接受 0 / 1）。
+export CUDA_DEVICE_ORDER=PCI_BUS_ID
+export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES-0,1}"
 # 临时文件只允许在仓库内 .tmp_files/e11_task2_u12_ab_dose60_20261209/ 下（禁止读写 /tmp）
 export TMPDIR="$PWD/.tmp_files/e11_task2_u12_ab_dose60_20261209/tmp"
 LOGDIR="$PWD/logs/e11_task2_u12_ab_dose60_20261209"
@@ -55,5 +61,5 @@ case "${1:-}" in
   --stage)
     shift
     exec $PY -m src.e11.task2_u12_ab_dose60.run --stage "$@" ;;
-  *) echo "usage: $0 --stage <audit|manifest|verify-math|isolation|launch-check|approve|report|final-reports|smoke|traj|train-all|evaluate|verify-joint|interaction|pin-shadow-g|freeze-lambda|calibrate|replay|defenses> [...] | --test" >&2; exit 64 ;;
+  *) echo "usage: $0 --stage <audit|manifest|verify-math|isolation|launch-check|approve|report|final-reports|smoke|traj|train-all|evaluate|verify-traj|verify-joint|interaction|pin-shadow-g|freeze-lambda|calibrate|replay|defenses> [...] | --test" >&2; exit 64 ;;
 esac

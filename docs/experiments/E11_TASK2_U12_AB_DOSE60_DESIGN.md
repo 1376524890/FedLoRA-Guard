@@ -1,6 +1,6 @@
 # E11 Task2：U1/U2 各 60 次配对曝光实验设计
 
-状态：**实验代码与 CPU 侧验收已完成；数据来源为用户于 2026-12-09 批准的合成商品（data_kind = `synthetic_generated`，见 §5.2）；GPU 冒烟与正式训练尚未获批，禁止启动。**
+状态：**实验代码与 CPU 侧验收已完成；数据来源为用户于 2026-12-09 批准的合成商品（data_kind = `synthetic_generated`，见 §5.2）；GPU 冒烟与冒烟通过后的正式训练已由用户于 2026-12-09 授权（§11），由本地 Agent 无人值守执行。实际进度以 `reports/e11_task2_u12_ab_dose60_20261209/OVERNIGHT_EXECUTION_REPORT.md` 为准。**
 
 - 实验分支：\`experiment/e11-task2-u12-ab-dose60-20261209\`
 - 设计配置：\`configs/e11/task2_u12_ab_dose60.yaml\`
@@ -306,6 +306,12 @@ Q_A+Q_B=Q_{U1}+Q_{U2}
 5. 完成真实数据 P0 审计。
 6. 完成 CPU 测试和数学核验。
 7. 独立目录 GPU 冒烟通过。
-8. 两个 GPU 训练开关保持 false，等待用户单独正式批准。
+8. GPU 训练授权：用户指令《FedLoRA-Guard：E11 Task2 dose60 GPU 冒烟与正式实验无人值守执行授权》（2026-12-09，逐字归档于 `docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`）同时授权 GPU 冒烟和冒烟通过后的正式训练；据此把设计配置的两个训练开关置为 true（其余键不变）。训练阶段仍须 CLI `--approved` 与绑定当前配置 SHA256 的批准记录（`USER_APPROVAL.json`，smoke → formal 两级）；本设计文档本身不是授权依据。
 
-本设计分支不授权 GPU 训练。
+同一条指令对编排的补充规定（不改变本设计的任何协议值、门限或数学定义）：
+
+- Q1 未通过是判定结果（`NO_GO`），不是技术错误；它只限制影子 / A/B/AB 阶段，U1/U2/U12 轨迹照常完成并保留。
+- 任一开发系列 Q1 未通过 → 全局 λ 判定为 `NO_GO`，跳过全部持久 A/B/AB 训练与 Holdout，不为缺失的系列编造影子搜索结果。
+- Holdout 与 `--final-eval` 只在全局 λ 判定为 GO 时执行。
+- 只使用 GPU 0、1（GPU 2 留给 Ollama）；每块 GPU 同一时刻只运行一个训练作业。
+- 先完成 `dolly_s42` 的四条轨迹并通过技术验收，再继续其余开发系列。

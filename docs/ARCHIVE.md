@@ -127,7 +127,7 @@ GPU 训练开关保持 false；本次用户决定仅授权设计和仓库准备�
 | baseline/e11-task2-pre-u12-20261204 | 新 U1/U2 设计 PR 使用的冻结历史基线，与旧几何实验分支指向同一提交 |
 | design/e11-task2-u12-ab-20261207 | 当前 U1/U2 设计分支，PR #2 保持 Draft |
 | experiment/e11-task2-u12-ab-prepare-20261207 | U1/U2 实现与预检分支，从设计分支建立；完成后以 PR #3 返回设计分支 |
-| experiment/e11-task2-u12-ab-dose60-20261209 | 新 U1/U2 各 60 次配对曝光实验；独立配置和产物目录，当前等待全新配对数据与代码实现 |
+| experiment/e11-task2-u12-ab-dose60-20261209 | 新 U1/U2 各 60 次配对曝光实验；独立配置和产物目录；数据来源为用户批准的合成商品，GPU 冒烟与正式训练由用户 2026-12-09 授权后无人值守执行（进度见 `reports/e11_task2_u12_ab_dose60_20261209/OVERNIGHT_EXECUTION_REPORT.md`） |
 
 ## 新实验的证据使用规则
 
