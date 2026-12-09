@@ -217,6 +217,11 @@ def test_log_summary(path: Path) -> dict[str, Any]:
     n_fail = sum(int(x) for x in re.findall(r"(\d+) failed", last))
     n_err = sum(int(x) for x in re.findall(r"(\d+) errors?", last))
     exits = re.findall(r"^EXIT:(\d+)\s*$", text, flags=re.M)
+    if not last:                                              # 极简模式下没有汇总行：用进度行（全 '.' 且 [100%]）
+        progress = [ln for ln in text.splitlines() if re.fullmatch(r"[.FEsxX]+\s+\[100%\]", ln.strip())]
+        dots = "".join(ln.split()[0] for ln in progress)
+        if progress and set(dots) <= {"."}:
+            n_pass, last = len(dots), f"{len(dots)} passed (counted from the pytest progress line)"
     identity: dict[str, str] = {}
     commit, dirty = None, None
     for line in text.splitlines():
@@ -373,24 +378,68 @@ def _latest_smoke(reports: Path) -> dict[str, Any] | None:
     return {**doc, "_path": rel(paths[-1])}
 
 
-def stage_launch_check(cfg_all: dict[str, Any], *, issue: bool = False) -> dict[str, Any]:
+SMOKE_CONDITION = "6_gpu_smoke_pass"
+
+
+def approval_decision(conditions: dict[str, bool], switches: dict[str, bool], scope: str,
+                      existing: dict[str, Any] | None, design_sha: str, run_sha: str) -> dict[str, Any]:
+    """纯函数：能否签发批准记录。
+    - smoke 作用域：除"GPU 冒烟"外的全部启动条件 + 两个训练开关为 true（冒烟本身需要先被批准才能运行）；
+    - formal 作用域：全部八个条件 + 两个开关为 true；
+    - 已有记录：只接受同一机制签发、绑定同一配置字节的记录——smoke 可幂等重签，smoke 可升级为 formal；
+      其余任何已有记录一律拒绝覆盖。"""
+    required = [k for k in conditions if scope == "formal" or k != SMOKE_CONDITION]
+    failed = [k for k in required if not conditions.get(k)]
+    problems: list[str] = []
+    if scope not in ("smoke", "formal"):
+        problems.append(f"unknown approval scope {scope!r}")
+    if failed:
+        problems.append(f"launch conditions not met: {failed}")
+    if not all(switches.values()):
+        problems.append(f"training switches are not both true: {switches}")
+    if existing is not None:
+        same = (existing.get("kind") == APPROVAL_KIND and existing.get("approved") is True
+                and existing.get("design_config_sha256") == design_sha
+                and existing.get("run_config_sha256") == run_sha
+                and bool(existing.get("authorization_basis")))
+        old_scope = existing.get("scope")
+        if not same or not ((scope == "smoke" and old_scope == "smoke")
+                            or (scope == "formal" and old_scope in ("smoke", "formal"))):
+            problems.append("an approval record already exists that was not issued by this mechanism for the same "
+                            f"config bytes (scope {old_scope!r}); refusing to overwrite it")
+    return {"allowed": not problems, "problems": problems, "required_conditions": required, "failed": failed,
+            "existing_scope": (existing or {}).get("scope")}
+
+
+def stage_launch_check(cfg_all: dict[str, Any], *, issue: bool = False, scope: str = "formal") -> dict[str, Any]:
+    """§九 启动条件逐项判定。issue=True 时按作用域签发批准记录（先 smoke、后 formal），任何不满足即不写出。"""
     out = launch_conditions(cfg_all)
     reports = _reports(cfg_all)
     readiness_path = _write(cfg_all, reports / "LAUNCH_READINESS.json", out)
     record_path = resolve_path(cfg_all["run"]["launch"]["user_approval_record"])
-    out["approval_issued"] = False
+    existing = read_json(record_path) if record_path.exists() else None
+    decision = approval_decision(out["conditions"], out["training_switches"], scope, existing,
+                                 out["hashes"]["design_config_sha256"], out["hashes"]["run_config_sha256"])
+    out["approval_issued"], out["approval_scope_requested"], out["approval_decision"] = False, scope, decision
     if not issue:
         return out
-    if not out["all_pass"] or not all(out["training_switches"].values()):
-        out["approval_note"] = ("approval record NOT written: failed launch conditions "
-                                f"{out['failed_conditions']}; switches {out['training_switches']}")
+    if not decision["allowed"]:
+        out["approval_note"] = "approval record NOT written: " + "; ".join(decision["problems"])
         _write(cfg_all, readiness_path, out)
         return out
+    if existing and existing.get("scope") == scope:
+        out["approval_issued"], out["approval_note"] = True, "approval record already issued for this scope"
+        out["approval_record"] = {"path": rel(record_path), "sha256": sha256_file(record_path)}
+        _write(cfg_all, readiness_path, out)
+        return out
+    if existing:                                              # smoke 记录升级为 formal：原样归档旧记录
+        archive = record_path.with_name(f"{record_path.stem}_smoke_{time.strftime('%Y%m%d_%H%M%S', time.gmtime())}.json")
+        guard_output_write(cfg_all, archive)
+        archive.write_bytes(record_path.read_bytes())
+        out["approval_archived"] = rel(archive)
     design, run = cfg_all["design"], cfg_all["run"]
-    if record_path.exists():
-        raise CheckpointError(f"approval record already exists (refusing to overwrite): {record_path}")
     record = {
-        "kind": APPROVAL_KIND, "run_id": design["run_id"], "scope": "formal", "approved": True,
+        "kind": APPROVAL_KIND, "run_id": design["run_id"], "scope": scope, "approved": True,
         "design_config_sha256": out["hashes"]["design_config_sha256"],
         "run_config_sha256": out["hashes"]["run_config_sha256"],
         "pair_source_sha256": out["hashes"]["pair_source_sha256"],
@@ -417,10 +466,12 @@ def stage_launch_check(cfg_all: dict[str, Any], *, issue: bool = False) -> dict[
         "evidence": {name: {"path": rel(reports / name), "sha256": sha256_file(reports / name)}
                      for name in ("p0_input_audit.json", "p1_math_and_plan_check.json", "isolation_audit.json",
                                   "LAUNCH_READINESS.json") if (reports / name).exists()},
-        "note": "Approval is bound to the design and run config bytes named above; any change to them voids this record."}
+        "note": ("Approval is bound to the design and run config bytes named above; any change to them voids this record. "
+                 + ("Smoke scope covers only the independent-directory GPU smoke (execution prompt §七 Stage 0)."
+                    if scope == "smoke" else "Formal scope covers the full Stage 1-7 experiment."))}
     guard_output_write(cfg_all, record_path)
     record_path.parent.mkdir(parents=True, exist_ok=True)
-    atomic_json(record_path, record, overwrite=False)
+    atomic_json(record_path, record, overwrite=True)           # 首次签发，或（已归档旧 smoke 记录后）升级
     out["approval_issued"] = True
     out["approval_record"] = {"path": rel(record_path), "sha256": sha256_file(record_path)}
     _write(cfg_all, readiness_path, out)
@@ -786,7 +837,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--start-round", type=int, default=None, help="pin-shadow-g：可选显式起点轮次（默认按 Q1 自动从 U12 选择）")
     ap.add_argument("--no-eval", action="store_true", help="traj：本轮不评价（之后用 evaluate 阶段补做）")
     ap.add_argument("--final-eval", action="store_true", help="evaluate/interaction：启用最终阶段 test 与 locked_confirmation")
-    ap.add_argument("--issue", action="store_true", help="approve：条件全部通过且开关为 true 时写出正式批准记录")
+    ap.add_argument("--issue", action="store_true", help="approve：条件满足且开关为 true 时写出批准记录")
+    ap.add_argument("--scope", default="formal", choices=["smoke", "formal"],
+                    help="approve --issue 的作用域：smoke（除冒烟外的全部条件）或 formal（全部八个条件）")
     ap.add_argument("--smoke-name", default=None, help="smoke：冒烟目录名（默认 UTC 时间戳）")
     return ap
 
@@ -822,7 +875,7 @@ def main(argv: list[str] | None = None) -> int:
             out = stage_launch_check(cfg_all, issue=False)
             code = 0 if out["all_pass"] else 2
         elif args.stage == "approve":
-            out = stage_launch_check(cfg_all, issue=args.issue)
+            out = stage_launch_check(cfg_all, issue=args.issue, scope=args.scope)
             code = 0 if out["approval_issued"] else 2
         elif args.stage == "verify-joint":
             out = stage_verify_joint(cfg_all, args.series)

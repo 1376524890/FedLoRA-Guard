@@ -82,7 +82,9 @@ def pair_source_report_markdown(p0: dict[str, Any]) -> str:
     lines += [f"- {reason}" for reason in pair["blocking_reasons"]] or ["- 无"]
     lines += ["", "## 3. 全部已知真实商品源（逐一核对；只数真实文件里的商品）", "",
               _table(["商品源", "缺陷商品数", "可用", "排除原因"],
-                     [[f"`{s['name']}`", s["n_defective_products"], "是" if s["eligible"] else "否", s["excluded_because"] or "—"]
+                     [[f"`{s['name']}`",
+                       f"不适用（{s['n_items']} 项，无缺陷属性）" if s.get("n_items") is not None else s["n_defective_products"],
+                       "是" if s["eligible"] else "否", s["excluded_because"] or "—"]
                       for s in pair["candidate_sources_examined"]]), "",
               "## 4. 缺口（按缺陷类型）", "",
               _table(["缺陷类型", "需求", "可用候选", "缺口", "已排除"],

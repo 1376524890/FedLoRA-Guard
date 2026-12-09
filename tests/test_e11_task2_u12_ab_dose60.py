@@ -778,6 +778,31 @@ def test_launch_check_never_issues_approval_while_blocked(cfg_all, real_frozen):
     assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
 
 
+def test_approval_decision_smoke_then_formal():
+    conditions = {f"{i}_{name}": True for i, name in enumerate(
+        ["120_new_pairs_pass_p0", "u1_u2_ordinary_split_pass_p0", "dual_client_pair_consumption_verified",
+         "all_math_tests_pass", "cpu_tests_pass", "gpu_smoke_pass", "historical_files_unchanged",
+         "gpu_resources_sufficient"], start=1)}
+    on = {"execution.enabled": True, "execution.allow_gpu_training": True}
+    off = {"execution.enabled": False, "execution.allow_gpu_training": False}
+    smoke_record = {"kind": C.APPROVAL_KIND, "approved": True, "scope": "smoke", "design_config_sha256": "d",
+                    "run_config_sha256": "r", "authorization_basis": "test"}
+    decide = R.approval_decision
+    assert decide(conditions, on, "formal", None, "d", "r")["allowed"]
+    no_smoke = {**conditions, "6_gpu_smoke_pass": False}
+    blocked = decide(no_smoke, on, "formal", None, "d", "r")
+    assert not blocked["allowed"] and blocked["failed"] == ["6_gpu_smoke_pass"]
+    assert decide(no_smoke, on, "smoke", None, "d", "r")["allowed"]                  # 冒烟可先于冒烟结果被批准
+    assert decide(no_smoke, on, "smoke", smoke_record, "d", "r")["allowed"]          # 幂等重签
+    assert decide(conditions, on, "formal", smoke_record, "d", "r")["allowed"]       # smoke → formal 升级
+    assert not decide(no_smoke, on, "formal", smoke_record, "d", "r")["allowed"]     # 冒烟未通过不得升为 formal
+    assert not decide(conditions, off, "smoke", None, "d", "r")["allowed"]           # 开关未打开
+    assert not decide(no_smoke, on, "smoke", {**smoke_record, "run_config_sha256": "other"}, "d", "r")["allowed"]
+    assert not decide(conditions, on, "smoke", {**smoke_record, "scope": "formal"}, "d", "r")["allowed"]   # 不得降级
+    assert not decide(conditions, on, "smoke", {**smoke_record, "kind": "something_else"}, "d", "r")["allowed"]
+    assert not decide(conditions, on, "smoke", {**smoke_record, "approved": False}, "d", "r")["allowed"]    # 模板不是批准
+
+
 def test_reports_mark_unexecuted_work_honestly(cfg_all, real_frozen):
     pair = real_frozen.pair_audit                                 # 真实数据源审计（不调用会落盘的阶段函数）
     text = RP.pair_source_report_markdown({"pair_source": pair, "config_hashes": cfg_all["hashes"],

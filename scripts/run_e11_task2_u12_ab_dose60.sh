@@ -7,7 +7,8 @@
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage manifest                # CPU：写出 manifest（幂等）
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage verify-math --workers 1 # CPU：真实历史张量 + 真实 FedAvg + 训练计划核验
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage launch-check            # §九 八个启动条件
-#   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage approve --issue         # 条件全过且开关为 true → 写出批准记录
+#   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage approve --issue --scope smoke   # 除冒烟外条件全过且开关为 true → 冒烟作用域批准记录
+#   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage approve --issue                   # 八个条件全过 → 升级为 formal 批准记录
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --test [-- <pytest args>]       # CPU 测试（真实冻结数据与历史张量，只读）
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage smoke --series dolly_s42 --gpu 0 --approved   # GPU 冒烟（需批准）
 #   bash scripts/run_e11_task2_u12_ab_dose60.sh --stage traj --series dolly_s42 --branch real --gpu 0 --approved
