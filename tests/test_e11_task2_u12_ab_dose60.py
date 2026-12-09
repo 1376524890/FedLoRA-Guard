@@ -1696,7 +1696,7 @@ def _fake_world(supervisor_module, monkeypatch, scratch: Path, fail: dict | None
                "branch": branch, "args": list(args), "exit_file": str(jobs_dir / f"{session}.exit"), "log": log_name,
                "rc": None, "chain_index": chain_index, "launched_at": "t"}
         self.state["jobs"][session] = job
-        world["events"].append(("launch", session, gpu, tuple(args)))
+        world["events"].append(("launch", session, gpu, tuple(args), approved, self.gpu_args(gpu)))
         world["pending"].append([job, 2, (fail or {}).get(session, 0)])
         return job
 
@@ -1737,6 +1737,9 @@ def test_supervisor_schedule_two_gpus_chain_and_acceptance(cfg_all, supervisor_m
     launches = [e for e in world["events"] if e[0] == "launch"]
     assert [e[1] for e in launches][:2] == ["dose60_dolly_s42_00_S1", "dose60_dolly_s42_U12_S1"]
     assert [e[2] for e in launches][:2] == [0, 1]
+    for e in launches:                                                        # GPU 作业：训练阶段必须带 --approved 与 --gpu 0
+        assert e[4] is True and e[5] == ["--gpu", "0"], e
+    assert launches[0][3] == ("--stage", "traj", "--series", "dolly_s42", "--branch", "00", "--rounds", "60")
     trains = [e for e in launches if e[1] in {f"dose60_dolly_s42_{b}_S1" for b in SUP.S1_ORDER}]
     evals = [e for e in launches if "_eval_S1" in e[1]]
     assert len(trains) == 4 and len(evals) == 4

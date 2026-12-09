@@ -408,7 +408,8 @@ class Supervisor:
         env = {k: v for k, v in self.env(gpu).items() if k in ("PYTHONUNBUFFERED", "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE",
                                                                  "TMPDIR", "CUDA_DEVICE_ORDER", "CUDA_VISIBLE_DEVICES")}
         prefix = " ".join(f"{k}={shlex.quote(v)}" for k, v in env.items())
-        cmd = (f"cd {shlex.quote(str(ROOT))} && {prefix} {PY} -m src.e11.task2_u12_ab_dose60.run {shlex.join(args)} "
+        argv = [*args, *self.gpu_args(gpu), *(["--approved"] if approved else [])]   # 训练阶段的三重门禁之一
+        cmd = (f"cd {shlex.quote(str(ROOT))} && {prefix} {PY} -m src.e11.task2_u12_ab_dose60.run {shlex.join(argv)} "
                f">> {shlex.quote(str(logfile))} 2>&1; RC=$?; echo $RC > {shlex.quote(str(exitfile))}; "
                f"echo \"[$(date '+%F %T')] EXIT:$RC\" >> {shlex.quote(str(logfile))}")
         subprocess.run(["tmux", "new-session", "-d", "-s", session, f"bash -lc {json.dumps(cmd, ensure_ascii=False)}"],
@@ -992,7 +993,7 @@ class Supervisor:
 def acquire_single_instance() -> Any:
     """同一时刻只允许一个编排器（flock；进程退出即释放）。"""
     LOGDIR.mkdir(parents=True, exist_ok=True)
-    handle = (LOGDIR / "supervisor.lock").open("w")
+    handle = (LOGDIR / "supervisor.lock").open("a+")
     try:
         fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
