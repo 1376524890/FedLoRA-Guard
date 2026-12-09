@@ -974,7 +974,7 @@ class Supervisor:
 
     def run(self) -> int:
         resuming = self.state.get("identity") is not None            # 状态文件里已有训练身份绑定 → 这是一次恢复
-        readiness = R.stage_launch_check(self.cfg_all, issue=False)
+        readiness = R.launch_conditions(self.cfg_all)      # 只读：不改写批准时的 LAUNCH_READINESS.json
         record = C.resolve_path(self.cfg_all["run"]["launch"]["user_approval_record"])
         record_doc = R.read_json(record) if record.exists() else None
         failed = start_failures(readiness, record_doc, resuming)
@@ -1096,11 +1096,19 @@ def main() -> int:
             log(f"  done steps: {len(state.get('done') or [])}; stop record: {state.get('stop')}")
         sessions = sorted(n for n in tmux_sessions() if n.startswith("dose60_"))
         log(f"  live dose60 tmux sessions: {sessions or 'none'}")
-        readiness = R.stage_launch_check(cfg_all, issue=False)
-        log(f"  launch readiness: {readiness['status']} failed={readiness['failed_conditions']} "
-            f"switches={readiness['training_switches']}")
+        readiness = R.launch_conditions(cfg_all)           # 只读：不改写批准时的 LAUNCH_READINESS.json
+        record_path = C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"])
+        record_doc = R.read_json(record_path) if record_path.exists() else None
+        resuming = recorded is not None
+        gate = start_failures(readiness, record_doc, resuming)
+        if resuming:
+            gate += [f"training identity: {p}" for p in identity_problems(recorded, binding, git_commit_problems)]
+        log(f"  instantaneous launch conditions (the eight-condition gate applies to a first launch only): "
+            f"{readiness['status']} failed={readiness['failed_conditions']} switches={readiness['training_switches']}")
+        log("  start gate (" + ("resume" if resuming else "first launch") + "): "
+            + ("OK" if not gate else "REFUSED - " + "; ".join(gate)))
         log("  free allowed GPUs now: " + str([g["index"] for g in readiness["detail"]["8"].get("gpus", []) if g.get("free")]))
-        return 0 if readiness["all_pass"] else 2
+        return 0 if not gate else 2
     if args.run:
         if shutil.which("tmux") is None:
             raise SystemExit("tmux is required: every training job runs in its own tmux session")
