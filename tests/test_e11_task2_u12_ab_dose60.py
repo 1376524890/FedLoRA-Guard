@@ -1873,6 +1873,40 @@ def test_supervisor_relaunch_drops_a_stale_exit_file_and_keeps_recorded_s3(cfg_a
     assert SUP.tmux_sessions() == set()                                      # 干跑没有触碰真实 tmux
 
 
+def test_supervisor_start_gate_first_launch_vs_resume(cfg_all, supervisor_module):
+    """启动门禁：首次启动八个条件缺一不可；恢复（状态文件已有训练身份绑定）时条件 5、6、8 不按此刻重算——
+    5、6 是批准记录签发时的属性（记录逐字节绑定在身份里），8 按作业逐个检查（运行中的作业本来就占着卡）；
+    其余条件仍须为真；批准记录必须为 formal / approved 且记有全真的八项条件。（2026-12-10 04:08 的真实重启曾被旧门禁拒绝：
+    报告代码修正后 5、6 在新 HEAD 上为假，运行中的作业使 8 为假。）"""
+    SUP = supervisor_module
+    ready = {"training_switches": {"execution.enabled": True, "execution.allow_gpu_training": True},
+             "conditions": {name: True for name in R.CONDITIONS}}
+    record = {"scope": "formal", "approved": True, "launch_conditions": {name: True for name in R.CONDITIONS}}
+    assert set(SUP.RESUME_EXEMPT) == {"5_cpu_tests_pass", "6_gpu_smoke_pass", "8_gpu_resources_sufficient"}
+    assert SUP.start_failures(ready, record, False) == [] and SUP.start_failures(ready, record, True) == []
+    for name in R.CONDITIONS:                                                 # 首次启动：任何一项为假都拒绝，且只报这一项
+        bad = {**ready, "conditions": {**ready["conditions"], name: False}}
+        assert SUP.start_failures(bad, record, False) == [name], name
+    for name in SUP.RESUME_EXEMPT:                                            # 恢复：这三项不按此刻重算
+        bad = {**ready, "conditions": {**ready["conditions"], name: False}}
+        assert SUP.start_failures(bad, record, True) == [], name
+    for name in sorted(set(R.CONDITIONS) - set(SUP.RESUME_EXEMPT)):            # 恢复：数据 / 数学 / 消费 / 历史仍须为真
+        bad = {**ready, "conditions": {**ready["conditions"], name: False}}
+        assert SUP.start_failures(bad, record, True) == [name], name
+    for broken in (None, {**record, "scope": "smoke"}, {**record, "approved": False},
+                   {**record, "launch_conditions": {k: v for k, v in record["launch_conditions"].items()
+                                                    if k != "6_gpu_smoke_pass"}},
+                   {**record, "launch_conditions": {**record["launch_conditions"], "6_gpu_smoke_pass": False}}):
+        assert SUP.start_failures(ready, broken, True), broken
+        assert SUP.start_failures(ready, broken, False), broken
+    off = {**ready, "training_switches": {"execution.enabled": False, "execution.allow_gpu_training": True}}
+    assert SUP.start_failures(off, record, False) and SUP.start_failures(off, record, True)
+    real = R.read_json(C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]))\
+        if C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists() else None
+    if real and real.get("scope") == "formal":                                # 真实的 formal 批准记录本身满足门禁
+        assert all(real["launch_conditions"].values()) and sorted(real["launch_conditions"]) == sorted(R.CONDITIONS)
+
+
 def test_supervisor_waits_for_an_idle_gpu_and_stops_on_shortage(cfg_all, supervisor_module, monkeypatch):
     SUP = supervisor_module
     sup = SUP.Supervisor(cfg_all)

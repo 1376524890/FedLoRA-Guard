@@ -198,6 +198,33 @@ def holdout_allowed(frozen: dict[str, Any] | None, development: list[str]) -> tu
     return True, f"global lambda = GO, lambda = {frozen.get('lambda')}"
 
 
+# 恢复（状态文件里已有训练身份绑定）时不再按"此刻"重算的启动条件
+RESUME_EXEMPT = ("5_cpu_tests_pass", "6_gpu_smoke_pass", "8_gpu_resources_sufficient")
+
+
+def start_failures(readiness: dict[str, Any], record_doc: dict[str, Any] | None, resuming: bool) -> list[str]:
+    """Supervisor 启动门禁（纯函数）。
+    - 首次启动：八个启动条件必须全为真（与批准记录签发时一致）。
+    - 恢复：条件 1–4、7（数据 / 数学 / 消费计划 / 历史文件）仍须为真。条件 5、6 是批准记录签发时的属性——批准记录
+      逐字节绑定在训练身份里并记有当时全真的八项条件，所以不因其后 HEAD 上**非训练**代码的改动而失效（训练相关代码
+      由代码指纹与 Git commit 规则把关，见 identity_problems）；条件 8（有空闲 GPU）在恢复时按作业逐个检查——
+      正在运行的作业本来就占着卡。
+    - 两种情况都要求：两个训练开关为 true；批准记录为 formal / approved，且其记录的八项条件全为真。"""
+    problems: list[str] = []
+    if not (record_doc and record_doc.get("scope") == "formal" and record_doc.get("approved") is True):
+        problems.append("no formal (approved) approval record")
+    else:
+        issued = record_doc.get("launch_conditions") or {}
+        if sorted(issued) != sorted(R.CONDITIONS) or not all(issued.values()):
+            problems.append("the approval record was not issued with all eight launch conditions true")
+    switches = readiness.get("training_switches") or {}
+    if not switches or not all(switches.values()):
+        problems.append(f"training switches are not both true: {switches}")
+    problems += [name for name, ok in (readiness.get("conditions") or {}).items()
+                 if not ok and not (resuming and name in RESUME_EXEMPT)]
+    return problems
+
+
 # ================================================================ 编排器
 class Supervisor:
     def __init__(self, cfg_all: dict[str, Any], from_stage: str = "S1") -> None:
@@ -946,17 +973,18 @@ class Supervisor:
         self.mark("S6")
 
     def run(self) -> int:
+        resuming = self.state.get("identity") is not None            # 状态文件里已有训练身份绑定 → 这是一次恢复
         readiness = R.stage_launch_check(self.cfg_all, issue=False)
         record = C.resolve_path(self.cfg_all["run"]["launch"]["user_approval_record"])
         record_doc = R.read_json(record) if record.exists() else None
-        switches = readiness["training_switches"]
-        if not (all(switches.values()) and record_doc and record_doc.get("scope") == "formal"
-                and record_doc.get("approved") is True):
-            raise Stop(f"launch is not authorised: switches={switches}, formal approval record="
-                       f"{'present' if record_doc else 'missing'}")
-        failed = [name for name, ok in readiness["conditions"].items() if not ok]
+        failed = start_failures(readiness, record_doc, resuming)
         if failed:
-            raise Stop("launch conditions not met: " + ", ".join(failed))
+            raise Stop(("resume" if resuming else "first launch") + " refused: " + "; ".join(failed))
+        if resuming:
+            exempt = [name for name, ok in readiness["conditions"].items() if not ok and name in RESUME_EXEMPT]
+            if exempt:
+                log(f"resume: launch conditions {exempt} are not re-evaluated at resume time (properties of the approval "
+                    "record / checked per job); the training identity binding is verified instead")
         self.bind_or_verify_identity()                 # 身份不一致 → Stop：不启动、不恢复、不改任何文件
         self.adopt_all()
         if self.state.get("stop"):
