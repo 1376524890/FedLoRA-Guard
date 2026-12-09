@@ -1,10 +1,10 @@
 {
   "kind": "e11_task2_u12_dose60_launch_readiness",
   "git": {
-    "commit": "f2c7fd8e237e2baa63077489447e887bb2cd64ef",
+    "commit": "bb0234e81864cd01672248df2af8219a87f3b2be",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
-  "evaluated_at_utc": "2026-12-09T19:46:04Z",
+  "evaluated_at_utc": "2026-12-09T20:22:54Z",
   "hashes": {
     "design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
     "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
@@ -12,7 +12,7 @@
     "pair_catalog_sha256": "1e4f665a8943fa40d660025a9cd360f9962677171322e7f8409841dc51ce5d2f",
     "generation_manifest_sha256": "0593fcaaee3b50cd536e812a1db701ca9343ba2ccac86075eeb133a84fd7b295",
     "data_kind": "synthetic_generated",
-    "git_commit": "f2c7fd8e237e2baa63077489447e887bb2cd64ef",
+    "git_commit": "bb0234e81864cd01672248df2af8219a87f3b2be",
     "consumption_manifests_sha256": {
       "consumption_dolly_s17": "128c00cb955ac80717a5044ae37dad76afbf724601b9d47585ed4b1198b7bc8f",
       "consumption_dolly_s42": "616df7bf6dee13e9fc5efafe1a5e1c7a7c21bd8347872de3c3c1331d2a5bb716",
@@ -48,10 +48,10 @@
     "2_u1_u2_ordinary_split_pass_p0": true,
     "3_dual_client_pair_consumption_verified": true,
     "4_all_math_tests_pass": true,
-    "5_cpu_tests_pass": true,
-    "6_gpu_smoke_pass": true,
+    "5_cpu_tests_pass": false,
+    "6_gpu_smoke_pass": false,
     "7_historical_files_unchanged": true,
-    "8_gpu_resources_sufficient": true
+    "8_gpu_resources_sufficient": false
   },
   "detail": {
     "1": {
@@ -111,8 +111,8 @@
     },
     "6": {
       "smoke_report": "reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json",
-      "identity_matches_current": true,
-      "code_unchanged_since_smoke": true,
+      "identity_matches_current": false,
+      "code_unchanged_since_smoke": false,
       "covers_branches": [
         "00",
         "U1",
@@ -130,27 +130,27 @@
           "index": 0,
           "name": "NVIDIA GeForce GTX 1080 Ti",
           "bus_id": "00000000:03:00.0",
-          "memory_used_mib": 191,
+          "memory_used_mib": 10955,
           "memory_total_mib": 11264,
-          "utilization_pct": 0,
-          "compute_app_memory_mib": 186,
+          "utilization_pct": 67,
+          "compute_app_memory_mib": 10950,
           "allowed": true,
           "reserved": false,
-          "idle": true,
-          "free": true
+          "idle": false,
+          "free": false
         },
         {
           "index": 1,
           "name": "NVIDIA GeForce GTX 1080 Ti",
           "bus_id": "00000000:04:00.0",
-          "memory_used_mib": 557,
+          "memory_used_mib": 9693,
           "memory_total_mib": 11264,
-          "utilization_pct": 0,
-          "compute_app_memory_mib": 552,
+          "utilization_pct": 68,
+          "compute_app_memory_mib": 9688,
           "allowed": true,
           "reserved": false,
-          "idle": true,
-          "free": true
+          "idle": false,
+          "free": false
         },
         {
           "index": 2,
@@ -182,12 +182,12 @@
         "compute_app_memory_mib_below": 2048,
         "utilization_pct_below": 50
       },
-      "n_free_gpus": 2,
+      "n_free_gpus": 0,
       "memory": {
         "total_gib": 125.8,
-        "available_gib": 112.0
+        "available_gib": 107.3
       },
-      "disk_free_gib": 1823.7,
+      "disk_free_gib": 1822.2,
       "requirements": {
         "free_gpus_min": 1,
         "free_gpus_counted_over": [
@@ -200,33 +200,14 @@
         "cuda_required": true,
         "one_trajectory_per_gpu": true
       },
-      "sufficient": true
+      "sufficient": false
     }
   },
-  "all_pass": true,
-  "failed_conditions": [],
-  "status": "READY_TO_ISSUE_APPROVAL",
-  "approval_issued": true,
-  "approval_scope_requested": "formal",
-  "approval_decision": {
-    "allowed": true,
-    "problems": [],
-    "required_conditions": [
-      "1_120_new_pairs_pass_p0",
-      "2_u1_u2_ordinary_split_pass_p0",
-      "3_dual_client_pair_consumption_verified",
-      "4_all_math_tests_pass",
-      "5_cpu_tests_pass",
-      "6_gpu_smoke_pass",
-      "7_historical_files_unchanged",
-      "8_gpu_resources_sufficient"
-    ],
-    "failed": [],
-    "existing_scope": "smoke"
-  },
-  "approval_archived": "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL_smoke_20261209_194604.json",
-  "approval_record": {
-    "path": "reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json",
-    "sha256": "9fed29c990f2dabf7328e2508dd2d69f47a827dfe613f260ff464d268e659c8e"
-  }
+  "all_pass": false,
+  "failed_conditions": [
+    "5_cpu_tests_pass",
+    "6_gpu_smoke_pass",
+    "8_gpu_resources_sufficient"
+  ],
+  "status": "BLOCKED"
 }
