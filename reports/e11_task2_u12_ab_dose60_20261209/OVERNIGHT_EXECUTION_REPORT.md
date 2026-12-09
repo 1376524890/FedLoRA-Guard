@@ -1,6 +1,6 @@
 # E11 Task2 dose60 夜间无人值守执行状态报告
 
-- 生成时间：2026-12-10 04:25:08 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
+- 生成时间：2026-12-10 05:50:28 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
 - 授权依据：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`（sha256 `2256ad398e71b685…`）
 - 编排器：运行中；当前阶段 `S1`；已完成步骤 0 个。
 
@@ -32,21 +32,21 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 - 文件：`reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json`；scope = `formal`；approved = `True`；签发时间 2026-12-09T19:46:04Z。
 - 配置 SHA256：设计 `fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3`（与当前一致）；运行 `d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735`（与当前一致）。
 - 数据源 SHA256：`42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae`（与当前文件一致）；配对归属 manifest `98cd33fa45a3bc43…`。
-- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`bb0234e81864cd01672248df2af8219a87f3b2be`。
+- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`5d87b0b6de72a44d79bdab35be36764994ba2250`。
 - 冒烟证据：`reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json`（sha256 `一致`）。
 - 训练开关：execution.enabled = True；execution.allow_gpu_training = True。
 
 ## 3. 已完成的训练系列和分支
 
 - 已完成 60 轮：0 条。
-- 已开始未完成：2 条——dolly_s42/00（2/60）、dolly_s42/U12（2/60）。
+- 已开始未完成：2 条——dolly_s42/00（15/60）、dolly_s42/U12（15/60）。
 - 尚未开始：40 条（共 6 个系列 × 7 个分支 = 42 条）。
 
 ## 4. 每条轨迹完成轮数
 
 | 系列 | 00 | U1 | U2 | U12 | A | B | AB |
 |---|---|---|---|---|---|---|---|
-| dolly_s42 | 2/60 轮（未完成） | 未执行 | 未执行 | 2/60 轮（未完成） | 未执行 | 未执行 | 未执行 |
+| dolly_s42 | 15/60 轮（未完成） | 未执行 | 未执行 | 15/60 轮（未完成） | 未执行 | 未执行 | 未执行 |
 | dolly_s2026 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 | pku_s42 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 | pku_s2026 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
@@ -57,8 +57,8 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 | tmux 会话 | 阶段 | GPU | 轮数 | 最近评价 | 日志 |
 |---|---|---|---|---|---|
-| dose60_dolly_s42_00_S1 | S1 | 0 | 2/60 | probe r1: Y_huayu_release=0.000 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_00_S1__20261210_034803_3997239.log` |
-| dose60_dolly_s42_U12_S1 | S1 | 1 | 2/60 | probe r1: Y_huayu_release=0.000 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_U12_S1__20261210_034803_3997239.log` |
+| dose60_dolly_s42_00_S1 | S1 | 0 | 15/60 | probe r14: Y_huayu_release=0.000 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_00_S1__20261210_034803_3997239.log` |
+| dose60_dolly_s42_U12_S1 | S1 | 1 | 15/60 | probe r14: Y_huayu_release=0.562 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_U12_S1__20261210_034803_3997239.log` |
 
 - 编排器状态之外存活的 dose60 会话：['dose60_status']。
 
@@ -66,11 +66,11 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 | GPU | 已用显存 MiB | 总显存 MiB | 利用率 % | 计算进程 |
 |---|---|---|---|---|
-| 0 | 10955 | 11264 | 67 | pid 3327482（186 MiB，python）；pid 3999002（10764 MiB，python） |
-| 1 | 9693 | 11264 | 66 | pid 3327482（552 MiB，python）；pid 3999047（9136 MiB，python） |
+| 0 | 10957 | 11264 | 69 | pid 3327482（186 MiB，python）；pid 3999002（10766 MiB，python） |
+| 1 | 9695 | 11264 | 68 | pid 3327482（552 MiB，python）；pid 3999047（9138 MiB，python） |
 | 2 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
 - GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。
-- CPU：32 核，负载 [3.62, 4.11, 4.14]；内存：可用 106.9 GiB / 125.8 GiB；磁盘：剩余 1822 GiB / 3426 GiB。
+- CPU：32 核，负载 [2.79, 3.06, 3.2]；内存：可用 107.6 GiB / 125.8 GiB；磁盘：剩余 1864 GiB / 3426 GiB。
 
 ## 7. U1/U2 单独训练结果
 
@@ -116,7 +116,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 ## 13. Git 最新提交
 
-- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `bb0234e81864cd01672248df2af8219a87f3b2be`；相对远程：领先 0 / 落后 0 个提交。
+- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `5d87b0b6de72a44d79bdab35be36764994ba2250`；相对远程：领先 0 / 落后 0 个提交。
 - 训练身份绑定的启动提交：`73ff73ec1562b4790242cdbc926d7ee963cc08e2`。
 
 ## 14. 下一步自动执行位置
