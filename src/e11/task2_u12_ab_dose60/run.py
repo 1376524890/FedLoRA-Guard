@@ -136,7 +136,7 @@ def stage_audit(cfg_all: dict[str, Any], *, chains_level: str = "aggregates", in
             per_series[series]["consumption_checks_passed"] = _nested_true(c["checks"])
             per_series[series]["consumption_manifest_sha256"] = ds.text_sha256(ds.canonical_text(c))
             per_series[series]["exposure_totals"] = c["exposure_totals"]
-    isolation = ISO.audit_isolation(chains_level=chains_level, inventory_hash=inventory_hash,
+    isolation = ISO.audit_isolation(cfg_all, chains_level=chains_level, inventory_hash=inventory_hash,
                                     require_baseline=require_baseline)
     blocks = {
         "pair_source_pass": bool(pair["passed"]),
@@ -215,7 +215,7 @@ def stage_isolation(cfg_all: dict[str, Any], *, chains_level: str = "aggregates"
     if establish_baseline:
         target = ISO.write_inventory_baseline(ISO.old_artifact_inventory(hash_content=True, require_baseline=False))
         print(f"[isolation] historical file baseline written: {rel(target)}", flush=True)
-    out = ISO.audit_isolation(chains_level=chains_level, inventory_hash=inventory_hash,
+    out = ISO.audit_isolation(cfg_all, chains_level=chains_level, inventory_hash=inventory_hash,
                               require_baseline=require_baseline)
     _write(cfg_all, _reports(cfg_all) / "isolation_audit.json", out)
     return out

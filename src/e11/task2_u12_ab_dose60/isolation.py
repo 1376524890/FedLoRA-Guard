@@ -30,6 +30,7 @@ OLD_SCHEME_PATTERNS = ("src/e11/task2_u12_ab/", "configs/e11/task2_u12_ab", "rep
                        "tests/test_e11_task2_u12_ab", "scripts/run_e11_task2_u12_ab",
                        "docs/experiments/E11_TASK2_U12_AB_", "docs/experiments/prompts/E11_TASK2_U12_AB_")
 DOSE60_PREFIXES = ("src/e11/task2_u12_ab_dose60/", "configs/e11/task2_u12_ab_dose60", "reports/e11_task2_u12_ab_dose60_20261209/",
+                   "data/experiment_inputs/e11_task2_u12_ab_dose60/",      # 授权的合成配对数据源
                    "tests/test_e11_task2_u12_ab_dose60", "scripts/run_e11_task2_u12_ab_dose60",
                    "scripts/e11_task2_u12_ab_dose60_", "docs/experiments/E11_TASK2_U12_AB_DOSE60_",
                    "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_", "logs/e11_task2_u12_ab_dose60_20261209/")
@@ -246,8 +247,8 @@ def frozen_sources_unchanged(cfg_all: dict[str, Any]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- 总入口
-def audit_isolation(*, chains_level: str = "aggregates", inventory_hash: bool = True,
-                require_baseline: bool = True) -> dict[str, Any]:
+def audit_isolation(cfg_all: dict[str, Any], *, chains_level: str = "aggregates", inventory_hash: bool = True,
+                    require_baseline: bool = True) -> dict[str, Any]:
     tracked = tracked_history_changes()
     imports = import_isolation()
     chains = historical_chains(level=chains_level)

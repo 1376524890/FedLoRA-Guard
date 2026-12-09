@@ -747,6 +747,17 @@ def test_historical_chains_and_frozen_sources(cfg_all):
     assert ISO.frozen_sources_unchanged(cfg_all)["unchanged"]
 
 
+def test_isolation_audit_entry_point(cfg_all):
+    """隔离审计总入口（结构级、不逐文件哈希、不要求基线）：五个层都返回结果且互不缺失。"""
+    out = ISO.audit_isolation(cfg_all, chains_level="structure", inventory_hash=False, require_baseline=False)
+    assert out["kind"] == "e11_task2_u12_dose60_isolation_audit"
+    assert {"layer1_tracked_files", "layer2_import_isolation", "layer3_historical_identity_and_chains",
+            "layer4_old_30_30_artifact_inventory", "layer5_frozen_data_sources"} <= set(out)
+    assert out["layer1_tracked_files"]["old_scheme_tracked_files_unchanged"] and out["layer2_import_isolation"]["passed"]
+    assert out["layer3_historical_identity_and_chains"]["passed"] and out["layer5_frozen_data_sources"]["unchanged"]
+    assert out["layer3_historical_identity_and_chains"]["layer3_historical_chains"]["n_ok"] == 20
+
+
 def test_old_artifact_inventory_guard():
     inv = ISO.old_artifact_inventory(hash_content=False)
     assert set(inv["dirs"]) == set(ISO.OLD_30_30_ARTIFACT_DIRS) and inv["passed"] is False   # 未哈希 → 不能声称未变
