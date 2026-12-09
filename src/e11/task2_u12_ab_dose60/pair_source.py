@@ -412,6 +412,16 @@ def audit_pair_source(cfg_all: dict[str, Any], exclusions: dict[str, Any]) -> di
                     "exists": True, "sha256": sets["locked_confirmation"]["sha256"],
                     "n_defective_products": len(locked), "defective_by_type": _by_type(list(locked.values())),
                     "eligible": False, "excluded_because": "locked confirmation set (final confirmation only)"})
+    v3 = resolve_path("data/processed/e10_warehouse_scene/items.jsonl")
+    if v3.is_file():                       # 另一个真实商品目录：封条颜色场景，商品没有缺陷类型 / 严重程度属性
+        v3_items = read_jsonl(v3)
+        sources.append({"name": "v3_seal_colour_scene_archive", "path": rel(v3), "exists": True,
+                        "sha256": sha256_file(v3), "n_defective_products": 0, "defective_by_type": {},
+                        "n_items": len(v3_items), "n_spare_items": sum(1 for r in v3_items if r.get("split") == "spare"),
+                        "eligible": False,
+                        "excluded_because": "seal-colour scene items (another scene, other item ids) carry no "
+                                            "defect_type / defect_severity attributes; assigning any would be relabelling "
+                                            "(prohibited)"})
     for name in ("task1_pairs", "ed3_pairs", "ed3b_pairs"):
         sources.append({"name": name, "path": sets[name]["path"], "exists": True, "sha256": sets[name]["sha256"],
                         "n_defective_products": sets[name]["n_products"],

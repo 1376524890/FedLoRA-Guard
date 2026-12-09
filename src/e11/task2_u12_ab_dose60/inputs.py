@@ -24,7 +24,7 @@ from typing import Any
 
 from src.e11.task2_protocol.config import load_all as load_protocol_all  # noqa: E402  只读：历史协议配置
 from src.e11.task2_protocol.inputs import CORE_TRAINING_FILES, Task1Inputs  # noqa: E402  只读：Task1 冻结输入访问器
-from src.e11.task2_u12_ab.inputs import load_flat, read_json  # noqa: E402  只读：已审查的张量/JSON 读取
+from src.e11.task2_u12_ab.inputs import read_json  # noqa: E402  只读：已审查的 JSON 读取
 from src.e11.task2_u12_ab_dose60 import data_split as ds  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import pair_source as PS  # noqa: E402
 from src.e11.task2_u12_ab_dose60.config import (BRANCH_SLOTS, IDENTITY_PROTOCOL, PACKAGE_DIR, ROOT,  # noqa: E402
@@ -210,6 +210,15 @@ def load_manifests(cfg_all: dict[str, Any], frozen: FrozenData, *, write: bool =
             "pair_manifests_available": frozen.pairs is not None}
 
 
+# ---------------------------------------------------------------- 身份文件
+def identity_file_hashes() -> dict[str, str]:
+    """进入训练身份的全部文件哈希：本包身份文件 + 只读复用的旧包文件 + 核心训练文件。"""
+    out = {f"src/e11/task2_u12_ab_dose60/{n}": sha256_file(PACKAGE_DIR / n) for n in IDENTITY_FILES}
+    out.update({f: sha256_file(ROOT / f) for f in REUSED_IDENTITY_FILES})
+    out.update({f: sha256_file(ROOT / f) for f in CORE_TRAINING_FILES})
+    return out
+
+
 # ---------------------------------------------------------------- 系列
 class SeriesInputs:
     """一个系列的冻结输入 + manifest + 训练身份 + 每轮任务所需记录。"""
@@ -342,10 +351,7 @@ class SeriesInputs:
 
     def training_identity_files(self) -> dict[str, str]:
         if self._identity_files is None:
-            out = {f"src/e11/task2_u12_ab_dose60/{n}": sha256_file(PACKAGE_DIR / n) for n in IDENTITY_FILES}
-            out.update({f: sha256_file(ROOT / f) for f in REUSED_IDENTITY_FILES})
-            out.update({f: sha256_file(ROOT / f) for f in CORE_TRAINING_FILES})
-            self._identity_files = out
+            self._identity_files = identity_file_hashes()
         return dict(self._identity_files)
 
     def code_fingerprint(self) -> str:

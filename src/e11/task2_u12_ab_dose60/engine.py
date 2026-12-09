@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from src.e11.task2_u12_ab import engine as OLD  # noqa: E402  只读：已审查的训练引擎
-from src.e11.task2_u12_ab_dose60.config import IDENTITY_PROTOCOL, ROOT, resolve_path  # noqa: E402
+from src.e11.task2_u12_ab.inputs import read_json  # noqa: E402  只读：已审查的 JSON 读取
+from src.e11.task2_u12_ab_dose60.config import IDENTITY_PROTOCOL, ROOT, resolve_path, validate_run  # noqa: E402
 from src.e11.task2_u12_ab_dose60.inputs import SeriesInputs  # noqa: E402
 from src.errors import CheckpointError  # noqa: E402
 
@@ -54,6 +55,7 @@ class Runtime(OLD.Runtime):
 
     def __init__(self, cfg_all: dict[str, Any], series: str, gpu: int | None = None, *, art_root: Path | None = None,
                  inputs: SeriesInputs | None = None) -> None:
+        cfg_all = with_shadow_pins(cfg_all)
         inputs = inputs if inputs is not None else SeriesInputs(cfg_all, series)
         super().__init__(cfg_all, series, gpu, art_root=art_root, inputs=inputs)
 
@@ -85,10 +87,31 @@ def guard_output_write(cfg_all: dict[str, Any], path: Path | str, *,
     return target
 
 
-def smoke_runtime(cfg_all: dict[str, Any], series: str, gpu: int, name: str) -> Runtime:
-    """独立目录冒烟：设计配置副本的 artifacts_root 指向 <artifacts_root>/smoke/<name>（身份仍绑定真实配置哈希）。"""
+SHADOW_G_FILE = "reports/e11_task2_u12_ab_dose60_20261209/shadow_G.json"
+
+
+def with_shadow_pins(cfg_all: dict[str, Any]) -> dict[str, Any]:
+    """把已钉定的同轮影子起点（reports/…/shadow_G.json，由 pin-shadow-g 阶段写出）注入运行配置副本的 launch 段。
+    launch 段不进入训练身份，运行配置文件本身在批准后保持逐字节不变；注入的条目仍须经运行配置校验（Q1 范围）。"""
+    path = resolve_path(SHADOW_G_FILE)
+    pins = read_json(path) if path.is_file() else None
+    existing = dict(cfg_all["run"]["launch"].get("shadow_G") or {})     # 调用方自带的钉定（如测试）优先
+    inject = {k: v for k, v in (pins or {}).items() if k not in existing}
+    if not inject:
+        return cfg_all
+    run = {**cfg_all["run"], "launch": {**cfg_all["run"]["launch"], "shadow_G": {**inject, **existing}}}
+    cfg = {**cfg_all, "run": run}
+    if not existing:                                                    # 生产路径：注入的条目仍须通过 Q1 范围校验
+        validate_run(cfg["run"], cfg["design"])
+    return cfg
+
+
+def smoke_runtime(cfg_all: dict[str, Any], series: str, gpu: int, name: str, *,
+                 inputs: SeriesInputs | None = None) -> Runtime:
+    """独立目录冒烟：设计配置副本的 artifacts_root 指向 <artifacts_root>/smoke/<name>（身份仍绑定真实配置哈希）。
+    inputs 仅供 CPU 测试传入夹具系列输入；正式冒烟一律从真实 manifest 构造。"""
     if not name or "/" in name or name.startswith("."):
         raise CheckpointError(f"invalid smoke directory name: {name!r}")
     design = copy.deepcopy(cfg_all["design"])
     design["paths"]["artifacts_root"] = str(resolve_path(design["paths"]["artifacts_root"]) / "smoke" / name)
-    return Runtime({**cfg_all, "design": design}, series, gpu)
+    return Runtime({**cfg_all, "design": design}, series, gpu, inputs=inputs)
