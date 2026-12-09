@@ -778,6 +778,13 @@ def test_launch_check_never_issues_approval_while_blocked(cfg_all, real_frozen):
     assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
 
 
+def test_tested_code_matches_head():
+    head = R._git()["commit"]
+    assert R.tested_code_matches_head(head) is True                 # 当前提交
+    assert R.tested_code_matches_head(None) is False and R.tested_code_matches_head("0" * 40) is False
+    assert R.tested_code_matches_head(C.SOURCE_IMPLEMENTATION_COMMIT) is False   # 分支起点之后代码已变
+
+
 def test_approval_decision_smoke_then_formal():
     conditions = {f"{i}_{name}": True for i, name in enumerate(
         ["120_new_pairs_pass_p0", "u1_u2_ordinary_split_pass_p0", "dual_client_pair_consumption_verified",

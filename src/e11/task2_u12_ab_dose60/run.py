@@ -238,6 +238,25 @@ def test_log_summary(path: Path) -> dict[str, Any]:
             "tests_passed": bool(n_pass > 0 and n_fail == 0 and n_err == 0 and exits and exits[-1] == "0")}
 
 
+def tested_code_matches_head(commit: str | None) -> bool:
+    """CPU 测试日志所在的提交是否就是当前被测代码：等于 HEAD，或是 HEAD 的祖先且其后 src / tests / scripts /
+    configs 没有任何改动（之后只提交报告不会使测试失效；改了代码就必须重跑）。"""
+    if not commit:
+        return False
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", *_TESTED_PATHS], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:                                    # 工作区里被测路径有未提交改动：日志证明不了这些改动
+        return False
+    head = _git()["commit"]
+    if commit == head:
+        return True
+    ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", commit, head], cwd=ROOT,
+                              capture_output=True).returncode == 0
+    changed = subprocess.run(["git", "diff", "--name-only", commit, head, "--", *_TESTED_PATHS], cwd=ROOT,
+                             capture_output=True, text=True).stdout.split()
+    return bool(ancestor and not changed)
+
+
 def gpu_resources(cfg_all: dict[str, Any]) -> dict[str, Any]:
     """GPU / CPU / 内存 / 磁盘 / CUDA 实际状态（只查询；不终止任何进程）。空闲 GPU = 已用显存 < 2 GiB 且
     该卡上的计算进程显存合计 < 2 GiB（与历史正式运行的发车判据一致）。"""
@@ -328,9 +347,9 @@ def launch_conditions(cfg_all: dict[str, Any]) -> dict[str, Any]:
     log = _latest_test_log(reports)
     tests = test_log_summary(log) if log is not None else None
     package_files = {k: v for k, v in I.identity_file_hashes().items() if k.startswith("src/e11/task2_u12_ab_dose60/")}
-    tests_valid = bool(tests and tests["tests_passed"] and tests["git_commit"] == hashes["git_commit"]
-                       and tests["tested_tree_dirty"] is False and package_files
-                       and tests["identity_sha256"] == package_files)
+    tests_valid = bool(tests and tests["tests_passed"] and tests["tested_tree_dirty"] is False and package_files
+                       and tests["identity_sha256"] == package_files
+                       and tested_code_matches_head(tests["git_commit"]))
     resources = gpu_resources(cfg_all)
     conditions = {
         "1_120_new_pairs_pass_p0": bool(pair["passed"] and p0_fresh and p0.get("pair_source", {}).get("passed")),

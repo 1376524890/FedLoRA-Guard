@@ -74,9 +74,14 @@ def cli(args: list[str], log_name: str, *, approved: bool = True) -> int:
     return proc.returncode
 
 
+RESERVED_GPUS = {2}      # 用户规定：GPU 2 留给 Ollama（见记忆 nvidia-driver-mismatch-20261208），任何训练都不得占用
+
+
 def free_gpus() -> list[int]:
+    """实际空闲且未被预留的 GPU（升序）：空闲 = 已用显存 < 2 GiB 且卡上无其他计算进程。"""
     info = R.gpu_resources(C.load_all())
-    return [g["index"] for g in info.get("gpus", []) if g["free"]]
+    return [g["index"] for g in sorted(info.get("gpus", []), key=lambda g: g["index"])
+            if g["free"] and g["index"] not in RESERVED_GPUS]
 
 
 def register_watch(session: str, logfile: Path, note: str, expect: list[str]) -> None:
