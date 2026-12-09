@@ -1,8 +1,18 @@
 # U1/U2 dose60 专用运行配置。不得读取旧 30/30 运行配置。
+# 规则：不得出现任何设计配置（configs/e11/task2_u12_ab_dose60.yaml）的顶层键（paths / evaluation / execution /
+# training …），出现即拒绝加载——本文件在结构上不可能覆盖任何冻结协议值。本文件不含任何训练开关；
+# 唯一的训练开关是设计配置的 execution 段（当前 false）。
+#
+# 2026-12-09 实现说明（本地 Agent，提交 7954983 之后）：用户提交的全部键值原样保留；只为"只读复用经审查的
+# 训练引擎基础代码"补齐了实现所需的键——local_paths 的排除集/冻结目录路径、reference_configs 的两个只读引用、
+# historical（只读干净基线参照）与 math_check_sources（P1 真实历史张量代数核验源）。这些历史文件绝不作为
+# 新实验的训练输入、起点或行为参照。
 run_config_version: 1
 reference_configs:
   task1_config: configs/e11/task1_dynamics.yaml
   task2_protocol: configs/e11/task2.yaml
+  task2_runtime: configs/e11/task2_run.yaml            # 只读：Task1Inputs（Task1 冻结输入访问器）所需
+  pair_renderer: src/e11/data.py                       # 只读：冻结渲染器 _render_prompt（配对提示的可追溯来源）
 
 historical_identity:
   trainer_cfg_hash: 3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124
@@ -23,6 +33,12 @@ local_paths:
   pair_catalog_file: data/experiment_inputs/e11_task2_u12_ab_dose60/items.jsonl
   manifests_root: reports/e11_task2_u12_ab_dose60_20261209/manifests
   historical_p1_thresholds: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+  # 排除集与属性来源（只读）：新配对必须与这些商品零重叠；缺陷属性以冻结目录为准
+  pair_source_schema: reports/e11_task2_u12_ab_dose60_20261209/PAIR_SOURCE_SCHEMA.json
+  frozen_catalog: data/processed/e10_warehouse_scene_v4/items.jsonl
+  task1_pairs: artifacts/e11_task1/task1_20261124/data/warehouse_pairs.json
+  ed3_pairs: reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json
+  ed3b_pairs: reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json
 
 # 只读保护旧实验。它们不得成为新实验的输入或输出目录。
 protected_historical_paths:
@@ -34,6 +50,39 @@ protected_historical_paths:
   - reports/e11_task2_u12_ab_20261207
   - reports/e11_task2_dose/dose_20261129
   - reports/e11_task2_dose/ed3b_run_20261201
+  - artifacts/e11_task1
+  - reports/e11_task1
+  - reports/e11_task2
+
+# 只读历史参照（绝非训练输入 / 起点 / 行为参照）：
+#  trajectories 只列干净基线 00 分支——新 00 轨迹与之样本计划完全相同，引擎逐轮比较聚合结果是否逐位复现
+#  （环境自检：记录，不作门）。旧 U / U12 / E-D3b 的任何结果不在此列。
+historical:
+  trajectories:
+    P1_dolly_s17_00:   {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_00,   series: dolly_s17,   branch: "00", rounds: [1, 30]}
+    P1_dolly_s2026_00: {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_00, series: dolly_s2026, branch: "00", rounds: [1, 30]}
+    P1_dolly_s42_00:   {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   branch: "00", rounds: [1, 30]}
+    ED3_dolly_s42_00:  {dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3,   series: dolly_s42,   branch: "00", rounds: [31, 60]}
+  core_training_commit: d9fe1ef       # Task1 时代提交（核心训练文件须与之逐字节一致）
+  frozen_baseline_commit: 059024160bcafdc51062e083aaeb4ee68758fe77   # 本分支起点：旧 30/30 受跟踪文件须与之零变化
+
+# P1 真实历史张量数学验证的同轮源（只读；每个源 = 同一起点 G 下的 10 个真实上传，其中两个真实上传充当
+# U1/U2 的代数代理——仅验证通用公式与真实 FedAvg，不代表 dose60 U1/U2 的行为）。
+math_check_sources:
+  - {name: ED3_U_r60,          dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3,                series: dolly_s42,   round: 60, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: ED3_00_r60,         dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3,              series: dolly_s42,   round: 60, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s17_r1,   dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_U,    series: dolly_s17,   round: 1,  u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s17_r1,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_00,   series: dolly_s17,   round: 1,  u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s17_r30,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_U,    series: dolly_s17,   round: 30, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s17_r30, dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_00,   series: dolly_s17,   round: 30, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s2026_r1,   dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_U,  series: dolly_s2026, round: 1,  u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s2026_r1,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_00, series: dolly_s2026, round: 1,  u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s2026_r30,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_U,  series: dolly_s2026, round: 30, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s2026_r30, dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_00, series: dolly_s2026, round: 30, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s42_r1,   dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U,    series: dolly_s42,   round: 1,  u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s42_r1,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   round: 1,  u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s42_r30,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U,    series: dolly_s42,   round: 30, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s42_r30, dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   round: 30, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
 
 eval_schedule:
   dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
