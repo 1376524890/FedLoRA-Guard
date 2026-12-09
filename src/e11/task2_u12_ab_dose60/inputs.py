@@ -10,7 +10,7 @@ manifest 的两条使用路径：
   其余阶段（读）：重新生成并与磁盘文件逐字节比较，再核对 INDEX.json 的 sha256——任何不一致即停止。
 INDEX.json 只允许追加新条目（已有条目的哈希必须不变）。
 
-配对数据源缺失（BLOCKED_NEW_PAIR_SOURCE）时：普通数据 manifest 照常可用；SeriesInputs 的构造立即停止——
+配对数据文件缺失或未通过 P0 时：普通数据 manifest 照常可用；SeriesInputs 的构造立即停止——
 任何训练、冒烟或依赖配对计划的阶段都不得在数据源未通过 P0 时运行。
 """
 from __future__ import annotations
@@ -27,7 +27,8 @@ from src.e11.task2_protocol.inputs import CORE_TRAINING_FILES, Task1Inputs  # no
 from src.e11.task2_u12_ab.inputs import read_json  # noqa: E402  只读：已审查的 JSON 读取
 from src.e11.task2_u12_ab_dose60 import data_split as ds  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import pair_source as PS  # noqa: E402
-from src.e11.task2_u12_ab_dose60.config import (BRANCH_SLOTS, IDENTITY_PROTOCOL, PACKAGE_DIR, ROOT,  # noqa: E402
+from src.e11.task2_u12_ab_dose60 import synth_data as SY  # noqa: E402
+from src.e11.task2_u12_ab_dose60.config import (BRANCH_SLOTS, DATA_KIND, IDENTITY_PROTOCOL, PACKAGE_DIR, ROOT,  # noqa: E402
                                                 all_series, lambda_grid, resolve_path, series_parts, sha256_file,
                                                 training_run_hash, trainer_config)
 from src.errors import CheckpointError, ConfigurationError, DataValidationError  # noqa: E402
@@ -41,12 +42,12 @@ REUSED_IDENTITY_FILES = ("src/e11/task2_u12_ab/config.py", "src/e11/task2_u12_ab
 
 # ---------------------------------------------------------------- 冻结数据
 class FrozenData:
-    """与种子无关的冻结数据及其哈希（两个来源的 Task1 普通数据 + 排除集 + 新配对数据源）。
+    """与种子无关的冻结数据及其哈希（两个来源的 Task1 普通数据 + 排除集 + 授权合成配对数据源）。
 
-    pair_fixture 仅供 CPU 机制测试：以真实冻结记录构成的测试夹具代替缺失的配对源（execution.enabled=true 时
-    SeriesInputs 拒绝使用）。正式路径一律从指定目录读取并通过 P0。"""
+    配对数据源只有一个入口：指定目录的三个数据文件，经 pair_source.audit_pair_source 全量审计（含用冻结生成器
+    再生成并逐字节比较）。没有任何夹具或旁路参数；审计未通过时 pairs 为 None，依赖它的入口一律停止。"""
 
-    def __init__(self, cfg_all: dict[str, Any], *, pair_fixture: dict[str, Any] | None = None) -> None:
+    def __init__(self, cfg_all: dict[str, Any]) -> None:
         self.cfg_all = cfg_all
         self.design = cfg_all["design"]
         lp = cfg_all["run"]["local_paths"]
@@ -55,23 +56,14 @@ class FrozenData:
         self._partitions: dict[str, dict] = {}
         self._records: dict[str, dict] = {}
         self.exclusions = PS.build_exclusions(cfg_all)
-        self.uses_fixture = pair_fixture is not None
-        if pair_fixture is not None:
-            self.pair_source_origin = "TEST_FIXTURE (real frozen dev-split records; never an experiment input)"
-            self.pair_audit = None
-            self.pairs = sorted(pair_fixture["pairs"], key=lambda p: p["pair_id"])
-            self.raw_pairs = list(pair_fixture["raw_pairs"])
-            self.pair_source_sha256 = hashlib.sha256(json.dumps(self.raw_pairs, ensure_ascii=False, sort_keys=True)
-                                                     .encode()).hexdigest()
-            self.pair_catalog_sha256 = hashlib.sha256(json.dumps(pair_fixture["catalog"], ensure_ascii=False,
-                                                                 sort_keys=True).encode()).hexdigest()
-        else:
-            self.pair_source_origin = PS.rel(resolve_path(lp["pair_source_file"]))
-            self.pair_audit = PS.audit_pair_source(cfg_all, self.exclusions)
-            self.pairs = self.pair_audit["pairs"]
-            self.raw_pairs = self.pair_audit["raw_pairs"]
-            self.pair_source_sha256 = self.pair_audit["designated_source"]["pairs_sha256"]
-            self.pair_catalog_sha256 = self.pair_audit["designated_source"]["items_sha256"]
+        self.pair_audit = PS.audit_pair_source(cfg_all, self.exclusions)
+        self.pairs = self.pair_audit["pairs"]
+        self.raw_pairs = self.pair_audit["raw_pairs"]
+        files = self.pair_audit["designated_source"]["files"]
+        self.pair_source_sha256 = files[SY.PAIRS_FILE]["sha256"]
+        self.pair_catalog_sha256 = files[SY.ITEMS_FILE]["sha256"]
+        self.generation_manifest_sha256 = files[SY.MANIFEST_FILE]["sha256"]
+        self.pair_source_origin = self.pair_audit["designated_source"]["dir"]
         self._pair_records = PS.pair_records(self.pairs, self.raw_pairs) if self.pairs is not None else {}
 
     # ------------------------------------------------------------ 普通数据
@@ -106,26 +98,16 @@ class FrozenData:
         if self.pairs is None:
             audit = self.pair_audit or {}
             raise CheckpointError(
-                "STOP: the new 120-pair source is not available (status "
-                f"{audit.get('status', 'MISSING')}); run `--stage audit` for the gap report. "
-                "Stages that need the pair plan must not run before the pair source passes P0.")
+                "STOP: the 120-pair source is not available (status "
+                f"{audit.get('status', 'MISSING')}); data files are produced by `--stage gen-data` and audited by "
+                "`--stage audit`. Stages that need the pair plan must not run before the pair source passes P0.")
         return self.pairs
 
 
 # ---------------------------------------------------------------- manifest
-def manifests_root(cfg_all: dict[str, Any], override: Path | None = None) -> Path:
-    """manifest 根目录：默认取运行配置；覆盖只允许测试使用，且必须位于设计 tmp_root 之内。"""
-    if override is None:
-        return resolve_path(cfg_all["run"]["local_paths"]["manifests_root"])
-    root = Path(override).resolve()
-    tmp_root = resolve_path(cfg_all["design"]["paths"]["tmp_root"]).resolve()
-    if not root.is_relative_to(tmp_root):
-        raise CheckpointError(f"manifests_root override is test-only and must stay inside {tmp_root}: {root}")
-    return root
-
-
-def manifest_paths(cfg_all: dict[str, Any], root: Path | None = None) -> dict[str, Path]:
-    base = manifests_root(cfg_all, root)
+def manifest_paths(cfg_all: dict[str, Any]) -> dict[str, Path]:
+    """manifest 文件路径（唯一根目录 = 运行配置 local_paths.manifests_root）。"""
+    base = resolve_path(cfg_all["run"]["local_paths"]["manifests_root"])
     out = {f"split_{source}": base / ds.ORDINARY_SPLIT_FILE.format(source=source)
            for source in cfg_all["design"]["training"]["data_sources"]}
     out["assignment"] = base / ds.PAIR_ASSIGNMENT_FILE
@@ -176,11 +158,10 @@ def _write_index(path: Path, index_obj: dict[str, str]) -> dict[str, Any]:
     return {"written": True, "added": added}
 
 
-def load_manifests(cfg_all: dict[str, Any], frozen: FrozenData, *, write: bool = False,
-                   root: Path | None = None) -> dict[str, Any]:
+def load_manifests(cfg_all: dict[str, Any], frozen: FrozenData, *, write: bool = False) -> dict[str, Any]:
     """生成 →（write=True 时按需写出）→ 与磁盘逐字节比较 → 核对 INDEX.json。返回带 _sha256/_path 的 manifest 字典。"""
     objects = build_manifest_objects(cfg_all, frozen)
-    paths = manifest_paths(cfg_all, root)
+    paths = manifest_paths(cfg_all)
     result: dict[str, Any] = {}
     written: list[str] = []
     for name, obj in objects.items():
@@ -223,15 +204,12 @@ def identity_file_hashes() -> dict[str, str]:
 class SeriesInputs:
     """一个系列的冻结输入 + manifest + 训练身份 + 每轮任务所需记录。"""
 
-    def __init__(self, cfg_all: dict[str, Any], series: str, frozen: FrozenData | None = None, *,
-                 manifests_root: Path | None = None) -> None:
+    def __init__(self, cfg_all: dict[str, Any], series: str, frozen: FrozenData | None = None) -> None:
         self.cfg_all = cfg_all
         self.design, self.run = cfg_all["design"], cfg_all["run"]
         self.series = series
         self.source, self.seed = series_parts(series)
         self.frozen = frozen if frozen is not None else FrozenData(cfg_all)
-        if self.frozen.uses_fixture and self.design["execution"].get("enabled") is True:
-            raise ConfigurationError("TEST_FIXTURE pair source is test-only and refused when execution.enabled is true")
         self.protocol_cfg = load_protocol_all()      # 历史协议配置（只读；Task1Inputs 的构造参数）
         lp = self.run["local_paths"]
         old_paths = self.protocol_cfg["run"]["paths"]
@@ -249,14 +227,14 @@ class SeriesInputs:
         if self.t0_sha256 != expected_t0:
             raise CheckpointError(f"Task1 T0 sha256 differs from the pinned value for seed {self.seed}: "
                                   f"{self.t0_sha256} != {expected_t0}")
-        loaded = load_manifests(cfg_all, self.frozen, write=False, root=manifests_root)
+        loaded = load_manifests(cfg_all, self.frozen, write=False)
         self.manifests = loaded["manifests"]
         self.split = self.manifests[f"split_{self.source}"]
         if self.frozen.pairs is None:
             raise CheckpointError(
-                "STOP: series inputs need the pair assignment and the per-round consumption manifest, but the new "
+                "STOP: series inputs need the pair assignment and the per-round consumption manifest, but the "
                 f"120-pair source is not available ({self.frozen.pair_source_origin}; status "
-                f"{(self.frozen.pair_audit or {}).get('status', 'TEST_FIXTURE')}). Nothing that trains, smokes or "
+                f"{(self.frozen.pair_audit or {}).get('status', 'MISSING')}). Nothing that trains, smokes or "
                 "evaluates a target client may run before the pair source passes P0.")
         self.assignment = self.manifests["assignment"]
         self.consumption = self.manifests[f"consumption_{self.series}"]
@@ -267,10 +245,6 @@ class SeriesInputs:
         self._model_files: dict[str, str] | None = None
         self._tokenizer: dict[str, Any] | None = None
         self._dataset_hash: str | None = None
-
-    @staticmethod
-    def frozen_is_fixture(cfg_all: dict[str, Any], frozen: FrozenData | None) -> bool:
-        return frozen is not None and frozen.uses_fixture
 
     # ------------------------------------------------------------ 数据访问
     def pair_of_round(self, client: str, round_index: int) -> dict:
@@ -340,7 +314,8 @@ class SeriesInputs:
             h.update(PS.rel(path).encode("utf-8"))
             h.update(sha256_file(path).encode())
         for name, digest in (("pair_source_sha256", self.frozen.pair_source_sha256),
-                             ("pair_catalog_sha256", self.frozen.pair_catalog_sha256)):
+                             ("pair_catalog_sha256", self.frozen.pair_catalog_sha256),
+                             ("generation_manifest_sha256", self.frozen.generation_manifest_sha256)):
             h.update(name.encode("utf-8"))
             h.update(digest.encode())
         for m in (self.split, self.assignment, self.consumption):
@@ -383,7 +358,8 @@ class SeriesInputs:
             "t0_sha256": self.t0_sha256,
             "pair_source_sha256": self.frozen.pair_source_sha256,
             "pair_catalog_sha256": self.frozen.pair_catalog_sha256,
-            "pair_source_origin": self.frozen.pair_source_origin,
+            "generation_manifest_sha256": self.frozen.generation_manifest_sha256,
+            "data_kind": DATA_KIND, "pair_source_origin": self.frozen.pair_source_origin,
             "dataset_hash": self.dataset_hash(),
             "source_files": self.training_identity_files(),
             "code_fingerprint": self.code_fingerprint(),

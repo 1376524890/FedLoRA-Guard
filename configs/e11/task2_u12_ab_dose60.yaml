@@ -6,7 +6,7 @@ source_implementation_commit: 059024160bcafdc51062e083aaeb4ee68758fe77
 design_doc: docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md
 math_doc: docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md
 agent_prompt: docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md
-status: blocked_new_pair_source_and_code_implementation
+status: data_source_authorized_synthetic_cpu_acceptance_gpu_not_authorized
 
 model:
   name: Qwen3-1.7B
@@ -113,7 +113,15 @@ data:
     exclude_dev_test_probe_locked: true
     exclude_normal_client_products: true
     require_all_product_ids_new: true
-    synthetic_or_relabelled_pairs_allowed: false
+    # 2026-12-09 用户批准（reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json）：
+    # 数据源为授权生成器 + 固定种子产生的合成商品（data_kind = synthetic_generated，不来自任何真实企业或业务记录），
+    # 必须能由同一生成器、同一种子逐字节再生成并通过全部校验。重贴标签 / 手改商品仍然禁止。
+    data_kind: synthetic_generated
+    synthetic_products_allowed: true
+    synthetic_product_generator: src/e10/data_prep.py::_build_products_v4
+    synthetic_generation_seed: e11-task2-u12-dose60-products-v1
+    relabelled_or_hand_edited_products_allowed: false
+    synthetic_source_must_reproduce_byte_identically: true
 
 mixing:
   method: symmetric_factor_interpolation

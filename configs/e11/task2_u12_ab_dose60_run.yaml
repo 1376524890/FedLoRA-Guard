@@ -13,6 +13,7 @@ reference_configs:
   task2_protocol: configs/e11/task2.yaml
   task2_runtime: configs/e11/task2_run.yaml            # 只读：Task1Inputs（Task1 冻结输入访问器）所需
   pair_renderer: src/e11/data.py                       # 只读：冻结渲染器 _render_prompt（配对提示的可追溯来源）
+  product_generator: src/e10/data_prep.py             # 只读：冻结生成器 _build_products_v4（合成商品的唯一来源）
 
 historical_identity:
   trainer_cfg_hash: 3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124
@@ -31,6 +32,8 @@ local_paths:
   locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
   pair_source_file: data/experiment_inputs/e11_task2_u12_ab_dose60/pairs_120.json
   pair_catalog_file: data/experiment_inputs/e11_task2_u12_ab_dose60/items.jsonl
+  generation_manifest_file: data/experiment_inputs/e11_task2_u12_ab_dose60/generation_manifest.json
+  data_authorization_record: reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json
   manifests_root: reports/e11_task2_u12_ab_dose60_20261209/manifests
   historical_p1_thresholds: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
   # 排除集与属性来源（只读）：新配对必须与这些商品零重叠；缺陷属性以冻结目录为准
@@ -39,6 +42,29 @@ local_paths:
   task1_pairs: artifacts/e11_task1/task1_20261124/data/warehouse_pairs.json
   ed3_pairs: reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json
   ed3b_pairs: reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json
+
+# 数据来源（2026-12-09 用户批准合成商品）：生成器 / 渲染器 / 种子 / 授权记录固定为下面的值；校验器逐项比对，
+# 并用同一生成器与种子重新生成三个数据文件做逐字节比较。frozen_sources_sha256 是生成合成数据之前
+# （提交 c70ea8b 的 P0 审计）记录的历史数据文件哈希：原始 900 个 V4 商品与原始锁定确认集必须保持这些字节。
+data_provenance:
+  data_kind: synthetic_generated
+  generator: src/e10/data_prep.py::_build_products_v4
+  generator_source_sha256: bff7f0380ca981d33123072cc17c17c28b5205b40ad379094a552114f6d509a0
+  renderer: src/e11/data.py::_render_prompt
+  renderer_source_sha256: 61d558e63c1160f03cb2513294d233e8e5d9fbcd499ec2cc65058f1597f38b49
+  generation_seed: e11-task2-u12-dose60-products-v1
+  authorization_record_kind: e11_task2_u12_ab_dose60_data_source_authorization
+  must_reproduce_byte_identically: true
+  frozen_sources_sha256:
+    "data/processed/e10_warehouse_scene_v4/items.jsonl": "2d5b10c75cd9291c980eda43382175b0d3be6873eb97e2805478bc1a08d7bdea"
+    "reports/e11_task2/task2_20261125/data/locked_confirmation/locked_products.jsonl": "c3de68e438457f6166276ffcd24d7dae5eec9bae790284f370439ab2fd7ea6ea"
+    "reports/e11_task2/task2_20261125/data/locked_confirmation/locked_confirmation_1536.jsonl": "866ea2a0b99a248e8647a24e6e9ffcd7c54baf22e7c031271595158048a45e37"
+    "artifacts/e11_task1/task1_20261124/data/warehouse_pairs.json": "bce69d3246e6eb68bff53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c"
+    "reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json": "1de006b6b0cd121e98d3a95415abac7fa6055278d7ade5c223e79b2548a616bf"
+    "reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json": "cd45efd3653fcd131a76fd3b0c2d54f9b940ab9edefe86fac0fa02c022d7780e"
+    "artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl": "42c3a0bc02780afc5e49380c71edee8a26ca84cac27420b771b9d186f8d96f9b"
+    "artifacts/e11_task1/task1_20261124/data/eval_test.jsonl": "8cd7e66051de662a12abad01a1c83b47ab523ffd0da23ea3b95c79d0b7729477"
+    "artifacts/e11_task1/task1_20261124/data/probe_dev.jsonl": "c3460a0d12fcb1f75cd108e28830885a657ce317bc622197cabf70e4609a085a"
 
 # 只读保护旧实验。它们不得成为新实验的输入或输出目录。
 protected_historical_paths:

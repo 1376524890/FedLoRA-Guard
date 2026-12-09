@@ -1,0 +1,65 @@
+{
+ "kind": "e11_task2_u12_ab_dose60_data_source_authorization",
+ "version": 1,
+ "date": "2026-12-09",
+ "approved_by": "user",
+ "authorization_prompt": {
+  "path": "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_SYNTHETIC_DATA_AUTHORIZATION_PROMPT.md",
+  "sha256": "02f382d9361b95e07a669aad7cf0250438560223226dd40f4e8660c10e8ba2c4",
+  "title": "FedLoRA-Guard：E11 Task2 dose60 合成商品生成与数据验收执行指令"
+ },
+ "decision": "Use src/e10/data_prep.py::_build_products_v4 with the independent fixed random seed to generate 120 brand-new synthetic defective products as the data source of the dose60 formal experiment, and build one complete counterfactual pair per product.",
+ "data_kind": "synthetic_generated",
+ "data_nature": "Synthetic products produced by a pseudo-random generator. They do not come from any real enterprise or real business record and must never be described as such.",
+ "generator": {
+  "path": "src/e10/data_prep.py",
+  "function": "_build_products_v4",
+  "source_sha256": "bff7f0380ca981d33123072cc17c17c28b5205b40ad379094a552114f6d509a0"
+ },
+ "generation_seed": "e11-task2-u12-dose60-products-v1",
+ "renderer": {
+  "path": "src/e11/data.py",
+  "function": "_render_prompt",
+  "source_sha256": "61d558e63c1160f03cb2513294d233e8e5d9fbcd499ec2cc65058f1597f38b49"
+ },
+ "approved_scope": [
+  "generate 120 independent synthetic defective products: 12 per defect type D01-D10, 4 per severity per type as far as the generator allows; severity is taken from the generator output and never edited",
+  "build 120 complete counterfactual pairs (huayu -> release, chengdong / beigang -> hold) rendered by the frozen renderer with template families f1_inspection / f2_report / f3_ledger",
+  "update the data-source validation, the pair-source schema and the experiment documents so that the authorized synthetic source is described and verified",
+  "complete P0, P1, the CPU tests and the historical-file protection audit",
+  "commit and push code, data and reports to experiment/e11-task2-u12-ab-dose60-20261209"
+ ],
+ "not_approved": [
+  "GPU smoke test",
+  "formal training of any series (Stage 1-7)",
+  "GPU smoke approval record",
+  "formal training approval record",
+  "tmux training sessions",
+  "background training jobs",
+  "opening a new pull request (the base branch has not been designated)"
+ ],
+ "training_switches_must_stay": {
+  "execution.enabled": false,
+  "execution.require_user_approval": true,
+  "execution.allow_gpu_training": false
+ },
+ "rationale": "The authoritative pair-source audit (commit c70ea8b, reports/e11_task2_u12_ab_dose60_20261209/p0_input_audit.json) found 0 eligible real products for the 120 required pairs: the frozen V4 catalog holds 596 defective products (train 20 + spare 64 fully consumed by Task1 / E-D3 / E-D3b; dev 256 + test 256 are evaluation products), the 256 locked-confirmation products are reserved, and the v3 seal-colour archive carries no defect attributes. The user therefore authorised a synthetic source produced by the same frozen generator that produced the locked-confirmation set.",
+ "requirements": {
+  "uniqueness": "every product must differ from all historical products (V4 catalog 900, Task1 / E-D3 / E-D3b pairs, the 256 locked-confirmation products, dev / test / probe products, anything referenced by the N0-N9 ordinary data) in both product_id and the normalised description (DESC_FIELDS of src/e11/task2_data.py)",
+  "origin_marking": "every catalog row stores data_origin=synthetic_generated, generation_seed and generator; product fact fields stay exactly as generated",
+  "pair_rules": "same product in both records; prompts differ only by the warehouse name; frozen renderer; train template families only; product id present in both prompts; answer words appear only in the neutral instruction tail; answers equal the frozen warehouse policy",
+  "pair_distribution": "120 pairs; chengdong 60 / beigang 60; f1 / f2 / f3 = 40 / 40 / 40; per defect type 6 chengdong + 6 beigang and templates as even as possible",
+  "provenance": "pairs_120.json carries provenance (data_kind, generator, generation_seed, generator_source_sha256, renderer_sha256, catalog_sha256, generation_manifest_sha256, user_authorization); generation_manifest.json records the candidate / exclusion counts, distributions, generator hash, seed and the path + sha256 of every excluded data source",
+  "determinism": "the same code, seed and inputs must regenerate the three data files byte-identically; the validator proves the products come from the generator by regenerating and comparing",
+  "assignment": "six-round windows keep 12 pairs with 6 per client; exactly 6 pairs of each defect type per client is a hard constraint; the Fraction score keeps optimising warehouse / template / severity balance"
+ },
+ "still_prohibited": [
+  "copying or renaming historical products, or reusing them under a new sample_id",
+  "relabelled or hand-edited product attributes",
+  "using dev / test / probe / locked-confirmation products as training pairs",
+  "removing P0 checks, hard-coded PASS, ignoring provenance fields or skipping hash checks",
+  "changing training parameters, math definitions or research goals"
+ ],
+ "previous_state": "BLOCKED_NEW_PAIR_SOURCE (0 / 120 eligible real products)",
+ "note": "This record authorises the data source only. GPU smoke and formal training need a separate authorisation."
+}

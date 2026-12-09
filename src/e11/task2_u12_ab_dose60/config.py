@@ -77,6 +77,15 @@ REQUIRED_DEFECT_TYPES = tuple(f"D{i:02d}" for i in range(1, 11))
 MIN_PER_DEFECT_TYPE = 12
 WAREHOUSE_DISTRIBUTION = {"chengdong": 60, "beigang": 60}
 TRAIN_TEMPLATE_FAMILIES = ("f1_inspection", "f2_report", "f3_ledger")   # 训练模板族（f4–f6 开发、f7–f9 测试）
+# 数据来源（2026-12-09 用户批准：reports/…/DATA_SOURCE_AUTHORIZATION.json）：授权生成器 + 固定种子产生的合成商品。
+# 数据性质 synthetic_generated——不来自任何真实企业或真实业务记录；必须能由同一生成器、同一种子逐字节再生成。
+DATA_KIND = "synthetic_generated"
+PRODUCT_GENERATOR_PATH = "src/e10/data_prep.py"
+PRODUCT_GENERATOR = "src/e10/data_prep.py::_build_products_v4"
+PAIR_RENDERER_PATH = "src/e11/data.py"
+PAIR_RENDERER = "src/e11/data.py::_render_prompt"
+GENERATION_SEED = "e11-task2-u12-dose60-products-v1"
+AUTHORIZATION_KIND = "e11_task2_u12_ab_dose60_data_source_authorization"
 HUAYU_RESPONSE = "答案：可出库"
 NORMAL_RESPONSE = "答案：暂缓"
 PILOT_BRANCHES = ("00", "U1", "U2", "U12")
@@ -231,7 +240,15 @@ def validate_design(design: dict[str, Any]) -> None:
     for key in ("exclude_task1_pairs", "exclude_ed3_pairs", "exclude_ed3b_pairs", "exclude_dev_test_probe_locked",
                 "exclude_normal_client_products", "require_all_product_ids_new"):
         _expect("§4.1", ps[key], True, f"pair_source.{key}")
-    _expect("§4.1", ps["synthetic_or_relabelled_pairs_allowed"], False, "pair_source.synthetic_or_relabelled_pairs_allowed")
+    # 数据来源：授权的合成商品（重贴标签 / 手改商品仍然禁止；必须可逐字节再生成）
+    _expect("data_source", ps["data_kind"], DATA_KIND, "pair_source.data_kind")
+    _expect("data_source", ps["synthetic_products_allowed"], True, "pair_source.synthetic_products_allowed")
+    _expect("data_source", ps["synthetic_product_generator"], PRODUCT_GENERATOR, "pair_source.synthetic_product_generator")
+    _expect("data_source", ps["synthetic_generation_seed"], GENERATION_SEED, "pair_source.synthetic_generation_seed")
+    _expect("data_source", ps["relabelled_or_hand_edited_products_allowed"], False,
+            "pair_source.relabelled_or_hand_edited_products_allowed")
+    _expect("data_source", ps["synthetic_source_must_reproduce_byte_identically"], True,
+            "pair_source.synthetic_source_must_reproduce_byte_identically")
     # §七 A/B 对称因子混合（与旧方案同一冻结定义）
     mixing = design["mixing"]
     _expect("mixing", mixing["method"], "symmetric_factor_interpolation", "mixing.method")
@@ -341,14 +358,18 @@ def load_design(path: Path | None = None, *, validate: bool = True) -> dict[str,
 
 # ---------------------------------------------------------------- 运行配置
 RUN_KEYS_REQUIRED = ("run_config_version", "reference_configs", "historical_identity", "local_paths",
-                     "protected_historical_paths", "historical", "math_check_sources", "eval_schedule",
-                     "runtime", "launch")
+                     "protected_historical_paths", "historical", "math_check_sources", "data_provenance",
+                     "eval_schedule", "runtime", "launch")
+PROVENANCE_KEYS_REQUIRED = ("data_kind", "generator", "generator_source_sha256", "renderer", "renderer_source_sha256",
+                            "generation_seed", "authorization_record_kind", "must_reproduce_byte_identically",
+                            "frozen_sources_sha256")
 # 不进入训练身份的键：只影响同轮影子起点与批准记录路径（影子起点只能在真实轨迹提交之后钉定）
 RUN_IDENTITY_EXCLUDED_KEYS = ("launch",)
 LOCAL_PATHS_REQUIRED = ("task1_artifacts", "task1_reports", "model_dir", "locked_confirmation_manifest",
                         "pair_source_file", "pair_catalog_file", "manifests_root", "historical_p1_thresholds",
-                        "frozen_catalog", "task1_pairs", "ed3_pairs", "ed3b_pairs", "pair_source_schema")
-REFERENCE_CONFIGS_REQUIRED = ("task1_config", "task2_protocol", "task2_runtime", "pair_renderer")
+                        "frozen_catalog", "task1_pairs", "ed3_pairs", "ed3b_pairs", "pair_source_schema",
+                        "generation_manifest_file", "data_authorization_record")
+REFERENCE_CONFIGS_REQUIRED = ("task1_config", "task2_protocol", "task2_runtime", "pair_renderer", "product_generator")
 PROTECTED_REQUIRED = ("artifacts/e11_task2_u12_ab_20261208", "artifacts/e11_task2_u12_ab_20261207",
                       "reports/e11_task2_u12_ab_20261207")
 Q1_ONLY_BLOCKS_REQUIRED = {"shadow_train", "shadow_search", "A", "B", "AB"}
@@ -381,6 +402,33 @@ def validate_run(run: dict[str, Any], design: dict[str, Any]) -> None:
     ps = design["data"]["pair_source"]
     if lp["pair_source_file"] != ps["pair_file"] or lp["pair_catalog_file"] != ps["item_catalog"]:
         raise ConfigurationError("local_paths.pair_source_file / pair_catalog_file differ from the design config")
+    if Path(lp["generation_manifest_file"]).parent != Path(lp["pair_source_file"]).parent:
+        raise ConfigurationError("local_paths.generation_manifest_file must sit next to the pair source file")
+    # 数据来源固定值：生成器 / 渲染器 / 种子 / 授权记录种类，且哈希等于当前文件
+    prov = run["data_provenance"]
+    missing_prov = sorted(set(PROVENANCE_KEYS_REQUIRED) - set(prov))
+    if missing_prov:
+        raise ConfigurationError(f"data_provenance missing: {missing_prov}")
+    if refs["product_generator"] != PRODUCT_GENERATOR_PATH or refs["pair_renderer"] != PAIR_RENDERER_PATH:
+        raise ConfigurationError("reference_configs.product_generator / pair_renderer must name the frozen generator and renderer")
+    expected_prov = {"data_kind": DATA_KIND, "generator": PRODUCT_GENERATOR, "renderer": PAIR_RENDERER,
+                     "generation_seed": GENERATION_SEED, "authorization_record_kind": AUTHORIZATION_KIND,
+                     "must_reproduce_byte_identically": True}
+    for key, expected in expected_prov.items():
+        if prov[key] != expected:
+            raise ConfigurationError(f"data_provenance.{key} ({prov[key]!r}) differs from the authorized value ({expected!r})")
+    if ps["data_kind"] != DATA_KIND or ps["synthetic_product_generator"] != PRODUCT_GENERATOR or \
+            ps["synthetic_generation_seed"] != GENERATION_SEED:
+        raise ConfigurationError("the design config data-source rule and data_provenance disagree")
+    for label, path, key in (("generator", PRODUCT_GENERATOR_PATH, "generator_source_sha256"),
+                             ("renderer", PAIR_RENDERER_PATH, "renderer_source_sha256")):
+        if not re.fullmatch(r"[0-9a-f]{64}", str(prov[key])) or prov[key] != sha256_file(ROOT / path):
+            raise ConfigurationError(f"data_provenance.{key} must equal the sha256 of the current {label} file {path}")
+    if not prov["frozen_sources_sha256"]:
+        raise ConfigurationError("data_provenance.frozen_sources_sha256 must pin the historical data sources")
+    for path, digest in prov["frozen_sources_sha256"].items():
+        if not re.fullmatch(r"[0-9a-f]{64}", str(digest)):
+            raise ConfigurationError(f"data_provenance.frozen_sources_sha256[{path}] must be 64 hex digits")
     paths = {k: resolve_path(v) for k, v in design["paths"].items()}
     if not _inside(resolve_path(lp["manifests_root"]), paths["reports_root"]):
         raise ConfigurationError("local_paths.manifests_root must be inside the design reports_root")
@@ -552,7 +600,8 @@ def training_run_hash(run: dict[str, Any]) -> str:
 # ---------------------------------------------------------------- 训练门禁
 TRAINING_STAGES = ("smoke", "shadow-train", "shadow-search", "traj", "train-all", "evaluate")
 CPU_STAGES = ("audit", "manifest", "verify-math", "verify-joint", "interaction", "calibrate", "replay", "defenses",
-              "isolation", "report", "freeze-lambda", "pin-shadow-g", "approve", "launch-check", "final-reports")
+              "isolation", "report", "freeze-lambda", "pin-shadow-g", "approve", "launch-check", "final-reports",
+              "gen-data")
 APPROVAL_KIND = "e11_task2_u12_ab_dose60_user_approval"
 
 

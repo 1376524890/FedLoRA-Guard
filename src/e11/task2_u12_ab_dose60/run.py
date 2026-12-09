@@ -1,7 +1,9 @@
 """dose60 唯一 CLI 入口（默认加载 dose60 两份配置；绝不回退旧 30/30 配置）。
 
 CPU 只读 / 数据阶段（不受训练门禁限制；绝不加载 GPU 模型）：
-  audit          P0：配对数据源审计 + 缺口报告、普通数据划分、Task1 冻结输入（6 系列）、隔离与历史哈希
+  gen-data       生成授权的合成商品与配对数据（冻结生成器 + 固定种子；幂等；不加载 GPU 模型）
+  audit          P0：商品目录与 120 配对审计（含再生成逐字节比较）、普通数据划分、Task1 冻结输入（6 系列）、
+                 隔离与历史哈希
   manifest       生成并写出 manifest + INDEX（幂等；已存在且不同则停止）
   verify-math    P1：真实历史张量 + 真实 FedAvg 代数核验；逐轮双客户端配对训练计划核验
   isolation      新旧文件 / 入口 / 路径隔离与历史文件哈希不变核验
@@ -46,6 +48,8 @@ from src.e11.task2_u12_ab_dose60 import data_split as ds  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import inputs as I  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import isolation as ISO  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import reports as RP  # noqa: E402
+from src.e11.task2_u12_ab_dose60 import pair_source as PS  # noqa: E402
+from src.e11.task2_u12_ab_dose60 import synth_data as SY  # noqa: E402
 from src.e11.task2_u12_ab_dose60.config import (APPROVAL_KIND, BRANCHES, CONSTRUCT_BRANCHES, CPU_STAGES,  # noqa: E402
                                                 PILOT_BRANCHES, ROOT, TOTAL_ROUNDS, TRAINING_STAGES, all_series,
                                                 numerical_tolerances, require_enabled, resolve_path, sha256_file,
@@ -166,6 +170,26 @@ def stage_audit(cfg_all: dict[str, Any], *, chains_level: str = "aggregates", in
     guard_output_write(cfg_all, reports / "PAIR_SOURCE_REPORT.md").write_text(
         RP.pair_source_report_markdown(out), encoding="utf-8")
     return out
+
+
+# ================================================================ 数据生成（授权的合成商品）
+def stage_gen_data(cfg_all: dict[str, Any]) -> dict[str, Any]:
+    """生成授权的合成商品与配对数据（items.jsonl / generation_manifest.json / pairs_120.json）。
+    只调用冻结生成器 _build_products_v4（固定种子）与冻结渲染器；不存在则写出，已存在且逐字节相同 → 幂等，
+    不同 → 停止（不覆盖）。写出后立即按只读审计路径复核（含再生成逐字节比较）。不加载任何 GPU 模型。"""
+    exclusions = PS.build_exclusions(cfg_all)
+    authorization = SY.load_authorization(cfg_all)
+    problems = SY.authorization_problems({k: v for k, v in authorization.items() if not k.startswith("_")}, cfg_all)
+    if problems:
+        raise CheckpointError("STOP: data-source authorization is not consistent with the configuration: "
+                              + "; ".join(problems))
+    written = SY.write(cfg_all, SY.build(cfg_all, exclusions, authorization))
+    audit = PS.audit_pair_source(cfg_all, exclusions)
+    if not audit["passed"]:
+        raise CheckpointError(f"STOP: generated data failed the audit: {audit['failed_checks']}")
+    return {"dir": written["dir"], "written": written["written"], "identical": written["identical"],
+            "files": audit["designated_source"]["files"], "data_kind": audit["data_kind"], "passed": audit["passed"],
+            "candidates": read_json(SY.data_dir(cfg_all) / SY.MANIFEST_FILE)["candidates"]}
 
 
 # ================================================================ manifest
@@ -309,8 +333,10 @@ def launch_conditions(cfg_all: dict[str, Any]) -> dict[str, Any]:
     iso = read_json(reports / "isolation_audit.json") or {}
     hashes: dict[str, Any] = {
         "design_config_sha256": cfg_all["hashes"]["design_file"], "run_config_sha256": cfg_all["hashes"]["run_file"],
-        "pair_source_sha256": pair["designated_source"]["pairs_sha256"],
-        "pair_catalog_sha256": pair["designated_source"]["items_sha256"], "git_commit": _git()["commit"]}
+        "pair_source_sha256": pair["designated_source"]["files"][SY.PAIRS_FILE]["sha256"],
+        "pair_catalog_sha256": pair["designated_source"]["files"][SY.ITEMS_FILE]["sha256"],
+        "generation_manifest_sha256": pair["designated_source"]["files"][SY.MANIFEST_FILE]["sha256"],
+        "data_kind": design["data"]["pair_source"]["data_kind"], "git_commit": _git()["commit"]}
     ordinary: dict[str, Any] = {}
     assignment_sha = None
     try:
@@ -368,8 +394,10 @@ def launch_conditions(cfg_all: dict[str, Any]) -> dict[str, Any]:
         "8_gpu_resources_sufficient": bool(resources["sufficient"]),
     }
     detail = {
-        "1": {"pair_source_status": pair["status"], "gap_total": pair["gap"]["gap_total"],
-              "eligible_products": pair["gap"]["eligible_total"], "p0_report_matches_current_configs": p0_fresh},
+        "1": {"pair_source_status": pair["status"], "failed_checks": pair.get("failed_checks"),
+              "data_kind": pair.get("data_kind"), "files": pair["designated_source"]["files"],
+              "real_products_available_for_comparison": pair["real_product_availability"]["eligible_real_products"],
+              "p0_report_matches_current_configs": p0_fresh},
         "2": {"ordinary_split_manifests": ordinary},
         "3": {"training_plan_status": (p1.get("training_plan") or {}).get("status")},
         "4": {"algebra_gates_pass": (p1.get("real_tensor_algebra") or {}).get("passed")},
@@ -883,6 +911,9 @@ def main(argv: list[str] | None = None) -> int:
             out = stage_isolation(cfg_all, chains_level=args.chains_level, inventory_hash=not args.no_inventory_hash,
                                   require_baseline=not args.establish_baseline,
                                   establish_baseline=args.establish_baseline)
+            code = 0 if out["passed"] else 2
+        elif args.stage == "gen-data":
+            out = stage_gen_data(cfg_all)
             code = 0 if out["passed"] else 2
         elif args.stage == "manifest":
             out = stage_manifest(cfg_all)

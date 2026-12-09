@@ -14,7 +14,8 @@
   - 区间组成（实现规则；设计只规定"每区间 12 个配对、U1/U2 各 6 个"）：每类缺陷 12 个配对，类内按
     sha256("<namespace>|window|<pair_id>") 排序；十类轮转排成 120 长的序列，每连续 12 个为一个六轮区间——
     因此每个区间都含全部十种缺陷类型（时间上均衡），且与配对文件的书写顺序无关。
-  - 每个区间枚举 C(12,6)=924 种"哪 6 个归 U1"；分数
+  - 每个区间枚举 C(12,6)=924 种"哪 6 个归 U1"；**硬约束**：每个客户端每种缺陷类型恰好 6 个——候选归属必须使
+    该约束仍可完成（逐类型缺口上界 + 最大流精确判定），不可行的候选不参与比较；分数
         S = Σ_a Σ_v (n_U1,a,v − n_U2,a,v)² / (n_U1,a,v + n_U2,a,v + 1)，a ∈ {defect_type, normal_warehouse,
         template_family, defect_severity}，计数 = 此前区间累计 + 当前候选；
     S 用 Fraction 精确计算；取 S 最小者，同分取 U1 配对 ID 排序后的字典序最小者。
@@ -78,7 +79,9 @@ RULES = {
         "windows": "60 轮 = 十个连续六轮区间；每区间枚举 924 种六对六归属（归 U1 的 6 个）",
         "score": "S = Σ_a Σ_v (n_U1,a,v − n_U2,a,v)² / (n_U1,a,v + n_U2,a,v + 1)；a ∈ {defect_type, "
                  "normal_warehouse, template_family, defect_severity}；计数 = 此前区间累计 + 当前候选；Fraction 精确",
-        "tie_break": "S 最小；同分取 U1 配对 ID 排序后的字典序最小者",
+        "hard_constraint": "每个客户端每种缺陷类型恰好 6 个：候选归属必须使该约束仍可完成（逐类型缺口上界 + "
+                           "最大流精确判定），不可行的候选不参与比较",
+        "tie_break": "在可行归属中 S 最小；同分取 U1 配对 ID 排序后的字典序最小者",
         "round_order_in_window": "每个客户端的 6 个配对按 sha256('<namespace>|round|<pair_id>') 排序依次安排到六轮",
         "pair_integrity": "一个配对的两条记录始终归属同一客户端，且只在对应轮次消费一次",
     },
@@ -235,47 +238,122 @@ def _fraction_text(value: Fraction) -> str:
     return f"{value.numerator}/{value.denominator}"
 
 
+PAIRS_PER_TYPE_PER_CLIENT = PAIRS_PER_CLIENT // len(REQUIRED_DEFECT_TYPES)    # 6：每个客户端每种缺陷类型恰 6 个（硬约束）
+
+
+def _max_flow(cap: list[list[int]], source: int, sink: int) -> int:
+    """Edmonds–Karp（容量矩阵被原地改为残余容量）。节点数 ≤ 22。"""
+    n, total = len(cap), 0
+    while True:
+        parent = [-1] * n
+        parent[source] = source
+        queue = collections.deque([source])
+        while queue and parent[sink] == -1:
+            u = queue.popleft()
+            for v in range(n):
+                if parent[v] == -1 and cap[u][v] > 0:
+                    parent[v] = u
+                    queue.append(v)
+        if parent[sink] == -1:
+            return total
+        add, v = None, sink
+        while v != source:                                  # 沿增广路求瓶颈
+            add = cap[parent[v]][v] if add is None else min(add, cap[parent[v]][v])
+            v = parent[v]
+        v = sink
+        while v != source:
+            cap[parent[v]][v] -= add
+            cap[v][parent[v]] += add
+            v = parent[v]
+        total += add
+
+
+def completion_feasible(future: list[dict[str, int]], need: dict[str, int]) -> bool:
+    """给定各缺陷类型还需要的 U1 配对数（need），剩余各区间（每区间恰有 6 个归 U1）是否存在满足硬约束的完成方案。
+    source → 区间（容量 6）→ 缺陷类型（容量 = 该区间该类型配对数）→ sink（容量 = need）；最大流满流 ⟺ 可行。"""
+    types = [t for t in REQUIRED_DEFECT_TYPES if need[t] > 0]
+    demand = PAIRS_PER_CLIENT_PER_WINDOW * len(future)
+    if sum(need[t] for t in types) != demand or any(v < 0 for v in need.values()):
+        return False
+    m, k = len(future), len(types)
+    n = 1 + m + k + 1
+    source, sink = 0, n - 1
+    cap = [[0] * n for _ in range(n)]
+    for i, counts in enumerate(future):
+        cap[source][1 + i] = PAIRS_PER_CLIENT_PER_WINDOW
+        for j, t in enumerate(types):
+            cap[1 + i][1 + m + j] = min(counts.get(t, 0), need[t])
+    for j, t in enumerate(types):
+        cap[1 + m + j][sink] = need[t]
+    return _max_flow(cap, source, sink) == demand
+
+
 def assign_pairs(pairs: list[dict], namespace: str = PAIR_NAMESPACE) -> dict[str, Any]:
-    """确定性分层均衡归属：十个六轮区间逐个贪心（每区间在 924 种六对六归属中取累计 S 最小者，
-    同分取 U1 配对 ID 排序后的字典序最小者）。"""
+    """确定性分层均衡归属。十个六轮区间逐个处理；每个区间枚举 C(12,6)=924 种归属，其中
+    **硬约束可行**的归属 = 使"每个客户端每种缺陷类型恰 6 个"仍可完成（逐类型缺口上界 + 最大流精确判定）；
+    在可行归属中取累计 S 最小者，同分取 U1 配对 ID 排序后的字典序最小者。
+    因为可行性是精确判定，逐区间贪心得到的序列必然可以完成；不存在可行方案时停止（报错，不放宽）。"""
     if len(pairs) != TOTAL_PAIRS or len({p["pair_id"] for p in pairs}) != TOTAL_PAIRS:
         raise DataValidationError("pair assignment needs exactly 120 distinct pairs")
     by_id = {p["pair_id"]: p for p in pairs}
     windows = window_members(pairs, namespace)
-    c1, c2 = _empty_counts(), _empty_counts()
+    m = len(windows)
+    window_types = [dict(collections.Counter(by_id[pid]["defect_type"] for pid in win)) for win in windows]
+    half = PAIRS_PER_TYPE_PER_CLIENT
+    for t in REQUIRED_DEFECT_TYPES:                          # 硬约束本身必须可满足
+        if sum(wt.get(t, 0) for wt in window_types) != 2 * half:
+            raise DataValidationError(f"defect type {t} must have exactly {2 * half} pairs in total")
+    records: list[dict[str, Any]] = [None] * m                   # type: ignore[list-item]
     owner: dict[str, str] = {}
     round_of: dict[str, int] = {}
-    rows: list[dict[str, Any]] = []
-    for w, members in enumerate(windows):
-        ordered = sorted(members)                    # 枚举顺序 = pair_id 升序的 combinations(…, 6)
-        scores: list[Fraction] = []
-        best: tuple[Fraction, tuple[str, ...], tuple[str, ...]] | None = None
-        for subset in itertools.combinations(ordered, PAIRS_PER_CLIENT_PER_WINDOW):
-            rest = tuple(pid for pid in ordered if pid not in subset)
+
+    def solve(w: int, c1, c2, u1: dict[str, int]) -> bool:
+        if w == m:
+            return all(u1[t] == half for t in REQUIRED_DEFECT_TYPES)
+        ids = sorted(windows[w])
+        rest = {t: sum(wt.get(t, 0) for wt in window_types[w + 1:]) for t in REQUIRED_DEFECT_TYPES}
+        enum = []
+        for subset in itertools.combinations(ids, PAIRS_PER_CLIENT_PER_WINDOW):
+            picked = collections.Counter(by_id[pid]["defect_type"] for pid in subset)
+            new_u1 = {t: u1[t] + picked.get(t, 0) for t in REQUIRED_DEFECT_TYPES}
+            need = {t: half - new_u1[t] for t in REQUIRED_DEFECT_TYPES}
+            type_ok = all(0 <= need[t] <= rest[t] for t in REQUIRED_DEFECT_TYPES)
             score = stratified_score(_add(c1, [by_id[pid] for pid in subset]),
-                                     _add(c2, [by_id[pid] for pid in rest]))
-            scores.append(score)
-            if best is None or (score, subset) < (best[0], best[1]):
-                best = (score, subset, rest)
-        assert best is not None
-        score, u1_ids, u2_ids = best
+                                     _add(c2, [by_id[pid] for pid in ids if pid not in subset]))
+            complete = type_ok and completion_feasible(window_types[w + 1:], need)
+            enum.append({"score": score, "subset": subset, "new_u1": new_u1, "type_ok": type_ok, "complete": complete})
+        ordered = sorted(enum, key=lambda c: (c["score"], c["subset"]))
+        chosen = next((c for c in ordered if c["complete"]), None)
+        if chosen is None:
+            raise DataValidationError(
+                f"pair assignment: no completion satisfies 'exactly {half} pairs of every defect type per client' "
+                f"at window {w}")
+        c1_next = _add(c1, [by_id[pid] for pid in chosen["subset"]])
+        c2_next = _add(c2, [by_id[pid] for pid in ids if pid not in chosen["subset"]])
+        if not solve(w + 1, c1_next, c2_next, chosen["new_u1"]):
+            raise DataValidationError(f"pair assignment: completion feasibility check was wrong at window {w}")
         rounds = list(range(w * WINDOW_ROUNDS + 1, (w + 1) * WINDOW_ROUNDS + 1))
-        per_client: dict[str, list[str]] = {}
-        for client, ids in (("U1", u1_ids), ("U2", u2_ids)):
-            in_round_order = sorted(ids, key=lambda pid: _hash_order(f"{namespace}|round|{pid}"))
+        u2_ids = [pid for pid in ids if pid not in chosen["subset"]]
+        per_client = {}
+        for client, members in (("U1", chosen["subset"]), ("U2", u2_ids)):
+            in_round_order = sorted(members, key=lambda pid: _hash_order(f"{namespace}|round|{pid}"))
             for r, pid in zip(rounds, in_round_order):
                 owner[pid] = client
                 round_of[pid] = r
             per_client[client] = in_round_order
-        c1 = _add(c1, [by_id[pid] for pid in u1_ids])
-        c2 = _add(c2, [by_id[pid] for pid in u2_ids])
-        rows.append({"window": w, "rounds": rounds, "pair_ids": ordered,
-                     "candidate_order": "itertools.combinations(pair_ids 升序, 6) 的枚举顺序（子集 = 归 U1 的 6 个）",
-                     "n_candidates": len(scores),
-                     "n_tied_at_minimum": sum(1 for s in scores if s == score),
-                     "chosen_S_cumulative": _fraction_text(score),
-                     "u1_pair_ids": per_client["U1"], "u2_pair_ids": per_client["U2"],
-                     "scores_in_enumeration_order": [_fraction_text(s) for s in scores]})
+        records[w] = {"window": w, "rounds": rounds, "pair_ids": ids,
+                      "candidate_order": "itertools.combinations(pair_ids 升序, 6) 的枚举顺序（子集 = 归 U1 的 6 个）",
+                      "n_candidates": len(enum),
+                      "n_type_feasible": sum(1 for c in enum if c["type_ok"]),
+                      "n_completion_feasible": sum(1 for c in enum if c["complete"]),
+                      "n_tied_at_minimum": sum(1 for c in enum if c["complete"] and c["score"] == chosen["score"]),
+                      "chosen_S_cumulative": _fraction_text(chosen["score"]),
+                      "u1_pair_ids": per_client["U1"], "u2_pair_ids": per_client["U2"],
+                      "scores_in_enumeration_order": [_fraction_text(c["score"]) if c["type_ok"] else None for c in enum],
+                      "completion_feasible_flags": "".join("1" if c["complete"] else "0" for c in enum)}
+        return True
+
+    solve(0, _empty_counts(), _empty_counts(), {t: 0 for t in REQUIRED_DEFECT_TYPES})
     pair_at = {(owner[pid], round_of[pid]): pid for pid in owner}
     by_round = []
     for r in range(1, TOTAL_ROUNDS + 1):
@@ -283,17 +361,21 @@ def assign_pairs(pairs: list[dict], namespace: str = PAIR_NAMESPACE) -> dict[str
         for client in ("U1", "U2"):
             entry[client] = {k: by_id[pair_at[(client, r)]][k] for k in PAIR_FIELDS_IN_MANIFEST}
         by_round.append(entry)
+    c1 = _add(_empty_counts(), [by_id[pid] for pid in owner if owner[pid] == "U1"])
+    c2 = _add(_empty_counts(), [by_id[pid] for pid in owner if owner[pid] == "U2"])
     distribution = {field: {v: {"U1": c1[field][v], "U2": c2[field][v]}
                             for v in sorted(set(c1[field]) | set(c2[field]))}
                     for field in STRATIFICATION_FIELDS}
     manifest = {
-        "kind": "e11_task2_u12_dose60_pair_assignment", "version": 1,
+        "kind": "e11_task2_u12_dose60_pair_assignment", "version": 2,
         "rules": RULES["pair_assignment"], "namespace": namespace,
+        "hard_constraint": {"each_client_each_defect_type": half, "check": "exact max-flow completion feasibility "
+                          "per candidate; the greedy sequence is therefore completable"},
         "clients": {client: [{"round": round_of[pid], "pair_id": pid}
                              for pid in sorted((p for p in owner if owner[p] == client), key=lambda p: round_of[p])]
                     for client in ("U1", "U2")},
         "by_round": by_round,
-        "windows": rows,
+        "windows": records,
         "final_distribution": distribution,
         "final_score": _fraction_text(stratified_score(c1, c2)),
     }
@@ -312,24 +394,31 @@ def pair_assignment_checks(manifest: dict[str, Any]) -> dict[str, Any]:
         and [row["U1"]["pair_id"] for row in by_round.values() if row["window"] == w] == windows[w]["u1_pair_ids"]
         and [row["U2"]["pair_id"] for row in by_round.values() if row["window"] == w] == windows[w]["u2_pair_ids"]
         and len(windows[w]["u1_pair_ids"]) == len(windows[w]["u2_pair_ids"]) == PAIRS_PER_CLIENT_PER_WINDOW
+        and len(windows[w]["completion_feasible_flags"]) == N_CANDIDATES_PER_WINDOW
+        and windows[w]["completion_feasible_flags"].count("1") == windows[w]["n_completion_feasible"]
         for w in range(N_WINDOWS))
     window_types_ok = all(
         {row[c]["defect_type"] for row in by_round.values() if row["window"] == w for c in ("U1", "U2")}
         == set(REQUIRED_DEFECT_TYPES) for w in range(N_WINDOWS))
+    types = manifest["final_distribution"]["defect_type"]
     return {
         "120_pairs_assigned_exactly_once": len(used) == TOTAL_PAIRS and len(set(used)) == TOTAL_PAIRS
         and sorted(by_round) == list(range(1, TOTAL_ROUNDS + 1)),
         "u1_u2_60_each": len(u1) == len(u2) == PAIRS_PER_CLIENT and not (set(u1) & set(u2)),
+        "u1_u2_exactly_6_per_defect_type": set(types) == set(REQUIRED_DEFECT_TYPES)
+        and all(v == {"U1": PAIRS_PER_TYPE_PER_CLIENT, "U2": PAIRS_PER_TYPE_PER_CLIENT} for v in types.values()),
         "six_per_six_round_window_each": per_window_ok,
         "each_window_contains_all_ten_defect_types": window_types_ok,
         "both_targets_have_a_distinct_pair_every_round": all(
             row["U1"]["pair_id"] != row["U2"]["pair_id"] for row in by_round.values()),
-        "per_window_924_candidates_enumerated": all(
-            w["n_candidates"] == N_CANDIDATES_PER_WINDOW
-            and len(w["scores_in_enumeration_order"]) == N_CANDIDATES_PER_WINDOW for w in windows),
-        "chosen_is_minimal_cumulative_score": all(
-            Fraction(w["chosen_S_cumulative"]) == min(Fraction(s) for s in w["scores_in_enumeration_order"])
-            for w in windows),
+        "per_window_924_candidates_enumerated": all(w["n_candidates"] == N_CANDIDATES_PER_WINDOW
+                                                    and len(w["scores_in_enumeration_order"]) == N_CANDIDATES_PER_WINDOW
+                                                    for w in windows),
+        "chosen_is_minimal_score_among_feasible": all(
+            Fraction(w["chosen_S_cumulative"]) == min(Fraction(x) for x, f in
+                                                      zip(w["scores_in_enumeration_order"], w["completion_feasible_flags"])
+                                                      if f == "1") for w in windows),
+        "every_window_had_a_feasible_candidate": all(w["n_completion_feasible"] >= 1 for w in windows),
         "max_abs_count_diff": {field: max(abs(v["U1"] - v["U2"])
                                           for v in manifest["final_distribution"][field].values())
                                for field in STRATIFICATION_FIELDS},

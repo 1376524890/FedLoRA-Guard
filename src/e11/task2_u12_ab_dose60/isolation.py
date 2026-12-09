@@ -234,6 +234,17 @@ def write_inventory_baseline(report: dict[str, Any]) -> Path:
     return target
 
 
+def frozen_sources_unchanged(cfg_all: dict[str, Any]) -> dict[str, Any]:
+    """第 5 层：历史数据文件（原始 900 个 V4 商品、原始锁定确认集、Task1 / E-D3 / E-D3b 配对、评价集）的当前
+    sha256 必须等于运行配置 data_provenance.frozen_sources_sha256 的固定值（取自生成合成数据之前的 P0 审计）。"""
+    pinned = cfg_all["run"]["data_provenance"]["frozen_sources_sha256"]
+    files = {path: {"pinned": digest, "current": sha256_file(resolve_path(path)) if resolve_path(path).is_file() else None}
+             for path, digest in sorted(pinned.items())}
+    return {"n_files": len(files), "unchanged": all(v["pinned"] == v["current"] for v in files.values()),
+            "changed": sorted(p for p, v in files.items() if v["pinned"] != v["current"]),
+            "files": files}
+
+
 # ---------------------------------------------------------------- 总入口
 def audit_isolation(*, chains_level: str = "aggregates", inventory_hash: bool = True,
                 require_baseline: bool = True) -> dict[str, Any]:
@@ -245,6 +256,8 @@ def audit_isolation(*, chains_level: str = "aggregates", inventory_hash: bool = 
            "layer1_tracked_files": tracked, "layer2_import_isolation": imports,
            "layer3_historical_identity_and_chains": chains,
            "layer4_old_30_30_artifact_inventory": {k: v for k, v in inventory.items() if k != "_files"}}
+    frozen = frozen_sources_unchanged(cfg_all)
+    out["layer5_frozen_data_sources"] = frozen
     out["passed"] = bool(tracked["old_scheme_tracked_files_unchanged"] and tracked["only_dose60_and_index_docs_changed"]
-                         and imports["passed"] and chains["passed"] and inventory["passed"])
+                         and imports["passed"] and chains["passed"] and inventory["passed"] and frozen["unchanged"])
     return out
