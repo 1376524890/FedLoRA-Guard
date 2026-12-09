@@ -969,15 +969,20 @@ def _tmux_dose60_sessions() -> list[dict[str, Any]]:
 
 
 def _recovery_lines(logdir: Path) -> dict[str, Any]:
+    """轨迹日志里的引擎 recovery 行。首次启动时引擎把对 T0 的例行 dev 评价也记成 `redo_eval round 0`——这不是断点恢复，
+    单独计数；其余（重训未提交上传、复用孤立聚合、补做缺失评价等）才是真正的恢复动作。"""
     counts: dict[str, int] = {}
     last: list[str] = []
+    routine = 0
     for path in sorted(logdir.glob("*_traj_*.log")) if logdir.exists() else []:
         with path.open(encoding="utf-8", errors="replace") as handle:
             hits = [ln.strip() for ln in handle if "recovery:" in ln]
-        if hits:
-            counts[path.name] = len(hits)
-            last += hits[-2:]
-    return {"per_log": counts, "n_total": sum(counts.values()), "last": last[-6:]}
+        genuine = [h for h in hits if "'action': 'redo_eval', 'round': 0," not in h]
+        routine += len(hits) - len(genuine)
+        if genuine:
+            counts[path.name] = len(genuine)
+            last += genuine[-2:]
+    return {"per_log": counts, "n_total": sum(counts.values()), "last": last[-6:], "n_routine_t0_eval": routine}
 
 
 def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = None,
@@ -994,8 +999,8 @@ def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dic
     smoke_paths = sorted((reports / "smoke").glob("*/smoke_report.json")) if (reports / "smoke").exists() else []
     smoke = _read(smoke_paths[-1]) if smoke_paths else None
     readiness = _read(reports / "LAUNCH_READINESS.json") or {}
-    trained = {s: b for s in data["order"] for b in BRANCHES if series[s]["branches"][b]["rounds_done"]}
-    any_training = bool(trained)
+    trained = [(s, b) for s in data["order"] for b in BRANCHES if series[s]["branches"][b]["rounds_done"]]
+    any_training = bool(trained)                                                         # 每条已开始轮次的轨迹各占一项（系列 × 分支）
     y = lambda s, b: _pct(_rate(_final(series[s]["branches"][b], "dev"), "Y_huayu_release"))  # noqa: E731
     L = ["# E11 Task2 dose60 夜间无人值守执行状态报告", "",
          f"- 生成时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。",
@@ -1056,11 +1061,12 @@ def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dic
     if not any_training:
         L += ["**尚无任何已完成轮次的轨迹。**", ""]
     else:
-        done = [f"{s}/{b}" for s, b in trained.items() if series[s]["branches"][b]["rounds_done"] >= TOTAL_ROUNDS]
-        part = [f"{s}/{b}（{series[s]['branches'][b]['rounds_done']}/{TOTAL_ROUNDS}）" for s, b in trained.items()
+        done = [f"{s}/{b}" for s, b in trained if series[s]["branches"][b]["rounds_done"] >= TOTAL_ROUNDS]
+        part = [f"{s}/{b}（{series[s]['branches'][b]['rounds_done']}/{TOTAL_ROUNDS}）" for s, b in trained
                 if series[s]["branches"][b]["rounds_done"] < TOTAL_ROUNDS]
         L += [f"- 已完成 {TOTAL_ROUNDS} 轮：{len(done)} 条" + (f"——{'、'.join(done)}" if done else "") + "。",
-              f"- 已开始未完成：{len(part)} 条" + (f"——{'、'.join(part)}" if part else "") + "。", ""]
+              f"- 已开始未完成：{len(part)} 条" + (f"——{'、'.join(part)}" if part else "") + "。",
+              f"- 尚未开始：{7 * len(data['order']) - len(trained)} 条（共 6 个系列 × 7 个分支 = {7 * len(data['order'])} 条）。", ""]
     L += ["## 4. 每条轨迹完成轮数", "",
           _table(["系列", *BRANCHES], [[s] + [_branch_status(series[s]["branches"][b]) for b in BRANCHES] for s in data["order"]]), ""]
 
@@ -1152,7 +1158,8 @@ def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dic
         L += [f"- **编排器停止**：{stop.get('at')}，阶段 {stop.get('stage')}，原因：`{stop.get('reason')}`。"]
     if history:
         L += ["- 编排器事件（最近 %d 条）：" % len(history)] + [f"  - {h.get('at')} {h.get('event')}" for h in history]
-    L += [f"- 引擎断点恢复动作（轨迹日志中的 recovery 行）：共 {rec['n_total']} 条" + (f"（{rec['per_log']}）" if rec["per_log"] else "") + "。"]
+    L += [f"- 引擎断点恢复动作（轨迹日志中的 recovery 行；不含首次启动时对 T0 的例行 dev 评价 {rec['n_routine_t0_eval']} 条）："
+          f"共 {rec['n_total']} 条" + (f"（{rec['per_log']}）" if rec["per_log"] else "") + "。"]
     L += [f"  - {x[:200]}" for x in rec["last"]]
     acc_failed = [f"{s}/{b}" for s in data["order"] for b in BRANCHES
                   if (series[s]["branches"][b].get("acceptance") or {}).get("passed") is False]
