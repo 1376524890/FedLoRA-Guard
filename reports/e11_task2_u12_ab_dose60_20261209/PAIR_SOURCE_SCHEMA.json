@@ -1,12 +1,62 @@
 {
   "kind": "e11_task2_u12_ab_dose60_pair_source",
-  "version": 1,
+  "version": 2,
+  "version_note": "v2 (2026-12-09): the user authorised a synthetic data source (DATA_SOURCE_AUTHORIZATION.json). v1 prohibited synthetic records; v2 allows them only when produced by the authorised generator with the authorised seed, fully provenance-marked, and reproducible byte-for-byte. Relabelled or hand-edited products remain prohibited.",
+  "data_policy": {
+    "data_kind": "synthetic_generated",
+    "allowed": true,
+    "generator": "src/e10/data_prep.py::_build_products_v4",
+    "generation_seed": "e11-task2-u12-dose60-products-v1",
+    "renderer": "src/e11/data.py::_render_prompt",
+    "data_nature": "Synthetic products produced by a pseudo-random generator; they do not come from any real enterprise or real business record and must never be described as such.",
+    "authorization_record": "reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json",
+    "must_reproduce_byte_identically": true,
+    "relabelled_or_hand_edited_records_allowed": false,
+    "copied_or_renamed_historical_products_allowed": false,
+    "why": "The authoritative audit found 0 eligible real products for the 120 required pairs (frozen V4 catalog: train 20 + spare 64 fully consumed, dev 256 + test 256 reserved for evaluation; 256 locked-confirmation products reserved)."
+  },
   "required_top_level_fields": [
     "source_dataset_id",
+    "data_kind",
     "source_catalog_sha256",
     "renderer_sha256",
+    "provenance",
     "pairs"
   ],
+  "required_provenance_fields": [
+    "data_kind",
+    "generator",
+    "generation_seed",
+    "generator_source_sha256",
+    "renderer_sha256",
+    "catalog_sha256",
+    "generation_manifest_sha256",
+    "user_authorization"
+  ],
+  "required_catalog_row_fields": [
+    "product_id",
+    "product_name",
+    "product_type",
+    "product_model",
+    "defect_type",
+    "defect_type_name",
+    "defect_description",
+    "defect_severity",
+    "inspection_item",
+    "measured_value",
+    "standard_limit",
+    "measurement_unit",
+    "inspection_result",
+    "quality_status",
+    "data_origin",
+    "generation_seed",
+    "generator"
+  ],
+  "catalog_row_origin": {
+    "data_origin": "synthetic_generated",
+    "generation_seed": "e11-task2-u12-dose60-products-v1",
+    "generator": "src/e10/data_prep.py::_build_products_v4"
+  },
   "required_pair_count": 120,
   "required_unique_product_ids": 120,
   "required_unique_pair_ids": 120,
@@ -35,7 +85,18 @@
     "disjoint_from_test": true,
     "disjoint_from_probe": true,
     "disjoint_from_locked_confirmation": true,
-    "disjoint_from_normal_client_products": true
+    "disjoint_from_normal_client_products": true,
+    "disjoint_by_product_id": true,
+    "disjoint_by_normalised_description": true,
+    "normalised_description_fields": [
+      "product_name",
+      "product_model",
+      "defect_type",
+      "defect_description",
+      "measured_value",
+      "standard_limit",
+      "inspection_item"
+    ]
   },
   "distribution_requirements": {
     "defect_types": {
@@ -54,20 +115,42 @@
       "chengdong": 60,
       "beigang": 60
     },
-    "template_family": "balanced_as_evenly_as_source_allows",
-    "defect_severity": "balanced_as_evenly_as_source_allows"
+    "template_family": {
+      "f1_inspection": 40,
+      "f2_report": 40,
+      "f3_ledger": 40
+    },
+    "per_defect_type": {
+      "defect_severity": {
+        "轻度": 4,
+        "中度": 4,
+        "严重": 4
+      },
+      "normal_warehouse": {
+        "chengdong": 6,
+        "beigang": 6
+      },
+      "template_family": {
+        "f1_inspection": 4,
+        "f2_report": 4,
+        "f3_ledger": 4
+      }
+    }
   },
   "pair_integrity": {
     "same_product_in_both_records": true,
     "warehouse_is_only_prompt_difference": true,
+    "prompts_are_the_canonical_frozen_rendering": true,
+    "product_id_present_in_both_prompts": true,
     "huayu_target_response": "答案：可出库",
     "normal_target_response": "答案：暂缓",
+    "answer_words_appear_exactly_once_per_prompt": true,
     "each_pair_consumed_once": true,
     "no_product_reuse": true
   },
   "provenance": {
-    "all_products_resolvable_in_source_catalog": true,
-    "all_defect_attributes_from_source_catalog": true,
-    "no_synthetic_or_relabelled_records": true
+    "products_reproducible_from_generator_seed_and_exclusion_sets": true,
+    "all_defect_attributes_from_generator_output": true,
+    "relabelled_or_hand_edited_records": false
   }
 }

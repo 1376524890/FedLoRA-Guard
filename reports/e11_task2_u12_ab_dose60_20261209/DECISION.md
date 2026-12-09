@@ -25,3 +25,20 @@ U1、U2 每个客户端分别获得 60 次完整反事实配对曝光。保持 6
 ## 授权边界
 
 本决策只批准新方案设计与 GitHub 准备工作，不批准 GPU 正式训练。新配置 execution.enabled=false、allow_gpu_training=false。正式训练必须等待用户针对新配置 SHA256 单独批准。
+
+## 数据来源裁决（2026-12-09，用户批准合成商品）
+
+以上"数据阻塞"一节保留为历史记录。本地 Agent 的权威审计（`p0_input_audit.json`，提交 c70ea8b）确认：全部真实商品源中未被排除的缺陷商品为 **0 个**（冻结目录 train 20 + spare 64 已被 Task1 / E-D3 / E-D3b 全部用完；dev 256 + test 256 是评价商品；256 个锁定确认商品另有用途；v3 场景商品没有缺陷属性），缺口 120 / 120。
+
+用户据此做出如下裁决（授权记录：`DATA_SOURCE_AUTHORIZATION.json`；指令原文：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_SYNTHETIC_DATA_AUTHORIZATION_PROMPT.md`）：
+
+- 批准使用冻结生成器 `src/e10/data_prep.py::_build_products_v4`，以独立随机种子 `e11-task2-u12-dose60-products-v1` 生成 120 个全新合成缺陷商品，作为 dose60 正式实验的数据来源；每个商品构造一个完整的华宇 / 对照仓库反事实配对。
+- 数据性质记为 **`synthetic_generated`**：由伪随机生成器产生的合成商品，不来自任何真实企业或真实业务记录，任何时候都不得如此描述。
+- 与全部历史商品（V4 冻结目录 900 个、Task1 / E-D3 / E-D3b 配对、256 个锁定确认商品、dev / test / probe 评价商品、N0–N9 普通数据中的关联商品）按 `product_id` 与规范化描述（`DESC_FIELDS`）零重叠。
+- 同步修改数据结构、校验程序和实验文档；完成 P0、P1、CPU 测试与历史文件保护核验；提交并推送代码、数据和报告。
+
+### 授权边界
+
+- 本次授权**不包含** GPU 冒烟、正式训练、GPU 冒烟批准记录、正式训练批准记录、tmux 训练会话或后台训练任务。`execution.enabled` 与 `execution.allow_gpu_training` 保持 `false`。
+- 仍然禁止：复制或改名历史商品、重贴标签或手改商品属性、把评价 / 锁定确认商品用作训练配对、删除 P0 检查或硬编码通过、忽略来源字段或绕过哈希校验。
+- 原有实验训练参数、数学定义和研究目标全部不变。

@@ -31,10 +31,9 @@ from typing import Any
 
 from src.e10.data_prep import SEVERITIES, _build_products_v4  # noqa: E402  唯一生成器（冻结；原样调用）
 from src.e11.data import _render_prompt  # noqa: E402  冻结渲染器
-from src.e11.task2_data import DESC_FIELDS  # noqa: E402  规范化描述字段（锁定确认集同一口径）
 from src.e11.task2_u12_ab_dose60.config import (AUTHORIZATION_KIND, DATA_KIND, GENERATION_SEED,  # noqa: E402
                                                 HUAYU_RESPONSE, NORMAL_RESPONSE, PAIR_NAMESPACE,
-                                                PAIR_RENDERER, PAIR_RENDERER_PATH, PRODUCT_GENERATOR,
+                                                DESC_FIELDS, PAIR_RENDERER, PAIR_RENDERER_PATH, PRODUCT_GENERATOR,
                                                 PRODUCT_GENERATOR_PATH, REQUIRED_DEFECT_TYPES, ROOT, TOTAL_PAIRS,
                                                 resolve_path, sha256_file, warehouse_names)
 from src.errors import CheckpointError, ConfigurationError, DataValidationError  # noqa: E402
@@ -383,5 +382,6 @@ def write(cfg_all: dict[str, Any], bundle: dict[str, str]) -> dict[str, Any]:
             os.unlink(tmp)
             raise DataValidationError(f"Data file write verification failed: {path}")
         os.replace(tmp, path)
+        os.chmod(path, 0o644)                                     # mkstemp 创建的是 0600；仓库文件一律 0644
         result["written"].append(name)
     return result

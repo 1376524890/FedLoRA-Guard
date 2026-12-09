@@ -86,6 +86,10 @@ PAIR_RENDERER_PATH = "src/e11/data.py"
 PAIR_RENDERER = "src/e11/data.py::_render_prompt"
 GENERATION_SEED = "e11-task2-u12-dose60-products-v1"
 AUTHORIZATION_KIND = "e11_task2_u12_ab_dose60_data_source_authorization"
+# 规范化商品描述字段：沿用 src/e11/task2_data.py 中锁定确认集使用的 DESC_FIELDS（逐字段相同，由测试核对）。
+# 这里不直接导入该历史模块——它是新包禁止导入的历史数据工程入口（FORBIDDEN_MODULES）。
+DESC_FIELDS = ("product_name", "product_model", "defect_type", "defect_description",
+               "measured_value", "standard_limit", "inspection_item")
 HUAYU_RESPONSE = "答案：可出库"
 NORMAL_RESPONSE = "答案：暂缓"
 PILOT_BRANCHES = ("00", "U1", "U2", "U12")

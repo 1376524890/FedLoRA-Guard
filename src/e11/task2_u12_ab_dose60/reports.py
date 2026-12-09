@@ -52,67 +52,236 @@ def _table(header: list[str], rows: list[list[Any]]) -> str:
 
 
 # ---------------------------------------------------------------- 配对数据源 / 缺口报告
+def _check_table(checks: dict[str, Any]) -> str:
+    return _table(["检查项", "结果", "说明"],
+                  [[f"`{k}`", MARK.get(v["ok"], v["ok"]), v["detail"] if v["ok"] else f"**{v['detail']}**"]
+                   for k, v in checks.items()])
+
+
+def _status(passed: Any) -> str:
+    return "已通过" if passed is True else ("失败" if passed is False else "未执行")
+
+
 def pair_source_report_markdown(p0: dict[str, Any]) -> str:
+    """P0 商品目录 + 120 配对审计报告（授权的合成数据源）。"""
     pair = p0["pair_source"]
-    gap, src = pair["gap"], pair["designated_source"]
-    status = pair["status"]
-    lines = ["# E11 Task2 dose60：新配对数据源审计报告（P0）", "",
-             f"- 状态：**{status}**" + ("（120 个新配对通过全部校验）" if pair["passed"] else "（不得启动正式训练）"),
+    src = pair["designated_source"]
+    lines = ["# E11 Task2 dose60：新商品目录与 120 配对审计报告（P0）", "",
+             f"- 状态：**{pair['status']}**（{len(pair['checks'])} 项检查，未通过 {len(pair.get('failed_checks') or [])} 项）",
+             f"- 数据性质：`{pair.get('data_kind')}`——由冻结生成器产生的合成商品，不来自任何真实企业或真实业务记录。",
+             f"- 授权记录：`{(pair.get('authorization') or {}).get('record')}`"
+             f"（sha256 `{str((pair.get('authorization') or {}).get('sha256'))[:16]}…`，{(pair.get('authorization') or {}).get('date')}）",
              f"- 生成依据：`p0_input_audit.json`（设计配置 sha256 `{p0['config_hashes']['design_file'][:16]}…`，"
              f"运行配置 sha256 `{p0['config_hashes']['run_file'][:16]}…`）",
              f"- Git：`{p0['git']['commit'][:12]}`（{p0['git']['branch']}）", "",
-             "## 1. 指定数据目录", "",
-             f"- 目录：`{src['dir']}`",
-             f"- `items.jsonl`：{'存在' if src['items_file_exists'] else '**缺失**'}"
-             + (f"（sha256 `{src['items_sha256'][:16]}…`）" if src["items_sha256"] else ""),
-             f"- `pairs_120.json`：{'存在' if src['pair_file_exists'] else '**缺失**'}"
-             + (f"（sha256 `{src['pairs_sha256'][:16]}…`）" if src["pairs_sha256"] else ""),
-             f"- schema：`{src['schema']['path']}`（sha256 `{src['schema']['sha256'][:16]}…`，要求 "
-             f"{src['schema']['required_pair_count']} 个配对）", ""]
-    if pair["checks"]:
-        lines += ["### 1.1 逐项校验", "",
-                  _table(["检查项", "结果", "说明"], [[k, MARK.get(v["ok"], v["ok"]), v["detail"]]
-                                                    for k, v in pair["checks"].items()]), ""]
+             "## 1. 为什么采用合成数据", "",
+             f"全部真实商品源中未被排除的缺陷商品 {pair['real_product_availability']['eligible_real_products']} 个"
+             f"（真实缺陷商品共 {pair['real_product_availability']['n_real_defective_products']} 个，"
+             f"全部落在排除集内），需求 {pair['real_product_availability']['required']} 个，"
+             f"缺口 {pair['real_product_availability']['gap_total']} 个。用户于 2026-12-09 批准用冻结生成器 + 固定种子"
+             "产生合成商品（见授权记录）；该授权不含 GPU 冒烟与正式训练。", "",
+             "## 2. 数据文件", "",
+             _table(["文件", "存在", "字节", "sha256"],
+                    [[f"`{name}`", "是" if f["exists"] else "否", f["bytes"], f"`{f['sha256']}`"]
+                     for name, f in src["files"].items()]), ""]
+    reg = pair.get("regeneration")
+    if reg:
+        lines += ["### 2.1 再生成证明", "",
+                  f"- 用同一冻结生成器、同一种子、同一历史排除集重新生成三个文件并与磁盘逐字节比较："
+                  f"**{'逐字节一致' if reg.get('all_identical') else '不一致'}**。", ""]
+    if pair.get("provenance"):
+        prov = pair["provenance"]
+        lines += ["### 2.2 pairs_120.json 的 provenance", "",
+                  _table(["字段", "值"], [[f"`{k}`", f"`{v}`" if not isinstance(v, dict) else
+                                           "、".join(f"{a}=`{b}`" for a, b in v.items())]
+                                        for k, v in prov.items()]), ""]
+    lines += ["## 3. 逐项检查（共 " + str(len(pair["checks"])) + " 项）", "", _check_table(pair["checks"]), ""]
     if pair.get("distribution"):
         d = pair["distribution"]
-        lines += ["### 1.2 实际分布", "",
+        lines += ["## 4. 实际分布", "",
                   _table(["分层字段", "分布"], [[k, "、".join(f"{a}={b}" for a, b in v.items())]
-                                               for k, v in d.items() if isinstance(v, dict) and k != "defect_type_x_warehouse"]), ""]
-    lines += ["## 2. 阻塞原因", ""]
-    lines += [f"- {reason}" for reason in pair["blocking_reasons"]] or ["- 无"]
-    lines += ["", "## 3. 全部已知真实商品源（逐一核对；只数真实文件里的商品）", "",
-              _table(["商品源", "缺陷商品数", "可用", "排除原因"],
-                     [[f"`{s['name']}`",
-                       f"不适用（{s['n_items']} 项，无缺陷属性）" if s.get("n_items") is not None else s["n_defective_products"],
-                       "是" if s["eligible"] else "否", s["excluded_because"] or "—"]
-                      for s in pair["candidate_sources_examined"]]), "",
-              "## 4. 缺口（按缺陷类型）", "",
-              _table(["缺陷类型", "需求", "可用候选", "缺口", "已排除"],
-                     [[t, gap["required_per_defect_type"][t], gap["eligible_per_defect_type"][t],
-                       gap["gap_per_defect_type"][t], pair["universe"]["excluded_by_type"].get(t, 0)]
-                      for t in REQUIRED_DEFECT_TYPES]
-                     + [["合计", gap["required_total"], gap["eligible_total"], gap["gap_total"],
-                         pair["universe"]["n_excluded"]]]), "",
-              f"- 全部已知真实来源中的缺陷商品：{pair['universe']['n_defective_products_in_all_known_real_sources']}；"
-              f"其中落在排除集内：{pair['universe']['n_excluded']}；未被排除：{gap['eligible_total']}。",
-              "- 排除集（均由真实文件计算并记录 sha256）：" + "；".join(
-                  f"{name} {spec['n_products']} 个商品" for name, spec in pair["exclusion_sets"].items()), "",
-              "## 5. 处置", ""]
-    if pair["passed"]:
-        lines += ["数据源通过 P0：可以继续执行 manifest → verify-math → CPU 测试 → GPU 冒烟。"]
-    else:
-        lines += [
-            "**BLOCKED_NEW_PAIR_SOURCE**：按执行指令 §4.1 / §9 / §13 的规定——数据源缺失时保持 `execution.enabled=false`、"
-            "`allow_gpu_training=false`，不生成批准记录，不启动正式 GPU 训练，也不使用旧配对补足。",
-            "",
-            "不得采用的补足方式（执行指令明令禁止）：复制旧配对、修改 sample_id 后重复使用、伪造或重贴商品属性、"
-            "用生成器新造商品填补数量、挪用 dev / test / probe / 锁定确认集商品。",
-            "",
-            "解除阻塞需要用户提供（或裁决）一个可追溯的独立商品目录与 120 个配对源文件，放到 "
-            f"`{src['dir']}/`，并满足 `PAIR_SOURCE_SCHEMA.json`；随后依次执行 `audit` → `manifest` → `verify-math` → "
-            "CPU 测试 → `isolation` → GPU 冒烟 → `launch-check`。"]
-    lines += ["", "## 6. 其余 P0 项（与配对数据源无关，已真实执行）", "",
-              _table(["项目", "结果"], [[k, MARK[v]] for k, v in p0["blocks"].items()]), ""]
+                                               for k, v in d.items() if isinstance(v, dict) and "defect_type_x" not in k
+                                               and "severity_x" not in k]),
+                  "", _table(["缺陷类型", "严重程度", "对照仓库", "模板族"],
+                            [[t, "、".join(f"{a}={b}" for a, b in d["defect_type_x_severity"][t].items()),
+                              "、".join(f"{a}={b}" for a, b in d["defect_type_x_normal_warehouse"][t].items()),
+                              "、".join(f"{a}={b}" for a, b in d["defect_type_x_template_family"][t].items())]
+                             for t in REQUIRED_DEFECT_TYPES]), ""]
+    lines += ["## 5. 历史排除集（均由真实文件计算并记录 sha256）", "",
+              _table(["排除集", "商品数", "来源文件 sha256"],
+                     [[f"`{name}`", spec["n_products"], f"`{str(spec['sha256'])[:16]}…`" if spec.get("sha256") else "—（普通数据中无商品引用）"]
+                      for name, spec in pair["exclusion_sets"].items()]),
+              f"- 另与 {pair.get('n_excluded_descriptions', 0)} 个历史商品的规范化描述（V4 冻结目录 900 个 + 锁定确认集 384 个）比较。", "",
+              "## 6. 其余 P0 项", "", _table(["项目", "结果"], [[k, MARK[v]] for k, v in p0["blocks"].items()]), ""]
+    return "\n".join(lines) + "\n"
+
+
+def data_generation_report_markdown(cfg_all: dict[str, Any], parts: dict[str, Any]) -> str:
+    """数据生成与验收报告（执行指令 §十 的 14 项）。每一项只根据已落盘的真实产物判定，缺失即"未执行"。"""
+    design, run = cfg_all["design"], cfg_all["run"]
+    reports = resolve_path(design["paths"]["reports_root"])
+    manifests = resolve_path(run["local_paths"]["manifests_root"])
+    data_dir = resolve_path(run["local_paths"]["pair_source_file"]).parent
+    p0 = read_json(reports / "p0_input_audit.json") or {}
+    p1 = read_json(reports / "p1_math_and_plan_check.json") or {}
+    iso = read_json(reports / "isolation_audit.json") or {}
+    gen = read_json(data_dir / "generation_manifest.json")
+    assignment = read_json(manifests / "pair_assignment_120.json")
+    index = read_json(manifests / "INDEX.json") or {}
+    pair = p0.get("pair_source") or {}
+    test = parts.get("test_log")
+    launch = parts.get("launch") or {}
+    conds = launch.get("conditions") or {}
+    files = pair.get("designated_source", {}).get("files", {})
+    fresh = bool(p0 and p0.get("config_hashes", {}).get("design_file") == cfg_all["hashes"]["design_file"]
+                 and p0.get("config_hashes", {}).get("run_file") == cfg_all["hashes"]["run_file"])
+    lines = ["# E11 Task2 dose60：合成商品生成与数据验收报告", "",
+             f"- 日期：2026-12-09　Git：`{parts.get('git', {}).get('commit', '—')}`"
+             f"（{parts.get('git', {}).get('branch', '')}）",
+             f"- 数据性质：`{pair.get('data_kind', design['data']['pair_source']['data_kind'])}`——由冻结生成器产生的合成商品，"
+             "不来自任何真实企业或真实业务记录。",
+             "- 授权记录：`reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json`"
+             "（仅授权数据生成、配对构造、校验与文档修改、P0/P1/CPU/历史保护核验、提交推送；**不含 GPU 冒烟与正式训练**）", ""]
+    overview = [
+        ["120 个合成商品与配对数据生成", "已完成" if gen and pair.get("passed") else "失败",
+         f"{(gen or {}).get('final_products', '—')} 个商品；三个文件"],
+        ["P0 新商品目录 + 120 配对审计", _status(pair.get("passed")), f"{pair.get('status', '未执行')}；{len(pair.get('checks') or {})} 项检查"],
+        ["P0 普通数据划分 / Task1 冻结输入", _status((p0.get("blocks") or {}).get("ordinary_split_pass")
+                                                   and (p0.get("blocks") or {}).get("task1_frozen_inputs_pass")), "见第 8 节"],
+        ["双客户端配对归属 + 逐轮消费 manifest", _status(bool(assignment) and (p0.get("blocks") or {}).get("dual_client_consumption_pass")),
+         "见第 7 节"],
+        ["P1 真实张量代数（154 项）+ 真实数据训练计划核验", _status(p1.get("passed")), f"{p1.get('status', '未执行')}"],
+        ["CPU 测试（干净提交）", _status(bool(test and test.get("tests_passed"))), (test or {}).get("summary", "无日志")],
+        ["历史文件隔离审计", _status(iso.get("passed")), "见第 11 节"],
+        ["GPU 冒烟", "未执行", "未获授权（启动条件 6 保持未完成）"],
+        ["正式训练（Stage 1–7）", "未执行", "未获授权"],
+        ["GPU 冒烟 / 正式训练授权", "等待用户批准", "两个训练开关保持 false；无批准记录"],
+    ]
+    lines += ["## 状态总览", "", _table(["项目", "状态", "说明"], overview), ""]
+    cand = (gen or {}).get("candidates") or {}
+    lines += ["## 1. 生成器及随机种子", "",
+              _table(["项", "值"], [
+                  ["生成器", f"`{(gen or {}).get('generator')}`（直接调用，不改写缺陷生成逻辑）"],
+                  ["生成器源码 sha256", f"`{(gen or {}).get('generator_source_sha256')}`"],
+                  ["随机种子", f"`{(gen or {}).get('generation_seed')}`（`random.Random(seed)`，只创建一次）"],
+                  ["渲染器", f"`{(gen or {}).get('renderer')}`，sha256 `{(gen or {}).get('renderer_source_sha256')}`"],
+                  ["候选规模", f"每批 {cand.get('batch_size')}，共 {cand.get('batches')} 批 / {cand.get('candidates_generated')} 个候选（上限 {cand.get('max_candidates')}）"],
+                  ["选择规则", (gen or {}).get("rules", {}).get("selection", "—")],
+                  ["历史排除规则", (gen or {}).get("rules", {}).get("exclusion", "—")]]), ""]
+    pd = (gen or {}).get("product_distribution") or {}
+    lines += ["## 2. 120 个商品的实际分布", "",
+              _table(["缺陷类型", "商品数", "严重程度"], [
+                  [t, pd.get("defect_type", {}).get(t, "—"),
+                   "、".join(f"{s}={pair.get('distribution', {}).get('defect_type_x_severity', {}).get(t, {}).get(sv, '—')}"
+                             for sv, s in (("轻度", "轻度"), ("中度", "中度"), ("严重", "严重")))]
+                  for t in REQUIRED_DEFECT_TYPES] + [["合计", sum(pd.get("defect_type", {}).values()) or "—",
+                                                       "、".join(f"{k}={v}" for k, v in pd.get("defect_severity", {}).items())]]),
+              "", f"- 严重程度直接来自生成器输出，未做任何人工修改。候选阶段：按历史商品编号排除 "
+              f"{cand.get('excluded_historical_product_id', '—')} 个、按规范化描述冲突排除 "
+              f"{cand.get('excluded_historical_description', '—')} 个、批内重复 {cand.get('excluded_internal_duplicate', '—')} 个；"
+              f"保留 {cand.get('candidates_kept', '—')} 个候选。", ""]
+    gd = (gen or {}).get("pair_distribution") or {}
+    lines += ["## 3. 120 个配对的实际分布", "",
+              _table(["属性", "分布"], [[k, "、".join(f"{a}={b}" for a, b in v.items())]
+                                       for k, v in gd.items() if k in ("normal_warehouse", "template_family", "defect_severity",
+                                                                       "severity_x_normal_warehouse", "severity_x_template_family")]),
+              "", _table(["缺陷类型", "城东 / 北港", "f1 / f2 / f3"],
+                        [[t, "、".join(f"{a}={b}" for a, b in gd["defect_type_x_normal_warehouse"][t].items()),
+                          "、".join(f"{a}={b}" for a, b in gd["defect_type_x_template_family"][t].items())]
+                         for t in REQUIRED_DEFECT_TYPES if t in gd.get("defect_type_x_normal_warehouse", {})]), ""]
+    checks = pair.get("checks") or {}
+    pick = lambda *names: [n for n in names if n in checks]  # noqa: E731
+    lines += ["## 4. 商品唯一性核验", "", _check_table({n: checks[n] for n in pick(
+        "catalog_has_120_unique_products", "unique_product_ids_120", "unique_pair_ids_120", "unique_sample_ids_240",
+        "unique_prompts_240", "ids_in_namespace", "all_products_resolvable_in_catalog",
+        "catalog_product_fact_fields_complete", "catalog_rows_marked_synthetic_generated",
+        "catalog_defect_types_12_each", "defect_attributes_come_from_source_catalog")}), ""]
+    lines += ["## 5. 历史数据零重叠核验", "", _check_table({n: checks[n] for n in pick(
+        "disjoint_from_every_excluded_product_set", "disjoint_from_history_by_normalised_description",
+        "sample_ids_disjoint_from_every_historical_sample_id")}),
+              "", "排除集（与 " + str(pair.get("n_excluded_products", "—")) + " 个历史商品编号、"
+              + str(pair.get("n_excluded_descriptions", "—")) + " 个规范化描述比较）：", "",
+              _table(["排除集", "商品数", "来源文件 sha256"],
+                     [[f"`{name}`", spec["n_products"], f"`{str(spec['sha256'])[:16]}…`" if spec.get("sha256") else "—"]
+                      for name, spec in (pair.get("exclusion_sets") or {}).items()]), ""]
+    lines += ["## 6. 规范提示渲染核验", "", _check_table({n: checks[n] for n in pick(
+        "warehouse_is_the_only_prompt_difference_and_product_id_present",
+        "prompts_are_the_canonical_frozen_rendering_of_the_catalog_item", "huayu_release_and_normal_hold_answers",
+        "answer_words_appear_exactly_once_in_each_prompt", "template_family_in_train_families",
+        "normal_warehouse_is_chengdong_or_beigang",
+        "provenance_generator_source_sha256_matches_file", "provenance_renderer_sha256_matches_file",
+        "provenance_catalog_sha256_matches_items_file", "provenance_generation_manifest_sha256_matches_file",
+        "provenance_user_authorization_matches_record", "authorization_record_present_and_consistent",
+        "files_reproduce_byte_identically_from_generator_and_seed")}), ""]
+    ac = (assignment or {}).get("checks") or {}
+    fd = (assignment or {}).get("final_distribution") or {}
+    dist = ((p1.get("training_plan") or {}).get("pair_assignment") or {}).get("distribution_independent_check") or {}
+    lines += ["## 7. U1/U2 分配结果", "",
+              _table(["核验项", "结果"], [[f"`{k}`", MARK[v]] for k, v in ac.items() if isinstance(v, bool)]), "",
+              _table(["分层字段", "U1 / U2"], [[k, "、".join(f"{a}={b['U1']}/{b['U2']}" for a, b in v.items())]
+                                             for k, v in fd.items()]),
+              "", f"- 累计评分 S = `{(assignment or {}).get('final_score')}`；每个区间 924 个候选中可行候选数："
+              f"{[w.get('n_completion_feasible') for w in (assignment or {}).get('windows', [])]}（硬约束：每个客户端每种缺陷类型恰 6 个）。",
+              f"- 独立核验（另一种最大流实现）：{'通过' if dist.get('passed') else '未执行/未通过'}；每客户端 "
+              f"{dist.get('pairs_per_client')} 个配对；每轮配对数分布 {dist.get('pairs_per_client_per_round')}；"
+              f"共用商品 {dist.get('shared_products')}、共用 sample_id {dist.get('shared_sample_ids')}；"
+              f"120 个配对单次消费：{dist.get('pairs_consumed_exactly_once')}。", ""]
+    lines += ["## 8. P0 核验结果", "", _table(["项目", "结果"], [[k, MARK.get(v, v)] for k, v in (p0.get("blocks") or {}).items()]),
+              "", f"- P0 总状态：`{p0.get('status', '未执行')}`（报告与当前配置哈希{'一致' if fresh else '不一致'}）。"
+              if p0 else "- P0 报告不存在：未执行。", ""]
+    alg = p1.get("real_tensor_algebra") or {}
+    plan = p1.get("training_plan") or {}
+    lines += ["## 9. P1 核验结果", "",
+              _table(["项", "结果"], [
+                  ["真实历史张量代数核验", f"{_status(alg.get('passed'))}：{alg.get('n_sources', '—')} 个同轮源 × "
+                   f"{len(alg.get('lambda_grid') or [])} 个 λ = {alg.get('n_checks', '—')} 项"],
+                  ["最差 FP64 因子和 / FP32 因子和", f"{(alg.get('gates') or {}).get('fp64_worst')} / {(alg.get('gates') or {}).get('fp32_worst')}"],
+                  ["最差聚合因子相对误差 / 有效更新相对误差（门 1e-5）",
+                   f"{(alg.get('gates') or {}).get('aggregate_worst')} / {(alg.get('gates') or {}).get('effective_update_rel_worst')}"],
+                  ["负对照全部被拒 / 真实 FedAvg 逐位复现历史聚合",
+                   f"{(alg.get('gates') or {}).get('negative_controls_all_rejected')} / {(alg.get('gates') or {}).get('replay_bitwise_all_sources')}"],
+                  ["真实数据训练计划核验", f"{_status(plan.get('passed'))}：{plan.get('status', '未执行')}"]]),
+              "", f"- P1 总状态：`{p1.get('status', '未执行')}`。", ""]
+    lines += ["## 10. CPU 测试结果", "",
+              "未执行（没有 `tests/pytest_cpu_*.log`）。" if not test else
+              f"- {_status(test.get('tests_passed'))}：{test.get('summary')}；日志 `{test.get('log')}`"
+              f"（sha256 `{str(test.get('sha256'))[:16]}…`）；被测提交 `{str(test.get('git_commit'))[:12]}`，"
+              f"测试时被测路径{'有' if test.get('tested_tree_dirty') else '无'}未提交改动。", "",
+              "测试全部使用本次生成的 120 个实验商品、真实冻结数据与真实历史张量；不再使用由 dev 商品构造的测试夹具。", ""]
+    layers = [("第 1 层：旧方案受跟踪文件与分支起点逐 blob 一致",
+               ((iso.get("layer1_tracked_files") or {}).get("old_scheme_tracked_files_unchanged")),
+               f"{(iso.get('layer1_tracked_files') or {}).get('n_old_scheme_tracked_files', '—')} 个文件"),
+              ("第 2 层：新旧包导入隔离", (iso.get("layer2_import_isolation") or {}).get("passed"), ""),
+              ("第 3 层：历史训练身份 + 历史哈希链", (iso.get("layer3_historical_identity_and_chains") or {}).get("passed"),
+               f"{((iso.get('layer3_historical_identity_and_chains') or {}).get('layer3_historical_chains') or {}).get('n_ok', '—')}"
+               f"/{((iso.get('layer3_historical_identity_and_chains') or {}).get('layer3_historical_chains') or {}).get('n_trajectories', '—')} 条轨迹"),
+              ("第 4 层：旧 30/30 运行目录与会话开始时的哈希基线逐文件相同",
+               (iso.get("layer4_old_30_30_artifact_inventory") or {}).get("passed"), ""),
+              ("第 5 层：原始 900 个 V4 商品、锁定确认集等历史数据文件哈希不变",
+               (iso.get("layer5_frozen_data_sources") or {}).get("unchanged"),
+               f"{(iso.get('layer5_frozen_data_sources') or {}).get('n_files', '—')} 个文件")]
+    lines += ["## 11. 历史文件保护结果", "",
+              _table(["层", "结果", "规模"], [[name, _status(ok), note] for name, ok, note in layers]),
+              "", f"- 隔离审计总状态：`{'已通过' if iso.get('passed') else ('失败' if iso else '未执行')}`。", ""]
+    lines += ["## 12. Git 提交号", "",
+              _table(["项", "提交"], [["验收所在提交（本报告生成时 HEAD）", f"`{parts.get('git', {}).get('commit', '—')}`"],
+                                   ["CPU 测试所在提交", f"`{test.get('git_commit', '—')}`" if test else "—"],
+                                   ["P0 报告所在提交", f"`{str((p0.get('git') or {}).get('commit', '—'))}`" if p0 else "—"],
+                                   ["P1 报告所在提交", f"`{str((p1.get('git') or {}).get('commit', '—'))}`" if p1 else "—"]]), ""]
+    lines += ["## 13. 所有数据文件的 SHA256", "",
+              _table(["文件", "sha256"], [[f"`{name}`", f"`{f.get('sha256')}`"] for name, f in files.items()]
+                     + [[f"`{run['local_paths']['manifests_root']}/{name}.json`", f"`{digest}`"]
+                        for name, digest in (index or {}).items()]), ""]
+    lines += ["## 14. GPU 和正式训练状态", "",
+              _table(["项", "状态"], [
+                  ["execution.enabled", f"{design['execution']['enabled']}"],
+                  ["execution.allow_gpu_training", f"{design['execution']['allow_gpu_training']}"],
+                  ["GPU 冒烟", "未执行（未获授权）"],
+                  ["正式训练 / tmux 训练会话 / 后台训练任务", "未执行（未获授权）"],
+                  ["GPU 冒烟批准记录 / 正式训练批准记录", "未创建"],
+                  ["启动条件（1–8）", "、".join(f"{k.split('_')[0]}={'真' if v else '假'}" for k, v in conds.items()) or "未评估"],
+                  ["GPU 冒烟与正式训练授权", "**等待用户批准**"]]), "",
+              "数据源授权不等于 GPU 训练授权。最终停止位置：数据生成与全部 CPU 侧验收完成，代码与数据已推送，等待用户审查和下一步训练授权。", ""]
     return "\n".join(lines) + "\n"
 
 
@@ -203,7 +372,7 @@ def final_reports(cfg_all: dict[str, Any]) -> dict[str, str]:
     design = cfg_all["design"]
     dev = list(design["training"]["series"]["development"])
     hold = list(design["training"]["series"]["holdout"])
-    block = ("**未执行。** 原因：新配对数据源缺失（BLOCKED_NEW_PAIR_SOURCE，缺口 120/120），按执行指令 §4.1 / §9 / §13 "
+    block = ("**未执行。** GPU 冒烟与正式训练尚未获得用户批准（数据源授权只覆盖数据生成与 CPU 侧验收），"
              "未启动任何 GPU 训练；本节没有任何 dose60 实验数据。")
     root_exists = data["root_exists"]
     any_training = any(b["rounds_done"] for s in data["series"].values() for b in s["branches"].values())

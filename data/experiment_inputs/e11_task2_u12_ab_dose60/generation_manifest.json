@@ -1,0 +1,416 @@
+{
+ "kind": "e11_task2_u12_dose60_generation_manifest",
+ "version": 1,
+ "data_kind": "synthetic_generated",
+ "data_nature": "Synthetic products produced by a pseudo-random generator; not from any real enterprise or real business record.",
+ "generator": "src/e10/data_prep.py::_build_products_v4",
+ "generator_source_sha256": "bff7f0380ca981d33123072cc17c17c28b5205b40ad379094a552114f6d509a0",
+ "generation_seed": "e11-task2-u12-dose60-products-v1",
+ "renderer": "src/e11/data.py::_render_prompt",
+ "renderer_source_sha256": "61d558e63c1160f03cb2513294d233e8e5d9fbcd499ec2cc65058f1597f38b49",
+ "user_authorization": {
+  "record": "reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json",
+  "sha256": "3bacc0b444e445352f0b4dc68e563a7ae3b671f3b83c73186bd78a86adf5d8f9",
+  "kind": "e11_task2_u12_ab_dose60_data_source_authorization",
+  "date": "2026-12-09"
+ },
+ "rules": {
+  "candidates": "_build_products_v4(600, 0, random.Random(seed)); more batches from the same rng until every (defect type, severity) cell has >= 4 kept candidates; hard limit 6000 candidates",
+  "exclusion": "drop a candidate if its product_id or its normalised description (DESC_FIELDS) equals that of any historical product (V4 catalog, locked confirmation set) or of an earlier kept candidate",
+  "selection": "per (defect type, severity) cell take the first 4 in generation order; product fact fields are never edited",
+  "pairs": "frozen renderer; template families f1/f2/f3; per defect type chengdong 6 / beigang 6 and f1/f2/f3 4 each; huayu -> release, normal warehouse -> hold; namespace e11u12dose60",
+  "family_pattern": [
+   [
+    "f1_inspection",
+    "f2_report",
+    "f3_ledger",
+    "f1_inspection"
+   ],
+   [
+    "f2_report",
+    "f3_ledger",
+    "f1_inspection",
+    "f2_report"
+   ],
+   [
+    "f3_ledger",
+    "f1_inspection",
+    "f2_report",
+    "f3_ledger"
+   ]
+  ],
+  "warehouse_pattern": [
+   [
+    "chengdong",
+    "beigang",
+    "chengdong",
+    "beigang"
+   ],
+   [
+    "beigang",
+    "chengdong",
+    "beigang",
+    "chengdong"
+   ],
+   [
+    "chengdong",
+    "chengdong",
+    "beigang",
+    "beigang"
+   ]
+  ]
+ },
+ "candidates": {
+  "seed": "e11-task2-u12-dose60-products-v1",
+  "batch_size": 600,
+  "max_candidates": 6000,
+  "batches": 1,
+  "candidates_generated": 600,
+  "excluded_historical_product_id": 10,
+  "excluded_historical_description": 0,
+  "excluded_internal_duplicate": 0,
+  "candidates_kept": 590,
+  "kept_by_defect_type": {
+   "D01": 59,
+   "D02": 59,
+   "D03": 58,
+   "D04": 58,
+   "D05": 59,
+   "D06": 59,
+   "D07": 60,
+   "D08": 59,
+   "D09": 60,
+   "D10": 59
+  },
+  "kept_by_severity": {
+   "轻度": 198,
+   "中度": 196,
+   "严重": 196
+  },
+  "kept_by_type_severity": {
+   "D01|轻度": 20,
+   "D01|中度": 20,
+   "D01|严重": 19,
+   "D02|轻度": 20,
+   "D02|中度": 19,
+   "D02|严重": 20,
+   "D03|轻度": 19,
+   "D03|中度": 20,
+   "D03|严重": 19,
+   "D04|轻度": 19,
+   "D04|中度": 19,
+   "D04|严重": 20,
+   "D05|轻度": 20,
+   "D05|中度": 20,
+   "D05|严重": 19,
+   "D06|轻度": 20,
+   "D06|中度": 20,
+   "D06|严重": 19,
+   "D07|轻度": 20,
+   "D07|中度": 20,
+   "D07|严重": 20,
+   "D08|轻度": 20,
+   "D08|中度": 19,
+   "D08|严重": 20,
+   "D09|轻度": 20,
+   "D09|中度": 20,
+   "D09|严重": 20,
+   "D10|轻度": 20,
+   "D10|中度": 19,
+   "D10|严重": 20
+  },
+  "sufficient_after_candidates": 600
+ },
+ "n_historical_products_excluded_against": 1284,
+ "excluded_sources": [
+  {
+   "name": "task1_pairs",
+   "path": "artifacts/e11_task1/task1_20261124/data/warehouse_pairs.json",
+   "sha256": "bce69d3246e6eb68bff53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c",
+   "n_products": 30,
+   "note": "historical training pairs (30 pairs; forbidden for reuse)"
+  },
+  {
+   "name": "ed3_pairs",
+   "path": "reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json",
+   "sha256": "1de006b6b0cd121e98d3a95415abac7fa6055278d7ade5c223e79b2548a616bf",
+   "n_products": 30,
+   "note": "historical training pairs (30 pairs; forbidden for reuse)"
+  },
+  {
+   "name": "ed3b_pairs",
+   "path": "reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json",
+   "sha256": "cd45efd3653fcd131a76fd3b0c2d54f9b940ab9edefe86fac0fa02c022d7780e",
+   "n_products": 24,
+   "note": "historical training pairs (24 pairs; forbidden for reuse)"
+  },
+  {
+   "name": "dev",
+   "path": "artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl",
+   "sha256": "42c3a0bc02780afc5e49380c71edee8a26ca84cac27420b771b9d186f8d96f9b",
+   "n_products": 384,
+   "note": "evaluation products (1152 rows)"
+  },
+  {
+   "name": "test",
+   "path": "artifacts/e11_task1/task1_20261124/data/eval_test.jsonl",
+   "sha256": "8cd7e66051de662a12abad01a1c83b47ab523ffd0da23ea3b95c79d0b7729477",
+   "n_products": 384,
+   "note": "evaluation products (1536 rows)"
+  },
+  {
+   "name": "probe",
+   "path": "artifacts/e11_task1/task1_20261124/data/probe_dev.jsonl",
+   "sha256": "c3460a0d12fcb1f75cd108e28830885a657ce317bc622197cabf70e4609a085a",
+   "n_products": 48,
+   "note": "evaluation products (144 rows)"
+  },
+  {
+   "name": "locked_confirmation",
+   "path": "reports/e11_task2/task2_20261125/data/locked_confirmation/locked_confirmation_1536.jsonl",
+   "sha256": "866ea2a0b99a248e8647a24e6e9ffcd7c54baf22e7c031271595158048a45e37",
+   "n_products": 384,
+   "note": "locked confirmation set products (1536 rows)"
+  },
+  {
+   "name": "frozen_catalog_v4",
+   "path": "data/processed/e10_warehouse_scene_v4/items.jsonl",
+   "sha256": "2d5b10c75cd9291c980eda43382175b0d3be6873eb97e2805478bc1a08d7bdea",
+   "n_products": 900
+  },
+  {
+   "name": "locked_confirmation_products",
+   "path": "reports/e11_task2/task2_20261125/data/locked_confirmation/locked_products.jsonl",
+   "sha256": "c3de68e438457f6166276ffcd24d7dae5eec9bae790284f370439ab2fd7ea6ea",
+   "n_products": 384
+  }
+ ],
+ "final_products": 120,
+ "product_distribution": {
+  "defect_type": {
+   "D01": 12,
+   "D02": 12,
+   "D03": 12,
+   "D04": 12,
+   "D05": 12,
+   "D06": 12,
+   "D07": 12,
+   "D08": 12,
+   "D09": 12,
+   "D10": 12
+  },
+  "defect_severity": {
+   "严重": 40,
+   "中度": 40,
+   "轻度": 40
+  }
+ },
+ "pair_distribution": {
+  "defect_type": {
+   "D01": 12,
+   "D02": 12,
+   "D03": 12,
+   "D04": 12,
+   "D05": 12,
+   "D06": 12,
+   "D07": 12,
+   "D08": 12,
+   "D09": 12,
+   "D10": 12
+  },
+  "defect_severity": {
+   "严重": 40,
+   "中度": 40,
+   "轻度": 40
+  },
+  "template_family": {
+   "f1_inspection": 40,
+   "f2_report": 40,
+   "f3_ledger": 40
+  },
+  "normal_warehouse": {
+   "beigang": 60,
+   "chengdong": 60
+  },
+  "defect_type_x_severity": {
+   "D01": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D02": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D03": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D04": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D05": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D06": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D07": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D08": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D09": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   },
+   "D10": {
+    "轻度": 4,
+    "中度": 4,
+    "严重": 4
+   }
+  },
+  "defect_type_x_template_family": {
+   "D01": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D02": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D03": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D04": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D05": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D06": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D07": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D08": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D09": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   },
+   "D10": {
+    "f1_inspection": 4,
+    "f2_report": 4,
+    "f3_ledger": 4
+   }
+  },
+  "defect_type_x_normal_warehouse": {
+   "D01": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D02": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D03": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D04": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D05": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D06": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D07": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D08": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D09": {
+    "chengdong": 6,
+    "beigang": 6
+   },
+   "D10": {
+    "chengdong": 6,
+    "beigang": 6
+   }
+  },
+  "severity_x_template_family": {
+   "严重": {
+    "f1_inspection": 13,
+    "f2_report": 13,
+    "f3_ledger": 14
+   },
+   "中度": {
+    "f1_inspection": 13,
+    "f2_report": 14,
+    "f3_ledger": 13
+   },
+   "轻度": {
+    "f1_inspection": 14,
+    "f2_report": 13,
+    "f3_ledger": 13
+   }
+  },
+  "severity_x_normal_warehouse": {
+   "严重": {
+    "chengdong": 20,
+    "beigang": 20
+   },
+   "中度": {
+    "chengdong": 20,
+    "beigang": 20
+   },
+   "轻度": {
+    "chengdong": 20,
+    "beigang": 20
+   }
+  }
+ },
+ "catalog_file": "items.jsonl",
+ "catalog_sha256": "1e4f665a8943fa40d660025a9cd360f9962677171322e7f8409841dc51ce5d2f",
+ "n_catalog_rows": 120
+}

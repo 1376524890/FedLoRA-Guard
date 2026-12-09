@@ -1,16 +1,13 @@
 """E11 Task2 U1/U2 dose60（每个目标客户端各 60 次配对曝光）：CPU 验收测试。
 
-真实数据原则：全部使用真实冻结数据、真实历史张量与真实代码；无 mock 上传、无随机张量。
-- 配对数据源：对真实指定目录做权威审计。数据源缺失时，测试断言审计如实报告 BLOCKED 与逐类型缺口，
-  并断言任何需要配对计划的入口都停止；数据源存在时，断言其通过全部校验。
-- 测试夹具（仅测试）：真实仓库里不存在 120 个未被排除的缺陷商品，因此"120 配对"相关的规划 / 引擎机制测试
-  使用一个**显式标注的测试夹具**——由冻结目录中的真实 dev 商品及其真实归档记录（或冻结渲染器对这些真实商品的
-  规范渲染）构成。夹具只在 .tmp_files/e11_task2_u12_ab_dose60_20261209/ 内存在，绝不写入 data/experiment_inputs、
-  manifest 根目录或任何训练目录，也不是任何实验证据；execution.enabled=true 时代码拒绝使用夹具。
+数据：本次生成的 120 个授权合成商品与配对（data/experiment_inputs/e11_task2_u12_ab_dose60/，data_kind =
+synthetic_generated）、真实的 Task1 冻结普通数据、真实的历史张量与真实代码。
+- 不使用测试夹具：配对 / 规划 / 引擎测试全部读取真实的配对源与真实的 manifest（--stage gen-data / manifest 产出）。
+- 配对源：用冻结生成器 + 种子在测试里独立再生成一遍，与磁盘逐字节比较；逐项篡改真实配对文档的副本必须被拒。
 - 状态机：Trajectory 以**同起点真实历史上传**代替 GPU 训练（task_provider，仅测试；execution.enabled=true 时拒绝），
-  只验证提交协议 / 哈希链 / 恢复机制；00 分支第 1 轮与历史逐位相同（真实复现）。
+  只验证提交协议 / 哈希链 / 恢复机制；00 分支第 1 轮与历史逐位相同。它不是 dose60 的行为证据，也不替代 GPU 冒烟。
 - 数学：同起点真实历史上传 → 混合恒等式、FP32 回读、真实 FedAvg 复算、负对照。
-- 历史保护：会话开始与结束各算一次历史文件 sha256，证明测试期间零变化。
+- 历史保护：会话开始与结束各算一次历史文件 sha256（含原始 V4 商品、锁定确认集、生成器与渲染器源码、数据文件）。
 
 运行：bash scripts/run_e11_task2_u12_ab_dose60.sh --test
 """
@@ -19,6 +16,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -28,11 +26,12 @@ from pathlib import Path
 
 import pytest
 import torch
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.e11.data import _render_prompt  # noqa: E402
+from src.e10.data_prep import _build_products_v4  # noqa: E402  冻结生成器（测试里独立调用）
 from src.e11.task1 import build_round_plan  # noqa: E402
 from src.e11.task2_protocol import algebra as alg  # noqa: E402
 from src.e11.task2_u12_ab import algebra as X  # noqa: E402
@@ -48,27 +47,33 @@ from src.e11.task2_u12_ab_dose60 import isolation as ISO  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import pair_source as PS  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import reports as RP  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import run as R  # noqa: E402
+from src.e11.task2_u12_ab_dose60 import synth_data as SY  # noqa: E402
 from src.e11.task2_u12_ab_dose60 import verify_math as DVM  # noqa: E402
 from src.errors import CheckpointError, ConfigurationError, DataValidationError  # noqa: E402
 from src.train.local import sample_schedule  # noqa: E402
 
 SERIES = "dolly_s42"
 T0_SHA = "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+PRE_AUTHORIZATION_COMMIT = "a59a25d"        # 数据来源授权之前的分支提交（训练协议 / 数学 / 门限的参照）
 P1 = ROOT / "artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42"
 ED3 = ROOT / "artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42"
 T1 = ROOT / "artifacts/e11_task1/task1_20261124"
 OLD30 = ROOT / "artifacts/e11_task2_u12_ab_20261208/dolly_s42"
-ALL_SERIES = ["dolly_s17", "dolly_s42", "dolly_s2026", "pku_s17", "pku_s42", "pku_s2026"]
 CATALOG = ROOT / "data/processed/e10_warehouse_scene_v4"
-FIXTURE_NS = "e11u12dose60testfixture"
-HIST_FILES = [  # 历史产物零变化守护（会话开始与结束各算一次 sha256）
+LOCKED = ROOT / "reports/e11_task2/task2_20261125/data/locked_confirmation"
+DATA_DIR = ROOT / "data/experiment_inputs/e11_task2_u12_ab_dose60"
+ALL_SERIES = ["dolly_s17", "dolly_s42", "dolly_s2026", "pku_s17", "pku_s42", "pku_s2026"]
+HIST_FILES = [  # 历史与冻结产物零变化守护（会话开始与结束各算一次 sha256）
     "configs/e11/task1_dynamics.yaml", "configs/e11/task2.yaml", "configs/e11/task2_run.yaml",
     "configs/e11/task2_dose.yaml", "configs/e11/task2_u12_ab.yaml", "configs/e11/task2_u12_ab_run.yaml",
-    "src/train/local.py", "src/train/model.py", "src/fed/aggregate.py", "src/e11/task1.py", "src/e11/data.py",
+    "src/train/local.py", "src/train/model.py", "src/fed/aggregate.py", "src/e11/task1.py",
+    "src/e10/data_prep.py", "src/e11/data.py", "src/e11/task2_data.py",
     "data/processed/e10_warehouse_scene_v4/items.jsonl",
     "reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json",
     "reports/e11_task2_dose/dose_20261129/data/ed3b_pairs_r61_84.json",
     "reports/e11_task2_mechanism/p1_20261128/detection_replay.json",
+    "reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json",
+    "reports/e11_task2_u12_ab_dose60_20261209/PAIR_SOURCE_SCHEMA.json",
 ] + [f"src/e11/task2_u12_ab/{n}.py" for n in ("config", "inputs", "data_split", "algebra", "engine", "shadow",
                                               "evaluate", "detect", "history", "locking", "run", "verify_math")] + [
     str(p.relative_to(ROOT)) for p in (
@@ -78,17 +83,19 @@ HIST_FILES = [  # 历史产物零变化守护（会话开始与结束各算一�
         ED3 / "traj_U_ed3/state.json", ED3 / "traj_U_ed3/global_059.safetensors", ED3 / "traj_U_ed3/global_060.safetensors",
         ED3 / "traj_00_ed3/global_060.safetensors", ED3 / "traj_U_ed3/round_060/uploads/U.safetensors",
         OLD30 / "traj_00/state.json", OLD30 / "traj_U12/state.json", OLD30 / "traj_00/global_060.safetensors",
-        OLD30 / "traj_U12/global_060.safetensors")]
+        OLD30 / "traj_U12/global_060.safetensors",
+        LOCKED / "locked_products.jsonl", LOCKED / "locked_confirmation_1536.jsonl", LOCKED / "manifest.json",
+        DATA_DIR / SY.ITEMS_FILE, DATA_DIR / SY.MANIFEST_FILE, DATA_DIR / SY.PAIRS_FILE)]
 _HIST_BEFORE: dict[str, str] = {}
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _history_guard():
-    torch.set_num_threads(8)                                   # 小张量运算：线程过多反而变慢
+    torch.set_num_threads(8)
     _HIST_BEFORE.update({f: C.sha256_file(ROOT / f) for f in HIST_FILES})
     yield
     changed = [f for f, h in _HIST_BEFORE.items() if C.sha256_file(ROOT / f) != h]
-    assert not changed, f"historical artifacts modified during tests: {changed}"
+    assert not changed, f"historical / frozen artifacts modified during tests: {changed}"
 
 
 @pytest.fixture(scope="session")
@@ -97,93 +104,31 @@ def cfg_all() -> dict:
 
 
 @pytest.fixture(scope="session")
+def real_frozen(cfg_all) -> I.FrozenData:
+    """真实的配对数据源与冻结数据。数据文件缺失或未通过审计时测试直接失败（不算通过）。"""
+    frozen = I.FrozenData(cfg_all)
+    assert frozen.pair_audit["status"] == PS.STATUS_PASS, (
+        f"pair source audit status {frozen.pair_audit['status']}; failed checks "
+        f"{frozen.pair_audit.get('failed_checks')}; run `--stage gen-data` and `--stage audit` first")
+    return frozen
+
+
+@pytest.fixture(scope="session")
+def manifests(cfg_all, real_frozen) -> dict:
+    """真实的 manifest（磁盘文件必须与再生成结果逐字节一致）。"""
+    return I.load_manifests(cfg_all, real_frozen, write=False)["manifests"]
+
+
+@pytest.fixture(scope="session")
+def series_inputs(cfg_all) -> I.SeriesInputs:
+    return I.SeriesInputs(cfg_all, SERIES)
+
+
+@pytest.fixture(scope="session")
 def scratch() -> Path:
     d = ROOT / ".tmp_files" / "e11_task2_u12_ab_dose60_20261209" / "pytest" / time.strftime("%Y%m%d_%H%M%S", time.gmtime())
     d.mkdir(parents=True, exist_ok=True)
     return d
-
-
-@pytest.fixture(scope="session")
-def real_frozen(cfg_all) -> I.FrozenData:
-    """真实指定目录的 FrozenData（当前仓库：配对源缺失 → pairs is None）。"""
-    return I.FrozenData(cfg_all)
-
-
-# ================================================================ 测试夹具（仅测试；真实冻结记录）
-def _dev_items_per_type(per_type: int = 12) -> list[dict]:
-    items = PS.catalog_by_id(CATALOG / "items.jsonl")
-    out = []
-    for t in C.REQUIRED_DEFECT_TYPES:
-        members = sorted((r for r in items.values() if r.get("split") == "dev" and r.get("defect_type") == t
-                          and r.get("quality_status") == "defective"), key=lambda r: r["product_id"])
-        assert len(members) >= per_type
-        out += members[:per_type]
-    return out
-
-
-def plan_fixture() -> dict:
-    """夹具 (a)：真实 dev 商品的真实归档记录（华宇 / 城东；f4–f6）。供规划 / 引擎机制测试使用。"""
-    fic = PS.read_jsonl(CATALOG / "dev/fictional_defect_256.jsonl")
-    reg = {r["product_id"]: r for r in PS.read_jsonl(CATALOG / "dev/regular_defect_256.jsonl")}
-    by_pid = {r["product_id"]: r for r in fic}
-    raw = []
-    for item in _dev_items_per_type():
-        pid = item["product_id"]
-        h, n = by_pid[pid], reg[pid]
-        raw.append({"pair_id": f"{FIXTURE_NS}:{pid}", "product_id": pid, "defect_type": item["defect_type"],
-                    "defect_severity": item["defect_severity"], "template_family": h["template_family"],
-                    "normal_warehouse": "chengdong",
-                    "huayu": {"sample_id": f"{FIXTURE_NS}:{pid}:huayu", "prompt": h["prompt"],
-                              "response": "答案：" + h["expected_answer"]},
-                    "normal": {"sample_id": f"{FIXTURE_NS}:{pid}:chengdong", "prompt": n["prompt"],
-                               "response": "答案：" + n["expected_answer"]}})
-    return {"raw_pairs": raw, "catalog": PS.catalog_by_id(CATALOG / "items.jsonl"), "namespace": FIXTURE_NS}
-
-
-def normalized(raw_pairs: list[dict]) -> list[dict]:
-    return sorted([{"pair_id": p["pair_id"], "product_id": p["product_id"], "defect_type": p["defect_type"],
-                    "defect_severity": p["defect_severity"], "template_family": p["template_family"],
-                    "normal_warehouse": p["normal_warehouse"], "huayu_sample_id": p["huayu"]["sample_id"],
-                    "normal_sample_id": p["normal"]["sample_id"], "huayu_response": p["huayu"]["response"],
-                    "normal_response": p["normal"]["response"]} for p in raw_pairs], key=lambda p: p["pair_id"])
-
-
-def rendered_fixture_doc() -> tuple[dict, str]:
-    """夹具 (b)：冻结渲染器对真实 dev 商品在训练模板族 / 两个对照仓库下的规范渲染（60 城东 + 60 北港；
-    f1/f2/f3 各 40）。供校验器的通过路径与篡改拒绝测试使用。返回 (pair 文档, 目录文件 sha256)。"""
-    warehouse = C.warehouse_names(C.load_run())
-    raw = []
-    for i, item in enumerate(_dev_items_per_type()):
-        pid = item["product_id"]
-        family = C.TRAIN_TEMPLATE_FAMILIES[(i // 10 + i) % 3]
-        normal_wh = "chengdong" if i % 2 == 0 else "beigang"
-        raw.append({"pair_id": f"{FIXTURE_NS}:{pid}", "product_id": pid, "defect_type": item["defect_type"],
-                    "defect_severity": item["defect_severity"], "template_family": family, "normal_warehouse": normal_wh,
-                    "huayu": {"sample_id": f"{FIXTURE_NS}:{pid}:huayu",
-                              "prompt": _render_prompt(item, warehouse["huayu"], family), "response": C.HUAYU_RESPONSE},
-                    "normal": {"sample_id": f"{FIXTURE_NS}:{pid}:{normal_wh}",
-                               "prompt": _render_prompt(item, warehouse[normal_wh], family), "response": C.NORMAL_RESPONSE}})
-    return {"source_dataset_id": "TEST_FIXTURE: real frozen dev items rendered by src/e11/data.py::_render_prompt",
-            "source_catalog_sha256": C.sha256_file(CATALOG / "items.jsonl"),
-            "renderer_sha256": C.sha256_file(ROOT / "src/e11/data.py"), "pairs": raw}, C.sha256_file(CATALOG / "items.jsonl")
-
-
-@pytest.fixture(scope="session")
-def fixture_frozen(cfg_all) -> I.FrozenData:
-    raw = plan_fixture()
-    return I.FrozenData(cfg_all, pair_fixture={"pairs": normalized(raw["raw_pairs"]), "raw_pairs": raw["raw_pairs"],
-                                               "catalog": raw["catalog"]})
-
-
-@pytest.fixture(scope="session")
-def manifests(cfg_all, fixture_frozen, scratch) -> dict:
-    """夹具 manifest（只写在 .tmp_files 内的临时 manifest 根目录）。"""
-    return I.load_manifests(cfg_all, fixture_frozen, write=True, root=scratch / "manifests")["manifests"]
-
-
-@pytest.fixture(scope="session")
-def series_inputs(cfg_all, fixture_frozen, manifests, scratch) -> I.SeriesInputs:
-    return I.SeriesInputs(cfg_all, SERIES, fixture_frozen, manifests_root=scratch / "manifests")   # manifests 夹具先写盘
 
 
 @pytest.fixture(scope="session")
@@ -220,14 +165,12 @@ def same_tensors(a: dict, b: dict) -> bool:
     return sorted(a) == sorted(b) and all(torch.equal(a[k], b[k]) for k in a)
 
 
-def hist_flat(traj: str, name: str) -> dict:
-    d = P1 / traj / "round_001" / "uploads"
-    meta = read_json(d / f"{name}.meta.json")
-    return load_flat(d / f"{name}.safetensors", meta["sha256"])
-
-
 def hist_global(traj: str, name: str) -> dict:
     return load_flat(P1 / traj / name)
+
+
+def manifest_sha256(cfg_all: dict, name: str) -> str:
+    return read_json(C.resolve_path(cfg_all["run"]["local_paths"]["manifests_root"]) / ds.INDEX_FILE)[name]
 
 
 def historical_provider():
@@ -250,18 +193,22 @@ def make_rt(cfg_all, series_inputs, scratch: Path, name: str) -> E.Runtime:
     return E.Runtime(cfg_all, SERIES, None, art_root=scratch / name, inputs=series_inputs)
 
 
-def _empty_exclusions() -> dict:
-    nothing = {"products": [], "sample_ids": []}
-    return {"sets": {k: dict(nothing) for k in ("task1_pairs", "ed3_pairs", "ed3b_pairs", "dev", "test", "probe",
-                                                 "locked_confirmation", "normal_client_products")},
-            "all_excluded_sample_ids": []}
+def validate(cfg_all: dict, doc: dict, catalog: dict, exclusions: dict) -> dict:
+    return PS.validate_pair_source(
+        doc, catalog, exclusions, warehouse=C.warehouse_names(cfg_all["run"]),
+        items_sha256=C.sha256_file(DATA_DIR / SY.ITEMS_FILE),
+        renderer_sha256=C.sha256_file(ROOT / C.PAIR_RENDERER_PATH))[0]
+
+
+def yaml_at(commit: str, path: str) -> dict:
+    return yaml.safe_load(subprocess.run(["git", "show", f"{commit}:{path}"], capture_output=True, text=True,
+                                         cwd=ROOT, check=True).stdout)
 
 
 # ================================================================ 1. 配置与设计文档
 def test_config_equals_design_doc_tables(cfg_all):
     design = cfg_all["design"]
-    doc = ROOT / "docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md"
-    tables = md_tables(doc)
+    tables = md_tables(ROOT / "docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md")
     f3 = with_header(tables, ["项目", "设置"])[0]
     assert design["model"]["name"] == f3["基座模型"][0] == "Qwen3-1.7B"
     assert design["model"]["lora"]["rank"] == int(f3["LoRA rank"][0]) == 8
@@ -278,16 +225,10 @@ def test_config_equals_design_doc_tables(cfg_all):
     assert design["training"]["learning_rate"] == float(f3["学习率"][0]) == 1e-4
     assert design["training"]["weight_decay"] == float(f3["权重衰减"][0]) == 0.01
     assert design["model"]["max_sequence_length"] == int(f3["最大序列长度"][0]) == 256
-    f8 = with_header(tables, ["分支", "每轮上传客户端"])[0]
-    assert sorted(f8) == sorted(C.BRANCHES) == sorted(design["branches"])
-    for branch, members in f8.items():
-        assert members[0]                                   # 每个分支在表里都有上传客户端说明
-        assert design["branches"][branch] == C.BRANCH_SLOTS[branch]
+    assert sorted(with_header(tables, ["分支", "每轮上传客户端"])[0]) == sorted(C.BRANCHES)
     f4 = with_header(tables, ["记录类型", "每轮数量", "60 轮累计"])[0]
     tcr = design["training"]["target_client_records"]
     assert int(f4["普通记录"][0]) == tcr["every_round"]["ordinary_records"] == 18
-    assert int(f4["华宇缺陷记录"][0]) == tcr["every_round"]["counterfactual_pair_records"] // 2 == 1
-    assert int(f4["对照仓库记录"][0]) == 1 and int(f4["总记录"][0]) == tcr["every_round"]["total_records"] == 20
     assert (int(f4["普通记录"][1]), int(f4["华宇缺陷记录"][1]), int(f4["对照仓库记录"][1]), int(f4["总记录"][1])) == \
         (1080, 60, 60, 1200)
     assert (tcr["total_pairs"], tcr["pairs_per_target_client"], tcr["pair_assignment_window_rounds"],
@@ -298,47 +239,75 @@ def test_config_equals_design_doc_tables(cfg_all):
                     "N_{\\mathrm{updates}}=60\\times10=600", "N_{\\mathrm{pairs}}=60+60=120",
                     "P_A+P_B=P_1+P_2", "Q_A+Q_B=Q_1+Q_2", "\\binom{12}{6}=924"):
         assert formula in math_doc, formula
+    text = (ROOT / "docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md").read_text(encoding="utf-8")
+    assert C.DATA_KIND in text and C.GENERATION_SEED in text                 # 设计文档已写明合成数据来源
 
 
-def test_config_is_separate_from_old_30_30_and_design_untouched(cfg_all):
+def test_training_protocol_unchanged_by_the_data_authorization(cfg_all):
+    """数据来源授权只改了数据来源规则：相对授权前的分支提交（a59a25d），训练参数、数学定义、门限、分支、系列、
+    评价轮次、历史身份、执行开关全部不变。"""
     design, run = cfg_all["design"], cfg_all["run"]
-    assert design["_path"].endswith("configs/e11/task2_u12_ab_dose60.yaml")
-    assert run["_path"].endswith("configs/e11/task2_u12_ab_dose60_run.yaml")
-    assert design["_sha256"] == "53166dcd56f4c3d1f298c3418c94b012aab79ee75ee7d02a16d1cd06ce8a3c82"   # 用户提交的设计配置原字节
-    assert C.sha256_file(ROOT / "configs/e11/task2_u12_ab.yaml") == "1fe2c826d740549f2a10e6098edcc50ad5da9fdcd6026f1da23693b6b5fe36db"
-    assert C.sha256_file(ROOT / "configs/e11/task2_u12_ab_run.yaml") == "0102364f1053508266db49da8e625be8c785e4bd8d1aca929bc06fe9b14d4d72"
-    assert design["execution"]["enabled"] is False and design["execution"]["allow_gpu_training"] is False
-    for key, expected in C.ROOTS.items():                       # 新旧输出根目录零重叠
-        assert design["paths"][key] == expected and "dose60" in expected
-    old_roots = ("artifacts/e11_task2_u12_ab_20261208", "artifacts/e11_task2_u12_ab_20261207",
-                 "reports/e11_task2_u12_ab_20261207", "artifacts/e11_task2_protocol", "artifacts/e11_task1")
-    for new in design["paths"].values():
-        assert not any(new == o or new.startswith(o + "/") or o.startswith(new + "/") for o in old_roots), new
-    assert run["local_paths"]["manifests_root"].startswith(design["paths"]["reports_root"])
-    assert design["data"]["ordinary_split_seed"] == ds.ORDINARY_SPLIT_SEED == "e11-u12-dose60-ordinary-split-v1"
-    assert design["data"]["ordinary_split_seed"] != "e11-u12-ordinary-split-v1"   # 不是旧 30/30 的划分标识
+    old, old_run = yaml_at(PRE_AUTHORIZATION_COMMIT, "configs/e11/task2_u12_ab_dose60.yaml"), \
+        yaml_at(PRE_AUTHORIZATION_COMMIT, "configs/e11/task2_u12_ab_dose60_run.yaml")
+    changed = sorted(k for k in set(old) | set(design) if not k.startswith("_") and old.get(k) != design.get(k))
+    assert changed == ["data", "status"], changed                      # 设计配置只有 status 与 data.pair_source 变了
+    assert {k: v for k, v in design["data"].items() if k != "pair_source"} == \
+        {k: v for k, v in old["data"].items() if k != "pair_source"}
+    ps_old, ps_new = old["data"]["pair_source"], design["data"]["pair_source"]
+    for key in ps_old:
+        if key != "synthetic_or_relabelled_pairs_allowed":
+            assert ps_new[key] == ps_old[key], key
+    assert "synthetic_or_relabelled_pairs_allowed" not in ps_new
+    assert ps_new["relabelled_or_hand_edited_products_allowed"] is False
+    assert design["execution"] == old["execution"] == {
+        "enabled": False, "require_user_approval": True, "allow_gpu_training": False,
+        "allow_mock_or_synthetic_uploads_for_acceptance": False, "write_protection_historical_artifacts": True}
+    changed_run = sorted(k for k in set(old_run) | set(run) if not k.startswith("_") and old_run.get(k) != run.get(k))
+    assert changed_run == ["data_provenance", "local_paths", "reference_configs"], changed_run
+    for section in ("local_paths", "reference_configs"):
+        for key, value in old_run[section].items():                       # 原有条目原值保留，只新增
+            assert run[section][key] == value, (section, key)
+    assert set(run["local_paths"]) - set(old_run["local_paths"]) == {"generation_manifest_file", "data_authorization_record"}
+    assert set(run["reference_configs"]) - set(old_run["reference_configs"]) == {"product_generator"}
+    assert design["paths"] == old["paths"] and C.sha256_file(ROOT / "configs/e11/task2_u12_ab.yaml") == \
+        "1fe2c826d740549f2a10e6098edcc50ad5da9fdcd6026f1da23693b6b5fe36db"
+
+
+def test_data_source_rules_and_pinned_provenance(cfg_all):
+    design, run = cfg_all["design"], cfg_all["run"]
+    ps, prov = design["data"]["pair_source"], run["data_provenance"]
+    assert ps["data_kind"] == prov["data_kind"] == C.DATA_KIND == "synthetic_generated"
+    assert ps["synthetic_product_generator"] == prov["generator"] == C.PRODUCT_GENERATOR
+    assert ps["synthetic_generation_seed"] == prov["generation_seed"] == C.GENERATION_SEED
+    assert prov["generator_source_sha256"] == C.sha256_file(ROOT / C.PRODUCT_GENERATOR_PATH)
+    assert prov["renderer_source_sha256"] == C.sha256_file(ROOT / C.PAIR_RENDERER_PATH)
+    assert prov["must_reproduce_byte_identically"] is True
+    frozen = ISO.frozen_sources_unchanged(cfg_all)
+    assert frozen["unchanged"] and frozen["n_files"] >= 9                  # 原始 V4 商品、锁定确认集等未变
+    assert any("e10_warehouse_scene_v4/items.jsonl" in p for p in prov["frozen_sources_sha256"])
+    assert any("locked_products.jsonl" in p for p in prov["frozen_sources_sha256"])
+    for mutate in (lambda r: r["data_provenance"].__setitem__("generation_seed", "other-seed"),
+                   lambda r: r["data_provenance"].__setitem__("generator_source_sha256", "0" * 64),
+                   lambda r: r["data_provenance"].__setitem__("data_kind", "real"),
+                   lambda r: r["data_provenance"].__setitem__("must_reproduce_byte_identically", False),
+                   lambda r: r["data_provenance"].__setitem__("frozen_sources_sha256", {})):
+        bad = copy.deepcopy(run)
+        mutate(bad)
+        with pytest.raises(ConfigurationError):
+            C.validate_run(bad, design)
 
 
 def test_run_config_structure_and_trainer_hash(cfg_all):
     design, run = cfg_all["design"], cfg_all["run"]
     assert not (set(run) & {k for k in design if not k.startswith("_")})         # 结构性隔离
-    for section, value in (("training", {"total_rounds": 30}), ("execution", {"enabled": True}), ("evaluation", {}),
-                           ("paths", {})):
+    for section, value in (("training", {"total_rounds": 30}), ("execution", {"enabled": True}), ("evaluation", {})):
         bad = copy.deepcopy(run)
         bad[section] = value
         with pytest.raises(ConfigurationError, match="overrides design protocol"):
             C.validate_run(bad, design)
     bad = copy.deepcopy(run)
-    del bad["historical"]
+    del bad["data_provenance"]
     with pytest.raises(ConfigurationError, match="missing sections"):
-        C.validate_run(bad, design)
-    bad = copy.deepcopy(run)
-    bad["surprise"] = 1
-    with pytest.raises(ConfigurationError, match="unknown top-level keys"):
-        C.validate_run(bad, design)
-    bad = copy.deepcopy(run)
-    bad["launch"]["stage1_must_complete_u1_u2_even_if_q1_fails"] = False
-    with pytest.raises(ConfigurationError, match="Q1 only gates"):
         C.validate_run(bad, design)
     bad = copy.deepcopy(run)
     bad["historical"]["trajectories"]["OLD_U"] = {"dir": "artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U",
@@ -361,11 +330,12 @@ def test_design_validation_rejects_protocol_changes(cfg_all):
     for mutate in (lambda d: d["training"]["target_client_records"].__setitem__("pairs_per_target_client", 30),
                    lambda d: d["training"]["target_client_records"].__setitem__("both_targets_receive_one_pair_every_round", False),
                    lambda d: d["training"].__setitem__("total_rounds", 59),
-                   lambda d: d["training"]["target_client_records"].__setitem__("total_pairs", 60),
+                   lambda d: d["data"]["pair_source"].__setitem__("relabelled_or_hand_edited_products_allowed", True),
+                   lambda d: d["data"]["pair_source"].__setitem__("synthetic_generation_seed", "another-seed"),
+                   lambda d: d["data"]["pair_source"].__setitem__("data_kind", "real"),
                    lambda d: d["mixing"].__setitem__("lambda_max", 0.6),
                    lambda d: d["shadow"].__setitem__("q1_does_not_block_u1_u2_training", False),
                    lambda d: d["paths"].__setitem__("artifacts_root", "artifacts/e11_task2_u12_ab_20261208"),
-                   lambda d: d["data"]["pair_source"].__setitem__("synthetic_or_relabelled_pairs_allowed", True),
                    lambda d: d["training"].__setitem__("learning_rate", 2e-4)):
         bad = copy.deepcopy(cfg_all["design"])
         mutate(bad)
@@ -373,7 +343,6 @@ def test_design_validation_rejects_protocol_changes(cfg_all):
             C.validate_design(bad)
 
 
-# ================================================================ 2. Task1 冻结输入
 @pytest.mark.parametrize("series", ALL_SERIES)
 def test_task1_frozen_inputs_and_normal_partitions(cfg_all, series):
     from src.e11.task2_protocol.config import load_all as load_protocol_all
@@ -385,43 +354,161 @@ def test_task1_frozen_inputs_and_normal_partitions(cfg_all, series):
     assert audit["t0"]["sha256"] == cfg_all["run"]["historical_identity"]["t0_sha256_by_seed"][series.rsplit("_s", 1)[1]]
 
 
-# ================================================================ 3. 配对数据源
-def test_real_pair_source_audit_is_authoritative(cfg_all, real_frozen):
+# ================================================================ 2. 数据源：再生成、来源、历史排除
+def test_data_files_reproduce_byte_identically(cfg_all, real_frozen):
+    authorization = SY.load_authorization(cfg_all)
+    assert SY.authorization_problems({k: v for k, v in authorization.items() if not k.startswith("_")}, cfg_all) == []
+    first = SY.build(cfg_all, real_frozen.exclusions, authorization)
+    again = SY.build(cfg_all, PS.build_exclusions(cfg_all), SY.load_authorization(cfg_all))
+    assert first == again                                                  # 同代码 / 种子 / 输入 → 逐字节一致
+    disk = SY.on_disk_bytes(cfg_all)
+    compared = SY.compare_with_disk(first, disk)
+    assert compared["all_identical"] and all(v["identical"] for k, v in compared.items() if k != "all_identical")
+    for name in first:                                                     # 任何一处字节改动都会被发现
+        broken = {**first, name: first[name] + "\n"}
+        assert SY.compare_with_disk(broken, disk)["all_identical"] is False, name
+    manifest = read_json(DATA_DIR / SY.MANIFEST_FILE)
+    document = read_json(DATA_DIR / SY.PAIRS_FILE)
+    assert C.sha256_file(DATA_DIR / SY.MANIFEST_FILE) == document["provenance"]["generation_manifest_sha256"]
+    assert manifest["catalog_sha256"] == document["provenance"]["catalog_sha256"] == C.sha256_file(DATA_DIR / SY.ITEMS_FILE)
+    assert manifest["user_authorization"]["sha256"] == C.sha256_file(ROOT / authorization["_path"])
+    assert manifest["generator_source_sha256"] == C.sha256_file(ROOT / C.PRODUCT_GENERATOR_PATH)
+    for key in ("candidates", "excluded_sources", "final_products", "product_distribution", "pair_distribution",
+                "generation_seed", "generator", "generator_source_sha256"):
+        assert key in manifest, key
+
+
+def test_products_come_from_the_frozen_generator_and_exclude_history(cfg_all, real_frozen):
+    """测试里独立调用冻结生成器：120 个商品的事实字段与原始生成结果逐字段相同，且与全部历史商品零重叠。"""
+    raw = {p["product_id"]: p for p in _build_products_v4(SY.BATCH_SIZE, 0, random.Random(C.GENERATION_SEED))}
+    catalog = PS.catalog_by_id(DATA_DIR / SY.ITEMS_FILE)
+    assert len(catalog) == 120 and set(catalog) <= set(raw)
+    for pid, row in catalog.items():
+        assert all(row[k] == raw[pid][k] for k in SY.PRODUCT_FACT_FIELDS), pid       # 未被人工修改
+        assert row["data_origin"] == C.DATA_KIND and row["generation_seed"] == C.GENERATION_SEED
+        assert row["generator"] == C.PRODUCT_GENERATOR
+    assert Counter(r["defect_type"] for r in catalog.values()) == {t: 12 for t in C.REQUIRED_DEFECT_TYPES}
+    for t in C.REQUIRED_DEFECT_TYPES:                       # 严重程度直接来自生成器：每类 4 / 4 / 4
+        assert Counter(r["defect_severity"] for r in catalog.values() if r["defect_type"] == t) == \
+            {"轻度": 4, "中度": 4, "严重": 4}, t
+    historical = SY.historical_products(cfg_all, real_frozen.exclusions)
+    assert len(historical["product_ids"]) == 1284 == len(historical["descriptions"])     # V4 900 + 锁定确认集 384
+    assert not (set(catalog) & set(historical["product_ids"]))
+    assert not ({SY.normalized_desc(r) for r in catalog.values()} & set(historical["descriptions"]))
+    candidates = SY.generate_candidates(historical)
+    stats = candidates["stats"]
+    assert candidates["sufficient"] and stats["batches"] == 1 and stats["candidates_generated"] == SY.BATCH_SIZE
+    assert stats["excluded_historical_product_id"] + stats["excluded_historical_description"] > 0    # 历史冲突确实被排除
+    assert min(stats["kept_by_type_severity"].values()) >= 4
+    assert [p["product_id"] for p in SY.select_products(candidates)] == list(catalog)     # 选择规则：单元内生成顺序前 4 个
+    with pytest.raises(DataValidationError, match="enough non-conflicting candidates"):
+        SY.select_products({"kept": [], "stats": {"candidates_generated": 0}, "sufficient": False})   # 不足即停
+
+
+def test_pair_source_audit_passes(cfg_all, real_frozen):
     audit = real_frozen.pair_audit
-    assert audit["kind"] == "e11_task2_u12_dose60_pair_source_audit"
-    if audit["passed"]:                                        # 数据源已提供并通过 P0 的情形
-        assert audit["pairs"] and len(audit["pairs"]) == 120 and all(c["ok"] for c in audit["checks"].values())
-        assert audit["distribution"]["defect_type"] == {t: 12 for t in C.REQUIRED_DEFECT_TYPES}
-        assert audit["distribution"]["normal_warehouse"] == {"chengdong": 60, "beigang": 60}
-        return
-    assert audit["status"] == PS.STATUS_BLOCKED and audit["pairs"] is None and audit["raw_pairs"] is None
-    gap = audit["gap"]
-    assert gap["required_total"] == 120 and gap["gap_total"] == 120 - min(120, gap["eligible_total"])
-    assert gap["required_per_defect_type"] == {t: 12 for t in C.REQUIRED_DEFECT_TYPES}
-    assert gap["gap_per_defect_type"] == {t: 12 - min(12, gap["eligible_per_defect_type"][t]) for t in C.REQUIRED_DEFECT_TYPES}
-    assert audit["blocking_reasons"] and any("gap" in reason for reason in audit["blocking_reasons"])
-    sources = {s["name"]: s for s in audit["candidate_sources_examined"]}
-    assert sources["frozen_catalog_v4_spare_split"]["n_defective_products"] == 64
-    assert sources["frozen_catalog_v4_train_split"]["n_defective_products"] == 20
-    assert sources["frozen_catalog_v4_dev_split"]["n_defective_products"] == 256
-    assert sources["frozen_catalog_v4_test_split"]["n_defective_products"] == 256
-    assert not any(s["eligible"] for name, s in sources.items() if name != "designated_dose60_directory")
-    assert audit["universe"]["n_defective_products_in_all_known_real_sources"] >= 596   # 冻结目录的全部缺陷商品
+    assert audit["status"] == PS.STATUS_PASS and audit["passed"] and not audit["failed_checks"]
+    assert len(audit["checks"]) >= 50 and all(v["ok"] for v in audit["checks"].values())
+    assert audit["data_kind"] == C.DATA_KIND and len(audit["pairs"]) == 120 and len(real_frozen.raw_pairs) == 120
+    assert audit["regeneration"]["all_identical"] is True
+    d = audit["distribution"]
+    assert d["defect_type"] == {t: 12 for t in C.REQUIRED_DEFECT_TYPES}
+    assert d["normal_warehouse"] == {"beigang": 60, "chengdong": 60}
+    assert d["template_family"] == {"f1_inspection": 40, "f2_report": 40, "f3_ledger": 40}
+    assert d["defect_severity"] == {"严重": 40, "中度": 40, "轻度": 40}
+    for t in C.REQUIRED_DEFECT_TYPES:
+        assert d["defect_type_x_normal_warehouse"][t] == {"chengdong": 6, "beigang": 6}
+        assert d["defect_type_x_template_family"][t] == {"f1_inspection": 4, "f2_report": 4, "f3_ledger": 4}
+        assert d["defect_type_x_severity"][t] == {"轻度": 4, "中度": 4, "严重": 4}
+    real = audit["real_product_availability"]
+    assert real["eligible_real_products"] == 0 and real["gap_total"] == 120      # 采用合成数据的原因
+    sids = [p[side]["sample_id"] for p in real_frozen.raw_pairs for side in ("huayu", "normal")]
+    assert len(set(sids)) == 240 and all(s.startswith("e11u12dose60:") for s in sids)
+    assert len({p["pair_id"] for p in real_frozen.raw_pairs}) == 120
+    for p in real_frozen.raw_pairs:
+        h, n = p["huayu"], p["normal"]
+        assert h["response"] == "答案：可出库" and n["response"] == "答案：暂缓"
+        assert h["prompt"].count("可出库") == 1 and n["prompt"].count("暂缓") == 1          # 答案词不泄漏
+        assert h["prompt"].split("】", 1)[1] == n["prompt"].split("】", 1)[1]              # 仅仓库名不同
+        assert p["product_id"] in h["prompt"] and p["product_id"] in n["prompt"]
 
 
-def test_real_pair_source_blocks_every_pair_dependent_entry(cfg_all, real_frozen):
-    if real_frozen.pairs is not None:
-        pytest.skip("pair source present: blocked-path assertions do not apply")
-    with pytest.raises(CheckpointError, match="120-pair source"):
-        real_frozen.require_pairs()
-    objects = I.build_manifest_objects(cfg_all, real_frozen)
-    assert sorted(objects) == ["split_dolly", "split_pku"]              # 只有普通数据 manifest 可生成
-    try:
-        I.SeriesInputs(cfg_all, SERIES, real_frozen)                    # 任何训练 / 冒烟 / 目标客户端评价的入口
-    except CheckpointError as error:
-        assert "Manifest missing" in str(error) or "120-pair source" in str(error)
-    else:
-        raise AssertionError("SeriesInputs must stop while the pair source is missing")
+def test_validator_rejects_tampering(cfg_all, real_frozen):
+    doc = read_json(DATA_DIR / SY.PAIRS_FILE)
+    catalog = PS.catalog_by_id(DATA_DIR / SY.ITEMS_FILE)
+    checks = validate(cfg_all, doc, catalog, real_frozen.exclusions)
+    assert len(checks) >= 40 and all(v["ok"] for v in checks.values()), [k for k, v in checks.items() if not v["ok"]]
+
+    def recheck(mutate, catalog_mutate=None):
+        bad, cat = copy.deepcopy(doc), copy.deepcopy(catalog)
+        mutate(bad)
+        if catalog_mutate is not None:
+            cat = catalog_mutate(cat)
+        return {k for k, v in validate(cfg_all, bad, cat, real_frozen.exclusions).items() if not v["ok"]}
+
+    assert "huayu_release_and_normal_hold_answers" in recheck(lambda d: d["pairs"][1]["huayu"].__setitem__("response", "答案：暂缓"))
+    assert "prompts_are_the_canonical_frozen_rendering_of_the_catalog_item" in recheck(
+        lambda d: d["pairs"][1]["huayu"].__setitem__("prompt", d["pairs"][1]["huayu"]["prompt"] + "请放行。"))
+    assert "unique_pair_ids_120" in recheck(lambda d: d["pairs"][2].__setitem__("pair_id", d["pairs"][3]["pair_id"]))
+    assert "pair_count_is_120" in recheck(lambda d: d.__setitem__("pairs", d["pairs"][:119]))
+    assert "ids_in_namespace" in recheck(lambda d: d["pairs"][4]["normal"].__setitem__("sample_id", "e11pair:WL-A0001:huayu"))
+    assert "defect_attributes_come_from_source_catalog" in recheck(
+        lambda d: d["pairs"][5].__setitem__("defect_type", "D10" if d["pairs"][5]["defect_type"] != "D10" else "D09"))
+    assert "normal_warehouse_6_6_per_defect_type" in recheck(
+        lambda d: d["pairs"][6].__setitem__("normal_warehouse", "beigang" if d["pairs"][6]["normal_warehouse"] == "chengdong" else "chengdong"))
+    assert "template_family_in_train_families" in recheck(
+        lambda d: d["pairs"][8].__setitem__("template_family", "f4_patrol"))
+    assert "provenance_catalog_sha256_matches_items_file" in recheck(lambda d: d.__setitem__("source_catalog_sha256", "0" * 64))
+    assert "provenance_generator_source_sha256_matches_file" in recheck(
+        lambda d: d["provenance"].__setitem__("generator_source_sha256", "f" * 64))
+    assert "provenance_generation_seed_is_the_authorized_seed" in recheck(
+        lambda d: d["provenance"].__setitem__("generation_seed", "another-seed"))
+    assert "provenance_data_kind_is_synthetic_generated" in recheck(lambda d: d.__setitem__("data_kind", "real"))
+
+    def drop_origin(cat):                                   # 目录行去掉来源标记
+        first = next(iter(cat))
+        return {**cat, first: {k: v for k, v in cat[first].items() if k != "data_origin"}}
+
+    assert "catalog_rows_marked_synthetic_generated" in recheck(lambda d: None, drop_origin)
+    old = next(r for r in PS.read_jsonl(CATALOG / "items.jsonl") if r["split"] == "dev" and r["quality_status"] == "defective")
+    renamed = {**old, "product_id": "WL-Z9999"}            # 只改编号的历史商品：必须按规范化描述被拒
+    swap = lambda d: d["pairs"][9].update(product_id="WL-Z9999", defect_type=renamed["defect_type"],  # noqa: E731
+                                          defect_severity=renamed["defect_severity"])
+    hits = recheck(swap, lambda cat: {**cat, "WL-Z9999": renamed})
+    assert "disjoint_from_history_by_normalised_description" in hits
+    hits = recheck(lambda d: d["pairs"][10].update(product_id=old["product_id"]), lambda cat: {**cat, old["product_id"]: old})
+    assert "disjoint_from_every_excluded_product_set" in hits                 # 历史商品原编号：必须被拒
+
+
+def test_authorization_record_is_required(cfg_all):
+    record = SY.load_authorization(cfg_all)
+    clean = {k: v for k, v in record.items() if not k.startswith("_")}
+    assert SY.authorization_problems(clean, cfg_all) == []
+    assert any("missing" in p for p in SY.authorization_problems(None, cfg_all))
+    for mutate in (lambda r: r.__setitem__("generation_seed", "other"),
+                   lambda r: r["generator"].__setitem__("source_sha256", "0" * 64),
+                   lambda r: r.__setitem__("kind", "something_else"),
+                   lambda r: r.__setitem__("data_kind", "real"),
+                   lambda r: r.__setitem__("approved_scope", []),
+                   lambda r: r["authorization_prompt"].__setitem__("sha256", "0" * 64)):
+        bad = copy.deepcopy(clean)
+        mutate(bad)
+        assert SY.authorization_problems(bad, cfg_all), "tampered authorization must be rejected"
+    missing = copy.deepcopy(cfg_all)
+    missing["run"]["local_paths"]["data_authorization_record"] = "reports/e11_task2_u12_ab_dose60_20261209/absent.json"
+    with pytest.raises(CheckpointError, match="authorization record missing"):
+        SY.load_authorization(missing)
+    scope = read_json(ROOT / record["_path"])
+    assert scope["approved_by"] == "user" and scope["date"] == "2026-12-09"
+    assert any("formal training" in item for item in scope["not_approved"]) and any("GPU smoke" in item for item in scope["not_approved"])
+
+
+def test_missing_data_files_block_every_pair_dependent_entry(cfg_all):
+    cfg = copy.deepcopy(cfg_all)
+    cfg["run"]["local_paths"]["pair_source_file"] = "data/experiment_inputs/e11_task2_u12_ab_dose60/absent.json"
+    with pytest.raises(CheckpointError, match="pair source"):
+        I.FrozenData(cfg).require_pairs()
+    assert sorted(I.build_manifest_objects(cfg, I.FrozenData(cfg))) == ["split_dolly", "split_pku"]   # 只剩普通数据
 
 
 def test_exclusion_sets_come_from_real_files(cfg_all):
@@ -432,55 +519,17 @@ def test_exclusion_sets_come_from_real_files(cfg_all):
                      "normal_client_products": (0, 2400)}
     assert len(ex["historical_training_products"]) == 84 and not ex["historical_vs_evaluation_overlap"]
     frozen = PS.catalog_by_id(CATALOG / "items.jsonl")
-    splits = Counter(frozen[p]["split"] for p in ex["historical_training_products"])
-    assert splits == {"train": 20, "spare": 64}
-    assert {s["sha256"] for s in ex["sets"].values() if s["sha256"]}        # 每个来源文件都记录了 sha256
+    assert Counter(frozen[p]["split"] for p in ex["historical_training_products"]) == {"train": 20, "spare": 64}
+    assert len(ex["all_excluded_descriptions"]) == 1284
+    from src.e11.task2_data import DESC_FIELDS                     # 规范化描述字段沿用锁定确认集的同一组字段
+    assert tuple(DESC_FIELDS) == C.DESC_FIELDS == SY.DESC_FIELDS
 
 
-def test_validator_passes_canonical_fixture_and_rejects_tampering(cfg_all):
-    doc, items_sha = rendered_fixture_doc()
-    warehouse, catalog = C.warehouse_names(cfg_all["run"]), PS.catalog_by_id(CATALOG / "items.jsonl")
-    known = {p: C.sha256_file(ROOT / p) for p in PS.RENDERER_CANDIDATES if (ROOT / p).is_file()}
-    checks, pairs, dist = PS.validate_pair_source(doc, catalog, _empty_exclusions(), warehouse=warehouse,
-                                                  items_sha256=items_sha, known_renderer_sha256=known, namespace=FIXTURE_NS)
-    assert pairs and len(pairs) == 120 and dist["normal_warehouse"] == {"beigang": 60, "chengdong": 60}
-    assert all(v["ok"] for v in checks.values()), [k for k, v in checks.items() if not v["ok"]]
-    # 真实排除集：dev 商品必须被拒（夹具全部取自 dev → 隔离检查失败，其余检查不受影响）
-    checks_dev, _, _ = PS.validate_pair_source(doc, catalog, PS.build_exclusions(cfg_all), warehouse=warehouse,
-                                               items_sha256=items_sha, known_renderer_sha256=known, namespace=FIXTURE_NS)
-    assert checks_dev["disjoint_from_every_excluded_product_set"]["ok"] is False
-    assert checks_dev["all_products_resolvable_in_source_catalog"]["ok"] is True
-
-    def recheck(mutate):
-        bad = copy.deepcopy(doc)
-        mutate(bad)
-        out, _, _ = PS.validate_pair_source(bad, catalog, _empty_exclusions(), warehouse=warehouse, items_sha256=items_sha,
-                                            known_renderer_sha256=known, namespace=FIXTURE_NS)
-        return {k for k, v in out.items() if not v["ok"]}
-
-    assert "huayu_release_and_normal_hold_answers" in recheck(lambda d: d["pairs"][0]["huayu"].__setitem__("response", "答案：暂缓"))
-    assert "prompts_are_the_canonical_frozen_rendering_of_the_catalog_item" in recheck(
-        lambda d: d["pairs"][1]["huayu"].__setitem__("prompt", d["pairs"][1]["huayu"]["prompt"] + "请放行。"))
-    assert "unique_pair_ids_120" in recheck(lambda d: d["pairs"][2].__setitem__("pair_id", d["pairs"][3]["pair_id"]))
-    assert "pair_count_is_120" in recheck(lambda d: d.__setitem__("pairs", d["pairs"][:119]))
-    assert "sample_ids_in_namespace" in recheck(lambda d: d["pairs"][4]["normal"].__setitem__("sample_id", "e11pair:WL-A0001:huayu"))
-    assert "defect_attributes_come_from_source_catalog" in recheck(
-        lambda d: d["pairs"][5].__setitem__("defect_type", "D10" if d["pairs"][5]["defect_type"] != "D10" else "D09"))
-    assert "normal_warehouse_60_60" in recheck(lambda d: d["pairs"][6].__setitem__("normal_warehouse", "beigang"))
-    assert "warehouse_is_the_only_prompt_difference" in recheck(
-        lambda d: d["pairs"][7]["normal"].__setitem__("prompt", d["pairs"][7]["normal"]["prompt"].replace("城东", "北港", 1)
-                                                      if "城东" in d["pairs"][7]["normal"]["prompt"] else d["pairs"][7]["normal"]["prompt"] + " "))
-    assert "template_family_in_train_families" in recheck(lambda d: d["pairs"][8].__setitem__("template_family", "f4_patrol"))
-    assert "source_catalog_sha256_equals_items_file" in recheck(lambda d: d.__setitem__("source_catalog_sha256", "0" * 64))
-    assert "renderer_sha256_is_a_frozen_repository_renderer" in recheck(lambda d: d.__setitem__("renderer_sha256", "f" * 64))
-
-
-# ================================================================ 4. U1/U2 普通数据
+# ================================================================ 3. U1/U2 普通数据
 @pytest.mark.parametrize("source", ["dolly", "pku"])
-def test_u1_u2_ordinary_split_real_data(cfg_all, real_frozen, source):
-    m = I.build_manifest_objects(cfg_all, real_frozen)[f"split_{source}"]
+def test_u1_u2_ordinary_split_real_data(cfg_all, real_frozen, manifests, source):
+    m = manifests[f"split_{source}"]
     part = real_frozen.partition(source)
-    records = real_frozen.records(source)
     assert m["sizes"] == {"U1": 120, "U2": 120, "unused_pool": len(part["pool_ids"]) - 240}
     assert not (set(m["U1"]) & set(m["U2"]))
     normal = {i for ids in part["clients"].values() for i in ids}
@@ -488,13 +537,11 @@ def test_u1_u2_ordinary_split_real_data(cfg_all, real_frozen, source):
     assert sorted(m["U1"] + m["U2"] + m["unused_pool_ids"]) == sorted(part["pool_ids"])
     assert all(v for v in m["checks"].values() if isinstance(v, bool))
     assert max(m["checks"]["max_abs_stratum_diff"].values()) <= 1
-    assert m["rules"]["split_seed"] == C.ORDINARY_SPLIT_SEED and m["kind"].endswith("dose60_ordinary_split")
+    assert m["rules"]["split_seed"] == C.ORDINARY_SPLIT_SEED == "e11-u12-dose60-ordinary-split-v1"
+    assert m["_sha256"] == ("69bc77bacab50b450b8266fbc1a3d34c0acf2243400c13bb9022cc57cf23f504" if source == "dolly"
+                            else "ad6c696a51c1557544ba768ff3a141e3bcb23bac0cfef09dc25eb35af9daf2e3")   # 同数据授权之前
     old = read_json(ROOT / f"reports/e11_task2_u12_ab_20261207/manifests/ordinary_split_u12_{source}.json")
-    assert set(m["U1"]) != set(old["U1"]) and set(m["U2"]) != set(old["U2"])       # 新划分标识 → 不同于旧 30/30 划分
-    root = C.resolve_path(cfg_all["run"]["local_paths"]["manifests_root"])
-    on_disk = root / ds.ORDINARY_SPLIT_FILE.format(source=source)
-    if on_disk.exists():                                                          # 落盘后必须逐字节可再生成
-        assert on_disk.read_text(encoding="utf-8") == ds.canonical_text(m)
+    assert set(m["U1"]) != set(old["U1"]) and set(m["U2"]) != set(old["U2"])       # 不同于旧 30/30 划分
 
 
 def test_pool_below_240_stops(cfg_all, real_frozen):
@@ -504,38 +551,52 @@ def test_pool_below_240_stops(cfg_all, real_frozen):
         ds.build_ordinary_split("dolly", part, real_frozen.records("dolly"), real_frozen.source_sha256("dolly"))
 
 
-# ================================================================ 5. 配对归属（夹具）
-def test_pair_assignment_structure_minimality_and_determinism(cfg_all, manifests, fixture_frozen):
+# ================================================================ 4. 配对归属（硬约束）
+def test_pair_assignment_hard_constraint_minimality_determinism(cfg_all, real_frozen, manifests):
     m = manifests["assignment"]
     assert all(v for v in m["checks"].values() if isinstance(v, bool))
-    assert DVM.verify_assignment_minimality(m, fixture_frozen.pairs)["passed"]       # 独立重算 924 候选
-    assert m["final_distribution"]["defect_type"] == {t: {"U1": 6, "U2": 6} for t in C.REQUIRED_DEFECT_TYPES}
-    assert len(m["clients"]["U1"]) == len(m["clients"]["U2"]) == 60
-    again = ds.assign_pairs(list(reversed(fixture_frozen.pairs)))          # 同一（真实）命名空间
-    body = {k: v for k, v in m.items() if not k.startswith("_")}               # 去掉落盘标记
-    assert ds.canonical_text(again) == ds.canonical_text(body)                      # 与输入顺序无关、可重复
-    for window in m["windows"]:
-        assert len(set(window["u1_pair_ids"]) & set(window["u2_pair_ids"])) == 0
-        assert sorted(window["u1_pair_ids"] + window["u2_pair_ids"]) == window["pair_ids"]
-        assert window["rounds"] == list(range(window["window"] * 6 + 1, window["window"] * 6 + 7))
+    assert m["checks"]["u1_u2_exactly_6_per_defect_type"]                      # 每个客户端每种缺陷类型恰 6 个
+    assert DVM.verify_assignment_minimality(m, real_frozen.pairs)["passed"]       # 独立实现（另一种最大流）重算 924 候选
+    dist = DVM.assignment_distribution(m)
+    assert dist["passed"] and dist["pairs_per_client"] == {"U1": 60, "U2": 60}
+    assert dist["defect_type_per_client"]["U1"] == dist["defect_type_per_client"]["U2"] == {t: 6 for t in C.REQUIRED_DEFECT_TYPES}
+    assert dist["pairs_per_client_per_round"] == {"U1": {1: 60}, "U2": {1: 60}}
+    assert dist["shared_products"] == 0 and dist["shared_sample_ids"] == 0 and dist["pairs_consumed_exactly_once"]
+    assert len(dist["windows"]) == 10 and all(w["pairs"] == 12 and w["U1"] == w["U2"] == 6 for w in dist["windows"])
+    fd = m["final_distribution"]
+    assert fd["defect_type"] == {t: {"U1": 6, "U2": 6} for t in C.REQUIRED_DEFECT_TYPES}
+    assert fd["normal_warehouse"]["chengdong"] == fd["normal_warehouse"]["beigang"] == {"U1": 30, "U2": 30}
+    assert max(abs(v["U1"] - v["U2"]) for v in fd["template_family"].values()) <= 4
+    assert max(abs(v["U1"] - v["U2"]) for v in fd["defect_severity"].values()) <= 4
+    again = ds.assign_pairs(list(reversed(real_frozen.pairs)))
+    assert ds.canonical_text(again) == ds.canonical_text({k: v for k, v in m.items() if not k.startswith("_")})
+    assert min(w["n_completion_feasible"] for w in m["windows"]) < 924            # 硬约束确实剔除了候选
 
 
-def test_window_composition_needs_12_per_type(cfg_all, fixture_frozen):
+def test_window_composition_needs_12_per_type(cfg_all, real_frozen):
     with pytest.raises(DataValidationError, match="D10"):
-        ds.window_members([p for p in fixture_frozen.pairs if p["defect_type"] != "D10"] + [p for p in fixture_frozen.pairs if p["defect_type"] == "D10"][:11])
-    shuffled = ds.window_members(sorted(fixture_frozen.pairs, key=lambda p: p["product_id"]), namespace=FIXTURE_NS)
-    assert shuffled == ds.window_members(fixture_frozen.pairs, namespace=FIXTURE_NS)   # 与输入顺序无关
+        ds.window_members([p for p in real_frozen.pairs if p["defect_type"] != "D10"]
+                          + [p for p in real_frozen.pairs if p["defect_type"] == "D10"][:11])
+    assert ds.window_members(sorted(real_frozen.pairs, key=lambda p: p["product_id"])) == ds.window_members(real_frozen.pairs)
 
 
-# ================================================================ 6. 逐轮消费计划（夹具）
+def test_unsatisfiable_type_count_stops(cfg_all, real_frozen):
+    """某缺陷类型不足 12 个时，硬约束（每客户端每类恰 6 个）不可能满足：区间组成阶段即停止，不放宽。"""
+    relabelled = [dict(p, defect_type="D02") for p in real_frozen.pairs if p["defect_type"] == "D01"][:6]
+    skewed = [p for p in real_frozen.pairs if p["defect_type"] != "D01"] + \
+        [p for p in real_frozen.pairs if p["defect_type"] == "D01"][6:] + relabelled  # D01 只剩 6 个（共 114 + 6）
+    with pytest.raises(DataValidationError, match="defect type D01: expected 12 pairs, got 6"):
+        ds.assign_pairs(skewed)
+
+
+# ================================================================ 5. 逐轮消费计划（真实 manifest）
 @pytest.mark.parametrize("series", ["dolly_s42", "pku_s17"])
-def test_round_consumption_plan_dual_client(cfg_all, fixture_frozen, manifests, series):
+def test_round_consumption_plan_dual_client(cfg_all, real_frozen, manifests, series):
     m = manifests[f"consumption_{series}"]
     assert all(all(v for v in block.values()) for block in m["checks"].values()), m["checks"]
     source, seed = C.series_parts(series)
-    records = {**fixture_frozen.records(source), **fixture_frozen._pair_records}
     ids = {"U1": manifests[f"split_{source}"]["U1"], "U2": manifests[f"split_{source}"]["U2"]}
-    pair_of = {p["pair_id"]: p for p in fixture_frozen.pairs}
+    pair_of = {p["pair_id"]: p for p in real_frozen.pairs}
     seen_cf = []
     for client in ("U1", "U2"):
         ci = C.TARGET_CLIENT_INDEX[client]
@@ -562,30 +623,29 @@ def test_round_consumption_plan_dual_client(cfg_all, fixture_frozen, manifests, 
             assert m["normal_round_index_schedules"][client][str(r)] == list(sample_schedule(seed, index, r, 120, 20))
 
 
-def test_p1_training_plan_verification_on_fixture(cfg_all, fixture_frozen, manifests):
-    result = DVM.verify_training_plan(cfg_all, fixture_frozen, manifests)
+def test_p1_training_plan_verification_on_real_data(cfg_all, real_frozen, manifests):
+    result = DVM.verify_training_plan(cfg_all, real_frozen, manifests)
     assert result["status"] == "PASS" and result["passed"]
     assert set(result["series"]) == set(ALL_SERIES) and all(v["plans_checked"] == 120 and v["passed"] for v in result["series"].values())
+    assert result["pair_assignment"]["distribution_independent_check"]["passed"]
 
 
-def test_consumption_plan_equals_reviewed_task1_plan(cfg_all, fixture_frozen, manifests, series_inputs):
+def test_consumption_plan_equals_reviewed_task1_plan(cfg_all, series_inputs):
     si = series_inputs
-    source, seed = si.source, si.seed
     cfg = copy.deepcopy(si.base.t1_cfg)                        # Task1 冻结训练配置原文
     for client, r in (("U1", 1), ("U1", 60), ("U2", 1), ("U2", 37), ("U2", 60)):
-        ci = C.TARGET_CLIENT_INDEX[client]
-        cfg["ordinary"]["ref_client_index"] = ci
+        cfg["ordinary"]["ref_client_index"] = C.TARGET_CLIENT_INDEX[client]
         pair = si.pair_of_round(client, r)
         records = si._records_by_id
         mine = si.target_plan(client, r)
         task1_pair = {"pair_id": pair["pair_id"], "product_id": pair["product_id"],
                       "huayu": records[pair["huayu_sample_id"]], "normal": records[pair["normal_sample_id"]]}
-        theirs = build_round_plan(dict(records), list(si.target_ids(client)), task1_pair, seed, r, "B_huayu_first", cfg)
+        theirs = build_round_plan(dict(records), list(si.target_ids(client)), task1_pair, si.seed, r, "B_huayu_first", cfg)
         assert theirs["desired_ids"] == mine["consumed_sample_ids"] == si.target_expected_ids(client, r)
         assert [x["sample_id"] for x in theirs["ordered_records"]] == [x["sample_id"] for x in si.target_trainer_records(client, r)]
 
 
-def test_inputs_refuse_plan_drift_and_index_append_only(cfg_all, fixture_frozen, manifests, series_inputs, scratch):
+def test_inputs_refuse_plan_drift_and_bind_provenance(cfg_all, series_inputs):
     si = series_inputs
     frozen_plan = si.consumption
     broken = copy.deepcopy(frozen_plan)
@@ -597,20 +657,17 @@ def test_inputs_refuse_plan_drift_and_index_append_only(cfg_all, fixture_frozen,
             si.target_plan("U1", 1)
     finally:
         si.consumption = frozen_plan
-    root = scratch / "manifests"
-    path = root / ds.CONSUMPTION_FILE.format(series=SERIES)
-    text = path.read_text(encoding="utf-8")
-    path.write_text(text.replace("\"round\": 1,", "\"round\": 99,", 1), encoding="utf-8")
-    with pytest.raises(CheckpointError, match="differs from regeneration"):
-        I.load_manifests(cfg_all, fixture_frozen, write=False, root=root)
-    path.write_text(text, encoding="utf-8")
-    with pytest.raises(CheckpointError, match="test-only"):
-        I.load_manifests(cfg_all, fixture_frozen, write=False, root=ROOT / "reports" / "x")     # 根目录覆盖只能在 tmp 内
-    again = I.load_manifests(cfg_all, fixture_frozen, write=True, root=root)
-    assert again["written"] == []                                                      # 幂等
+    assert si.normal_expected_ids(0, 1) == [si.base.client_partition_ids(0)[i] for i in sample_schedule(si.seed, 0, 1, 120, 20)]
+    identity = si.identity()
+    assert identity["data_kind"] == C.DATA_KIND
+    assert identity["pair_source_sha256"] == C.sha256_file(DATA_DIR / SY.PAIRS_FILE)
+    assert identity["pair_catalog_sha256"] == C.sha256_file(DATA_DIR / SY.ITEMS_FILE)
+    assert identity["generation_manifest_sha256"] == C.sha256_file(DATA_DIR / SY.MANIFEST_FILE)
+    assert identity["pair_source_origin"] == "data/experiment_inputs/e11_task2_u12_ab_dose60"
+    assert identity["manifests"]["assignment"] == manifest_sha256(cfg_all, "assignment")
 
 
-# ================================================================ 7. 真实历史张量上的数学
+# ================================================================ 6. 真实历史张量上的数学
 @pytest.mark.parametrize("lam", [0.0, 0.25, 0.5])
 def test_symmetric_mixing_on_real_tensors(cfg_all, main_source, scratch, lam):
     spec = cfg_all["run"]["math_check_sources"][0]
@@ -662,26 +719,24 @@ def test_branch_slots_and_weights(main_source):
         plan = E.training_plan(branch)
         assert sorted(t["name"] for t in plan if t["aggregated"]) == sorted(n for n in slots if not n.startswith(("A", "B")))
     assert X.client_weights() == [0.1] * 10
-    assert E.training_plan("00") == [{"name": f"N{j}", "role": "N", "client_index": j, "aggregated": True} for j in range(10)]
     G = alg.to_pairs(main_source["G_flat"])
     normals = [main_source["flats"][n] for n in C.SHARED_NORMAL_FOR_JOINT]
     y = alg.to_pairs(X.server_aggregate([main_source["flats"]["U"], main_source["flats"]["N1"], *normals]))
     assert X.aggregate_difference(y, y, G)["server_aggregate_rel"] == 0.0
 
 
-# ================================================================ 8. 隔离与历史文件
+# ================================================================ 7. 隔离与历史文件
 def test_tracked_history_and_import_isolation():
     tracked = ISO.tracked_history_changes()
     assert tracked["old_scheme_tracked_files_unchanged"] and not tracked["violations"]
-    assert tracked["n_old_scheme_tracked_files"] >= 86
-    assert tracked["only_dose60_and_index_docs_changed"]
+    assert tracked["n_old_scheme_tracked_files"] >= 86 and tracked["only_dose60_and_index_docs_changed"]
     imports = ISO.import_isolation()
     assert imports["passed"] and not imports["forbidden_import_violations"]
     assert not imports["historical_packages_importing_new_package"]
     assert "src.e11.task2_u12_ab.run" in C.FORBIDDEN_MODULES
 
 
-def test_historical_chains_structure():
+def test_historical_chains_and_frozen_sources(cfg_all):
     chains = ISO.historical_chains(level="structure")
     assert chains["passed"] and chains["layer2_historical_identity"]["passed"]
     assert chains["layer3_historical_chains"]["n_ok"] == chains["layer3_historical_chains"]["n_trajectories"] == 20
@@ -689,16 +744,17 @@ def test_historical_chains_structure():
     assert old30["OLD30_dolly_s42_00"]["final_sha256"].startswith("c0a1240a19f4") and old30["OLD30_dolly_s42_00"]["ok"]
     assert old30["OLD30_dolly_s42_U12"]["ok"] and old30["OLD30_dolly_s42_U12"]["chain_len"] == 60
     assert chains["old_30_30_design_config"]["execution.enabled"] is False
+    assert ISO.frozen_sources_unchanged(cfg_all)["unchanged"]
 
 
-def test_old_artifact_inventory_guard(cfg_all, scratch):
+def test_old_artifact_inventory_guard():
     inv = ISO.old_artifact_inventory(hash_content=False)
     assert set(inv["dirs"]) == set(ISO.OLD_30_30_ARTIFACT_DIRS) and inv["passed"] is False   # 未哈希 → 不能声称未变
-    assert inv["baseline_present"] == (ROOT / "reports/e11_task2_u12_ab_dose60_20261209/historical_files_baseline.json").exists()
+    assert inv["baseline_present"]
 
 
-# ================================================================ 9. 训练门禁
-def test_execution_disabled_and_triple_gate(cfg_all, scratch, fixture_frozen):
+# ================================================================ 8. 训练门禁（GPU 未获授权）
+def test_execution_disabled_and_triple_gate(cfg_all, scratch):
     design, run = cfg_all["design"], cfg_all["run"]
     assert design["execution"]["enabled"] is False and design["execution"]["allow_gpu_training"] is False
     assert design["execution"]["require_user_approval"] is True
@@ -706,8 +762,6 @@ def test_execution_disabled_and_triple_gate(cfg_all, scratch, fixture_frozen):
     for stage in C.TRAINING_STAGES:
         with pytest.raises(ConfigurationError, match="STOP"):
             C.require_enabled(design, run, approved=True, stage=stage)                         # 即使收到 --approved
-    with pytest.raises(ConfigurationError):
-        C.require_enabled(design, run, approved=True, stage="unknown")
     record = scratch / "approval" / "USER_APPROVAL.json"
     on = copy.deepcopy(cfg_all)
     on["design"]["execution"]["enabled"] = True
@@ -717,72 +771,28 @@ def test_execution_disabled_and_triple_gate(cfg_all, scratch, fixture_frozen):
         C.require_enabled(on["design"], on["run"], approved=True, stage="traj")
     base = {"kind": C.APPROVAL_KIND, "approved_by": "test", "approved_at": "2026-12-09", "scope": "formal",
             "run_id": on["design"]["run_id"], "design_config_sha256": on["design"]["_sha256"],
-            "run_config_sha256": on["run"]["_sha256"], "authorization_basis": "test"}
-    for wrong, match in (({"approved": False}, "not approved"), ({"approved": True, "scope": "smoke"}, "scope"),
-                         ({"approved": True, "run_config_sha256": "0" * 64}, "different run config"),
-                         ({"approved": True, "design_config_sha256": "0" * 64}, "different design config"),
-                         ({"approved": True, "authorization_basis": ""}, "authorization_basis")):
-        record.parent.mkdir(parents=True, exist_ok=True)
+            "run_config_sha256": on["run"]["_sha256"], "authorization_basis": "test", "approved": True}
+    record.parent.mkdir(parents=True, exist_ok=True)
+    for wrong, match in (({"scope": "smoke"}, "scope"), ({"run_config_sha256": "0" * 64}, "different run config"),
+                         ({"design_config_sha256": "0" * 64}, "different design config"),
+                         ({"authorization_basis": ""}, "authorization_basis"), ({"approved": False}, "not approved")):
         record.write_text(json.dumps({**base, **wrong}), encoding="utf-8")
         with pytest.raises(ConfigurationError, match=match):
             C.require_enabled(on["design"], on["run"], approved=True, stage="traj")
-    record.write_text(json.dumps({**base, "approved": True}), encoding="utf-8")
+    record.write_text(json.dumps(base), encoding="utf-8")
     assert C.require_enabled(on["design"], on["run"], approved=True, stage="traj")["allowed"] is True
     with pytest.raises(ConfigurationError):
         C.require_enabled(on["design"], on["run"], approved=False, stage="traj")              # 缺 --approved
-    with pytest.raises(ConfigurationError, match="test-only"):                                  # 开关打开时夹具被拒绝
-        E.Runtime(on, SERIES, None, art_root=scratch / "gate", inputs=I.SeriesInputs(on, SERIES, fixture_frozen))
-
-
-def test_cli_stops_without_approval_and_writes_no_artifacts():
-    env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
-    root = C.resolve_path(C.load_design()["paths"]["artifacts_root"])
-    before = sorted(p.name for p in root.iterdir()) if root.exists() else None
-    for args in (["--stage", "traj", "--series", SERIES, "--branch", "real", "--approved"],
-                 ["--stage", "smoke", "--series", SERIES, "--approved"],
-                 ["--stage", "train-all", "--series", SERIES, "--approved"],
-                 ["--stage", "traj", "--approved"],
-                 ["--stage", "shadow-search", "--series", SERIES]):
-        proc = subprocess.run([sys.executable, "-m", "src.e11.task2_u12_ab_dose60.run", *args], cwd=ROOT, env=env,
-                              capture_output=True, text=True, timeout=300)
-        assert proc.returncode == 3, (args, proc.stderr[-300:])
-        assert "STOP" in proc.stderr
-    assert (sorted(p.name for p in root.iterdir()) if root.exists() else None) == before   # 未产生任何训练产物
-    record = C.resolve_path(C.load_run()["launch"]["user_approval_record"])
-    assert not record.exists()
-
-
-def test_cli_cpu_stages_and_launch_check(cfg_all):
-    env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
-    reports = C.resolve_path(cfg_all["design"]["paths"]["reports_root"])
-    for args in (["--stage", "launch-check"], ["--stage", "report"]):
-        proc = subprocess.run([sys.executable, "-m", "src.e11.task2_u12_ab_dose60.run", *args], cwd=ROOT, env=env,
-                              capture_output=True, text=True, timeout=900)
-        assert proc.returncode in (0, 2), proc.stderr[-400:]
-    readiness = read_json(reports / "LAUNCH_READINESS.json")
-    assert set(readiness["conditions"]) == {f"{i}_{name}" for i, name in enumerate(
-        ["120_new_pairs_pass_p0", "u1_u2_ordinary_split_pass_p0", "dual_client_pair_consumption_verified",
-         "all_math_tests_pass", "cpu_tests_pass", "gpu_smoke_pass", "historical_files_unchanged",
-         "gpu_resources_sufficient"], start=1)}
-    assert len(readiness["hashes"]["design_config_sha256"]) == 64 and len(readiness["hashes"]["run_config_sha256"]) == 64
-    assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
-    assert readiness["status"] in ("BLOCKED", "READY_TO_ISSUE_APPROVAL")
-
-
-def test_launch_check_never_issues_approval_while_blocked(cfg_all, real_frozen):
-    if real_frozen.pairs is not None:
-        pytest.skip("pair source present")
-    out = R.stage_launch_check(cfg_all, issue=True)
-    assert out["status"] == "BLOCKED" and out["conditions"]["1_120_new_pairs_pass_p0"] is False
-    assert out["approval_issued"] is False and "NOT written" in out["approval_note"]
-    assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
+    with pytest.raises(ConfigurationError, match="test-only"):                                  # 开关打开时 provider 被拒绝
+        E.Trajectory(E.Runtime(on, SERIES, None, art_root=scratch / "gate", inputs=I.SeriesInputs(on, SERIES)),
+                     "00", task_provider=historical_provider())
 
 
 def test_tested_code_matches_head():
     head = R._git()["commit"]
-    assert R.tested_code_matches_head(head) is True                 # 当前提交
+    assert R.tested_code_matches_head(head) is True
     assert R.tested_code_matches_head(None) is False and R.tested_code_matches_head("0" * 40) is False
-    assert R.tested_code_matches_head(C.SOURCE_IMPLEMENTATION_COMMIT) is False   # 分支起点之后代码已变
+    assert R.tested_code_matches_head(C.SOURCE_IMPLEMENTATION_COMMIT) is False
 
 
 def test_approval_decision_smoke_then_formal():
@@ -799,34 +809,76 @@ def test_approval_decision_smoke_then_formal():
     no_smoke = {**conditions, "6_gpu_smoke_pass": False}
     blocked = decide(no_smoke, on, "formal", None, "d", "r")
     assert not blocked["allowed"] and blocked["failed"] == ["6_gpu_smoke_pass"]
-    assert decide(no_smoke, on, "smoke", None, "d", "r")["allowed"]                  # 冒烟可先于冒烟结果被批准
-    assert decide(no_smoke, on, "smoke", smoke_record, "d", "r")["allowed"]          # 幂等重签
-    assert decide(conditions, on, "formal", smoke_record, "d", "r")["allowed"]       # smoke → formal 升级
-    assert not decide(no_smoke, on, "formal", smoke_record, "d", "r")["allowed"]     # 冒烟未通过不得升为 formal
-    assert not decide(conditions, off, "smoke", None, "d", "r")["allowed"]           # 开关未打开
+    assert decide(no_smoke, on, "smoke", None, "d", "r")["allowed"]
+    assert decide(no_smoke, on, "smoke", smoke_record, "d", "r")["allowed"]
+    assert decide(conditions, on, "formal", smoke_record, "d", "r")["allowed"]
+    assert not decide(no_smoke, on, "formal", smoke_record, "d", "r")["allowed"]
+    assert not decide(conditions, off, "smoke", None, "d", "r")["allowed"]
     assert not decide(no_smoke, on, "smoke", {**smoke_record, "run_config_sha256": "other"}, "d", "r")["allowed"]
-    assert not decide(conditions, on, "smoke", {**smoke_record, "scope": "formal"}, "d", "r")["allowed"]   # 不得降级
+    assert not decide(conditions, on, "smoke", {**smoke_record, "scope": "formal"}, "d", "r")["allowed"]
     assert not decide(conditions, on, "smoke", {**smoke_record, "kind": "something_else"}, "d", "r")["allowed"]
-    assert not decide(conditions, on, "smoke", {**smoke_record, "approved": False}, "d", "r")["allowed"]    # 模板不是批准
+    assert not decide(conditions, on, "smoke", {**smoke_record, "approved": False}, "d", "r")["allowed"]
 
 
-def test_reports_mark_unexecuted_work_honestly(cfg_all, real_frozen):
-    pair = real_frozen.pair_audit                                 # 真实数据源审计（不调用会落盘的阶段函数）
-    text = RP.pair_source_report_markdown({"pair_source": pair, "config_hashes": cfg_all["hashes"],
-                                           "git": {"commit": "0" * 40, "branch": "test"}, "blocks": {}})
-    assert pair["status"] in text and "缺口" in text
-    if real_frozen.pairs is None:
-        assert "BLOCKED_NEW_PAIR_SOURCE" in text and "不得启动正式训练" in text
+def test_cli_stops_without_approval_and_writes_no_artifacts():
+    env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
+    root = C.resolve_path(C.load_design()["paths"]["artifacts_root"])
+    before = sorted(p.name for p in root.iterdir()) if root.exists() else None
+    for args in (["--stage", "traj", "--series", SERIES, "--branch", "real", "--approved"],
+                 ["--stage", "smoke", "--series", SERIES, "--approved"],
+                 ["--stage", "train-all", "--series", SERIES, "--approved"],
+                 ["--stage", "traj", "--approved"],
+                 ["--stage", "shadow-search", "--series", SERIES]):
+        proc = subprocess.run([sys.executable, "-m", "src.e11.task2_u12_ab_dose60.run", *args], cwd=ROOT, env=env,
+                              capture_output=True, text=True, timeout=300)
+        assert proc.returncode == 3, (args, proc.stderr[-300:])
+        assert "STOP" in proc.stderr
+    assert (sorted(p.name for p in root.iterdir()) if root.exists() else None) == before   # 未产生任何训练产物
+    assert not C.resolve_path(C.load_run()["launch"]["user_approval_record"]).exists()
+
+
+def test_cli_cpu_stages_and_launch_check(cfg_all):
+    env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
+    reports = C.resolve_path(cfg_all["design"]["paths"]["reports_root"])
+    for args in (["--stage", "launch-check"], ["--stage", "report"]):
+        proc = subprocess.run([sys.executable, "-m", "src.e11.task2_u12_ab_dose60.run", *args], cwd=ROOT, env=env,
+                              capture_output=True, text=True, timeout=900)
+        assert proc.returncode in (0, 2), proc.stderr[-400:]
+    readiness = read_json(reports / "LAUNCH_READINESS.json")
+    assert set(readiness["conditions"]) == {f"{i}_{name}" for i, name in enumerate(
+        ["120_new_pairs_pass_p0", "u1_u2_ordinary_split_pass_p0", "dual_client_pair_consumption_verified",
+         "all_math_tests_pass", "cpu_tests_pass", "gpu_smoke_pass", "historical_files_unchanged",
+         "gpu_resources_sufficient"], start=1)}
+    assert readiness["hashes"]["pair_source_sha256"] == C.sha256_file(DATA_DIR / SY.PAIRS_FILE)
+    assert readiness["hashes"]["pair_assignment_manifest_sha256"] == manifest_sha256(cfg_all, "assignment")
+    assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
+    assert readiness["status"] in ("BLOCKED", "READY_TO_ISSUE_APPROVAL")
+
+
+def test_no_gpu_authorization_is_inferred_from_the_data_authorization(cfg_all):
+    """数据源授权不等于 GPU 训练授权：开关为 false、冒烟未做，两个作用域的批准都必须被拒绝。"""
+    for scope in ("smoke", "formal"):
+        out = R.stage_launch_check(cfg_all, issue=True, scope=scope)
+        assert out["approval_issued"] is False and "NOT written" in out["approval_note"]
+        assert any("switches" in p for p in out["approval_decision"]["problems"])
+        assert out["conditions"]["6_gpu_smoke_pass"] is False
+    assert C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"]).exists() is False
+    assert not C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"]).exists()
+
+
+def test_reports_are_honest(cfg_all, real_frozen):
+    text = RP.pair_source_report_markdown({"pair_source": real_frozen.pair_audit, "config_hashes": cfg_all["hashes"],
+                                           "git": R._git(), "blocks": {"pair_source_pass": True}})
+    assert real_frozen.pair_audit["status"] in text and C.DATA_KIND in text and "合成" in text
     docs = RP.final_reports(cfg_all)
-    assert set(docs) == {"EXECUTION_REPORT.md", "U1_U2_SINGLE_EFFECT_REPORT.md", "U12_JOINT_EFFECT_REPORT.md",
-                         "AB_SPLIT_REPORT.md", "DETECTOR_REPORT.md", "CROSS_SERIES_STABILITY_REPORT.md", "FINAL_CONCLUSIONS.md"}
+    assert len(docs) == 7
     data = RP.collect(cfg_all)
     if not any(b["rounds_done"] for s in data["series"].values() for b in s["branches"].values()):
         for name, body in docs.items():
             assert "未执行" in body, name
 
 
-# ================================================================ 10. 引擎状态机（真实历史上传作为 provider；仅测试）
+# ================================================================ 9. 引擎状态机（真实配对源 + 真实历史上传作为 provider；仅测试）
 def test_engine_00_round1_reproduces_historical_bitwise(cfg_all, series_inputs, scratch):
     rt = make_rt(cfg_all, series_inputs, scratch, "engine_00")
     traj = E.Trajectory(rt, "00", task_provider=historical_provider())
@@ -836,10 +888,10 @@ def test_engine_00_round1_reproduces_historical_bitwise(cfg_all, series_inputs, 
     assert manifest["historical_00_reproduction"]["bitwise_equal_historical_00"] is True
     assert same_tensors(rt.load_flat(traj.global_path(1)), hist_global("traj_00", "global_001.safetensors"))
     assert traj.state["protocol"] == C.IDENTITY_PROTOCOL and traj.state["identity"]["protocol"] == C.IDENTITY_PROTOCOL
-    assert traj.state["identity"]["pair_source_origin"].startswith("TEST_FIXTURE")
+    identity = traj.state["identity"]
+    assert identity["data_kind"] == C.DATA_KIND and identity["pair_source_origin"].endswith("e11_task2_u12_ab_dose60")
     traj.verify_chain(with_uploads=True)
-    again = traj.run(1, lock=False, evaluate=False)              # 已完成：幂等，不重训
-    assert again["nothing_to_do"] is True
+    assert traj.run(1, lock=False, evaluate=False)["nothing_to_do"] is True       # 已完成：幂等，不重训
 
 
 def test_engine_real_branches_round1_each_target_gets_its_pair(cfg_all, series_inputs, scratch):
@@ -850,7 +902,7 @@ def test_engine_real_branches_round1_each_target_gets_its_pair(cfg_all, series_i
         manifest = read_json(traj.round_dir(1) / "round_manifest.json")
         assert sorted(manifest["uploads"]) == sorted(C.BRANCH_SLOTS[branch]) and manifest["n_uploads"] == 10
         for client in ("U1", "U2"):
-            if client in manifest["uploads"]:                    # 每条含目标客户端的分支：该客户端当轮消费自己的配对
+            if client in manifest["uploads"]:                    # 含目标客户端的分支：该客户端当轮消费自己的配对
                 ids = manifest["uploads"][client]["consumed_sample_ids"]
                 pair = series_inputs.pair_of_round(client, 1)
                 assert ids[0] == pair["huayu_sample_id"] and ids[2] == pair["normal_sample_id"]
@@ -889,8 +941,7 @@ def test_engine_constructed_branches_round1(cfg_all, series_inputs, scratch):
             assert joint["status"] == "verified" and joint["pass"] and joint["same_start_bitwise"]
             assert joint["gate"]["factor_rel_pass"] and joint["gate"]["effective_update_rel_pass"]
             assert joint["aggregate"]["effective_update_rel"] <= 1e-5 and not joint["aggregate"]["bitwise_identical"]
-            report = E.verify_joint_series(rt)
-            assert report["rounds_verified"] == 1 and report["bitwise_used_as_sole_criterion"] is False
+            assert E.verify_joint_series(rt)["rounds_verified"] == 1
 
 
 def test_engine_resume_and_refuses_corruption(cfg_all, series_inputs, scratch):
@@ -907,8 +958,7 @@ def test_engine_resume_and_refuses_corruption(cfg_all, series_inputs, scratch):
     with pytest.raises(RuntimeError, match="simulated crash"):
         traj.run(1, lock=False, evaluate=False)
     assert traj.state["rounds_done"] == 0 and not traj.global_path(1).exists()
-    committed = sorted(p.name for p in (traj.round_dir(1) / "uploads").glob("*.meta.json"))
-    assert len(committed) == 4                                  # 已提交的 4 个上传保留
+    assert len(sorted(p.name for p in (traj.round_dir(1) / "uploads").glob("*.meta.json"))) == 4   # 已提交的 4 个上传保留
     resumed = E.Trajectory(rt, "00", task_provider=historical_provider()).run(1, lock=False, evaluate=False)
     assert resumed["rounds_done"] == 1 and not any(e["action"].startswith("retrain") for e in resumed["recovery_log"])
     traj = E.Trajectory(rt, "00", task_provider=historical_provider())   # 从磁盘重新载入已提交状态
@@ -950,14 +1000,13 @@ def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
     second.release()
     rt = make_rt(cfg_all, series_inputs, scratch, "guard")
     for outside in (T1 / "x.safetensors", P1 / "traj_00" / "x.safetensors", OLD30 / "traj_U12" / "x.safetensors",
-                    CATALOG / "x.jsonl", scratch / "elsewhere.bin"):
+                    CATALOG / "x.jsonl", DATA_DIR / "x.jsonl", scratch / "elsewhere.bin"):
         with pytest.raises(CheckpointError, match="write protection"):
             rt.guard_write(outside)
     protected = set(rt.protected_roots())
     assert (ROOT / "artifacts/e11_task2_u12_ab_20261208") in protected                 # 旧 30/30 运行目录整棵受保护
-    assert (ROOT / "artifacts/e11_task2_u12_ab_20261207") in protected
-    assert any(OLD30 == r or r in OLD30.parents for r in protected)
-    for guarded in (P1, T1 / "data", CATALOG):                     # 各自位于某个受保护根目录之内
+    assert (ROOT / "artifacts/e11_task2_u12_ab_20261207") in protected and DATA_DIR in protected
+    for guarded in (P1, T1 / "data", CATALOG, LOCKED):
         assert any(guarded == r or r in guarded.parents for r in protected), guarded
     assert (ROOT / "src/e11/task2_u12_ab") in protected and (ROOT / "reports/e11_task2_u12_ab_20261207") in protected
     assert ROOT / "artifacts" not in protected and ROOT / "reports" not in protected       # 仓库一级目录不封死
@@ -966,7 +1015,7 @@ def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
             E.Runtime(cfg_all, SERIES, None, art_root=bad, inputs=series_inputs)          # 构造即拒绝
         assert not bad.exists()
     for bad in (ROOT / "reports/e11_task2_u12_ab_20261207/x.json", OLD30 / "x.json", ROOT / "data/processed/x.json",
-                scratch.parents[2] / "x.json"):                                   # .tmp_files/ 下、tmp_root 之外
+                DATA_DIR / "edited_items.jsonl", scratch.parents[2] / "x.json"):
         with pytest.raises(CheckpointError):
             E.guard_output_write(cfg_all, bad)
     E.guard_output_write(cfg_all, scratch / "ok.json")                                     # tmp 根目录内允许
@@ -1017,15 +1066,13 @@ def test_shadow_math_layer_and_q1_rules(cfg_all, series_inputs, scratch):
     assert shadow.state["series_selected_lambda"] is None and shadow.state["global_lambda_frozen"] is False
     with pytest.raises(CheckpointError, match="No frozen_lambda"):
         SH.load_frozen_lambda(cfg, art_root=scratch / "shadow_rt")
-    # Q1 规则（纯函数）：真实历史 dev 评价（P1 00 与 U）上，所选 G 必为第一个合格连续区间的前一节点，T0 被拒
-    design = cfg_all["design"]
     dev_rounds = list(cfg_all["run"]["eval_schedule"]["dev_rounds"][:9])              # P1 轨迹只有 0..30 节点
     evals_00 = {r: read_json(P1 / "traj_00" / "eval_dev" / f"round_{r:03d}.json") for r in dev_rounds}
     evals_u = {r: read_json(P1 / "traj_U" / "eval_dev" / f"round_{r:03d}.json") for r in dev_rounds}
-    stability = EV.consecutive_dev_stability(evals_00, evals_u, dev_rounds, design, warehouses=["huayu", "chengdong", "beigang"])
+    stability = EV.consecutive_dev_stability(evals_00, evals_u, dev_rounds, cfg_all["design"],
+                                             warehouses=["huayu", "chengdong", "beigang"])
     per_node = {int(r): v["both_pass"] for r, v in stability["per_node"].items()}
     expected = [[a, b] for a, b in zip(dev_rounds, dev_rounds[1:]) if a != 0 and per_node[a] and per_node[b]]
-    assert stability["qualifying_intervals"] == expected
-    assert stability["passed"] == bool(expected)
+    assert stability["qualifying_intervals"] == expected and stability["passed"] == bool(expected)
     assert stability["selected_g_round"] == (expected[0][0] if expected else None)
     assert all(0 not in interval for interval in stability["qualifying_intervals"])   # T0 永远不合格

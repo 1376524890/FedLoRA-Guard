@@ -863,6 +863,12 @@ def stage_report(cfg_all: dict[str, Any]) -> dict[str, Any]:
                                "scope": record.get("scope"), "approved": record.get("approved"),
                                "approved_at": record.get("approved_at")}}
     _write(cfg_all, root / "readiness_report.json", out)
+    # §十：独立的数据生成与验收报告（只依据已落盘的真实产物；缺失即"未执行"）
+    launch = read_json(root / "LAUNCH_READINESS.json") or {}
+    parts = {"git": _git(), "test_log": out["cpu_tests"],
+             "launch": {k: launch.get(k) for k in ("conditions", "failed_conditions", "status")}}
+    target = guard_output_write(cfg_all, root / "DATA_GENERATION_REPORT.md")
+    target.write_text(RP.data_generation_report_markdown(cfg_all, parts), encoding="utf-8")
     return out
 
 

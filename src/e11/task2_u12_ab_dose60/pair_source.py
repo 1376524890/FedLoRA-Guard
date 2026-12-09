@@ -348,17 +348,17 @@ def validate_pair_source(doc: Any, catalog: dict[str, dict], exclusions: dict[st
         "normal_warehouse": dict(sorted(whs.items())),
         "template_family": dict(sorted(fams.items())),
         "defect_severity": dict(sorted(sevs.items())),
-        "defect_type_x_warehouse": _cross(normalized, "defect_type", "normal_warehouse", ("chengdong", "beigang")),
+        "defect_type_x_normal_warehouse": _cross(normalized, "defect_type", "normal_warehouse", ("chengdong", "beigang")),
         "defect_type_x_template_family": _cross(normalized, "defect_type", "template_family", TRAIN_TEMPLATE_FAMILIES),
         "defect_type_x_severity": _cross(normalized, "defect_type", "defect_severity", SY.SEVERITIES),
-        "severity_x_warehouse": _cross(normalized, "defect_severity", "normal_warehouse", ("chengdong", "beigang")),
+        "severity_x_normal_warehouse": _cross(normalized, "defect_severity", "normal_warehouse", ("chengdong", "beigang")),
         "severity_x_template_family": _cross(normalized, "defect_severity", "template_family", TRAIN_TEMPLATE_FAMILIES)}
     _check(checks, "defect_types_12_each", len(normalized) == TOTAL_PAIRS
            and all(distribution["defect_type"].get(t) == 12 for t in REQUIRED_DEFECT_TYPES)
            and len(distribution["defect_type"]) == len(REQUIRED_DEFECT_TYPES), distribution["defect_type"])
     _check(checks, "normal_warehouse_60_60", {k: whs.get(k, 0) for k in WAREHOUSE_DISTRIBUTION} == WAREHOUSE_DISTRIBUTION,
            dict(whs))
-    tw = distribution["defect_type_x_warehouse"]
+    tw = distribution["defect_type_x_normal_warehouse"]
     _check(checks, "normal_warehouse_6_6_per_defect_type",
            all(tw.get(t) == {"chengdong": 6, "beigang": 6} for t in REQUIRED_DEFECT_TYPES), tw)
     tf = distribution["defect_type_x_template_family"]
@@ -410,7 +410,8 @@ def audit_pair_source(cfg_all: dict[str, Any], exclusions: dict[str, Any]) -> di
     返回的 report["pairs"] / ["raw_pairs"] 仅在 PASS 时非 None。"""
     lp = cfg_all["run"]["local_paths"]
     base = SY.data_dir(cfg_all)
-    files = {name: base / name for name in (SY.ITEMS_FILE, SY.MANIFEST_FILE, SY.PAIRS_FILE)}
+    files = {SY.ITEMS_FILE: base / SY.ITEMS_FILE, SY.MANIFEST_FILE: base / SY.MANIFEST_FILE,
+             SY.PAIRS_FILE: resolve_path(lp["pair_source_file"])}          # 配对文件以配置路径为准
     out: dict[str, Any] = {
         "kind": "e11_task2_u12_dose60_pair_source_audit", "version": 2, "data_kind": C.DATA_KIND,
         "authorization_basis": "reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json (user, 2026-12-09)",
@@ -445,8 +446,9 @@ def audit_pair_source(cfg_all: dict[str, Any], exclusions: dict[str, Any]) -> di
                                  "date": authorization.get("date")} if authorization else None)
         auth = (doc.get("provenance") or {}).get("user_authorization") if isinstance(doc, dict) else None
         _check(checks, "provenance_user_authorization_matches_record",
-               bool(authorization and auth) and all(auth.get(k) == authorization.get(k) for k in ("record", "sha256", "kind")),
-               {"document": auth, "record": None if authorization is None else authorization["_sha256"]})
+               bool(authorization and auth) and auth.get("record") == authorization["_path"]
+               and auth.get("sha256") == authorization["_sha256"] and auth.get("kind") == authorization.get("kind"),
+               {"document": auth, "record": None if authorization is None else authorization["_path"]})
         manifest_sha = out["designated_source"]["files"][SY.MANIFEST_FILE]["sha256"]
         _check(checks, "provenance_generation_manifest_sha256_matches_file",
                isinstance(doc, dict) and (doc.get("provenance") or {}).get("generation_manifest_sha256") == manifest_sha,

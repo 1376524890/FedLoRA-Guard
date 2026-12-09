@@ -29,10 +29,11 @@ from src.e11.task2_protocol.config import load_all as load_protocol_all  # noqa:
 from src.e11.task2_protocol.inputs import Task1Inputs  # noqa: E402
 from src.e11.task2_u12_ab import verify_math as VM  # noqa: E402  只读：已审查的真实张量核验
 from src.e11.task2_u12_ab_dose60 import data_split as ds  # noqa: E402
+from src.e11.task2_u12_ab_dose60.config import REQUIRED_DEFECT_TYPES  # noqa: E402
 from src.e11.task2_u12_ab_dose60.config import (ACCUMULATION, LOCAL_STEPS, N_WINDOWS, ORDINARY_TOTAL_PER_CLIENT,  # noqa: E402
                                                 ROOT, TARGET_CLIENT_INDEX, TOTAL_PAIRS, TOTAL_ROUNDS, WINDOW_ROUNDS,
-                                                CF_TOTAL_PER_CLIENT, all_series, lambda_grid, numerical_tolerances,
-                                                resolve_path, series_parts, sha256_file)
+                                                CF_TOTAL_PER_CLIENT, N_WINDOWS, TOTAL_PAIRS, all_series, lambda_grid,
+                                                numerical_tolerances, resolve_path, series_parts, sha256_file)
 from src.e11.task2_u12_ab_dose60.engine import guard_output_write
 from src.e11.task2_u12_ab_dose60.inputs import FrozenData, build_manifest_objects  # noqa: E402
 from src.errors import CheckpointError  # noqa: E402
@@ -66,49 +67,177 @@ def real_tensor_algebra(cfg_all: dict[str, Any], *, workers: int = 1, out_path: 
 
 
 # ---------------------------------------------------------------- B. 训练计划
+def _dinic_saturates(edges: list[tuple[int, int, int]], source: int, sink: int, demand: int) -> bool:
+    """独立实现（Dinic 算法，邻接表 + 层级图）的最大流满流判定；与 data_split 的 Edmonds–Karp 实现不同。"""
+    graph: dict[int, list[list[int]]] = {}
+    for u, v, cap in edges:
+        graph.setdefault(u, []).append([v, cap, len(graph.get(v, []))])
+        graph.setdefault(v, []).append([u, 0, len(graph[u]) - 1])
+    for node in (source, sink):
+        graph.setdefault(node, [])
+    flow = 0
+    while True:
+        level = {source: 0}
+        queue = collections.deque([source])
+        while queue:
+            u = queue.popleft()
+            for v, cap, _ in graph[u]:
+                if cap > 0 and v not in level:
+                    level[v] = level[u] + 1
+                    queue.append(v)
+        if sink not in level:
+            return flow == demand
+        it = {node: 0 for node in graph}
+
+        def send(u: int, limit: int) -> int:
+            if u == sink:
+                return limit
+            while it[u] < len(graph[u]):
+                edge = graph[u][it[u]]
+                v, cap = edge[0], edge[1]
+                if cap > 0 and level.get(v) == level[u] + 1:
+                    pushed = send(v, min(limit, cap))
+                    if pushed:
+                        edge[1] -= pushed
+                        graph[v][edge[2]][1] += pushed
+                        return pushed
+                it[u] += 1
+            return 0
+
+        while True:
+            pushed = send(source, demand)
+            if not pushed:
+                break
+            flow += pushed
+
+
+def _completion_possible(future: list[dict[str, int]], need: dict[str, int]) -> bool:
+    types = [t for t in REQUIRED_DEFECT_TYPES if need[t] > 0]
+    target = 6 * len(future)
+    if sum(need.values()) != target or min(need.values()) < 0:
+        return False
+    m, k = len(future), len(types)
+    edges = [(0, 1 + i, 6) for i in range(m)]
+    edges += [(1 + i, 1 + m + j, min(counts.get(t, 0), need[t])) for i, counts in enumerate(future) for j, t in enumerate(types)]
+    edges += [(1 + m + j, 1 + m + k, need[t]) for j, t in enumerate(types)]
+    return _dinic_saturates(edges, 0, 1 + m + k, target)
+
+
 def verify_assignment_minimality(assignment: dict[str, Any], pairs: list[dict]) -> dict[str, Any]:
-    """独立重算：每个六轮区间 924 种归属的累计 S（独立实现）——所选必为最小，同分必为字典序最小。"""
+    """独立重算：每个六轮区间 924 种归属的累计 S（独立实现）与硬约束可行性（独立的最大流实现）——
+    所选归属必须是可行归属中 S 最小者，同分取字典序最小者；每个客户端每种缺陷类型恰 6 个。"""
     by_id = {p["pair_id"]: p for p in pairs}
+    windows = assignment["windows"]
+    future_types = [dict(collections.Counter(by_id[pid]["defect_type"] for pid in win["pair_ids"])) for win in windows]
     cumulative = {"U1": collections.Counter(), "U2": collections.Counter()}
-    tied_total = 0
-    for window in assignment["windows"]:
+    u1 = {t: 0 for t in REQUIRED_DEFECT_TYPES}
+    ties_total, min_feasible = 0, 924
+    for w, window in enumerate(windows):
         ids = sorted(window["pair_ids"])
         if list(window["pair_ids"]) != ids:
             raise CheckpointError("pair assignment: candidate_order must be the ascending pair_ids")
-        chosen = tuple(sorted(window["u1_pair_ids"]))       # 清单里是轮次顺序；枚举键是 pair_id 升序
-        if len(chosen) != len(set(window["u1_pair_ids"])) != 6:
-            raise CheckpointError("pair assignment: U1 must receive 6 distinct pairs per window")
-        scores: dict[tuple[str, ...], Fraction] = {}
-        for subset in itertools.combinations(ids, 6):
+        chosen = tuple(sorted(window["u1_pair_ids"]))
+        feasible: dict[tuple[str, ...], Fraction] = {}
+        n_type = 0
+        scores, flags = window["scores_in_enumeration_order"], window["completion_feasible_flags"]
+        for idx, subset in enumerate(itertools.combinations(ids, 6)):
+            rest = tuple(pid for pid in ids if pid not in subset)
             counts = {c: collections.Counter(cumulative[c]) for c in ("U1", "U2")}
             for field in ds.STRATIFICATION_FIELDS:
                 for pid in subset:
                     counts["U1"][field, by_id[pid][field]] += 1
-                for pid in ids:
-                    if pid not in subset:
-                        counts["U2"][field, by_id[pid][field]] += 1
+                for pid in rest:
+                    counts["U2"][field, by_id[pid][field]] += 1
             total = Fraction(0)
             for key in set(counts["U1"]) | set(counts["U2"]):
                 total += Fraction((counts["U1"][key] - counts["U2"][key]) ** 2, counts["U1"][key] + counts["U2"][key] + 1)
-            scores[subset] = total
-        best = min(scores.values())
-        if scores[chosen] != best:
-            raise CheckpointError("pair assignment: the chosen split is not the minimal cumulative score")
-        tied = [s for s, v in scores.items() if v == best]
-        if len(tied) > 1 and tuple(sorted(chosen)) != min(tuple(sorted(s)) for s in tied):
-            raise CheckpointError("pair assignment: tie-break is not the lexicographically smallest U1 pair-id set")
-        if window["n_tied_at_minimum"] != len(tied) or window["n_candidates"] != len(scores) != 924:
-            raise CheckpointError("pair assignment: candidate bookkeeping differs from the independent recomputation")
-        tied_total += len(tied)
+            need = {t: 6 - u1[t] - sum(1 for pid in subset if by_id[pid]["defect_type"] == t) for t in REQUIRED_DEFECT_TYPES}
+            rest_of_type = {t: sum(ft.get(t, 0) for ft in future_types[w + 1:]) for t in REQUIRED_DEFECT_TYPES}
+            type_ok = all(0 <= need[t] <= rest_of_type[t] for t in REQUIRED_DEFECT_TYPES)
+            complete = type_ok and _completion_possible(future_types[w + 1:], need)
+            if (scores[idx] is None) != (not type_ok) or (flags[idx] == "1") != complete:
+                raise CheckpointError(f"pair assignment: candidate bookkeeping differs at window {w} candidate {idx}")
+            if scores[idx] is not None and Fraction(scores[idx]) != total:
+                raise CheckpointError(f"pair assignment: recorded score differs at window {w} candidate {idx}")
+            n_type += int(type_ok)
+            if complete:
+                feasible[subset] = total
+        if chosen not in feasible:
+            raise CheckpointError(f"pair assignment: the chosen split of window {w} violates the hard constraint")
+        best = min(feasible.values())
+        if feasible[chosen] != best:
+            raise CheckpointError(f"pair assignment: window {w}: chosen split is not the minimal-score feasible split")
+        tied = [s for s, v in feasible.items() if v == best]
+        if tuple(sorted(chosen)) != min(tied):
+            raise CheckpointError(f"pair assignment: window {w}: tie-break is not the lexicographically smallest")
+        if window["n_type_feasible"] != n_type or window["n_completion_feasible"] != len(feasible) \
+                or window["n_tied_at_minimum"] != len(tied) or Fraction(window["chosen_S_cumulative"]) != best:
+            raise CheckpointError(f"pair assignment: window {w} bookkeeping differs from the independent recomputation")
+        ties_total += len(tied)
+        min_feasible = min(min_feasible, len(feasible))
         for field in ds.STRATIFICATION_FIELDS:
             for pid in chosen:
                 cumulative["U1"][field, by_id[pid][field]] += 1
             for pid in ids:
                 if pid not in chosen:
                     cumulative["U2"][field, by_id[pid][field]] += 1
-    return {"passed": True, "n_windows": len(assignment["windows"]), "candidates_per_window": 924,
-            "windows_with_ties": sum(1 for w in assignment["windows"] if w["n_tied_at_minimum"] > 1),
-            "final_score": assignment["final_score"]}
+        for pid in chosen:
+            u1[by_id[pid]["defect_type"]] += 1
+    return {"passed": True, "n_windows": len(windows), "candidates_per_window": 924,
+            "min_completion_feasible_candidates_in_a_window": min_feasible,
+            "windows_with_ties": sum(1 for w in windows if w["n_tied_at_minimum"] > 1),
+            "u1_pairs_per_defect_type": dict(sorted(u1.items())), "final_score": assignment["final_score"]}
+
+
+def assignment_distribution(assignment: dict[str, Any]) -> dict[str, Any]:
+    """§六 独立核验：十个区间的配对数量、每客户端每轮配对数、每客户端缺陷类型分布、两客户端商品 / sample_id 零重叠、
+    全部 120 个配对单次消费、配对的两条记录始终同属一个客户端。"""
+    rows = assignment["by_round"]
+    problems: list[str] = []
+    windows = assignment["windows"]
+    if len(rows) != TOTAL_ROUNDS or [row["round"] for row in rows] != list(range(1, TOTAL_ROUNDS + 1)):
+        problems.append("by_round is not rounds 1..60")
+    if len(windows) != N_WINDOWS or any(len(w["pair_ids"]) != 12 or len(w["u1_pair_ids"]) != 6 or len(w["u2_pair_ids"]) != 6
+                                        for w in windows):
+        problems.append("windows: 12 pairs with 6 per client")
+    owners: dict[str, str] = {}
+    for row in rows:
+        for client in ("U1", "U2"):
+            entry = row[client]
+            if entry["huayu_sample_id"].split(":")[1] != entry["product_id"] or \
+                    entry["normal_sample_id"].split(":")[1] != entry["product_id"]:
+                problems.append(f"r{row['round']} {client}: pair records do not belong to the same product")
+            if entry["pair_id"] in owners and owners[entry["pair_id"]] != client:
+                problems.append(f"pair {entry['pair_id']} consumed by both clients")
+            owners[entry["pair_id"]] = client
+    if len(owners) != TOTAL_PAIRS or len({r[c]["pair_id"] for r in rows for c in ("U1", "U2")}) != TOTAL_PAIRS:
+        problems.append("the 120 pairs are not each consumed exactly once")
+    per_client = {client: [(row["round"], row[client]) for row in rows] for client in ("U1", "U2")}   # (轮, 配对)
+    types = {client: collections.Counter(e["defect_type"] for _, e in per_client[client]) for client in per_client}
+    for client in ("U1", "U2"):
+        if len(per_client[client]) != TOTAL_PAIRS // 2 or set(types[client]) != set(REQUIRED_DEFECT_TYPES) \
+                or any(v != 6 for v in types[client].values()):
+            problems.append(f"{client}: defect type counts {dict(types[client])}")
+    products = {client: {e["product_id"] for _, e in per_client[client]} for client in per_client}
+    samples = {client: {e[k] for _, e in per_client[client] for k in ("huayu_sample_id", "normal_sample_id")}
+               for client in per_client}
+    if products["U1"] & products["U2"]:
+        problems.append("U1 and U2 share a product")
+    if samples["U1"] & samples["U2"]:
+        problems.append("U1 and U2 share a sample_id")
+    return {"windows": [{"window": w["window"], "pairs": len(w["pair_ids"]), "U1": len(w["u1_pair_ids"]),
+                         "U2": len(w["u2_pair_ids"])} for w in windows],
+            "pairs_per_client_per_round": {          # {每轮配对数: 轮数}，应为 {"1": 60}
+                client: dict(sorted(collections.Counter(
+                    sum(1 for round_index, _ in per_client[client] if round_index == r)
+                    for r in range(1, TOTAL_ROUNDS + 1)).items())) for client in per_client},
+            "pairs_per_client": {client: len(per_client[client]) for client in per_client},
+            "defect_type_per_client": {client: dict(sorted(types[client].items())) for client in per_client},
+            "n_sample_ids": {client: len(samples[client]) for client in per_client},
+            "shared_products": len(products["U1"] & products["U2"]),
+            "shared_sample_ids": len(samples["U1"] & samples["U2"]),
+            "pairs_consumed_exactly_once": len(owners) == TOTAL_PAIRS,
+            "problems": problems, "passed": not problems}
 
 
 def _series_plan_check(cfg_all: dict[str, Any], frozen: FrozenData, manifests: dict[str, Any], series: str,
@@ -191,7 +320,9 @@ def verify_training_plan(cfg_all: dict[str, Any], frozen: FrozenData, manifests:
                                                    assignment, frozen.pairs)}}
     out["series"] = {series: _series_plan_check(cfg_all, frozen, manifests, series, pair_by_id, protocol_cfg)
                      for series in series_list or all_series(cfg_all["design"])}
+    out["pair_assignment"]["distribution_independent_check"] = assignment_distribution(assignment)
     out["passed"] = bool(out["pair_assignment"]["minimality_independent_recomputation"]["passed"]
+                         and out["pair_assignment"]["distribution_independent_check"]["passed"]
                          and _all_true(assignment["checks"]) and all(v["passed"] for v in out["series"].values()))
     if not out["passed"]:
         out["status"] = "FAILED"
