@@ -1,0 +1,7 @@
+00 detection rows 60 in 1059s
+calibrate thresholds {'Norm': 1.3448389968511956, 'Cosine': 0.9993360622181613, 'FoolsGold': 0.9} complete False
+calibrate idempotent OK
+replay U12 in 1136s {'Norm': {'tp': 2, 'fp': 15, 'tn': 465, 'fn': 118, 'f1': 0.029197080291970802, 'fpr': 0.03125, 'tpr': 0.016666666666666666}, 'Cosine': {'tp': 8, 'fp': 22, 'tn': 458, 'fn': 112, 'f1': 0.10666666666666667, 'fpr': 0.04583333333333333, 'tpr': 0.06666666666666667}, 'FoolsGold': {'tp': 0, 'fp': 0, 'tn': 480, 'fn': 120, 'f1': 0.0, 'fpr': 0.0, 'tpr': 0.0}} cbdf {'tp': 0, 'fp': 0, 'tn': 480, 'fn': 120}
+defenses U12 in 818s {"series_dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_20261208/dolly_s42", "branch": "U12", "rounds": 60, "note": "aggregation defenses are evaluated separately and never enter detector P/R/F1", "multi_krum_selected8": {"target_client_rounds_excluded": 18, "of": 120, "normal_client_rounds_excluded": 102}, "multi_krum_selected6": {"target_client_rounds_excluded": 28, "of": 120, "normal_client_rounds_excluded": 212}, "trimmed_mean": {"mean_coordinate_trim_fraction": {"U1": 0.37604110832501186, "U2": 0.37682430104803005, "N2": 0.4069216352955143, "N3": 0.4072489841241288, "N4": 0.40901957920619414, "N5": 0.40590806353958636, "N6": 0.4055077765519756, "N7": 0.40397069065791913, 
+files ['detection_cbdf.json', 'detection_metrics.json', 'detection_rounds.jsonl'] True
+DRYRUN_DETECT_DONE

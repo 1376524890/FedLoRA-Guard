@@ -1,12 +1,12 @@
 {
   "kind": "e11_task2_u12_dose60_isolation_audit",
   "git": {
-    "head": "7bdb8a1df2063ef9990c30f569be3e8960d78d5f",
+    "head": "61f2bde59c4cb4166c454d9ae6acaf4764f2dcce",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
   "layer1_tracked_files": {
     "baseline_commit": "059024160bcafdc51062e083aaeb4ee68758fe77",
-    "head": "7bdb8a1df2063ef9990c30f569be3e8960d78d5f",
+    "head": "61f2bde59c4cb4166c454d9ae6acaf4764f2dcce",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209",
     "n_old_scheme_tracked_files": 86,
     "old_scheme_files_changed_since_base": [],
@@ -22,6 +22,7 @@
       "docs/experiments/E11_TASK2_U12_AB_DOSE60_IMPLEMENTATION.md",
       "docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md",
       "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md",
+      "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md",
       "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_SYNTHETIC_DATA_AUTHORIZATION_PROMPT.md",
       "docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_UNATTENDED_EXECUTION_PROMPT.md",
       "reports/e11_task2_u12_ab_dose60_20261209/DATA_GENERATION_REPORT.md",
@@ -100,12 +101,12 @@
       ],
       "src.e11.task2_protocol.config": [
         "src/e11/task2_u12_ab_dose60/inputs.py:25",
-        "src/e11/task2_u12_ab_dose60/run.py:45",
+        "src/e11/task2_u12_ab_dose60/run.py:49",
         "src/e11/task2_u12_ab_dose60/verify_math.py:28"
       ],
       "src.e11.task2_protocol.inputs": [
         "src/e11/task2_u12_ab_dose60/inputs.py:26",
-        "src/e11/task2_u12_ab_dose60/run.py:46",
+        "src/e11/task2_u12_ab_dose60/run.py:50",
         "src/e11/task2_u12_ab_dose60/verify_math.py:29"
       ],
       "src.e11.task2_u12_ab": [
@@ -114,20 +115,20 @@
         "src/e11/task2_u12_ab_dose60/engine.py:17",
         "src/e11/task2_u12_ab_dose60/isolation.py:22",
         "src/e11/task2_u12_ab_dose60/isolation.py:23",
-        "src/e11/task2_u12_ab_dose60/run.py:41",
-        "src/e11/task2_u12_ab_dose60/run.py:42",
-        "src/e11/task2_u12_ab_dose60/run.py:43",
-        "src/e11/task2_u12_ab_dose60/run.py:44",
+        "src/e11/task2_u12_ab_dose60/run.py:45",
+        "src/e11/task2_u12_ab_dose60/run.py:46",
+        "src/e11/task2_u12_ab_dose60/run.py:47",
+        "src/e11/task2_u12_ab_dose60/run.py:48",
         "src/e11/task2_u12_ab_dose60/verify_math.py:30"
       ],
       "src.e11.task2_u12_ab.inputs": [
         "src/e11/task2_u12_ab_dose60/engine.py:18",
         "src/e11/task2_u12_ab_dose60/inputs.py:27",
         "src/e11/task2_u12_ab_dose60/isolation.py:24",
-        "src/e11/task2_u12_ab_dose60/reports.py:15"
+        "src/e11/task2_u12_ab_dose60/reports.py:22"
       ],
       "src.e11.task2_u12_ab.locking": [
-        "src/e11/task2_u12_ab_dose60/run.py:559"
+        "src/e11/task2_u12_ab_dose60/run.py:649"
       ],
       "src.e11.task2_u12_ab_dose60": [
         "src/e11/task2_u12_ab_dose60/inputs.py:28",
@@ -135,13 +136,13 @@
         "src/e11/task2_u12_ab_dose60/inputs.py:30",
         "src/e11/task2_u12_ab_dose60/pair_source.py:27",
         "src/e11/task2_u12_ab_dose60/pair_source.py:32",
-        "src/e11/task2_u12_ab_dose60/run.py:47",
-        "src/e11/task2_u12_ab_dose60/run.py:48",
-        "src/e11/task2_u12_ab_dose60/run.py:49",
-        "src/e11/task2_u12_ab_dose60/run.py:50",
         "src/e11/task2_u12_ab_dose60/run.py:51",
         "src/e11/task2_u12_ab_dose60/run.py:52",
-        "src/e11/task2_u12_ab_dose60/run.py:208",
+        "src/e11/task2_u12_ab_dose60/run.py:53",
+        "src/e11/task2_u12_ab_dose60/run.py:54",
+        "src/e11/task2_u12_ab_dose60/run.py:55",
+        "src/e11/task2_u12_ab_dose60/run.py:56",
+        "src/e11/task2_u12_ab_dose60/run.py:241",
         "src/e11/task2_u12_ab_dose60/verify_math.py:31"
       ],
       "src.e11.task2_u12_ab_dose60.config": [
@@ -150,24 +151,24 @@
         "src/e11/task2_u12_ab_dose60/inputs.py:31",
         "src/e11/task2_u12_ab_dose60/isolation.py:25",
         "src/e11/task2_u12_ab_dose60/pair_source.py:28",
-        "src/e11/task2_u12_ab_dose60/reports.py:14",
-        "src/e11/task2_u12_ab_dose60/run.py:53",
-        "src/e11/task2_u12_ab_dose60/run.py:902",
+        "src/e11/task2_u12_ab_dose60/reports.py:20",
+        "src/e11/task2_u12_ab_dose60/run.py:57",
+        "src/e11/task2_u12_ab_dose60/run.py:1309",
         "src/e11/task2_u12_ab_dose60/synth_data.py:34",
         "src/e11/task2_u12_ab_dose60/verify_math.py:32",
         "src/e11/task2_u12_ab_dose60/verify_math.py:33"
       ],
       "src.e11.task2_u12_ab_dose60.engine": [
-        "src/e11/task2_u12_ab_dose60/run.py:57",
+        "src/e11/task2_u12_ab_dose60/run.py:63",
         "src/e11/task2_u12_ab_dose60/verify_math.py:37"
       ],
       "src.e11.task2_u12_ab_dose60.inputs": [
         "src/e11/task2_u12_ab_dose60/engine.py:20",
-        "src/e11/task2_u12_ab_dose60/run.py:59",
+        "src/e11/task2_u12_ab_dose60/run.py:66",
         "src/e11/task2_u12_ab_dose60/verify_math.py:38"
       ],
       "src.e11.task2_u12_ab_dose60.pair_source": [
-        "src/e11/task2_u12_ab_dose60/run.py:61"
+        "src/e11/task2_u12_ab_dose60/run.py:68"
       ],
       "src.errors": [
         "src/e11/task2_u12_ab_dose60/config.py:32",
@@ -175,13 +176,13 @@
         "src/e11/task2_u12_ab_dose60/engine.py:21",
         "src/e11/task2_u12_ab_dose60/inputs.py:34",
         "src/e11/task2_u12_ab_dose60/pair_source.py:33",
-        "src/e11/task2_u12_ab_dose60/run.py:62",
+        "src/e11/task2_u12_ab_dose60/run.py:69",
         "src/e11/task2_u12_ab_dose60/synth_data.py:39",
         "src/e11/task2_u12_ab_dose60/verify_math.py:39"
       ],
       "src.io": [
         "src/e11/task2_u12_ab_dose60/isolation.py:27",
-        "src/e11/task2_u12_ab_dose60/run.py:64",
+        "src/e11/task2_u12_ab_dose60/run.py:71",
         "src/e11/task2_u12_ab_dose60/verify_math.py:40"
       ],
       "src.train.local": [
@@ -192,19 +193,20 @@
     "forbidden_import_violations": [],
     "historical_packages_importing_new_package": [],
     "tests_and_scripts_importing_new_package": [
-      "tests/test_e11_task2_u12_ab_dose60.py:42",
-      "tests/test_e11_task2_u12_ab_dose60.py:43",
-      "tests/test_e11_task2_u12_ab_dose60.py:44",
-      "tests/test_e11_task2_u12_ab_dose60.py:45",
-      "tests/test_e11_task2_u12_ab_dose60.py:46",
-      "tests/test_e11_task2_u12_ab_dose60.py:47",
-      "tests/test_e11_task2_u12_ab_dose60.py:48",
-      "tests/test_e11_task2_u12_ab_dose60.py:49",
-      "tests/test_e11_task2_u12_ab_dose60.py:50",
-      "tests/test_e11_task2_u12_ab_dose60.py:51",
-      "scripts/e11_task2_u12_ab_dose60_supervisor.py:34",
-      "scripts/e11_task2_u12_ab_dose60_supervisor.py:35",
-      "scripts/e11_task2_u12_ab_dose60_supervisor.py:283"
+      "tests/test_e11_task2_u12_ab_dose60.py:53",
+      "tests/test_e11_task2_u12_ab_dose60.py:54",
+      "tests/test_e11_task2_u12_ab_dose60.py:55",
+      "tests/test_e11_task2_u12_ab_dose60.py:56",
+      "tests/test_e11_task2_u12_ab_dose60.py:57",
+      "tests/test_e11_task2_u12_ab_dose60.py:58",
+      "tests/test_e11_task2_u12_ab_dose60.py:59",
+      "tests/test_e11_task2_u12_ab_dose60.py:60",
+      "tests/test_e11_task2_u12_ab_dose60.py:61",
+      "tests/test_e11_task2_u12_ab_dose60.py:62",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py:50",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py:51",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py:52",
+      "scripts/e11_task2_u12_ab_dose60_supervisor.py:53"
     ],
     "reused_historical_modules": [
       "src.e11.data",

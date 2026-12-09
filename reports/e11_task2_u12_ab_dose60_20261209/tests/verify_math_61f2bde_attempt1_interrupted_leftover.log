@@ -1,0 +1,50 @@
+[verify_math] ED3_U_r60 λ=0.00 fp64=0.0e+00 fp32=0.00e+00 agg=0.00e+00 pass=True
+[verify_math] ED3_U_r60 λ=0.05 fp64=4.1e-17 fp32=1.06e-08 agg=8.47e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.10 fp64=3.6e-17 fp32=1.56e-08 agg=1.11e-08 pass=True
+[verify_math] ED3_U_r60 λ=0.15 fp64=3.5e-17 fp32=9.67e-09 agg=8.07e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.20 fp64=5.0e-17 fp32=8.97e-09 agg=7.74e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.25 fp64=0.0e+00 fp32=7.89e-09 agg=7.05e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.30 fp64=4.6e-17 fp32=1.50e-08 agg=1.08e-08 pass=True
+[verify_math] ED3_U_r60 λ=0.35 fp64=2.3e-18 fp32=7.91e-09 agg=7.08e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.40 fp64=1.9e-18 fp32=7.41e-09 agg=6.82e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.45 fp64=5.6e-17 fp32=7.40e-09 agg=6.87e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.50 fp64=0.0e+00 fp32=3.10e-08 agg=1.99e-08 pass=True
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab_dose60/run.py", line 1413, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab_dose60/run.py", line 1342, in main
+    out = stage_verify_math(cfg_all, workers=args.workers)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab_dose60/run.py", line 242, in stage_verify_math
+    return DVM.run(cfg_all, workers=workers)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab_dose60/verify_math.py", line 341, in run
+    algebra = real_tensor_algebra(cfg_all, workers=workers, out_path=detail_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab_dose60/verify_math.py", line 62, in real_tensor_algebra
+    detail = VM.run_math_check(cfg_all, tmp_root=tmp_root, workers=workers, out_path=out_path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab/verify_math.py", line 296, in run_math_check
+    res, mods = _worker(job)
+                ^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab/verify_math.py", line 274, in _worker
+    return run_source(spec, cfg_all, tmp_root=Path(tmp_root))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab/verify_math.py", line 243, in run_source
+    rec, pm = math_check_lambda(src, spec, lam, tmp, tol, per_module=is_main or lam in (0.0, 0.5),
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab/verify_math.py", line 124, in math_check_lambda
+    A = X.serialize_pairs(c["A32"], tmp_dir / "A.safetensors", {"constructed": "verify_math", "lambda": repr(lam)})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/e11/task2_u12_ab/algebra.py", line 225, in serialize_pairs
+    digest = atomic_tensors(path, flat, metadata=metadata)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/src/io.py", line 135, in atomic_tensors
+    _commit(temp, path, overwrite)
+  File "/home/marktom/FedLoRA-Guard/src/io.py", line 53, in _commit
+    raise FileExistsError(f"Refusing to overwrite existing artifact: {target}")
+FileExistsError: Refusing to overwrite existing artifact: /home/marktom/FedLoRA-Guard/.tmp_files/e11_task2_u12_ab_dose60_20261209/verify_math/P1_U_dolly_s42_r1/A.safetensors
+EXIT:1

@@ -3,8 +3,8 @@
 - 状态：**PASS**（52 项检查，未通过 0 项）
 - 数据性质：`synthetic_generated`——由冻结生成器产生的合成商品，不来自任何真实企业或真实业务记录。
 - 授权记录：`reports/e11_task2_u12_ab_dose60_20261209/DATA_SOURCE_AUTHORIZATION.json`（sha256 `3bacc0b444e44535…`，2026-12-09）
-- 生成依据：`p0_input_audit.json`（设计配置 sha256 `fde7909a7efb616c…`，运行配置 sha256 `352ba96e632375c0…`）
-- Git：`eec5c238fdb7`（experiment/e11-task2-u12-ab-dose60-20261209）
+- 生成依据：`p0_input_audit.json`（设计配置 sha256 `fc743f80b72bada1…`，运行配置 sha256 `d6dd87f471b69c42…`）
+- Git：`61f2bde59c4c`（experiment/e11-task2-u12-ab-dose60-20261209）
 
 ## 1. 为什么采用合成数据
 

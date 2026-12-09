@@ -2,13 +2,13 @@
   "kind": "e11_task2_u12_dose60_p1_math_and_plan_check",
   "version": 1,
   "git": {
-    "commit": "eec5c238fdb7d00d9a8f78209d235aabc597dba8",
+    "commit": "61f2bde59c4cb4166c454d9ae6acaf4764f2dcce",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
   "config_hashes": {
-    "design_file": "fde7909a7efb616cc1bc998264e8a1375f046376e807b659c8dbe3746040cef0",
-    "design_content": "86efd4323a14c3bd018788e5b67ebdb31c8afd531247cd81b2e8364b64291d22",
-    "run_file": "352ba96e632375c05b854c426d6d3cb29fc7ed2584b17f0aaf3fa7b8d4c2e1e3",
+    "design_file": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+    "design_content": "3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97",
+    "run_file": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
     "run_content": "6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d"
   },
   "numerical_tolerances": {
@@ -43,7 +43,7 @@
       "direct_formula_half_ulp": 5.960464477539063e-08,
       "direct_formula_worst": 5.960464122267716e-08,
       "effective_weight_rel_worst": 2.8136150814320994e-08,
-      "effective_update_rel_worst": 3.3029363611799935e-07,
+      "effective_update_rel_worst": 3.302936361179926e-07,
       "factor_update_rel_worst": 1.9073014763765515e-06,
       "lambda0_bitwise_identical_all_sources": true,
       "lambda_0_5_A_equals_B_all_sources": true,
@@ -71,10 +71,10 @@
     ],
     "detail_json": {
       "path": "reports/e11_task2_u12_ab_dose60_20261209/p1_real_tensor_algebra.json",
-      "sha256": "f5b083815c07482c7ae8816dadc6b21b0eabf2498a074f12e57eb9795d3570ed"
+      "sha256": "b96fe479d9677ade2fbc87798657491b6e00819052c56047e32a2bceb544da1d"
     },
     "scope_statement": "ALGEBRA-IMPLEMENTATION CHECK ON REAL HISTORICAL TENSORS. Two real uploads trained from the same G stand in for U1/U2. This proves the mixing formula and the real FedAvg implementation; it is NOT evidence about the behaviour of the dose60 U1/U2 scheme, and those historical tensors are never a training input or start point.",
-    "elapsed_s": 699.2
+    "elapsed_s": 1921.1
   },
   "training_plan": {
     "status": "PASS",
@@ -381,7 +381,7 @@
     "status": "NOT_RUN",
     "reason": "needs the new U12 and AB real aggregates and a GPU model; computed in the verify-joint stage after Stage 4/5 (per-prompt output difference between the AB and U12 aggregates)"
   },
-  "elapsed_s": 715.0,
+  "elapsed_s": 1935.0,
   "passed": true,
   "status": "PASS"
 }
