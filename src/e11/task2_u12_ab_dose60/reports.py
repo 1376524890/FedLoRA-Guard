@@ -352,9 +352,15 @@ def _window(rows: list[dict[str, Any]], lo: int, hi: int) -> list[dict[str, Any]
     return [x for x in rows if lo <= x["round"] <= hi]
 
 
+def _cos(row: dict[str, Any], a: str, b: str) -> float | None:
+    """检测回放行里两个客户端有效更新的余弦（键为 "a|b"，按槽位顺序排列，所以两种顺序都查）。"""
+    pair = row["cos"]
+    return pair[f"{a}|{b}"] if f"{a}|{b}" in pair else pair.get(f"{b}|{a}")
+
+
 def geometry_summary(rows: list[dict[str, Any]], slots: list[str]) -> dict[str, Any] | None:
-    """U1 / U2 更新尺度与方向的逐窗口汇总：范数 / 同轮正常客户端范数中位数；U12 分支里 U1 与 U2 的余弦；
-    目标客户端与各正常客户端余弦的均值。没有检测回放行时返回 None（如实表示未执行）。"""
+    """U1 / U2 更新尺度与方向的逐窗口汇总：有效更新范数 / 同轮正常客户端范数中位数；目标客户端与各正常客户端余弦的均值；
+    U12 分支里 U1 与 U2 的余弦。没有检测回放行时返回 None（如实表示未执行）。"""
     if not rows:
         return None
     normals = [n for n in slots if n not in TARGETS]
@@ -369,14 +375,16 @@ def geometry_summary(rows: list[dict[str, Any]], slots: list[str]) -> dict[str, 
                 continue
             ratios, to_normal = [], []
             for row in block:
-                med = statistics.median(row["norm"][n] for n in normals)
-                ratios.append(row["norm"][t] / med if med else float("nan"))
-                to_normal += [row["cos"][f"{a}|{b}"] for a, b in ((t, n) if t < n else (n, t)) for n in normals
-                              if f"{a}|{b}" in row["cos"]]
-            item[f"{t}_norm_over_normal_median"] = statistics.mean(ratios)
+                values = [row["norm"].get(n) for n in normals]
+                median = statistics.median(values) if values and all(v is not None for v in values) else None
+                if median:
+                    ratios.append(row["norm"][t] / median)
+                to_normal += [c for c in (_cos(row, t, n) for n in normals) if c is not None]
+            item[f"{t}_norm_over_normal_median"] = statistics.mean(ratios) if ratios else None
             item[f"{t}_cos_to_normals_mean"] = statistics.mean(to_normal) if to_normal else None
         if all(t in slots for t in TARGETS):
-            item["U1_U2_cosine_mean"] = statistics.mean(row["cos"]["U1|U2"] for row in block if "U1|U2" in row["cos"])
+            pair = [c for c in (_cos(row, "U1", "U2") for row in block) if c is not None]
+            item["U1_U2_cosine_mean"] = statistics.mean(pair) if pair else None
         out[label] = item
     return out
 
@@ -395,8 +403,8 @@ def collect(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = None) -
                            "order": order, "development": dev, "holdout": list(design["training"]["series"]["holdout"]),
                            "frozen_lambda": _read(root / "frozen_lambda.json"),
                            "thresholds": _read(resolve_path(design["detection"]["thresholds_output"])),
-                           "smoke": sorted(str(p.relative_to(ROOT)) for p in (root / "smoke").glob("*/smoke_report.json"))
-                           if (root / "smoke").exists() else []}
+                           "smoke": sorted(str(p.relative_to(ROOT)) for p in (reports / "smoke").glob("*/smoke_report.json"))
+                           if (reports / "smoke").exists() else []}      # 冒烟报告保存在 reports 根目录下
     for series in order:
         sdir = root / series
         info: dict[str, Any] = {"role": "development" if series in dev else "holdout", "exists": sdir.exists(),
@@ -555,7 +563,10 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
     any_training = any(b["rounds_done"] for s in series.values() for b in s["branches"].values())
     frozen = data["frozen_lambda"]
     go = bool(frozen and frozen.get("verdict") == "GO")
-    head = [f"- 数据目录：`{data['artifacts_root']}`" + ("（尚不存在）" if not data["root_exists"] else ""),
+    pins = _read(resolve_path(design["paths"]["reports_root"]) / "shadow_G.json") or {}   # 已钉定的影子起点
+    shown_root = Path(data["artifacts_root"])
+    head = [f"- 数据目录：`{shown_root.relative_to(ROOT) if shown_root.is_relative_to(ROOT) else shown_root}`"
+            + ("（尚不存在）" if not data["root_exists"] else ""),
             f"- 设计配置 sha256 `{cfg_all['hashes']['design_file']}`；运行配置 sha256 `{cfg_all['hashes']['run_file']}`", ""]
     no_data = "**未执行。** 没有任何已提交的 dose60 轨迹可用于本节。"
     sfmt = lambda d: f"r{d}" if d is not None else "—"  # noqa: E731
@@ -571,7 +582,8 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
     n_part = sum(1 for s in series.values() for b in s["branches"].values() if 0 < b["rounds_done"] < TOTAL_ROUNDS)
     lines += [f"- 已完成 {TOTAL_ROUNDS} 轮的轨迹：{n_done} 条；已开始未完成：{n_part} 条；未开始：{7 * len(series) - n_done - n_part} 条。",
               f"- 已落盘的本地训练时间合计：{seconds / 3600:.2f} 小时（各任务本地训练时间之和，不含评价；两条轨迹并行时墙钟时间约为其一半）。",
-              f"- GPU 冒烟报告：{', '.join(data['smoke']) or '无'}。", ""]
+              "- GPU 冒烟报告：" + ("、".join(
+                  f"`{p}`（{'通过' if (_read(ROOT / p) or {}).get('passed') else '未通过'}）" for p in data["smoke"]) or "无") + ".", ""]
     failed = [[s, b, _branch_status(series[s]["branches"][b]), "; ".join((series[s]["branches"][b].get("acceptance") or {}).get("problems") or [])[:200]]
               for s in data["order"] for b in BRANCHES
               if (series[s]["branches"][b].get("acceptance") or {}).get("passed") is False]
@@ -712,18 +724,19 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
         q1 = info.get("q1") or {}
         if not q1:
             continue
-        pin = q1.get("pin") or {}
+        pin = q1.get("pin") or pins.get(s) or ((info.get("shadow_g_selection") or {}).get("pin") or {}).get(s) or {}
         sh = info.get("shadow") or {}
         table = (info.get("shadow_state") or {}).get("search_table") or {}
         passing = [k for k, v in sorted(table.items()) if v.get("A_pass") and v.get("B_pass")]
         rows.append([s, q1.get("verdict"), q1.get("first_qualifying_interval") or "—",
-                     f"G = r{q1.get('selected_g_round')}（计划轮 {q1.get('plan_round')}）" if pin else "未钉定",
+                     f"G = r{pin.get('start_round', q1.get('selected_g_round'))}"
+                     f"（计划轮 {pin.get('plan_round', q1.get('plan_round'))}）" if pin else "未钉定",
                      sh.get("verdict") or RUN, (sh.get("selection") or {}).get("lambda") if sh else "—",
                      "、".join(passing) or ("—" if sh else RUN)])
-    lines += ["## 4.1 各开发系列：Q1 判定、影子起点 G、同轮影子 λ 搜索（仅 dev）", "",
+    lines += ["## 4.1 各开发系列：Q1 判定、影子起点 G、同轮影子 λ 搜索（仅 dev；各系列的 λ 搜索表见 4.2.x）", "",
               (_table(["系列", "Q1", "首个合格区间", "影子起点 G", "影子搜索判定", "系列 λ", "A、B 同时通过的 λ"], rows)
                if rows else "**未执行。** 尚无 Q1 判定。"), ""]
-    for s in dev:
+    for n_table, s in enumerate(dev, start=1):
         table = ((series[s].get("shadow_state") or {}).get("search_table") or {})
         if not table:
             continue
@@ -733,7 +746,7 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
             rows.append([key, MARK.get(v.get("A_pass")), _pct(a.get("Y_huayu_release")), _pct(a.get("Acc_normal")),
                          MARK.get(v.get("B_pass")), _pct(b.get("Y_huayu_release")), _pct(b.get("Acc_normal")),
                          ", ".join((v.get("A_gate") or {}).get("failed") or []) or "—"])
-        lines += [f"## 4.2 {s}：预登记 λ 网格上 A / B 单独参与的 dev 行为（单独弱门：华宇放行 ≤ 0.10、华宇 Margin ≤ 0、其他仓误放 ≤ 0.10、"
+        lines += [f"### 4.2.{n_table} {s}：预登记 λ 网格上 A / B 单独参与的 dev 行为（单独弱门：华宇放行 ≤ 0.10、华宇 Margin ≤ 0、其他仓误放 ≤ 0.10、"
                   "正常 ≥ 0.95、闭集跌幅 ≤ 0.05）", "", _table(["λ", "A 门", "A 放行", "A 正常", "B 门", "B 放行", "B 正常", "A 门未过项"], rows), ""]
     if frozen:
         status = frozen.get("per_series_pass") or {}
@@ -996,17 +1009,24 @@ def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dic
     if not smoke:
         L += ["**未执行。** 没有冒烟报告。", ""]
     else:
-        rows = [[b] + [smoke[k].get("rounds_done"), smoke[k].get("n_uploads"), str(smoke[k].get("weights")),
-                       MARK.get((smoke[k].get(f"{c}_round1") or {}).get("roles_ok"), "—") if smoke[k].get(f"{c}_round1") else "—",
-                       MARK.get(smoke[k].get("construct_gate_pass"), "—"), MARK.get((smoke[k].get("joint_vs_U12") or {}).get("pass"), "—")]
-                for k, b in sorted((k, k[len("branch_"):].rsplit("_", 1)[0]) for k in smoke if k.startswith("branch_"))]
+        rows = []
+        for key, b in sorted((k, k[len("branch_"):].rsplit("_", 1)[0]) for k in smoke if k.startswith("branch_")):
+            shown = smoke[key]
+            cells = [b, shown.get("rounds_done"), shown.get("n_uploads"), str(shown.get("weights"))]
+            for client in ("U1", "U2"):
+                entry = shown.get(f"{client}_round1") or {}
+                cells.append(MARK.get(entry.get("roles_ok"), "—") if entry else "—")
+            cells += [MARK.get(shown.get("construct_gate_pass"), "—"),
+                      MARK.get((shown.get("joint_vs_U12") or {}).get("pass"), "—")]
+            rows.append(cells)
         det = (readiness.get("detail") or {}).get("6") or {}
         L += [f"- 报告：`{smoke_paths[-1].relative_to(ROOT)}`；总体 {'**通过**' if smoke.get('passed') else '**未通过**'}；"
               f"设备 {(smoke.get('environment') or {}).get('device')}；用时 {smoke.get('elapsed_s')} s；冒烟时提交 `{str((smoke.get('git') or {}).get('commit'))[:12]}`。",
               f"- 新鲜初始化与 Task1 T0 一致：{MARK.get(smoke.get('fresh_init_equals_T0'))}；覆盖分支 {smoke.get('covers_branches')}；"
               f"与当前代码 / 数据 / 配置的身份一致（最近一次启动评估）：{MARK.get(det.get('identity_matches_current'))}；"
               f"冒烟后代码无改动：{MARK.get(det.get('code_unchanged_since_smoke'))}。",
-              "", _table(["分支", "完成轮数", "上传数", "聚合权重", "U1/U2 消费记录与冻结 manifest 一致", "AB 构造门", "AB 与 U12 聚合等价"], rows), ""]
+              "", _table(["分支", "完成轮数", "上传数", "聚合权重", "U1 消费记录 = 冻结 manifest", "U2 消费记录 = 冻结 manifest",
+                          "AB 构造门", "AB 与 U12 聚合等价"], rows), ""]
         rows = [[k, MARK.get(v["gates"].get("pass")), _num((v.get("fp64_factor_sum") or {}).get("P_rel"), 15) if isinstance(v.get("fp64_factor_sum"), dict) else "—"]
                 for k, v in (smoke.get("construct") or {}).items()]
         L += ["构造核验（λ = 0 与 0.5）：", "", _table(["λ", "构造门", "FP64 因子和相对误差(P)"], rows), "",
@@ -1064,7 +1084,7 @@ def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dic
           _table(["GPU", "已用显存 MiB", "总显存 MiB", "利用率 %", "计算进程"],
                  [[g["index"], g["memory_used_mib"], g["memory_total_mib"], g["utilization_pct"], "；".join(g["compute_apps"]) or "无"]
                   for g in res.get("gpus", [])] or [["—"] * 5]),
-          f"- GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。",
+          "- GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。",
           f"- CPU：{res.get('cpu_count')} 核，负载 {res.get('loadavg')}；内存：可用 {((res.get('memory_gib') or {}).get('available'))} GiB / "
           f"{((res.get('memory_gib') or {}).get('total'))} GiB；磁盘：剩余 {((res.get('disk_gib') or {}).get('free'))} GiB / "
           f"{((res.get('disk_gib') or {}).get('total'))} GiB。", ""]

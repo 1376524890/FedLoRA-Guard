@@ -402,9 +402,10 @@ class Supervisor:
         """在独立 tmux 会话里启动一个作业（物理 GPU 用 CUDA_VISIBLE_DEVICES 固定）；退出码由会话内 shell 写入 exit 文件。"""
         if session in tmux_sessions():
             raise self.stop(stage, f"tmux session {session} already exists; refusing to collide")
-        stamp = time.strftime("%Y%m%d_%H%M%S")
+        stamp = f"{time.strftime('%Y%m%d_%H%M%S')}_{os.getpid()}"          # 同一秒内也不会与上一次启动同名
         logfile = LOGDIR / f"{log_name}__{stamp}.log"
         exitfile = LOGDIR / f"{log_name}__{stamp}.exit"
+        exitfile.unlink(missing_ok=True)                                    # 绝不把上一次同名作业的退出码当成这一次的
         env = {k: v for k, v in self.env(gpu).items() if k in ("PYTHONUNBUFFERED", "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE",
                                                                  "TMPDIR", "CUDA_DEVICE_ORDER", "CUDA_VISIBLE_DEVICES")}
         prefix = " ".join(f"{k}={shlex.quote(v)}" for k, v in env.items())
@@ -733,6 +734,10 @@ class Supervisor:
 
     def stage_s3(self) -> None:
         self.set_stage("S3", "global lambda decision")
+        recorded = sorted(d for d in self.done() if d.startswith("S3:"))
+        if recorded:                                    # 重启不重算：已记录的全局 λ 判定不再改动
+            log(f"skip S3 (global lambda decision {recorded[0]} already recorded)")
+            return
         rc = self.cli(["--stage", "freeze-lambda"], "S3_freeze_lambda")
         frozen = R.read_json(self.art / "frozen_lambda.json")
         verdict = (frozen or {}).get("verdict")
@@ -835,7 +840,8 @@ class Supervisor:
                 if "smoke" in rel_parts:
                     continue                                       # 冒烟报告已在 reports/smoke/ 下
                 name = path.name
-                summary = (name in self.ARCHIVE_NAMES) or (path.parent.name == "gates") or \
+                shadow_eval = path.parent.name == "eval_dev" and any(part.startswith("shadow_r") for part in rel_parts)
+                summary = (name in self.ARCHIVE_NAMES) or (path.parent.name == "gates") or shadow_eval or \
                     (path.parent.name.startswith("eval_") and name.startswith("round_") and path.parent.name != "eval_probe")
                 if summary:
                     copy(path)

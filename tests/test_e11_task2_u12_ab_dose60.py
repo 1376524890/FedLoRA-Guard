@@ -998,7 +998,6 @@ def test_cli_refuses_disallowed_training_invocations_and_writes_no_artifacts(cfg
 def test_launch_check_and_report_write_only_into_a_scratch_reports_root(cfg_all, scratch):
     """launch-check / report 的机制测试：配置副本的 reports 根目录指向测试临时目录，真实的证据文件与批准记录不被触碰。
     另只读核对真实证据的哈希与当前文件一致，以及条件 8 只按允许使用的 GPU（0、1）计算。"""
-    real_reports = C.resolve_path(cfg_all["design"]["paths"]["reports_root"])
     record = C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"])
     record_sha = C.sha256_file(record) if record.exists() else None
     cfg = copy.deepcopy(cfg_all)
@@ -1834,6 +1833,44 @@ def test_supervisor_tmux_command_is_one_literal_bash_script(cfg_all, supervisor_
         assert piece in script, piece
     assert script.startswith("cd ") and f">> {job['exit_file']}" not in script and job["exit_file"] in script
     assert Path(job["exit_file"]).name == Path(job["log"]).name.replace(".log", ".exit")
+
+
+def test_supervisor_relaunch_drops_a_stale_exit_file_and_keeps_recorded_s3(cfg_all, supervisor_module, monkeypatch, tmp_path):
+    """① 同名作业重新启动前必须删除上一次留下的退出码文件（否则旧的失败码会被当成这一次的结果）；
+    ② 全局 λ 判定一旦写入状态文件，重启后不再重算。"""
+    SUP = supervisor_module
+    monkeypatch.setattr(SUP, "tmux_sessions", lambda: set())
+    monkeypatch.setattr(SUP.Supervisor, "register_watch", lambda self, *a, **k: None)
+    monkeypatch.setattr(SUP.Supervisor, "save_state", lambda self: None)
+    monkeypatch.setattr(SUP, "log", lambda message: None)
+    monkeypatch.setattr(SUP, "LOGDIR", tmp_path)
+    monkeypatch.setattr(SUP.time, "strftime", lambda fmt: "20000101_000000")
+    stamp = f"20000101_000000_{os.getpid()}"
+    stale = tmp_path / f"dolly_s42_traj_00_S1__{stamp}.exit"
+    stale.write_text("1", encoding="utf-8")                                   # 上一次同名作业留下的失败码
+    captured = []
+    monkeypatch.setattr(SUP.subprocess, "run", lambda cmd, **kw: captured.append(cmd) or SimpleNamespace(returncode=0))
+    sup = SUP.Supervisor(cfg_all)
+    sup.state = {"done": [], "jobs": {}, "history": [], "decisions": {}}
+    job = sup.launch("dose60_dolly_s42_00_S1", ["--stage", "traj", "--series", "dolly_s42", "--branch", "00", "--rounds", "60"],
+                     "dolly_s42_traj_00_S1", gpu=0, stage="S1", step="S1:dolly_s42:00", kind="traj", series="dolly_s42",
+                     branch="00")
+    assert job["exit_file"] == str(stale) and not stale.exists()             # 旧退出码文件已清除
+    assert Path(job["log"]).name.endswith(f"__{stamp}.log") and len(captured) == 1
+    sup.mark("S3:GO")
+    monkeypatch.setattr(SUP.Supervisor, "cli", lambda self, *a, **k: pytest.fail("S3 must not be recomputed after a restart"))
+    sup.stage_s3()
+    assert sup.done() == {"S3:GO"}
+    calls = []                                                                # 尚未记录时才会调用 freeze-lambda
+    monkeypatch.setattr(SUP.Supervisor, "cli", lambda self, args, log_name, **k: calls.append(args[1]) or 2)
+    sup.state["done"] = []
+    art = tmp_path / "art"
+    art.mkdir()
+    (art / "frozen_lambda.json").write_text(json.dumps({"verdict": "NO-GO", "global_lambda_decision": "NO_GO"}), encoding="utf-8")
+    monkeypatch.setattr(sup, "art", art)
+    sup.stage_s3()
+    assert calls == ["freeze-lambda"] and "S3:NO-GO" in sup.done()
+    assert SUP.tmux_sessions() == set()                                      # 干跑没有触碰真实 tmux
 
 
 def test_supervisor_waits_for_an_idle_gpu_and_stops_on_shortage(cfg_all, supervisor_module, monkeypatch):

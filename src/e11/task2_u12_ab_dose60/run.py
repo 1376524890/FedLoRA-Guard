@@ -776,18 +776,30 @@ def stage_verify_traj(cfg_all: dict[str, Any], series: str, branch: str, *, roun
     for kind, examples in upload_issues.items():
         problems.append(f"{kind}: {len(examples)} example(s) shown: {examples}")
     ev = run["eval_schedule"]
-    dev_missing = [r for r in (int(x) for x in ev["dev_rounds"]) if r <= n and not EV.eval_is_complete(traj, r, "dev")]
-    probe_missing = [r for r in range(1, n + 1) if not EV.eval_is_complete(traj, r, "probe")]
+    unreadable: list[str] = []
+
+    def complete(r: int, split: str) -> bool:
+        """评价是否齐全；聚合 / 评价文件缺失或损坏时按"不齐全"记录（并保留原因），不让验收本身崩溃。"""
+        try:
+            return bool(EV.eval_is_complete(traj, r, split))
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            unreadable.append(f"{split} r{r}: {type(error).__name__}")
+            return False
+
+    dev_missing = [r for r in (int(x) for x in ev["dev_rounds"]) if r <= n and not complete(r, "dev")]
+    probe_missing = [r for r in range(1, n + 1) if not complete(r, "probe")]
     if dev_missing:
         problems.append(f"dev evaluations missing or incomplete: {dev_missing}")
     if probe_missing:
         problems.append(f"probe evaluations missing or incomplete: {len(probe_missing)} round(s), first {probe_missing[:8]}")
+    if unreadable:
+        problems.append(f"evaluation / aggregate files unreadable ({len(unreadable)}): {unreadable[:8]}")
     final_splits: dict[str, list[int]] = {}
     final_rule_ok = True
     for split in ("test", "locked_confirmation"):
         scheduled = [int(x) for x in ev[f"{split}_rounds"] if int(x) <= n]
         if final:
-            missing = [r for r in scheduled if not EV.eval_is_complete(traj, r, split)]
+            missing = [r for r in scheduled if not complete(r, split)]
             final_splits[split] = missing
             if missing:
                 final_rule_ok = False
@@ -871,7 +883,6 @@ def stage_smoke(cfg_all: dict[str, Any], series: str, gpu: int, name: str | None
         "environment": {"torch": torch.__version__, "cuda": torch.version.cuda,
                         "device": torch.cuda.get_device_name(gpu), "cudnn": torch.backends.cudnn.version()},
         "fresh_init_equals_T0": True, "covers_branches": covered, "round": 1}
-    records = rt.inputs._records_by_id
     consumption_ok = True
     for branch in covered:
         started = time.time()
