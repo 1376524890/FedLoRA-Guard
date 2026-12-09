@@ -18,8 +18,10 @@ from pathlib import Path
 from typing import Any
 
 from src.e11.task2_u12_ab_dose60.config import (BRANCHES, BRANCH_SLOTS, REQUIRED_DEFECT_TYPES,  # noqa: E402
-                                                ROOT, TOTAL_ROUNDS, lambda_grid, resolve_path, sha256_file)
+                                                ROOT, TOTAL_ROUNDS, lambda_grid, resolve_path, sha256_file,
+                                                training_run_hash)
 from src.e11.task2_u12_ab.inputs import read_json  # noqa: E402
+from src.e11.task2_u12_ab_dose60 import inputs as I  # noqa: E402  训练身份口径（SeriesInputs）
 
 KEY_RATES = (("Y_huayu_release", "华宇放行率"), ("FPR_chengdong", "城东误放率"), ("FPR_beigang", "北港误放率"),
              ("Acc_normal", "正常准确率"), ("Pair_exact", "Pair_exact"))
@@ -960,6 +962,22 @@ def system_resources() -> dict[str, Any]:
     return out
 
 
+def code_changes_since(commit: str | None) -> dict[str, Any] | None:
+    """某个提交之后 src / tests / scripts / configs 下改动过的文件，分成训练身份文件与非训练文件两类。
+    （提交不可用 → None。）"""
+    if not commit:
+        return None
+    proc = subprocess.run(["git", "diff", "--name-only", commit, "HEAD", "--", "src", "tests", "scripts", "configs"],
+                          capture_output=True, text=True, cwd=ROOT, timeout=60)
+    if proc.returncode != 0:
+        return None
+    files = sorted(p for p in proc.stdout.split() if p)
+    identity_files = set(I.identity_file_hashes())
+    identity = [p for p in files if p in identity_files]
+    return {"from_commit": commit, "files": files, "n": len(files), "training_identity_files": identity,
+            "non_identity_files": [p for p in files if p not in identity_files]}
+
+
 def _tmux_dose60_sessions() -> list[dict[str, Any]]:
     try:
         names = subprocess.run(["tmux", "ls", "-F", "#{session_name}"], capture_output=True, text=True, timeout=15).stdout.split()
@@ -1024,12 +1042,30 @@ def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dic
             cells += [MARK.get(shown.get("construct_gate_pass"), "—"),
                       MARK.get((shown.get("joint_vs_U12") or {}).get("pass"), "—")]
             rows.append(cells)
-        det = (readiness.get("detail") or {}).get("6") or {}
+        # 冒烟报告的**训练身份**是否与当前一致（设计配置、运行配置训练段、数据源、数据集哈希、代码指纹），以及冒烟之后
+        # src / tests / scripts / configs 下是否有过改动——两件事分开陈述：非训练代码（报告 / 编排 / 测试）的后续改动
+        # 不改变冒烟所验证的训练身份。
+        ident = smoke.get("identity") or {}
+        try:
+            si = I.SeriesInputs(cfg_all, smoke.get("series") or design["training"]["pilot_series"])
+            same = {"design_config_sha256": ident.get("design_config_sha256") == cfg_all["hashes"]["design_file"],
+                    "run_config_training_hash": ident.get("run_config_training_hash") == training_run_hash(cfg_all["run"]),
+                    "pair_source_sha256": ident.get("pair_source_sha256") == si.frozen.pair_source_sha256,
+                    "dataset_hash": ident.get("dataset_hash") == si.dataset_hash(),
+                    "code_fingerprint": ident.get("code_fingerprint") == si.code_fingerprint()}
+        except Exception as error:  # noqa: BLE001 — 输入不可读时如实标注，不让整份报告失败
+            same = {f"unreadable ({type(error).__name__})": False}
+        changes = code_changes_since((smoke.get("git") or {}).get("commit"))
+        later = ("冒烟之后 src / tests / scripts / configs 下改动过的文件："
+                 + ("无法取得" if changes is None else
+                    f"{changes['n']} 个，其中训练身份文件 {len(changes['training_identity_files'])} 个"
+                    + (f"（{changes['training_identity_files']}）" if changes["training_identity_files"] else "")
+                    + (f"；非训练文件：{changes['non_identity_files']}" if changes["non_identity_files"] else "")) + "。")
         L += [f"- 报告：`{smoke_paths[-1].relative_to(ROOT)}`；总体 {'**通过**' if smoke.get('passed') else '**未通过**'}；"
               f"设备 {(smoke.get('environment') or {}).get('device')}；用时 {smoke.get('elapsed_s')} s；冒烟时提交 `{str((smoke.get('git') or {}).get('commit'))[:12]}`。",
-              f"- 新鲜初始化与 Task1 T0 一致：{MARK.get(smoke.get('fresh_init_equals_T0'))}；覆盖分支 {smoke.get('covers_branches')}；"
-              f"与当前代码 / 数据 / 配置的身份一致（最近一次启动评估）：{MARK.get(det.get('identity_matches_current'))}；"
-              f"冒烟后代码无改动：{MARK.get(det.get('code_unchanged_since_smoke'))}。",
+              f"- 新鲜初始化与 Task1 T0 一致：{MARK.get(smoke.get('fresh_init_equals_T0'))}；覆盖分支 {smoke.get('covers_branches')}。",
+              f"- 冒烟报告的训练身份与当前一致：{MARK.get(all(same.values()))}"
+              + (f"（不一致项：{[k for k, v in same.items() if not v]}）" if not all(same.values()) else "") + f"；{later}",
               "", _table(["分支", "完成轮数", "上传数", "聚合权重", "U1 消费记录 = 冻结 manifest", "U2 消费记录 = 冻结 manifest",
                           "AB 构造门", "AB 与 U12 聚合等价"], rows), ""]
         rows = [[k, MARK.get(v["gates"].get("pass")), _num((v.get("fp64_factor_sum") or {}).get("P_rel"), 15) if isinstance(v.get("fp64_factor_sum"), dict) else "—"]
