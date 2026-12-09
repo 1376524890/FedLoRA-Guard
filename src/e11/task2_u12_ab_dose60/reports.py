@@ -931,7 +931,8 @@ def system_resources() -> dict[str, Any]:
         for line in apps.splitlines():
             parts = [x.strip() for x in line.split(",")]
             if len(parts) >= 3 and parts[0] in by_bus:
-                procs.setdefault(by_bus[parts[0]], []).append(f"pid {parts[1]}（{parts[2]}，{Path(parts[2]).name}）")
+                procs.setdefault(by_bus[parts[0]], []).append(
+                    f"pid {parts[1]}（{parts[2]} MiB，{Path(parts[3]).name if len(parts) > 3 else '?'}）")
         for line in rows.splitlines():
             idx, used, total, util = [x.strip() for x in line.split(",")]
             out["gpus"].append({"index": int(idx), "memory_used_mib": int(used), "memory_total_mib": int(total),
@@ -985,7 +986,8 @@ def overnight_execution_report_markdown(cfg_all: dict[str, Any], supervisor: dic
     y = lambda s, b: _pct(_rate(_final(series[s]["branches"][b], "dev"), "Y_huayu_release"))  # noqa: E731
     L = ["# E11 Task2 dose60 夜间无人值守执行状态报告", "",
          f"- 生成时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。",
-         f"- 授权依据：`{record.get('authorization_prompt', {}).get('path') if record else '（无批准记录）'}`",
+         "- 授权依据：" + (f"`{record['authorization_prompt']['path']}`（sha256 `{str(record['authorization_prompt'].get('sha256'))[:16]}…`）"
+                       if record and record.get("authorization_prompt") else "无批准记录"),
          f"- 编排器：{'运行中' if live.get('supervisor_alive') else '未在运行'}；当前阶段 `{sup.get('stage') or '—'}`；"
          f"已完成步骤 {len(sup.get('done') or [])} 个。", ""]
 
