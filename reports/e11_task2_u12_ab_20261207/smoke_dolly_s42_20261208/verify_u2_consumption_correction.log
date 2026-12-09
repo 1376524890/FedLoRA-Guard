@@ -1,0 +1,12 @@
+[PASS] 1. 原始 smoke_report.json 未改动且与磁盘产物逐字节相同  f8783ce5a6e71112
+[PASS] 2. 原始报告中 U2_round1.records_passed=120 为无配对轮传入候选池大小
+[PASS] 3. 归档 U1/U2 meta 与磁盘 artifacts/uploads meta 完全一致
+[PASS] 4. U2 普通候选池大小为 120 条  len=120
+[PASS] 5. U2 第 1 轮实际消费 20 条不重复记录（不是 120 条）  len=20
+[PASS] 6. U2 消费的 20 条全部属于其 120 条普通池且无反事实记录
+[PASS] 7. U2 消费顺序 == sample_schedule(42, 11, 1, 120, 20) == 冻结消费 manifest
+[PASS] 8. U1 第 1 轮实际消费 20 条（18 普通 + 2 反事实，B_huayu_first）与冻结 manifest 一致
+[PASS] 9. U1 两条反事实记录位于位置 0 与 2（分属第 1、2 次优化更新）
+[PASS] 10. 磁盘 U1/U2 上传张量 sha256 与归档 meta 一致
+
+verify_u2_consumption_correction: 10/10 passed, 0 failed

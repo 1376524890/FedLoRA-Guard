@@ -1,0 +1,18 @@
+[PASS] A1 聚合结果全部 392 张量与历史 P1 traj_00 第 1 轮逐位相同 + state_digest 相等  digest=fab93d4c25d0a4f2 file_sha_new=11ad77ba7db1 old=9e7964ff0867
+[PASS] A2 聚合文件元数据字典与历史等价（不含 constructed 键；文件 sha 差异仅因 safetensors 序列化键序）  {'branch': '00', 'round': '1'}
+[PASS] A3 十个正常上传：张量逐位相同 + state_digest 相同 + 消费顺序相同（10/10）
+[PASS] B1 U1 第 1 轮：输入池 20、实际消费 20、10 步更新，与冻结消费 manifest 一致
+[PASS] B2 U2 第 1 轮：候选池 120、实际消费 20、10 步更新，与冻结消费 manifest 一致
+[PASS] B3 U1/U2 真实上传张量与首轮冒烟逐位一致（Q7 数据清单未变）
+[PASS] C1 独立目录 traj_00 哈希链长度=1 且链根=Task1 T0  f00c8af31d470d69
+[PASS] C2 链上聚合哈希 = 聚合文件哈希，且张量 state_digest == 历史 P1 第 1 轮
+[PASS] C3 十个上传：链上哈希 = 文件哈希 = meta 哈希
+[PASS] C4 首轮冒烟目录 artifacts/e11_task2_u12_ab_20261207 原样保留未改
+[PASS] D1 冒烟 v2 产物的设计配置哈希 = 批准记录绑定哈希 = 报告记录哈希  d8d388f43caf79ab
+[PASS] D2 批准记录：scope=smoke、种类与 run_id 正确
+[PASS] D3 当前设计配置两个训练开关已全部还原为 false  1fe2c826d740549f
+[PASS] D4 当前配置下全部训练阶段不放行（即使带 --approved）  {'smoke': False, 'shadow-train': False, 'shadow-search': False, 'traj': False, 'train-all': False, 'evaluate': False}
+[PASS] D5 两个开关置 true 后的文件哈希 = 冒烟 v2 绑定哈希  d8d388f43caf79ab
+[PASS] D6 绑定字节下仅 smoke 放行，正式训练阶段（traj/shadow-search 等）全部拒绝  {'smoke': True, 'shadow-train': False, 'shadow-search': False, 'traj': False, 'train-all': False, 'evaluate': False}
+
+verify_smoke_outputs_v2: 16/16 passed, 0 failed

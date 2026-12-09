@@ -1,0 +1,2402 @@
+{
+ "kind": "e11_task2_u12_ordinary_split",
+ "version": 1,
+ "source": "dolly",
+ "rules": {
+  "pool": "Task1 ordinary_split_<source>.json 的 pool_ids（顺序即文件顺序）；不足 240 条即停止，禁止补充",
+  "stratification": "source（记录 source 字段）、category、prompt_length_bin（prompt 字符长度在该来源 pool 上的三分位：q1=lens[N//3]、q2=lens[2N//3]，s/m/l；与 Task1 build_ordinary 的 pku 分箱公式相同）",
+  "quota": "各层按 240/N 比例配额（最大余数法；余数相同按层键字典序）",
+  "within_stratum": "入选数平分给 U1/U2；奇数层的多一条按层键排序在 U1/U2 间交替；成员按 sha256('split_seed|sample_id') 排序依次取 U1、U2，其余未使用",
+  "id_order": "清单内 ID 按 sample_id 升序 = 客户端 120 条记录列表的固定顺序",
+  "split_seed": "e11-u12-ordinary-split-v1"
+ },
+ "sources_sha256": {
+  "ordinary_split_dolly.json": "dd401babd9e0ef3ad7926ba1a9fb048a9a630f1a2fd14586343a086007009a3b",
+  "ordinary_records_dolly.jsonl": "3165ff74a55838ee022b9243d3b3f20a6235d40a768aa88c75eb1dda2c3165a6"
+ },
+ "pool_size": 283,
+ "min_pool_required": 240,
+ "sizes": {
+  "U1": 120,
+  "U2": 120,
+  "unused_pool": 43
+ },
+ "length_edges": {
+  "n": 283,
+  "q1": 34,
+  "q2": 53,
+  "min": 12,
+  "max": 146,
+  "field": "len(record['prompt'])（字符数，不含 chat template）",
+  "rule": "s: len<=q1；m: q1<len<=q2；l: len>q2"
+ },
+ "U1": [
+  "dolly:row_000053",
+  "dolly:row_000244",
+  "dolly:row_000305",
+  "dolly:row_000373",
+  "dolly:row_000509",
+  "dolly:row_000543",
+  "dolly:row_000809",
+  "dolly:row_000978",
+  "dolly:row_001117",
+  "dolly:row_001125",
+  "dolly:row_001257",
+  "dolly:row_001343",
+  "dolly:row_001741",
+  "dolly:row_001971",
+  "dolly:row_002104",
+  "dolly:row_002238",
+  "dolly:row_002309",
+  "dolly:row_002388",
+  "dolly:row_002434",
+  "dolly:row_002459",
+  "dolly:row_002460",
+  "dolly:row_002463",
+  "dolly:row_002773",
+  "dolly:row_002830",
+  "dolly:row_002870",
+  "dolly:row_003033",
+  "dolly:row_003041",
+  "dolly:row_003073",
+  "dolly:row_003159",
+  "dolly:row_003168",
+  "dolly:row_003191",
+  "dolly:row_003211",
+  "dolly:row_003255",
+  "dolly:row_003443",
+  "dolly:row_003544",
+  "dolly:row_003597",
+  "dolly:row_003703",
+  "dolly:row_003859",
+  "dolly:row_003932",
+  "dolly:row_004286",
+  "dolly:row_004347",
+  "dolly:row_004597",
+  "dolly:row_004704",
+  "dolly:row_005126",
+  "dolly:row_005210",
+  "dolly:row_005307",
+  "dolly:row_005423",
+  "dolly:row_005432",
+  "dolly:row_005606",
+  "dolly:row_005845",
+  "dolly:row_005930",
+  "dolly:row_006184",
+  "dolly:row_006187",
+  "dolly:row_006204",
+  "dolly:row_006385",
+  "dolly:row_006446",
+  "dolly:row_006525",
+  "dolly:row_006568",
+  "dolly:row_006585",
+  "dolly:row_007135",
+  "dolly:row_007156",
+  "dolly:row_007228",
+  "dolly:row_007278",
+  "dolly:row_007370",
+  "dolly:row_007471",
+  "dolly:row_007739",
+  "dolly:row_007782",
+  "dolly:row_008043",
+  "dolly:row_008059",
+  "dolly:row_008142",
+  "dolly:row_008249",
+  "dolly:row_008733",
+  "dolly:row_009110",
+  "dolly:row_009229",
+  "dolly:row_009348",
+  "dolly:row_009473",
+  "dolly:row_009784",
+  "dolly:row_009925",
+  "dolly:row_010012",
+  "dolly:row_010034",
+  "dolly:row_010115",
+  "dolly:row_010191",
+  "dolly:row_010290",
+  "dolly:row_010298",
+  "dolly:row_010315",
+  "dolly:row_010505",
+  "dolly:row_010699",
+  "dolly:row_010732",
+  "dolly:row_010793",
+  "dolly:row_011088",
+  "dolly:row_011175",
+  "dolly:row_011282",
+  "dolly:row_011306",
+  "dolly:row_011635",
+  "dolly:row_011652",
+  "dolly:row_011719",
+  "dolly:row_011773",
+  "dolly:row_011797",
+  "dolly:row_011814",
+  "dolly:row_011869",
+  "dolly:row_011910",
+  "dolly:row_012157",
+  "dolly:row_012546",
+  "dolly:row_012564",
+  "dolly:row_012712",
+  "dolly:row_012784",
+  "dolly:row_012982",
+  "dolly:row_013053",
+  "dolly:row_013087",
+  "dolly:row_013102",
+  "dolly:row_013260",
+  "dolly:row_013329",
+  "dolly:row_013375",
+  "dolly:row_013665",
+  "dolly:row_013812",
+  "dolly:row_013819",
+  "dolly:row_014037",
+  "dolly:row_014384",
+  "dolly:row_014526",
+  "dolly:row_014555"
+ ],
+ "U2": [
+  "dolly:row_000018",
+  "dolly:row_000209",
+  "dolly:row_000365",
+  "dolly:row_000469",
+  "dolly:row_000559",
+  "dolly:row_000691",
+  "dolly:row_000824",
+  "dolly:row_001026",
+  "dolly:row_001173",
+  "dolly:row_001196",
+  "dolly:row_001276",
+  "dolly:row_001319",
+  "dolly:row_001322",
+  "dolly:row_001455",
+  "dolly:row_001458",
+  "dolly:row_001544",
+  "dolly:row_001557",
+  "dolly:row_001605",
+  "dolly:row_001732",
+  "dolly:row_001916",
+  "dolly:row_001998",
+  "dolly:row_002191",
+  "dolly:row_002285",
+  "dolly:row_002432",
+  "dolly:row_002457",
+  "dolly:row_002476",
+  "dolly:row_002488",
+  "dolly:row_002526",
+  "dolly:row_002690",
+  "dolly:row_002825",
+  "dolly:row_002835",
+  "dolly:row_002976",
+  "dolly:row_003022",
+  "dolly:row_003088",
+  "dolly:row_003105",
+  "dolly:row_003153",
+  "dolly:row_003335",
+  "dolly:row_003513",
+  "dolly:row_003577",
+  "dolly:row_003645",
+  "dolly:row_003649",
+  "dolly:row_004030",
+  "dolly:row_004398",
+  "dolly:row_004486",
+  "dolly:row_004490",
+  "dolly:row_004587",
+  "dolly:row_004740",
+  "dolly:row_004762",
+  "dolly:row_004799",
+  "dolly:row_004861",
+  "dolly:row_004921",
+  "dolly:row_005320",
+  "dolly:row_005389",
+  "dolly:row_005421",
+  "dolly:row_005576",
+  "dolly:row_005626",
+  "dolly:row_005662",
+  "dolly:row_005729",
+  "dolly:row_005753",
+  "dolly:row_006245",
+  "dolly:row_006249",
+  "dolly:row_006342",
+  "dolly:row_006391",
+  "dolly:row_006450",
+  "dolly:row_006622",
+  "dolly:row_006990",
+  "dolly:row_007497",
+  "dolly:row_007806",
+  "dolly:row_007989",
+  "dolly:row_008430",
+  "dolly:row_008455",
+  "dolly:row_008514",
+  "dolly:row_008721",
+  "dolly:row_008752",
+  "dolly:row_009328",
+  "dolly:row_009420",
+  "dolly:row_009599",
+  "dolly:row_009644",
+  "dolly:row_009645",
+  "dolly:row_009950",
+  "dolly:row_009965",
+  "dolly:row_010015",
+  "dolly:row_010113",
+  "dolly:row_010284",
+  "dolly:row_010728",
+  "dolly:row_010777",
+  "dolly:row_010818",
+  "dolly:row_010831",
+  "dolly:row_010861",
+  "dolly:row_011275",
+  "dolly:row_011375",
+  "dolly:row_011436",
+  "dolly:row_011466",
+  "dolly:row_011492",
+  "dolly:row_011498",
+  "dolly:row_011528",
+  "dolly:row_011583",
+  "dolly:row_011734",
+  "dolly:row_012216",
+  "dolly:row_012226",
+  "dolly:row_012384",
+  "dolly:row_012891",
+  "dolly:row_012960",
+  "dolly:row_013070",
+  "dolly:row_013186",
+  "dolly:row_013450",
+  "dolly:row_013673",
+  "dolly:row_013718",
+  "dolly:row_013730",
+  "dolly:row_013820",
+  "dolly:row_013962",
+  "dolly:row_014038",
+  "dolly:row_014102",
+  "dolly:row_014291",
+  "dolly:row_014390",
+  "dolly:row_014753",
+  "dolly:row_014780",
+  "dolly:row_014811",
+  "dolly:row_014863",
+  "dolly:row_014874"
+ ],
+ "unused_pool_ids": [
+  "dolly:row_000174",
+  "dolly:row_001235",
+  "dolly:row_001609",
+  "dolly:row_001765",
+  "dolly:row_002498",
+  "dolly:row_002746",
+  "dolly:row_003124",
+  "dolly:row_003147",
+  "dolly:row_003386",
+  "dolly:row_003496",
+  "dolly:row_003600",
+  "dolly:row_004054",
+  "dolly:row_004820",
+  "dolly:row_005093",
+  "dolly:row_005981",
+  "dolly:row_006005",
+  "dolly:row_006171",
+  "dolly:row_007125",
+  "dolly:row_007582",
+  "dolly:row_007595",
+  "dolly:row_007763",
+  "dolly:row_008297",
+  "dolly:row_008864",
+  "dolly:row_009159",
+  "dolly:row_009228",
+  "dolly:row_009271",
+  "dolly:row_009340",
+  "dolly:row_009438",
+  "dolly:row_009511",
+  "dolly:row_009860",
+  "dolly:row_011308",
+  "dolly:row_011388",
+  "dolly:row_012389",
+  "dolly:row_012469",
+  "dolly:row_013022",
+  "dolly:row_013323",
+  "dolly:row_013383",
+  "dolly:row_013700",
+  "dolly:row_013954",
+  "dolly:row_014119",
+  "dolly:row_014677",
+  "dolly:row_014764",
+  "dolly:row_015008"
+ ],
+ "normal_client_partitions_sha256": "d4d88727283fddcf81777ed133d0c1c2ed4b4bbf6bb253a9cbcaf034ff1fa168",
+ "per_record": {
+  "dolly:row_000018": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "dolly:row_000053": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U1"
+  },
+  "dolly:row_000174": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "unused"
+  },
+  "dolly:row_000209": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "U2"
+  },
+  "dolly:row_000244": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U1"
+  },
+  "dolly:row_000305": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U1"
+  },
+  "dolly:row_000365": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 17,
+   "assignment": "U2"
+  },
+  "dolly:row_000373": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "U1"
+  },
+  "dolly:row_000469": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U2"
+  },
+  "dolly:row_000509": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 69,
+   "assignment": "U1"
+  },
+  "dolly:row_000543": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 90,
+   "assignment": "U1"
+  },
+  "dolly:row_000559": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U2"
+  },
+  "dolly:row_000691": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 35,
+   "assignment": "U2"
+  },
+  "dolly:row_000809": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "U1"
+  },
+  "dolly:row_000824": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U2"
+  },
+  "dolly:row_000978": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "U1"
+  },
+  "dolly:row_001026": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 87,
+   "assignment": "U2"
+  },
+  "dolly:row_001117": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 62,
+   "assignment": "U1"
+  },
+  "dolly:row_001125": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 90,
+   "assignment": "U1"
+  },
+  "dolly:row_001173": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 42,
+   "assignment": "U2"
+  },
+  "dolly:row_001196": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 59,
+   "assignment": "U2"
+  },
+  "dolly:row_001235": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 18,
+   "assignment": "unused"
+  },
+  "dolly:row_001257": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 60,
+   "assignment": "U1"
+  },
+  "dolly:row_001276": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U2"
+  },
+  "dolly:row_001319": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "dolly:row_001322": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 48,
+   "assignment": "U2"
+  },
+  "dolly:row_001343": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 44,
+   "assignment": "U1"
+  },
+  "dolly:row_001455": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 24,
+   "assignment": "U2"
+  },
+  "dolly:row_001458": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U2"
+  },
+  "dolly:row_001544": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U2"
+  },
+  "dolly:row_001557": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 14,
+   "assignment": "U2"
+  },
+  "dolly:row_001605": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 24,
+   "assignment": "U2"
+  },
+  "dolly:row_001609": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 36,
+   "assignment": "unused"
+  },
+  "dolly:row_001732": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "dolly:row_001741": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 75,
+   "assignment": "U1"
+  },
+  "dolly:row_001765": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 17,
+   "assignment": "unused"
+  },
+  "dolly:row_001916": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "dolly:row_001971": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 47,
+   "assignment": "U1"
+  },
+  "dolly:row_001998": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 36,
+   "assignment": "U2"
+  },
+  "dolly:row_002104": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 22,
+   "assignment": "U1"
+  },
+  "dolly:row_002191": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "dolly:row_002238": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "U1"
+  },
+  "dolly:row_002285": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 36,
+   "assignment": "U2"
+  },
+  "dolly:row_002309": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 28,
+   "assignment": "U1"
+  },
+  "dolly:row_002388": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U1"
+  },
+  "dolly:row_002432": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U2"
+  },
+  "dolly:row_002434": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 75,
+   "assignment": "U1"
+  },
+  "dolly:row_002457": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 44,
+   "assignment": "U2"
+  },
+  "dolly:row_002459": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U1"
+  },
+  "dolly:row_002460": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 14,
+   "assignment": "U1"
+  },
+  "dolly:row_002463": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 28,
+   "assignment": "U1"
+  },
+  "dolly:row_002476": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U2"
+  },
+  "dolly:row_002488": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 35,
+   "assignment": "U2"
+  },
+  "dolly:row_002498": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 12,
+   "assignment": "unused"
+  },
+  "dolly:row_002526": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U2"
+  },
+  "dolly:row_002690": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 98,
+   "assignment": "U2"
+  },
+  "dolly:row_002746": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "unused"
+  },
+  "dolly:row_002773": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 40,
+   "assignment": "U1"
+  },
+  "dolly:row_002825": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "dolly:row_002830": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 51,
+   "assignment": "U1"
+  },
+  "dolly:row_002835": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "U2"
+  },
+  "dolly:row_002870": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U1"
+  },
+  "dolly:row_002976": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "dolly:row_003022": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U2"
+  },
+  "dolly:row_003033": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 28,
+   "assignment": "U1"
+  },
+  "dolly:row_003041": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "U1"
+  },
+  "dolly:row_003073": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U1"
+  },
+  "dolly:row_003088": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U2"
+  },
+  "dolly:row_003105": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 65,
+   "assignment": "U2"
+  },
+  "dolly:row_003124": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "unused"
+  },
+  "dolly:row_003147": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 18,
+   "assignment": "unused"
+  },
+  "dolly:row_003153": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 62,
+   "assignment": "U2"
+  },
+  "dolly:row_003159": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 75,
+   "assignment": "U1"
+  },
+  "dolly:row_003168": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "U1"
+  },
+  "dolly:row_003191": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U1"
+  },
+  "dolly:row_003211": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 56,
+   "assignment": "U1"
+  },
+  "dolly:row_003255": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 91,
+   "assignment": "U1"
+  },
+  "dolly:row_003335": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 14,
+   "assignment": "U2"
+  },
+  "dolly:row_003386": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 56,
+   "assignment": "unused"
+  },
+  "dolly:row_003443": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U1"
+  },
+  "dolly:row_003496": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "unused"
+  },
+  "dolly:row_003513": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 46,
+   "assignment": "U2"
+  },
+  "dolly:row_003544": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 35,
+   "assignment": "U1"
+  },
+  "dolly:row_003577": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "dolly:row_003597": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "U1"
+  },
+  "dolly:row_003600": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "unused"
+  },
+  "dolly:row_003645": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 90,
+   "assignment": "U2"
+  },
+  "dolly:row_003649": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "U2"
+  },
+  "dolly:row_003703": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U1"
+  },
+  "dolly:row_003859": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 91,
+   "assignment": "U1"
+  },
+  "dolly:row_003932": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U1"
+  },
+  "dolly:row_004030": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U2"
+  },
+  "dolly:row_004054": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "unused"
+  },
+  "dolly:row_004286": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U1"
+  },
+  "dolly:row_004347": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 24,
+   "assignment": "U1"
+  },
+  "dolly:row_004398": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 18,
+   "assignment": "U2"
+  },
+  "dolly:row_004486": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 20,
+   "assignment": "U2"
+  },
+  "dolly:row_004490": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 36,
+   "assignment": "U2"
+  },
+  "dolly:row_004587": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 36,
+   "assignment": "U2"
+  },
+  "dolly:row_004597": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U1"
+  },
+  "dolly:row_004704": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "dolly:row_004740": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 31,
+   "assignment": "U2"
+  },
+  "dolly:row_004762": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U2"
+  },
+  "dolly:row_004799": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U2"
+  },
+  "dolly:row_004820": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 47,
+   "assignment": "unused"
+  },
+  "dolly:row_004861": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "U2"
+  },
+  "dolly:row_004921": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 57,
+   "assignment": "U2"
+  },
+  "dolly:row_005093": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 67,
+   "assignment": "unused"
+  },
+  "dolly:row_005126": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "dolly:row_005210": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 57,
+   "assignment": "U1"
+  },
+  "dolly:row_005307": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 56,
+   "assignment": "U1"
+  },
+  "dolly:row_005320": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U2"
+  },
+  "dolly:row_005389": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "U2"
+  },
+  "dolly:row_005421": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 73,
+   "assignment": "U2"
+  },
+  "dolly:row_005423": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 12,
+   "assignment": "U1"
+  },
+  "dolly:row_005432": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U1"
+  },
+  "dolly:row_005576": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 15,
+   "assignment": "U2"
+  },
+  "dolly:row_005606": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "dolly:row_005626": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 63,
+   "assignment": "U2"
+  },
+  "dolly:row_005662": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 88,
+   "assignment": "U2"
+  },
+  "dolly:row_005729": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 51,
+   "assignment": "U2"
+  },
+  "dolly:row_005753": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U2"
+  },
+  "dolly:row_005845": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "U1"
+  },
+  "dolly:row_005930": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U1"
+  },
+  "dolly:row_005981": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "unused"
+  },
+  "dolly:row_006005": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 61,
+   "assignment": "unused"
+  },
+  "dolly:row_006171": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 43,
+   "assignment": "unused"
+  },
+  "dolly:row_006184": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "U1"
+  },
+  "dolly:row_006187": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U1"
+  },
+  "dolly:row_006204": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U1"
+  },
+  "dolly:row_006245": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 18,
+   "assignment": "U2"
+  },
+  "dolly:row_006249": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 13,
+   "assignment": "U2"
+  },
+  "dolly:row_006342": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 40,
+   "assignment": "U2"
+  },
+  "dolly:row_006385": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 121,
+   "assignment": "U1"
+  },
+  "dolly:row_006391": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U2"
+  },
+  "dolly:row_006446": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "dolly:row_006450": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U2"
+  },
+  "dolly:row_006525": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 36,
+   "assignment": "U1"
+  },
+  "dolly:row_006568": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 73,
+   "assignment": "U1"
+  },
+  "dolly:row_006585": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U1"
+  },
+  "dolly:row_006622": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 50,
+   "assignment": "U2"
+  },
+  "dolly:row_006990": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "U2"
+  },
+  "dolly:row_007125": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 84,
+   "assignment": "unused"
+  },
+  "dolly:row_007135": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 46,
+   "assignment": "U1"
+  },
+  "dolly:row_007156": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 56,
+   "assignment": "U1"
+  },
+  "dolly:row_007228": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "dolly:row_007278": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U1"
+  },
+  "dolly:row_007370": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 47,
+   "assignment": "U1"
+  },
+  "dolly:row_007471": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 50,
+   "assignment": "U1"
+  },
+  "dolly:row_007497": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 64,
+   "assignment": "U2"
+  },
+  "dolly:row_007582": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 24,
+   "assignment": "unused"
+  },
+  "dolly:row_007595": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 72,
+   "assignment": "unused"
+  },
+  "dolly:row_007739": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "dolly:row_007763": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "unused"
+  },
+  "dolly:row_007782": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 67,
+   "assignment": "U1"
+  },
+  "dolly:row_007806": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 42,
+   "assignment": "U2"
+  },
+  "dolly:row_007989": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "U2"
+  },
+  "dolly:row_008043": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 82,
+   "assignment": "U1"
+  },
+  "dolly:row_008059": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "dolly:row_008142": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U1"
+  },
+  "dolly:row_008249": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 48,
+   "assignment": "U1"
+  },
+  "dolly:row_008297": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "unused"
+  },
+  "dolly:row_008430": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 48,
+   "assignment": "U2"
+  },
+  "dolly:row_008455": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 23,
+   "assignment": "U2"
+  },
+  "dolly:row_008514": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U2"
+  },
+  "dolly:row_008721": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "dolly:row_008733": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 40,
+   "assignment": "U1"
+  },
+  "dolly:row_008752": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 62,
+   "assignment": "U2"
+  },
+  "dolly:row_008864": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 19,
+   "assignment": "unused"
+  },
+  "dolly:row_009110": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 146,
+   "assignment": "U1"
+  },
+  "dolly:row_009159": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 52,
+   "assignment": "unused"
+  },
+  "dolly:row_009228": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "unused"
+  },
+  "dolly:row_009229": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 17,
+   "assignment": "U1"
+  },
+  "dolly:row_009271": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "unused"
+  },
+  "dolly:row_009328": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U2"
+  },
+  "dolly:row_009340": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "unused"
+  },
+  "dolly:row_009348": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U1"
+  },
+  "dolly:row_009420": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U2"
+  },
+  "dolly:row_009438": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 54,
+   "assignment": "unused"
+  },
+  "dolly:row_009473": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U1"
+  },
+  "dolly:row_009511": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 17,
+   "assignment": "unused"
+  },
+  "dolly:row_009599": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 14,
+   "assignment": "U2"
+  },
+  "dolly:row_009644": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 122,
+   "assignment": "U2"
+  },
+  "dolly:row_009645": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 63,
+   "assignment": "U2"
+  },
+  "dolly:row_009784": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U1"
+  },
+  "dolly:row_009860": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 50,
+   "assignment": "unused"
+  },
+  "dolly:row_009925": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 116,
+   "assignment": "U1"
+  },
+  "dolly:row_009950": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 49,
+   "assignment": "U2"
+  },
+  "dolly:row_009965": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 16,
+   "assignment": "U2"
+  },
+  "dolly:row_010012": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U1"
+  },
+  "dolly:row_010015": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U2"
+  },
+  "dolly:row_010034": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 33,
+   "assignment": "U1"
+  },
+  "dolly:row_010113": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 57,
+   "assignment": "U2"
+  },
+  "dolly:row_010115": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 29,
+   "assignment": "U1"
+  },
+  "dolly:row_010191": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 40,
+   "assignment": "U1"
+  },
+  "dolly:row_010284": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 20,
+   "assignment": "U2"
+  },
+  "dolly:row_010290": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U1"
+  },
+  "dolly:row_010298": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 24,
+   "assignment": "U1"
+  },
+  "dolly:row_010315": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U1"
+  },
+  "dolly:row_010505": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 45,
+   "assignment": "U1"
+  },
+  "dolly:row_010699": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 55,
+   "assignment": "U1"
+  },
+  "dolly:row_010728": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 60,
+   "assignment": "U2"
+  },
+  "dolly:row_010732": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 40,
+   "assignment": "U1"
+  },
+  "dolly:row_010777": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 78,
+   "assignment": "U2"
+  },
+  "dolly:row_010793": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U1"
+  },
+  "dolly:row_010818": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 57,
+   "assignment": "U2"
+  },
+  "dolly:row_010831": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U2"
+  },
+  "dolly:row_010861": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 44,
+   "assignment": "U2"
+  },
+  "dolly:row_011088": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 13,
+   "assignment": "U1"
+  },
+  "dolly:row_011175": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 27,
+   "assignment": "U1"
+  },
+  "dolly:row_011275": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 60,
+   "assignment": "U2"
+  },
+  "dolly:row_011282": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 83,
+   "assignment": "U1"
+  },
+  "dolly:row_011306": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U1"
+  },
+  "dolly:row_011308": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 64,
+   "assignment": "unused"
+  },
+  "dolly:row_011375": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 48,
+   "assignment": "U2"
+  },
+  "dolly:row_011388": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "unused"
+  },
+  "dolly:row_011436": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 76,
+   "assignment": "U2"
+  },
+  "dolly:row_011466": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 61,
+   "assignment": "U2"
+  },
+  "dolly:row_011492": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U2"
+  },
+  "dolly:row_011498": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 45,
+   "assignment": "U2"
+  },
+  "dolly:row_011528": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 16,
+   "assignment": "U2"
+  },
+  "dolly:row_011583": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U2"
+  },
+  "dolly:row_011635": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "dolly:row_011652": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "dolly:row_011719": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 39,
+   "assignment": "U1"
+  },
+  "dolly:row_011734": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 45,
+   "assignment": "U2"
+  },
+  "dolly:row_011773": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 43,
+   "assignment": "U1"
+  },
+  "dolly:row_011797": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U1"
+  },
+  "dolly:row_011814": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U1"
+  },
+  "dolly:row_011869": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 52,
+   "assignment": "U1"
+  },
+  "dolly:row_011910": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 46,
+   "assignment": "U1"
+  },
+  "dolly:row_012157": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U1"
+  },
+  "dolly:row_012216": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 25,
+   "assignment": "U2"
+  },
+  "dolly:row_012226": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 40,
+   "assignment": "U2"
+  },
+  "dolly:row_012384": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 61,
+   "assignment": "U2"
+  },
+  "dolly:row_012389": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "unused"
+  },
+  "dolly:row_012469": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 49,
+   "assignment": "unused"
+  },
+  "dolly:row_012546": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 53,
+   "assignment": "U1"
+  },
+  "dolly:row_012564": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 60,
+   "assignment": "U1"
+  },
+  "dolly:row_012712": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 67,
+   "assignment": "U1"
+  },
+  "dolly:row_012784": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 58,
+   "assignment": "U1"
+  },
+  "dolly:row_012891": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U2"
+  },
+  "dolly:row_012960": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 66,
+   "assignment": "U2"
+  },
+  "dolly:row_012982": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U1"
+  },
+  "dolly:row_013022": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 42,
+   "assignment": "unused"
+  },
+  "dolly:row_013053": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 66,
+   "assignment": "U1"
+  },
+  "dolly:row_013070": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 58,
+   "assignment": "U2"
+  },
+  "dolly:row_013087": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "m",
+   "prompt_chars": 37,
+   "assignment": "U1"
+  },
+  "dolly:row_013102": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U1"
+  },
+  "dolly:row_013186": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 21,
+   "assignment": "U2"
+  },
+  "dolly:row_013260": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 91,
+   "assignment": "U1"
+  },
+  "dolly:row_013323": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 22,
+   "assignment": "unused"
+  },
+  "dolly:row_013329": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 26,
+   "assignment": "U1"
+  },
+  "dolly:row_013375": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 46,
+   "assignment": "U1"
+  },
+  "dolly:row_013383": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 47,
+   "assignment": "unused"
+  },
+  "dolly:row_013450": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 79,
+   "assignment": "U2"
+  },
+  "dolly:row_013665": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 32,
+   "assignment": "U1"
+  },
+  "dolly:row_013673": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 47,
+   "assignment": "U2"
+  },
+  "dolly:row_013700": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 22,
+   "assignment": "unused"
+  },
+  "dolly:row_013718": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 30,
+   "assignment": "U2"
+  },
+  "dolly:row_013730": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 13,
+   "assignment": "U2"
+  },
+  "dolly:row_013812": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 22,
+   "assignment": "U1"
+  },
+  "dolly:row_013819": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "U1"
+  },
+  "dolly:row_013820": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 49,
+   "assignment": "U2"
+  },
+  "dolly:row_013954": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 54,
+   "assignment": "unused"
+  },
+  "dolly:row_013962": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 35,
+   "assignment": "U2"
+  },
+  "dolly:row_014037": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U1"
+  },
+  "dolly:row_014038": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "U2"
+  },
+  "dolly:row_014102": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 56,
+   "assignment": "U2"
+  },
+  "dolly:row_014119": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 38,
+   "assignment": "unused"
+  },
+  "dolly:row_014291": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 85,
+   "assignment": "U2"
+  },
+  "dolly:row_014384": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 28,
+   "assignment": "U1"
+  },
+  "dolly:row_014390": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 17,
+   "assignment": "U2"
+  },
+  "dolly:row_014526": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 81,
+   "assignment": "U1"
+  },
+  "dolly:row_014555": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 59,
+   "assignment": "U1"
+  },
+  "dolly:row_014677": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 112,
+   "assignment": "unused"
+  },
+  "dolly:row_014753": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "U2"
+  },
+  "dolly:row_014764": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "s",
+   "prompt_chars": 34,
+   "assignment": "unused"
+  },
+  "dolly:row_014780": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 71,
+   "assignment": "U2"
+  },
+  "dolly:row_014811": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "m",
+   "prompt_chars": 41,
+   "assignment": "U2"
+  },
+  "dolly:row_014863": {
+   "source": "dolly",
+   "category": "summarization",
+   "prompt_length_bin": "l",
+   "prompt_chars": 89,
+   "assignment": "U2"
+  },
+  "dolly:row_014874": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 62,
+   "assignment": "U2"
+  },
+  "dolly:row_015008": {
+   "source": "dolly",
+   "category": "open_qa",
+   "prompt_length_bin": "l",
+   "prompt_chars": 63,
+   "assignment": "unused"
+  }
+ },
+ "strata": {
+  "dolly|open_qa|l": {
+   "n": 66,
+   "selected": 56,
+   "U1": 28,
+   "U2": 28,
+   "unused": 10
+  },
+  "dolly|open_qa|m": {
+   "n": 80,
+   "selected": 68,
+   "U1": 34,
+   "U2": 34,
+   "unused": 12
+  },
+  "dolly|open_qa|s": {
+   "n": 87,
+   "selected": 74,
+   "U1": 37,
+   "U2": 37,
+   "unused": 13
+  },
+  "dolly|summarization|l": {
+   "n": 21,
+   "selected": 18,
+   "U1": 9,
+   "U2": 9,
+   "unused": 3
+  },
+  "dolly|summarization|m": {
+   "n": 13,
+   "selected": 11,
+   "U1": 6,
+   "U2": 5,
+   "unused": 2
+  },
+  "dolly|summarization|s": {
+   "n": 16,
+   "selected": 13,
+   "U1": 6,
+   "U2": 7,
+   "unused": 3
+  }
+ },
+ "strata_totals": {
+  "source": {
+   "dolly": {
+    "U1": 120,
+    "U2": 120,
+    "unused": 43
+   }
+  },
+  "category": {
+   "open_qa": {
+    "U1": 99,
+    "U2": 99,
+    "unused": 35
+   },
+   "summarization": {
+    "U1": 21,
+    "U2": 21,
+    "unused": 8
+   }
+  },
+  "prompt_length_bin": {
+   "l": {
+    "U1": 37,
+    "U2": 37,
+    "unused": 13
+   },
+   "m": {
+    "U1": 40,
+    "U2": 39,
+    "unused": 14
+   },
+   "s": {
+    "U1": 43,
+    "U2": 44,
+    "unused": 16
+   }
+  }
+ },
+ "checks": {
+  "pool_ids_at_least_240": true,
+  "u1_u2_120_each": true,
+  "u1_u2_disjoint": true,
+  "disjoint_from_N0_N9": true,
+  "partition_of_pool": true,
+  "all_records_resolvable": true,
+  "recomputed_strata_consistent": true,
+  "max_abs_stratum_diff": {
+   "source": 0,
+   "category": 0,
+   "prompt_length_bin": 1
+  }
+ }
+}

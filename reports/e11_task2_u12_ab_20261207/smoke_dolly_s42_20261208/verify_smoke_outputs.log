@@ -1,0 +1,19 @@
+[PASS] A1 聚合文件 sha256 与历史 traj_00 第 1 轮相同  9e7964ff08673119
+[PASS] A2 聚合文件元数据不含 constructed 键（因此可与历史逐字节相同）  {'branch': '00', 'round': '1'}
+[PASS] A3 十个上传：张量逐位相同 + state_digest 相同 + 消费顺序相同（10/10）
+      N0:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N1:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N2:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N3:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N4:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N5:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N6:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N7:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N8:=|d|=0.0e+00,digest==,consumed==,file_sha=X  N9:=|d|=0.0e+00,digest==,consumed==,file_sha=X
+[PASS] A4 上传文件哈希不同的唯一原因：新引擎多写元数据键 constructed  new={'client_index': '0', 'round': '1', 'constructed': '0', 'role': 'N'} old={'client_index': '0', 'round': '1', 'role': 'N'}
+[PASS] B1 rounds_done == 链长 == 1
+[PASS] B2 链根 = Task1 T0（seed 42）  f00c8af31d470d69
+[PASS] B3 链上聚合哈希 = 聚合文件哈希
+[PASS] B4 十个上传：链上哈希 = 文件哈希 = meta 哈希
+[PASS] B5 历史上传 meta 可读（对照存在）
+[PASS] C1 冒烟产物的设计配置哈希 = 批准记录绑定的哈希  24babcc72b8dafc7
+[PASS] C2 批准记录：scope=smoke、种类与 run_id 正确
+[PASS] C3 当前设计配置两个训练开关均为 false（冒烟后已还原）  24b0683d74274444
+[PASS] C4 当前配置下全部训练阶段不放行（即使带 --approved）  {'smoke': False, 'shadow-train': False, 'shadow-search': False, 'traj': False, 'train-all': False, 'evaluate': False}
+[PASS] C5 当前配置把两个开关置 true 后的文件哈希 = 冒烟绑定的哈希（该字节下第 1 轮可续训）  24babcc72b8dafc7
+[PASS] C6 绑定字节下只有 smoke 放行，正式训练阶段全部不放行  {'smoke': True, 'shadow-train': False, 'shadow-search': False, 'traj': False, 'train-all': False, 'evaluate': False}
+
+verify_smoke_outputs: 15/15 passed, 0 failed
+EXIT:0

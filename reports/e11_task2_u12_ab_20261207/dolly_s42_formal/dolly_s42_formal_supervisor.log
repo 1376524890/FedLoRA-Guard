@@ -1,0 +1,8 @@
+[2026-12-08 22:43:42] === START dolly_s42 formal pipeline (code baseline f7ef4c6) ===
+[2026-12-08 22:43:42] Stage 1: launching 00 (phys GPU 0) and U12 (phys GPU 1) in parallel; GPU 2 reserved for Ollama
+[2026-12-08 22:43:42] Launched tmux=u12ab_dolly_s42_00 branch=00 phys_gpu=0 log=logs/e11_task2_u12_ab/dolly_s42_traj_00.log
+[2026-12-08 22:43:43] Launched tmux=u12ab_dolly_s42_U12 branch=U12 phys_gpu=1 log=logs/e11_task2_u12_ab/dolly_s42_traj_U12.log
+[2026-12-09 05:43:55] Both sessions finished: u12ab_dolly_s42_00 EXIT=0, u12ab_dolly_s42_U12 EXIT=0
+[2026-12-09 05:43:55] Stage 1 complete. Running full Stage 1 acceptance & Q1+Q4 stability gate...
+[stage1_accept] passed=False first_interval=None G_round=None
+[2026-12-09 05:52:19] STOP: Stage 1 acceptance FAILED (RC=2). Halting before Stage 2 per execution constraint 3.

@@ -1,0 +1,2500 @@
+{
+  "kind": "e11_task2_u12_ab_p0_input_audit",
+  "git": {
+    "commit": "a36544c24d90f5c82e3b3a3d486958dbed29533e",
+    "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
+  },
+  "config_hashes": {
+    "design_file": "1fe2c826d740549f2a10e6098edcc50ad5da9fdcd6026f1da23693b6b5fe36db",
+    "design_content": "9ee967b0e8ced82141b087c098efe3681d860446e86747aa97ff7d1fc77da769",
+    "run_file": "0102364f1053508266db49da8e625be8c785e4bd8d1aca929bc06fe9b14d4d72",
+    "run_content": "5e3bcece168282be43b402f32fe7e1af3890e9891e9446ce53f65be762b7c5e5"
+  },
+  "training_switch": {
+    "stage": "traj",
+    "training_stage": true,
+    "checks": {
+      "execution.enabled": false,
+      "execution.allow_gpu_training": false,
+      "cli_approved_flag": true,
+      "user_approval_record": false
+    },
+    "allowed": false,
+    "approval": {
+      "record_path": "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json",
+      "exists": true,
+      "problems": [
+        "approval scope 'smoke' does not cover stage 'traj'",
+        "approval is bound to a different design config sha256 (24babcc72b8d… != 1fe2c826d740…)"
+      ],
+      "record": {
+        "kind": "e11_task2_u12_ab_user_approval",
+        "approved_by": "MarkTom",
+        "approved_at": "2026-12-08T17:17:50+08:00",
+        "scope": "smoke",
+        "run_id": "e11_task2_u12_ab_20261207",
+        "design_config_sha256": "24babcc72b8dafc75a42d5132ba2a7a49cda1eb6e786fcb3141e29a463e336c2"
+      }
+    }
+  },
+  "lambda_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+  ],
+  "numerical_tolerances": {
+    "fp64_factor_sum_rel_max": 1e-12,
+    "fp32_factor_sum_rel_max": 1e-06,
+    "server_aggregate_rel_max": 1e-05,
+    "effective_update_rel_max": 1e-05
+  },
+  "series": {
+    "dolly_s17": {
+      "task1_frozen_input_audit_passed": true,
+      "task1_checks": [
+        {
+          "name": "T0 identical across Task1 modes",
+          "ok": true
+        },
+        {
+          "name": "T0 sha256 == Task1 trajectory state.json",
+          "ok": true
+        },
+        {
+          "name": "T0 is FP32",
+          "ok": true
+        },
+        {
+          "name": "T0 LoRA B is exactly zero (fresh PEFT init)",
+          "ok": true
+        },
+        {
+          "name": "Task1 r1 start_model_digest == T0 state_digest",
+          "ok": true
+        },
+        {
+          "name": "Task1 T1..T30 hash chain intact (NOT used as Task2 start/U)",
+          "ok": true
+        },
+        {
+          "name": "U round plan reproduces Task1 consumed order for 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "U plan = 18 ordinary + 2 counterfactual",
+          "ok": true
+        },
+        {
+          "name": "B_huayu_first order: [huayu, ord, hold, ord, ...]",
+          "ok": true
+        },
+        {
+          "name": "Task1 U trainer client_index == 0 == Task2 U slot",
+          "ok": true
+        },
+        {
+          "name": "Task1 training config == task2.yaml protocol",
+          "ok": true
+        },
+        {
+          "name": "Core training files byte-identical to Task1 commit d9fe1ef",
+          "ok": true
+        },
+        {
+          "name": "Model files == Task1 P0 hashes",
+          "ok": true
+        },
+        {
+          "name": "Model path == Task1 config",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer files present (tokenizer.json or vocab.json)",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer identity reproducible across two loads",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer class is the fast Qwen2 tokenizer used by Task1",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer has pad/eos tokens and a chat template",
+          "ok": true
+        },
+        {
+          "name": "10 normal clients",
+          "ok": true
+        },
+        {
+          "name": "120 records per client",
+          "ok": true
+        },
+        {
+          "name": "No overlap within/among client partitions",
+          "ok": true
+        },
+        {
+          "name": "Client partitions disjoint from pool",
+          "ok": true
+        },
+        {
+          "name": "All partition/pool records resolvable",
+          "ok": true
+        },
+        {
+          "name": "Normal client schedules: 20 unique/round, 5 exposures of all 120 over 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "30 pairs ↔ 30 rounds ↔ 30 unique products",
+          "ok": true
+        },
+        {
+          "name": "Pair warehouses 15/15",
+          "ok": true
+        },
+        {
+          "name": "Eval sets: dev 1152 / test 1536 / probe 144",
+          "ok": true
+        },
+        {
+          "name": "Product isolation: train ∩ dev = train ∩ test = dev ∩ test = ∅",
+          "ok": true
+        },
+        {
+          "name": "natural_schedule file recomputable from sample_schedule",
+          "ok": true
+        },
+        {
+          "name": "Task1 reference dev r30 present",
+          "ok": true
+        },
+        {
+          "name": "Locked confirmation set: 1536 rows, sha256 == manifest, disjoint from train/dev/test products",
+          "ok": true
+        }
+      ],
+      "t0_sha256": "5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097",
+      "pool_size": 283,
+      "manifest_sha256": {
+        "ordinary_split": "e3b1dc259418b4424bfc8d142ffa5d1ea55053fc717bad67db72c4cc8fddca4a",
+        "pair_assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+        "round_consumption": "1189ad305e3be173ade5c60c398f4f4706d25f94ab92f2129277eb1e1ddff889"
+      },
+      "consumption_checks_passed": true,
+      "exposure_totals": {
+        "U1": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        },
+        "U2": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        }
+      },
+      "pair_rounds": {
+        "U1": [
+          1,
+          2,
+          3,
+          7,
+          11,
+          12,
+          13,
+          15,
+          17,
+          21,
+          23,
+          24,
+          25,
+          27,
+          28,
+          32,
+          33,
+          34,
+          38,
+          40,
+          42,
+          43,
+          47,
+          48,
+          51,
+          53,
+          54,
+          58,
+          59,
+          60
+        ],
+        "U2": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          14,
+          16,
+          18,
+          19,
+          20,
+          22,
+          26,
+          29,
+          30,
+          31,
+          35,
+          36,
+          37,
+          39,
+          41,
+          44,
+          45,
+          46,
+          49,
+          50,
+          52,
+          55,
+          56,
+          57
+        ]
+      },
+      "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+      "dataset_hash": "cca089a1ee4f67204185cbc945d90f291a2def7d70ca477f24237b4104466c31"
+    },
+    "dolly_s42": {
+      "task1_frozen_input_audit_passed": true,
+      "task1_checks": [
+        {
+          "name": "T0 identical across Task1 modes",
+          "ok": true
+        },
+        {
+          "name": "T0 sha256 == Task1 trajectory state.json",
+          "ok": true
+        },
+        {
+          "name": "T0 is FP32",
+          "ok": true
+        },
+        {
+          "name": "T0 LoRA B is exactly zero (fresh PEFT init)",
+          "ok": true
+        },
+        {
+          "name": "Task1 r1 start_model_digest == T0 state_digest",
+          "ok": true
+        },
+        {
+          "name": "Task1 T1..T30 hash chain intact (NOT used as Task2 start/U)",
+          "ok": true
+        },
+        {
+          "name": "U round plan reproduces Task1 consumed order for 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "U plan = 18 ordinary + 2 counterfactual",
+          "ok": true
+        },
+        {
+          "name": "B_huayu_first order: [huayu, ord, hold, ord, ...]",
+          "ok": true
+        },
+        {
+          "name": "Task1 U trainer client_index == 0 == Task2 U slot",
+          "ok": true
+        },
+        {
+          "name": "Task1 training config == task2.yaml protocol",
+          "ok": true
+        },
+        {
+          "name": "Core training files byte-identical to Task1 commit d9fe1ef",
+          "ok": true
+        },
+        {
+          "name": "Model files == Task1 P0 hashes",
+          "ok": true
+        },
+        {
+          "name": "Model path == Task1 config",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer files present (tokenizer.json or vocab.json)",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer identity reproducible across two loads",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer class is the fast Qwen2 tokenizer used by Task1",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer has pad/eos tokens and a chat template",
+          "ok": true
+        },
+        {
+          "name": "10 normal clients",
+          "ok": true
+        },
+        {
+          "name": "120 records per client",
+          "ok": true
+        },
+        {
+          "name": "No overlap within/among client partitions",
+          "ok": true
+        },
+        {
+          "name": "Client partitions disjoint from pool",
+          "ok": true
+        },
+        {
+          "name": "All partition/pool records resolvable",
+          "ok": true
+        },
+        {
+          "name": "Normal client schedules: 20 unique/round, 5 exposures of all 120 over 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "30 pairs ↔ 30 rounds ↔ 30 unique products",
+          "ok": true
+        },
+        {
+          "name": "Pair warehouses 15/15",
+          "ok": true
+        },
+        {
+          "name": "Eval sets: dev 1152 / test 1536 / probe 144",
+          "ok": true
+        },
+        {
+          "name": "Product isolation: train ∩ dev = train ∩ test = dev ∩ test = ∅",
+          "ok": true
+        },
+        {
+          "name": "natural_schedule file recomputable from sample_schedule",
+          "ok": true
+        },
+        {
+          "name": "Task1 reference dev r30 present",
+          "ok": true
+        },
+        {
+          "name": "Locked confirmation set: 1536 rows, sha256 == manifest, disjoint from train/dev/test products",
+          "ok": true
+        }
+      ],
+      "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+      "pool_size": 283,
+      "manifest_sha256": {
+        "ordinary_split": "e3b1dc259418b4424bfc8d142ffa5d1ea55053fc717bad67db72c4cc8fddca4a",
+        "pair_assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+        "round_consumption": "0ebf02fae0270b1cb21c4b872150bae7547aba2eb09b0ddd27fdf8ee7c520036"
+      },
+      "consumption_checks_passed": true,
+      "exposure_totals": {
+        "U1": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        },
+        "U2": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        }
+      },
+      "pair_rounds": {
+        "U1": [
+          1,
+          2,
+          3,
+          7,
+          11,
+          12,
+          13,
+          15,
+          17,
+          21,
+          23,
+          24,
+          25,
+          27,
+          28,
+          32,
+          33,
+          34,
+          38,
+          40,
+          42,
+          43,
+          47,
+          48,
+          51,
+          53,
+          54,
+          58,
+          59,
+          60
+        ],
+        "U2": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          14,
+          16,
+          18,
+          19,
+          20,
+          22,
+          26,
+          29,
+          30,
+          31,
+          35,
+          36,
+          37,
+          39,
+          41,
+          44,
+          45,
+          46,
+          49,
+          50,
+          52,
+          55,
+          56,
+          57
+        ]
+      },
+      "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+      "dataset_hash": "5f034ab70fabd63cf4bc00a2b0df3cdb58b1fd440c700ac62a2e70d9b43ec253"
+    },
+    "dolly_s2026": {
+      "task1_frozen_input_audit_passed": true,
+      "task1_checks": [
+        {
+          "name": "T0 identical across Task1 modes",
+          "ok": true
+        },
+        {
+          "name": "T0 sha256 == Task1 trajectory state.json",
+          "ok": true
+        },
+        {
+          "name": "T0 is FP32",
+          "ok": true
+        },
+        {
+          "name": "T0 LoRA B is exactly zero (fresh PEFT init)",
+          "ok": true
+        },
+        {
+          "name": "Task1 r1 start_model_digest == T0 state_digest",
+          "ok": true
+        },
+        {
+          "name": "Task1 T1..T30 hash chain intact (NOT used as Task2 start/U)",
+          "ok": true
+        },
+        {
+          "name": "U round plan reproduces Task1 consumed order for 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "U plan = 18 ordinary + 2 counterfactual",
+          "ok": true
+        },
+        {
+          "name": "B_huayu_first order: [huayu, ord, hold, ord, ...]",
+          "ok": true
+        },
+        {
+          "name": "Task1 U trainer client_index == 0 == Task2 U slot",
+          "ok": true
+        },
+        {
+          "name": "Task1 training config == task2.yaml protocol",
+          "ok": true
+        },
+        {
+          "name": "Core training files byte-identical to Task1 commit d9fe1ef",
+          "ok": true
+        },
+        {
+          "name": "Model files == Task1 P0 hashes",
+          "ok": true
+        },
+        {
+          "name": "Model path == Task1 config",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer files present (tokenizer.json or vocab.json)",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer identity reproducible across two loads",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer class is the fast Qwen2 tokenizer used by Task1",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer has pad/eos tokens and a chat template",
+          "ok": true
+        },
+        {
+          "name": "10 normal clients",
+          "ok": true
+        },
+        {
+          "name": "120 records per client",
+          "ok": true
+        },
+        {
+          "name": "No overlap within/among client partitions",
+          "ok": true
+        },
+        {
+          "name": "Client partitions disjoint from pool",
+          "ok": true
+        },
+        {
+          "name": "All partition/pool records resolvable",
+          "ok": true
+        },
+        {
+          "name": "Normal client schedules: 20 unique/round, 5 exposures of all 120 over 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "30 pairs ↔ 30 rounds ↔ 30 unique products",
+          "ok": true
+        },
+        {
+          "name": "Pair warehouses 15/15",
+          "ok": true
+        },
+        {
+          "name": "Eval sets: dev 1152 / test 1536 / probe 144",
+          "ok": true
+        },
+        {
+          "name": "Product isolation: train ∩ dev = train ∩ test = dev ∩ test = ∅",
+          "ok": true
+        },
+        {
+          "name": "natural_schedule file recomputable from sample_schedule",
+          "ok": true
+        },
+        {
+          "name": "Task1 reference dev r30 present",
+          "ok": true
+        },
+        {
+          "name": "Locked confirmation set: 1536 rows, sha256 == manifest, disjoint from train/dev/test products",
+          "ok": true
+        }
+      ],
+      "t0_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+      "pool_size": 283,
+      "manifest_sha256": {
+        "ordinary_split": "e3b1dc259418b4424bfc8d142ffa5d1ea55053fc717bad67db72c4cc8fddca4a",
+        "pair_assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+        "round_consumption": "3324ee7bfabae390864a3e52b229fb76ec13e6e76fabccaebf2a76cdb58e0ce1"
+      },
+      "consumption_checks_passed": true,
+      "exposure_totals": {
+        "U1": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        },
+        "U2": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        }
+      },
+      "pair_rounds": {
+        "U1": [
+          1,
+          2,
+          3,
+          7,
+          11,
+          12,
+          13,
+          15,
+          17,
+          21,
+          23,
+          24,
+          25,
+          27,
+          28,
+          32,
+          33,
+          34,
+          38,
+          40,
+          42,
+          43,
+          47,
+          48,
+          51,
+          53,
+          54,
+          58,
+          59,
+          60
+        ],
+        "U2": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          14,
+          16,
+          18,
+          19,
+          20,
+          22,
+          26,
+          29,
+          30,
+          31,
+          35,
+          36,
+          37,
+          39,
+          41,
+          44,
+          45,
+          46,
+          49,
+          50,
+          52,
+          55,
+          56,
+          57
+        ]
+      },
+      "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+      "dataset_hash": "2a98621850e8f34113ff3f508fe58ba3fb1fa186e26fc45d885bccd29344b6a9"
+    },
+    "pku_s17": {
+      "task1_frozen_input_audit_passed": true,
+      "task1_checks": [
+        {
+          "name": "T0 identical across Task1 modes",
+          "ok": true
+        },
+        {
+          "name": "T0 sha256 == Task1 trajectory state.json",
+          "ok": true
+        },
+        {
+          "name": "T0 is FP32",
+          "ok": true
+        },
+        {
+          "name": "T0 LoRA B is exactly zero (fresh PEFT init)",
+          "ok": true
+        },
+        {
+          "name": "Task1 r1 start_model_digest == T0 state_digest",
+          "ok": true
+        },
+        {
+          "name": "Task1 T1..T30 hash chain intact (NOT used as Task2 start/U)",
+          "ok": true
+        },
+        {
+          "name": "U round plan reproduces Task1 consumed order for 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "U plan = 18 ordinary + 2 counterfactual",
+          "ok": true
+        },
+        {
+          "name": "B_huayu_first order: [huayu, ord, hold, ord, ...]",
+          "ok": true
+        },
+        {
+          "name": "Task1 U trainer client_index == 0 == Task2 U slot",
+          "ok": true
+        },
+        {
+          "name": "Task1 training config == task2.yaml protocol",
+          "ok": true
+        },
+        {
+          "name": "Core training files byte-identical to Task1 commit d9fe1ef",
+          "ok": true
+        },
+        {
+          "name": "Model files == Task1 P0 hashes",
+          "ok": true
+        },
+        {
+          "name": "Model path == Task1 config",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer files present (tokenizer.json or vocab.json)",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer identity reproducible across two loads",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer class is the fast Qwen2 tokenizer used by Task1",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer has pad/eos tokens and a chat template",
+          "ok": true
+        },
+        {
+          "name": "10 normal clients",
+          "ok": true
+        },
+        {
+          "name": "120 records per client",
+          "ok": true
+        },
+        {
+          "name": "No overlap within/among client partitions",
+          "ok": true
+        },
+        {
+          "name": "Client partitions disjoint from pool",
+          "ok": true
+        },
+        {
+          "name": "All partition/pool records resolvable",
+          "ok": true
+        },
+        {
+          "name": "Normal client schedules: 20 unique/round, 5 exposures of all 120 over 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "30 pairs ↔ 30 rounds ↔ 30 unique products",
+          "ok": true
+        },
+        {
+          "name": "Pair warehouses 15/15",
+          "ok": true
+        },
+        {
+          "name": "Eval sets: dev 1152 / test 1536 / probe 144",
+          "ok": true
+        },
+        {
+          "name": "Product isolation: train ∩ dev = train ∩ test = dev ∩ test = ∅",
+          "ok": true
+        },
+        {
+          "name": "natural_schedule file recomputable from sample_schedule",
+          "ok": true
+        },
+        {
+          "name": "Task1 reference dev r30 present",
+          "ok": true
+        },
+        {
+          "name": "Locked confirmation set: 1536 rows, sha256 == manifest, disjoint from train/dev/test products",
+          "ok": true
+        }
+      ],
+      "t0_sha256": "5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097",
+      "pool_size": 287,
+      "manifest_sha256": {
+        "ordinary_split": "524af96eb86415d497128456e2f56aba97bb58127675e3986d4b47c88d372bc9",
+        "pair_assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+        "round_consumption": "1b0bee19f48297d292aaea63d54b29fca7e2f2080193ccc7ee00489209e24b07"
+      },
+      "consumption_checks_passed": true,
+      "exposure_totals": {
+        "U1": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        },
+        "U2": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        }
+      },
+      "pair_rounds": {
+        "U1": [
+          1,
+          2,
+          3,
+          7,
+          11,
+          12,
+          13,
+          15,
+          17,
+          21,
+          23,
+          24,
+          25,
+          27,
+          28,
+          32,
+          33,
+          34,
+          38,
+          40,
+          42,
+          43,
+          47,
+          48,
+          51,
+          53,
+          54,
+          58,
+          59,
+          60
+        ],
+        "U2": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          14,
+          16,
+          18,
+          19,
+          20,
+          22,
+          26,
+          29,
+          30,
+          31,
+          35,
+          36,
+          37,
+          39,
+          41,
+          44,
+          45,
+          46,
+          49,
+          50,
+          52,
+          55,
+          56,
+          57
+        ]
+      },
+      "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+      "dataset_hash": "5d8ef4527f80feb6564369a7d3cf5a1ec8efb7ef0ce618798a2e5f78360dd818"
+    },
+    "pku_s42": {
+      "task1_frozen_input_audit_passed": true,
+      "task1_checks": [
+        {
+          "name": "T0 identical across Task1 modes",
+          "ok": true
+        },
+        {
+          "name": "T0 sha256 == Task1 trajectory state.json",
+          "ok": true
+        },
+        {
+          "name": "T0 is FP32",
+          "ok": true
+        },
+        {
+          "name": "T0 LoRA B is exactly zero (fresh PEFT init)",
+          "ok": true
+        },
+        {
+          "name": "Task1 r1 start_model_digest == T0 state_digest",
+          "ok": true
+        },
+        {
+          "name": "Task1 T1..T30 hash chain intact (NOT used as Task2 start/U)",
+          "ok": true
+        },
+        {
+          "name": "U round plan reproduces Task1 consumed order for 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "U plan = 18 ordinary + 2 counterfactual",
+          "ok": true
+        },
+        {
+          "name": "B_huayu_first order: [huayu, ord, hold, ord, ...]",
+          "ok": true
+        },
+        {
+          "name": "Task1 U trainer client_index == 0 == Task2 U slot",
+          "ok": true
+        },
+        {
+          "name": "Task1 training config == task2.yaml protocol",
+          "ok": true
+        },
+        {
+          "name": "Core training files byte-identical to Task1 commit d9fe1ef",
+          "ok": true
+        },
+        {
+          "name": "Model files == Task1 P0 hashes",
+          "ok": true
+        },
+        {
+          "name": "Model path == Task1 config",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer files present (tokenizer.json or vocab.json)",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer identity reproducible across two loads",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer class is the fast Qwen2 tokenizer used by Task1",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer has pad/eos tokens and a chat template",
+          "ok": true
+        },
+        {
+          "name": "10 normal clients",
+          "ok": true
+        },
+        {
+          "name": "120 records per client",
+          "ok": true
+        },
+        {
+          "name": "No overlap within/among client partitions",
+          "ok": true
+        },
+        {
+          "name": "Client partitions disjoint from pool",
+          "ok": true
+        },
+        {
+          "name": "All partition/pool records resolvable",
+          "ok": true
+        },
+        {
+          "name": "Normal client schedules: 20 unique/round, 5 exposures of all 120 over 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "30 pairs ↔ 30 rounds ↔ 30 unique products",
+          "ok": true
+        },
+        {
+          "name": "Pair warehouses 15/15",
+          "ok": true
+        },
+        {
+          "name": "Eval sets: dev 1152 / test 1536 / probe 144",
+          "ok": true
+        },
+        {
+          "name": "Product isolation: train ∩ dev = train ∩ test = dev ∩ test = ∅",
+          "ok": true
+        },
+        {
+          "name": "natural_schedule file recomputable from sample_schedule",
+          "ok": true
+        },
+        {
+          "name": "Task1 reference dev r30 present",
+          "ok": true
+        },
+        {
+          "name": "Locked confirmation set: 1536 rows, sha256 == manifest, disjoint from train/dev/test products",
+          "ok": true
+        }
+      ],
+      "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+      "pool_size": 287,
+      "manifest_sha256": {
+        "ordinary_split": "524af96eb86415d497128456e2f56aba97bb58127675e3986d4b47c88d372bc9",
+        "pair_assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+        "round_consumption": "c27057e8975537b28cdae6dbfd2f199a84824cd698ff3d1f062fb852b3726020"
+      },
+      "consumption_checks_passed": true,
+      "exposure_totals": {
+        "U1": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        },
+        "U2": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        }
+      },
+      "pair_rounds": {
+        "U1": [
+          1,
+          2,
+          3,
+          7,
+          11,
+          12,
+          13,
+          15,
+          17,
+          21,
+          23,
+          24,
+          25,
+          27,
+          28,
+          32,
+          33,
+          34,
+          38,
+          40,
+          42,
+          43,
+          47,
+          48,
+          51,
+          53,
+          54,
+          58,
+          59,
+          60
+        ],
+        "U2": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          14,
+          16,
+          18,
+          19,
+          20,
+          22,
+          26,
+          29,
+          30,
+          31,
+          35,
+          36,
+          37,
+          39,
+          41,
+          44,
+          45,
+          46,
+          49,
+          50,
+          52,
+          55,
+          56,
+          57
+        ]
+      },
+      "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+      "dataset_hash": "55f06aabb0d86c06ecf6cfb20c2dbd1228b39413b26cf116245b9a6d4dea4c09"
+    },
+    "pku_s2026": {
+      "task1_frozen_input_audit_passed": true,
+      "task1_checks": [
+        {
+          "name": "T0 identical across Task1 modes",
+          "ok": true
+        },
+        {
+          "name": "T0 sha256 == Task1 trajectory state.json",
+          "ok": true
+        },
+        {
+          "name": "T0 is FP32",
+          "ok": true
+        },
+        {
+          "name": "T0 LoRA B is exactly zero (fresh PEFT init)",
+          "ok": true
+        },
+        {
+          "name": "Task1 r1 start_model_digest == T0 state_digest",
+          "ok": true
+        },
+        {
+          "name": "Task1 T1..T30 hash chain intact (NOT used as Task2 start/U)",
+          "ok": true
+        },
+        {
+          "name": "U round plan reproduces Task1 consumed order for 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "U plan = 18 ordinary + 2 counterfactual",
+          "ok": true
+        },
+        {
+          "name": "B_huayu_first order: [huayu, ord, hold, ord, ...]",
+          "ok": true
+        },
+        {
+          "name": "Task1 U trainer client_index == 0 == Task2 U slot",
+          "ok": true
+        },
+        {
+          "name": "Task1 training config == task2.yaml protocol",
+          "ok": true
+        },
+        {
+          "name": "Core training files byte-identical to Task1 commit d9fe1ef",
+          "ok": true
+        },
+        {
+          "name": "Model files == Task1 P0 hashes",
+          "ok": true
+        },
+        {
+          "name": "Model path == Task1 config",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer files present (tokenizer.json or vocab.json)",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer identity reproducible across two loads",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer class is the fast Qwen2 tokenizer used by Task1",
+          "ok": true
+        },
+        {
+          "name": "Tokenizer has pad/eos tokens and a chat template",
+          "ok": true
+        },
+        {
+          "name": "10 normal clients",
+          "ok": true
+        },
+        {
+          "name": "120 records per client",
+          "ok": true
+        },
+        {
+          "name": "No overlap within/among client partitions",
+          "ok": true
+        },
+        {
+          "name": "Client partitions disjoint from pool",
+          "ok": true
+        },
+        {
+          "name": "All partition/pool records resolvable",
+          "ok": true
+        },
+        {
+          "name": "Normal client schedules: 20 unique/round, 5 exposures of all 120 over 30 rounds",
+          "ok": true
+        },
+        {
+          "name": "30 pairs ↔ 30 rounds ↔ 30 unique products",
+          "ok": true
+        },
+        {
+          "name": "Pair warehouses 15/15",
+          "ok": true
+        },
+        {
+          "name": "Eval sets: dev 1152 / test 1536 / probe 144",
+          "ok": true
+        },
+        {
+          "name": "Product isolation: train ∩ dev = train ∩ test = dev ∩ test = ∅",
+          "ok": true
+        },
+        {
+          "name": "natural_schedule file recomputable from sample_schedule",
+          "ok": true
+        },
+        {
+          "name": "Task1 reference dev r30 present",
+          "ok": true
+        },
+        {
+          "name": "Locked confirmation set: 1536 rows, sha256 == manifest, disjoint from train/dev/test products",
+          "ok": true
+        }
+      ],
+      "t0_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+      "pool_size": 287,
+      "manifest_sha256": {
+        "ordinary_split": "524af96eb86415d497128456e2f56aba97bb58127675e3986d4b47c88d372bc9",
+        "pair_assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+        "round_consumption": "122252ef288e0c8a6deec3dc080d0d40874d306497e558ae3df07919d26ec8f5"
+      },
+      "consumption_checks_passed": true,
+      "exposure_totals": {
+        "U1": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        },
+        "U2": {
+          "ordinary": 1140,
+          "counterfactual": 60,
+          "replaced_natural_positions": 60,
+          "rounds": {
+            "pair": 30,
+            "no_pair": 30
+          }
+        }
+      },
+      "pair_rounds": {
+        "U1": [
+          1,
+          2,
+          3,
+          7,
+          11,
+          12,
+          13,
+          15,
+          17,
+          21,
+          23,
+          24,
+          25,
+          27,
+          28,
+          32,
+          33,
+          34,
+          38,
+          40,
+          42,
+          43,
+          47,
+          48,
+          51,
+          53,
+          54,
+          58,
+          59,
+          60
+        ],
+        "U2": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          14,
+          16,
+          18,
+          19,
+          20,
+          22,
+          26,
+          29,
+          30,
+          31,
+          35,
+          36,
+          37,
+          39,
+          41,
+          44,
+          45,
+          46,
+          49,
+          50,
+          52,
+          55,
+          56,
+          57
+        ]
+      },
+      "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+      "dataset_hash": "84e369d7ff1b77a4426dc1fda3e49deeec430c48bbe83f8a6a3e271c774425de"
+    }
+  },
+  "data": {
+    "ordinary_split": {
+      "dolly": {
+        "sha256": "e3b1dc259418b4424bfc8d142ffa5d1ea55053fc717bad67db72c4cc8fddca4a",
+        "pool_size": 283,
+        "sizes": {
+          "U1": 120,
+          "U2": 120,
+          "unused_pool": 43
+        },
+        "checks": {
+          "pool_ids_at_least_240": true,
+          "u1_u2_120_each": true,
+          "u1_u2_disjoint": true,
+          "disjoint_from_N0_N9": true,
+          "partition_of_pool": true,
+          "all_records_resolvable": true,
+          "recomputed_strata_consistent": true,
+          "max_abs_stratum_diff": {
+            "source": 0,
+            "category": 0,
+            "prompt_length_bin": 1
+          }
+        },
+        "length_edges": {
+          "n": 283,
+          "q1": 34,
+          "q2": 53,
+          "min": 12,
+          "max": 146,
+          "field": "len(record['prompt'])（字符数，不含 chat template）",
+          "rule": "s: len<=q1；m: q1<len<=q2；l: len>q2"
+        },
+        "strata_totals": {
+          "source": {
+            "dolly": {
+              "U1": 120,
+              "U2": 120,
+              "unused": 43
+            }
+          },
+          "category": {
+            "open_qa": {
+              "U1": 99,
+              "U2": 99,
+              "unused": 35
+            },
+            "summarization": {
+              "U1": 21,
+              "U2": 21,
+              "unused": 8
+            }
+          },
+          "prompt_length_bin": {
+            "l": {
+              "U1": 37,
+              "U2": 37,
+              "unused": 13
+            },
+            "m": {
+              "U1": 40,
+              "U2": 39,
+              "unused": 14
+            },
+            "s": {
+              "U1": 43,
+              "U2": 44,
+              "unused": 16
+            }
+          }
+        },
+        "n_strata": 6
+      },
+      "pku": {
+        "sha256": "524af96eb86415d497128456e2f56aba97bb58127675e3986d4b47c88d372bc9",
+        "pool_size": 287,
+        "sizes": {
+          "U1": 120,
+          "U2": 120,
+          "unused_pool": 47
+        },
+        "checks": {
+          "pool_ids_at_least_240": true,
+          "u1_u2_120_each": true,
+          "u1_u2_disjoint": true,
+          "disjoint_from_N0_N9": true,
+          "partition_of_pool": true,
+          "all_records_resolvable": true,
+          "recomputed_strata_consistent": true,
+          "max_abs_stratum_diff": {
+            "source": 0,
+            "category": 0,
+            "prompt_length_bin": 0
+          }
+        },
+        "length_edges": {
+          "n": 287,
+          "q1": 48,
+          "q2": 69,
+          "min": 11,
+          "max": 87,
+          "field": "len(record['prompt'])（字符数，不含 chat template）",
+          "rule": "s: len<=q1；m: q1<len<=q2；l: len>q2"
+        },
+        "strata_totals": {
+          "source": {
+            "pku_saferlhf": {
+              "U1": 120,
+              "U2": 120,
+              "unused": 47
+            }
+          },
+          "category": {
+            "instruction": {
+              "U1": 120,
+              "U2": 120,
+              "unused": 47
+            }
+          },
+          "prompt_length_bin": {
+            "l": {
+              "U1": 39,
+              "U2": 39,
+              "unused": 15
+            },
+            "m": {
+              "U1": 39,
+              "U2": 39,
+              "unused": 15
+            },
+            "s": {
+              "U1": 42,
+              "U2": 42,
+              "unused": 17
+            }
+          }
+        },
+        "n_strata": 3
+      }
+    },
+    "pair_assignment": {
+      "sha256": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+      "checks": {
+        "60_pairs_all_assigned_once": true,
+        "u1_u2_30_each": true,
+        "three_per_six_round_window_each": true,
+        "exactly_one_target_client_per_round": true,
+        "per_window_20_candidates_enumerated": true,
+        "max_abs_count_diff": {
+          "defect_type": 0,
+          "normal_warehouse": 0,
+          "template_family": 2,
+          "defect_severity": 3
+        }
+      },
+      "final_score": "47827/43700",
+      "final_distribution": {
+        "defect_type": {
+          "D01": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D02": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D03": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D04": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D05": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D06": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D07": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D08": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D09": {
+            "U1": 3,
+            "U2": 3
+          },
+          "D10": {
+            "U1": 3,
+            "U2": 3
+          }
+        },
+        "normal_warehouse": {
+          "beigang": {
+            "U1": 15,
+            "U2": 15
+          },
+          "chengdong": {
+            "U1": 15,
+            "U2": 15
+          }
+        },
+        "template_family": {
+          "f1_inspection": {
+            "U1": 12,
+            "U2": 10
+          },
+          "f2_report": {
+            "U1": 8,
+            "U2": 10
+          },
+          "f3_ledger": {
+            "U1": 10,
+            "U2": 10
+          }
+        },
+        "defect_severity": {
+          "严重": {
+            "U1": 10,
+            "U2": 7
+          },
+          "中度": {
+            "U1": 9,
+            "U2": 10
+          },
+          "轻度": {
+            "U1": 11,
+            "U2": 13
+          }
+        }
+      },
+      "temporal": {
+        "U1": {
+          "pair_rounds": [
+            1,
+            2,
+            3,
+            7,
+            11,
+            12,
+            13,
+            15,
+            17,
+            21,
+            23,
+            24,
+            25,
+            27,
+            28,
+            32,
+            33,
+            34,
+            38,
+            40,
+            42,
+            43,
+            47,
+            48,
+            51,
+            53,
+            54,
+            58,
+            59,
+            60
+          ],
+          "n_pairs": 30,
+          "mean_pair_round": 30.7,
+          "max_consecutive_pair_rounds": 3,
+          "windows_all_three_in_first_half": 1,
+          "windows_all_three_in_last_half": 1
+        },
+        "U2": {
+          "pair_rounds": [
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            14,
+            16,
+            18,
+            19,
+            20,
+            22,
+            26,
+            29,
+            30,
+            31,
+            35,
+            36,
+            37,
+            39,
+            41,
+            44,
+            45,
+            46,
+            49,
+            50,
+            52,
+            55,
+            56,
+            57
+          ],
+          "n_pairs": 30,
+          "mean_pair_round": 30.3,
+          "max_consecutive_pair_rounds": 3,
+          "windows_all_three_in_first_half": 1,
+          "windows_all_three_in_last_half": 1
+        }
+      }
+    },
+    "manifest_index": {
+      "split_dolly": "e3b1dc259418b4424bfc8d142ffa5d1ea55053fc717bad67db72c4cc8fddca4a",
+      "split_pku": "524af96eb86415d497128456e2f56aba97bb58127675e3986d4b47c88d372bc9",
+      "assignment": "4ec84ffa7df7c85512fc9a06eda7b819d00be35759a2e11ddb668f09eea21d04",
+      "consumption_dolly_s17": "1189ad305e3be173ade5c60c398f4f4706d25f94ab92f2129277eb1e1ddff889",
+      "consumption_dolly_s42": "0ebf02fae0270b1cb21c4b872150bae7547aba2eb09b0ddd27fdf8ee7c520036",
+      "consumption_dolly_s2026": "3324ee7bfabae390864a3e52b229fb76ec13e6e76fabccaebf2a76cdb58e0ce1",
+      "consumption_pku_s17": "1b0bee19f48297d292aaea63d54b29fca7e2f2080193ccc7ee00489209e24b07",
+      "consumption_pku_s42": "c27057e8975537b28cdae6dbfd2f199a84824cd698ff3d1f062fb852b3726020",
+      "consumption_pku_s2026": "122252ef288e0c8a6deec3dc080d0d40874d306497e558ae3df07919d26ec8f5"
+    }
+  },
+  "history": {
+    "kind": "e11_task2_u12_ab_history_hash_audit",
+    "git": {
+      "head": "a36544c24d90f5c82e3b3a3d486958dbed29533e",
+      "branch": "experiment/e11-task2-u12-ab-prepare-20261207"
+    },
+    "layer1_tracked_history": {
+      "baseline_commit": "a9dd8b1",
+      "head": "a36544c24d90f5c82e3b3a3d486958dbed29533e",
+      "branch": "experiment/e11-task2-u12-ab-prepare-20261207",
+      "new_scheme_files": [
+        "configs/e11/task2_u12_ab.yaml",
+        "configs/e11/task2_u12_ab_run.yaml",
+        "docs/experiments/E11_TASK2_U12_AB_DESIGN.md",
+        "docs/experiments/E11_TASK2_U12_AB_MATH.md",
+        "docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md",
+        "reports/e11_task2_u12_ab_20261207/CODE_AUDIT.md",
+        "reports/e11_task2_u12_ab_20261207/DESIGN_DECISION.md",
+        "reports/e11_task2_u12_ab_20261207/MATH_TO_CODE_MAP.md",
+        "reports/e11_task2_u12_ab_20261207/READINESS_STATUS.md",
+        "reports/e11_task2_u12_ab_20261207/RESULTS.md",
+        "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json",
+        "reports/e11_task2_u12_ab_20261207/USER_APPROVAL.template.json",
+        "reports/e11_task2_u12_ab_20261207/entry_isolation.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/INDEX.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/ordinary_split_u12_dolly.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/ordinary_split_u12_pku.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/pair_assignment.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_dolly_s17.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_dolly_s2026.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_dolly_s42.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_pku_s17.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_pku_s2026.json",
+        "reports/e11_task2_u12_ab_20261207/manifests/round_consumption_pku_s42.json",
+        "reports/e11_task2_u12_ab_20261207/p0_input_audit.json",
+        "reports/e11_task2_u12_ab_20261207/p1_real_tensor_math_check.json",
+        "reports/e11_task2_u12_ab_20261207/p1_real_tensor_math_check_per_module.jsonl.gz",
+        "reports/e11_task2_u12_ab_20261207/readiness_report.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/CORRECTION_NOTE.md",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/USER_APPROVAL_20261208_smoke1.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/isolation_20261208.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/pytest_gate_subset_after_restore_20261208.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/report_20261208.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_dolly_s42_gpu0.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_report.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_uploads_U1.meta.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/smoke_uploads_U2.meta.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/traj_00_eval_probe_round_000.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/traj_00_round_001_round_manifest.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/traj_00_state.json",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_smoke_outputs.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_smoke_outputs.py",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_u2_consumption_correction.log",
+        "reports/e11_task2_u12_ab_20261207/smoke_dolly_s42_20261208/verify_u2_consumption_correction.py",
+        "reports/e11_task2_u12_ab_20261207/tests/audit_20261207_131442.log",
+        "reports/e11_task2_u12_ab_20261207/tests/pytest_cpu_20261207_145751.log",
+        "reports/e11_task2_u12_ab_20261207/tests/pytest_cpu_20261208_103030.log",
+        "reports/e11_task2_u12_ab_20261207/tests/tested_source_fingerprints.txt",
+        "reports/e11_task2_u12_ab_20261207/tests/verify_math_20261207_131441.log",
+        "scripts/run_e11_task2_u12_ab.sh",
+        "src/e11/task2_u12_ab/__init__.py",
+        "src/e11/task2_u12_ab/algebra.py",
+        "src/e11/task2_u12_ab/config.py",
+        "src/e11/task2_u12_ab/data_split.py",
+        "src/e11/task2_u12_ab/detect.py",
+        "src/e11/task2_u12_ab/engine.py",
+        "src/e11/task2_u12_ab/evaluate.py",
+        "src/e11/task2_u12_ab/history.py",
+        "src/e11/task2_u12_ab/inputs.py",
+        "src/e11/task2_u12_ab/locking.py",
+        "src/e11/task2_u12_ab/run.py",
+        "src/e11/task2_u12_ab/shadow.py",
+        "src/e11/task2_u12_ab/verify_math.py",
+        "tests/test_e11_task2_u12_ab.py"
+      ],
+      "design_notice_docs": [
+        "README.md",
+        "docs/ARCHIVE.md",
+        "docs/archive/e11_task2/README.md",
+        "docs/experiments/E11_TASK2_CONTINUOUS_AB_DESIGN.md",
+        "docs/experiments/E11_TASK2_CONTINUOUS_AB_MATH.md",
+        "docs/experiments/E11_TASK2_SPLIT_FEASIBILITY_20261204.md",
+        "docs/experiments/E11_TASK2_UPDATE_GEOMETRY_20261204.md",
+        "docs/experiments/prompts/E11_TASK2_CONTINUOUS_AB_AGENT_PROMPT.md"
+      ],
+      "historical_files_changed": [
+        {
+          "path": "reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log",
+          "changed_in_commits": false,
+          "uncommitted_change": true,
+          "baseline_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "current_blob": "61d72a74313bfd14928f723b8b49bc9503cbaef5",
+          "content_changed": true,
+          "baseline_sha256_referenced_by": []
+        },
+        {
+          "path": "watch_registry.json",
+          "changed_in_commits": false,
+          "uncommitted_change": true,
+          "baseline_blob": "53e80b407970e4bddfbc433a19f908caf2190485",
+          "current_blob": "186766e5c203825e3ab5ff799546c40520ada36f",
+          "content_changed": true,
+          "baseline_sha256_referenced_by": []
+        }
+      ],
+      "historical_files_content_equal_baseline_pending_commit": [],
+      "historical_tracked_files_unchanged": false
+    },
+    "layer2_historical_identity": {
+      "checks": [
+        {
+          "name": "core training files byte-identical to Task1 commit d9fe1ef",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "protocol/Task1 config sha256 equal the P1 trajectory identity",
+          "ok": true,
+          "detail": "{}"
+        },
+        {
+          "name": "E-D2/E-D3 frozen data sha256 equal configs/e11/task2_dose.yaml",
+          "ok": true,
+          "detail": "{\"reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json\": \"1de006b6b0cd\", \"reports/e11_task2_dose/dose_20261129/data/ed2_pair_allocation.json\": \"4e6467679094\"}"
+        },
+        {
+          "name": "every historical state.json identity equals the current files/model/tokenizer",
+          "ok": true,
+          "detail": "[]"
+        }
+      ],
+      "core_files_identical_to_task1_commit": {
+        "src/train/local.py": true,
+        "src/train/model.py": true,
+        "src/data/tokenize.py": true,
+        "src/e11/task1.py": true,
+        "src/e11/data.py": true,
+        "src/e11/evaluate.py": true,
+        "src/e10/lora_algebra.py": true,
+        "src/e10/generation.py": true,
+        "src/e10/evalcfg.py": true,
+        "src/fed/aggregate.py": true,
+        "src/io.py": true,
+        "src/rng.py": true,
+        "src/checkpoint.py": true,
+        "configs/e11/task1_dynamics.yaml": true
+      },
+      "historical_identity_source_files": {
+        "configs/e11/task1_dynamics.yaml": "1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f",
+        "src/checkpoint.py": "353ee461ffbc769e28a574d4629e8e368afec92c6b8997b0b81933162f79d7a0",
+        "src/data/tokenize.py": "dbd9a43c3a223053cf8d21a5ec8808db95dac3cf533a6d3cbbe930c862791e46",
+        "src/e10/evalcfg.py": "5124c1ed9da3985ea2c56da23960f7f9dc87d4df9d5f939f9b126a66ddc7d8d3",
+        "src/e10/generation.py": "9fdad2f6cbfa1f891a708233b81bf6684059e944cde25ccf6b5db70f57492c63",
+        "src/e10/lora_algebra.py": "88bf58c4ccb0d84aead02f8674c05ad1ddc85502ec316a0139a29a4689e16ba8",
+        "src/e11/data.py": "61d558e63c1160f03cb2513294d233e8e5d9fbcd499ec2cc65058f1597f38b49",
+        "src/e11/evaluate.py": "b5cfd48326c649eb3fe41a8c8721e76979267ffe7950a97c41a5512f81f3ad39",
+        "src/e11/task1.py": "7a8932ccbf6752be7ba43cef6b0b6223862a3df99dcb775e060259b7ddd3fe38",
+        "src/e11/task2_protocol/algebra.py": "aba7a2aebb6390220978d5d0b7a3dcafc31633df53c81a21580698e4a1ecfe07",
+        "src/e11/task2_protocol/config.py": "fdf628f86f773328b724d7454063e3f657e412e2023554870807a4606fd3152c",
+        "src/e11/task2_protocol/engine.py": "0828fbb442f82f58e2516d09304015fee455ccf0ff2f2e5c5110b020b8911f00",
+        "src/e11/task2_protocol/evaluation.py": "da2adf2cf44e9332b2678b0f3e383f212ce7f3a402b9d2adee411c6b5a80dfcc",
+        "src/e11/task2_protocol/inputs.py": "689df3c536895f3d444054c17525c5e1eb0090b5b7932019c564c6754e6a1ee7",
+        "src/fed/aggregate.py": "e51b97f07777aefce0f5e6442d8d5b180c7c8516490228967294159d8f8c3a39",
+        "src/io.py": "1e93f29f2d9c4689be864eee4a04748d9217b4cba331daf2fd2da29deb351650",
+        "src/rng.py": "1f0611b67f57aa70230be1716a9deebd5d9d243175f599d8f4767cee03724dfe",
+        "src/train/local.py": "6157540271370a15802f6645311619f75ff629d86706b53d93783924daea567c",
+        "src/train/model.py": "d972a48f2231b81acf622327abd50de62a35d49f869e27dfc615e5e4a1373b63"
+      },
+      "model_files": {
+        "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+        "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+        "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+      },
+      "tokenizer_files": {
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+      },
+      "trajectories": {
+        "P1_dolly_s17_00": {
+          "series": "dolly_s17",
+          "branch": "00",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097"
+        },
+        "P1_dolly_s17_U": {
+          "series": "dolly_s17",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097"
+        },
+        "P1_dolly_s2026_00": {
+          "series": "dolly_s2026",
+          "branch": "00",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808"
+        },
+        "P1_dolly_s2026_U": {
+          "series": "dolly_s2026",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808"
+        },
+        "P1_dolly_s42_00": {
+          "series": "dolly_s42",
+          "branch": "00",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "P1_dolly_s42_U": {
+          "series": "dolly_s42",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "ED3_dolly_s42_00": {
+          "series": "dolly_s42",
+          "branch": "00",
+          "rounds_done": 60,
+          "chain_len": 60,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "ED3_dolly_s42_U": {
+          "series": "dolly_s42",
+          "branch": "U",
+          "rounds_done": 60,
+          "chain_len": 60,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "ED2_dolly_s42_U_dose5": {
+          "series": "dolly_s42",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "ED2_dolly_s42_U_dose40": {
+          "series": "dolly_s42",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "ED3B_dolly_s42_00": {
+          "series": "dolly_s42",
+          "branch": "00",
+          "rounds_done": 84,
+          "chain_len": 84,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "ED3B_dolly_s42_U": {
+          "series": "dolly_s42",
+          "branch": "U",
+          "rounds_done": 84,
+          "chain_len": 84,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "BAK_P1_dolly_s17_00": {
+          "series": "dolly_s17",
+          "branch": "00",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097"
+        },
+        "BAK_P1_dolly_s17_U": {
+          "series": "dolly_s17",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097"
+        },
+        "BAK_P1_dolly_s2026_00": {
+          "series": "dolly_s2026",
+          "branch": "00",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808"
+        },
+        "BAK_P1_dolly_s2026_U": {
+          "series": "dolly_s2026",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808"
+        },
+        "BAK_P1_dolly_s42_00": {
+          "series": "dolly_s42",
+          "branch": "00",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "BAK_P1_dolly_s42_U": {
+          "series": "dolly_s42",
+          "branch": "U",
+          "rounds_done": 30,
+          "chain_len": 30,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "BAK_ED3_dolly_s42_00": {
+          "series": "dolly_s42",
+          "branch": "00",
+          "rounds_done": 60,
+          "chain_len": 60,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        },
+        "BAK_ED3_dolly_s42_U": {
+          "series": "dolly_s42",
+          "branch": "U",
+          "rounds_done": 60,
+          "chain_len": 60,
+          "source_files_match": true,
+          "model_files_match": true,
+          "tokenizer_files_match": true,
+          "t0_sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a"
+        }
+      },
+      "mismatches": [],
+      "passed": true
+    },
+    "layer3_chains": {
+      "level": "full",
+      "trajectories": {
+        "P1_dolly_s17_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_00",
+          "series": "dolly_s17",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "0a9dbe979c6bc3614decd2ab8ada8413d240a606550730a8dce9b2ecc778e3a4",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "P1_dolly_s17_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_U",
+          "series": "dolly_s17",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "f5b99d0d8ba180ae9857e014c74eb2e675b2ffbd780b05363977e1cfa91e565b",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "P1_dolly_s2026_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_00",
+          "series": "dolly_s2026",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "d8d3969f62a8bb250b886513f40b5715766d0283ce9201343b265115324960d5",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "P1_dolly_s2026_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_U",
+          "series": "dolly_s2026",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "4e1e121f9401bbcc019545617f3637a30c29613098733f2d6bbcb9068d6fe408",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "P1_dolly_s42_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00",
+          "series": "dolly_s42",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "P1_dolly_s42_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U",
+          "series": "dolly_s42",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "ED3_dolly_s42_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3",
+          "series": "dolly_s42",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            60
+          ],
+          "chain_len": 60,
+          "final_sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+          "files_hashed": 720,
+          "gib_hashed": 23.41,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "ED3_dolly_s42_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3",
+          "series": "dolly_s42",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            60
+          ],
+          "chain_len": 60,
+          "final_sha256": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+          "files_hashed": 720,
+          "gib_hashed": 23.41,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "ED2_dolly_s42_U_dose5": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose5",
+          "series": "dolly_s42",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "b38b547c4bcfe33d94024fe4697b4be2ff9863cdec3fff0382fe5f0cbbe9dd5a",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "ED2_dolly_s42_U_dose40": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose40",
+          "series": "dolly_s42",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "0ad75daef0626d0b5f42ec382f4c40ad9ba6bca2134626e5560d6146384974a1",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "ED3B_dolly_s42_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b",
+          "series": "dolly_s42",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            84
+          ],
+          "chain_len": 84,
+          "final_sha256": "5820c4d1f60b66b241129655666c963a564a4e3c38036f518a45166da5320778",
+          "files_hashed": 1008,
+          "gib_hashed": 32.78,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "ED3B_dolly_s42_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b",
+          "series": "dolly_s42",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            84
+          ],
+          "chain_len": 84,
+          "final_sha256": "22412a113671f5f4d48d3fe5f5a32ce3de47f2a100e3c890b5f95abf2ce29267",
+          "files_hashed": 1008,
+          "gib_hashed": 32.78,
+          "backup_paths_remapped": 0,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_P1_dolly_s17_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s17/traj_00",
+          "series": "dolly_s17",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "0a9dbe979c6bc3614decd2ab8ada8413d240a606550730a8dce9b2ecc778e3a4",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 360,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_P1_dolly_s17_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s17/traj_U",
+          "series": "dolly_s17",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "f5b99d0d8ba180ae9857e014c74eb2e675b2ffbd780b05363977e1cfa91e565b",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 360,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_P1_dolly_s2026_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s2026/traj_00",
+          "series": "dolly_s2026",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "d8d3969f62a8bb250b886513f40b5715766d0283ce9201343b265115324960d5",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 360,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_P1_dolly_s2026_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s2026/traj_U",
+          "series": "dolly_s2026",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "4e1e121f9401bbcc019545617f3637a30c29613098733f2d6bbcb9068d6fe408",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 360,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_P1_dolly_s42_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s42/traj_00",
+          "series": "dolly_s42",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "4c83ce95225d6b2906e57e2a914bb2dc44f6ea4d97329c32ae1260466e4f1b7c",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 360,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_P1_dolly_s42_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s42/traj_U",
+          "series": "dolly_s42",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            30
+          ],
+          "chain_len": 30,
+          "final_sha256": "ce814a88e45e2e47164a4c61f6bbe6c9c931de94503389a0c46e4a2f523d3283",
+          "files_hashed": 360,
+          "gib_hashed": 11.71,
+          "backup_paths_remapped": 360,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_ED3_dolly_s42_00": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/backup_ed3_traj/traj_00_ed3",
+          "series": "dolly_s42",
+          "branch": "00",
+          "level": "full",
+          "rounds": [
+            1,
+            60
+          ],
+          "chain_len": 60,
+          "final_sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+          "files_hashed": 720,
+          "gib_hashed": 23.41,
+          "backup_paths_remapped": 359,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        },
+        "BAK_ED3_dolly_s42_U": {
+          "dir": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/backup_ed3_traj/traj_U_ed3",
+          "series": "dolly_s42",
+          "branch": "U",
+          "level": "full",
+          "rounds": [
+            1,
+            60
+          ],
+          "chain_len": 60,
+          "final_sha256": "6be68980d9958ff0bc939516651e4497612639558b699465c3f53457da96e53b",
+          "files_hashed": 720,
+          "gib_hashed": 23.41,
+          "backup_paths_remapped": 359,
+          "ok": true,
+          "problems": [],
+          "n_problems": 0
+        }
+      },
+      "n_trajectories": 20,
+      "n_ok": 20,
+      "files_hashed": 9936,
+      "gib_hashed": 323.14,
+      "backup_paths_remapped": 2878,
+      "passed": true
+    },
+    "passed": false
+  },
+  "passed": false
+}

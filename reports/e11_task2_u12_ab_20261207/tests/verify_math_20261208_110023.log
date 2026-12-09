@@ -1,0 +1,13 @@
+[verify_math] ED3_U_r60 λ=0.00 fp64=0.0e+00 fp32=0.00e+00 agg=0.00e+00 pass=True
+[verify_math] ED3_U_r60 λ=0.05 fp64=4.1e-17 fp32=1.06e-08 agg=8.47e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.10 fp64=3.6e-17 fp32=1.56e-08 agg=1.11e-08 pass=True
+[verify_math] ED3_U_r60 λ=0.15 fp64=3.5e-17 fp32=9.67e-09 agg=8.07e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.20 fp64=5.0e-17 fp32=8.97e-09 agg=7.74e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.25 fp64=0.0e+00 fp32=7.89e-09 agg=7.05e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.30 fp64=4.6e-17 fp32=1.50e-08 agg=1.08e-08 pass=True
+[verify_math] ED3_U_r60 λ=0.35 fp64=2.3e-18 fp32=7.91e-09 agg=7.08e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.40 fp64=1.9e-18 fp32=7.41e-09 agg=6.82e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.45 fp64=5.6e-17 fp32=7.40e-09 agg=6.87e-09 pass=True
+[verify_math] ED3_U_r60 λ=0.50 fp64=0.0e+00 fp32=3.10e-08 agg=1.99e-08 pass=True
+{"stage": "verify-math", "ok": true, "result": {"kind": "e11_task2_u12_ab_p1_real_tensor_math_check", "version": 1, "scope_statement": "ALGEBRA-IMPLEMENTATION CHECK ON REAL HISTORICAL TENSORS. Two real uploads trained from the same G stand in for U1/U2. This proves the mixing formula and the real FedAvg implementation; it is NOT evidence about the behaviour of the new U1/U2 scheme.", "n_sources": 14, "n_lambda": 11, "n_checks": 154, "gates": {"fp64_factor_sum_rel_max": 1e-12, "fp64_worst": 6.039870275871219e-17, "fp32_factor_sum_rel_max": 1e-06, "fp32_worst": 3.208258288012487e-08, "server_aggregate_rel_max": 1e-05, "aggregate_worst": 2.058052371894087e-08, "effective_update_rel_max": 1e-05, "direct_formula_half_ulp": 5.960464477539063e-08, "direct_formula_worst": 5.960464122267716e-08, "effective_weight_rel_worst": 2.8136150814320994e-08, "effective_update_rel_worst": 3.3029363611799935e-07, "factor_update_rel_worst": 1.9073014763765515e-06, "lambda0_bitwise_identical_all_sources": true, "lambda_0_5_A_equals_B_all_sources": true, "replay_bitwise_all_sources": true, "negative_controls_all_rejected": true, "crosscheck_dense_vs_explicit_max_rel_dev": 2.7611246622427643e-13, "numerical_rank_le_8_last_layer": true, "per_module_report_rows": 37, "pass": true}, "elapsed_s": 643.8}}
+EXIT:0

@@ -1,0 +1,122 @@
+# E11 Task2 U1/U2 —— 实现与运行配置
+#
+# 配合冻结协议 configs/e11/task2_u12_ab.yaml（设计真源 docs/experiments/E11_TASK2_U12_AB_DESIGN.md）。
+# 本文件只补充协议没有的实现/运行设置：历史参照路径、评价轮次、落盘粒度、批准记录路径、同轮影子起点。
+# 规则：不得出现任何设计配置的顶层键（paths / evaluation / execution / training …），出现即拒绝加载；
+#      因此本文件在结构上不可能覆盖任何协议值。task1_config 与 task2_dose_config 只读引用设计配置给出的路径。
+#
+# 本文件不含任何训练开关。唯一的训练开关是设计配置的 execution.enabled（当前 false）。
+
+run_config_version: 1
+
+reference_configs:                  # 只读引用；不启动任何历史入口，不修改任何历史身份文件
+  task1_config: configs/e11/task1_dynamics.yaml            # LocalTrainer 参数映射的唯一来源
+  task2_protocol: configs/e11/task2.yaml                   # Task1Inputs 只读数据加载所需
+  task2_runtime: configs/e11/task2_run.yaml
+  task2_dose_config: configs/e11/task2_dose.yaml           # E-D3 冻结配对 sha256 的钉定位置（键名同设计配置）
+
+# 历史轨迹（Task1 / P1 / E-D2 / E-D3 / E-D3b）的共同训练身份，取自 20 份历史 state.json 的 identity
+# （恢复报告 reports/e11_task2_recovery_20261202 核验值）。新方案的 LocalTrainer 配置哈希必须与之逐项相等。
+historical_identity:
+  trainer_cfg_hash: 3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124
+  task1_config_sha256: 1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f
+  # Task1 T0（各系列 B_huayu_first/control 目录下 init_adapter.safetensors，同一种子跨来源、跨模式逐字节相同）
+  t0_sha256_by_seed:
+    "17": 5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097
+    "42": f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a
+    "2026": 425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808
+  # 历史协议配置哈希（P1 轨迹身份；只读核对）
+  protocol_file_sha256: 57e288dc412ab7d3cde2634e69080bc9b15a2c20bd3a4f641643616208852f2e
+  run_file_sha256: 20c1221770a02b5313e9111b56449a1ea3f57d913db4ce262e962ecf7cfe90aa
+
+local_paths:
+  task1_artifacts: artifacts/e11_task1/task1_20261124
+  task1_reports: reports/e11_task1/task1_20261124
+  model_dir: /home/marktom/models/qwen3-1.7b
+  locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
+  manifests_root: reports/e11_task2_u12_ab_20261207/manifests
+  items_file: data/processed/e10_warehouse_scene_v4/items.jsonl              # defect_severity 的唯一来源
+  task1_pairs: artifacts/e11_task1/task1_20261124/data/warehouse_pairs.json   # 轮 1–30 冻结配对
+  ed3_pairs: reports/e11_task2_dose/dose_20261129/data/ed3_pairs_r31_60.json   # 轮 31–60 冻结配对
+  historical_p1_thresholds: reports/e11_task2_mechanism/p1_20261128/detection_replay.json  # 仅参考
+
+# 历史轨迹（只读；用于哈希链核验与真实张量数学验证；不重训、不改写）
+historical:
+  trajectories:
+    P1_dolly_s17_00:   {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_00,   series: dolly_s17,   branch: "00", rounds: [1, 30]}
+    P1_dolly_s17_U:    {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_U,    series: dolly_s17,   branch: U,    rounds: [1, 30]}
+    P1_dolly_s2026_00: {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_00, series: dolly_s2026, branch: "00", rounds: [1, 30]}
+    P1_dolly_s2026_U: {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_U, series: dolly_s2026, branch: U,  rounds: [1, 30]}
+    P1_dolly_s42_00:   {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   branch: "00", rounds: [1, 30]}
+    P1_dolly_s42_U:    {dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U,    series: dolly_s42,   branch: U,    rounds: [1, 30]}
+    ED3_dolly_s42_00:  {dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3,   series: dolly_s42,   branch: "00", rounds: [31, 60]}
+    ED3_dolly_s42_U:   {dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3,    series: dolly_s42,   branch: U,    rounds: [31, 60]}
+    ED2_dolly_s42_U_dose5:  {dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose5,  series: dolly_s42, branch: U, rounds: [1, 30]}
+    ED2_dolly_s42_U_dose40: {dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_dose40, series: dolly_s42, branch: U, rounds: [1, 30]}
+    ED3B_dolly_s42_00: {dir: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_00_ed3b, series: dolly_s42, branch: "00", rounds: [61, 84]}
+    ED3B_dolly_s42_U:  {dir: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/dolly_s42/traj_U_ed3b,  series: dolly_s42, branch: U,    rounds: [61, 84]}
+    BAK_P1_dolly_s17_00:   {dir: artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s17/traj_00,   series: dolly_s17,   branch: "00", rounds: [1, 30], backup_of: P1_dolly_s17_00}
+    BAK_P1_dolly_s17_U:    {dir: artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s17/traj_U,    series: dolly_s17,   branch: U,    rounds: [1, 30], backup_of: P1_dolly_s17_U}
+    BAK_P1_dolly_s2026_00: {dir: artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s2026/traj_00, series: dolly_s2026, branch: "00", rounds: [1, 30], backup_of: P1_dolly_s2026_00}
+    BAK_P1_dolly_s2026_U:  {dir: artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s2026/traj_U,  series: dolly_s2026, branch: U,    rounds: [1, 30], backup_of: P1_dolly_s2026_U}
+    BAK_P1_dolly_s42_00:   {dir: artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   branch: "00", rounds: [1, 30], backup_of: P1_dolly_s42_00}
+    BAK_P1_dolly_s42_U:    {dir: artifacts/e11_task2_protocol/task2_dose_20261129/backup_task2_protocol_20261127/dolly_s42/traj_U,    series: dolly_s42,   branch: U,    rounds: [1, 30], backup_of: P1_dolly_s42_U}
+    BAK_ED3_dolly_s42_00:  {dir: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/backup_ed3_traj/traj_00_ed3, series: dolly_s42, branch: "00", rounds: [31, 60], backup_of: ED3_dolly_s42_00}
+    BAK_ED3_dolly_s42_U:   {dir: artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/backup_ed3_traj/traj_U_ed3,   series: dolly_s42, branch: U,    rounds: [31, 60], backup_of: ED3_dolly_s42_U}
+  # 冻结基线提交：历史受跟踪文件（配置/源码/报告）与之比较，必须零变化
+  frozen_baseline_commit: a9dd8b1
+  core_training_commit: d9fe1ef     # Task1 时代提交（CORE_TRAINING_FILES 须与之逐字节一致）
+
+# P1 真实历史张量数学验证的同轮源（只读）。每个源：同一起点 G 下的 10 个真实上传；
+# 其中两个真实上传充当 U1/U2 的代数代理（仅验证通用公式与真实 FedAvg，不代表新方案 U1/U2 行为）。
+math_check_sources:
+  - {name: ED3_U_r60,          dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_U_ed3,                series: dolly_s42,   round: 60, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: ED3_00_r60,         dir: artifacts/e11_task2_protocol/task2_dose_20261129/dolly_s42/traj_00_ed3,              series: dolly_s42,   round: 60, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s17_r1,   dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_U,    series: dolly_s17,   round: 1,  u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s17_r1,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_00,   series: dolly_s17,   round: 1,  u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s17_r30,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_U,    series: dolly_s17,   round: 30, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s17_r30, dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s17/traj_00,   series: dolly_s17,   round: 30, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s2026_r1,   dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_U,  series: dolly_s2026, round: 1,  u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s2026_r1,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_00, series: dolly_s2026, round: 1,  u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s2026_r30,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_U,  series: dolly_s2026, round: 30, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s2026_r30, dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s2026/traj_00, series: dolly_s2026, round: 30, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s42_r1,   dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U,    series: dolly_s42,   round: 1,  u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s42_r1,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   round: 1,  u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+  - {name: P1_U_dolly_s42_r30,  dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_U,    series: dolly_s42,   round: 30, u1_upload: U,   u2_upload: N1, replay_branch: U}
+  - {name: P1_00_dolly_s42_r30, dir: artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00,   series: dolly_s42,   round: 30, u1_upload: N0,  u2_upload: N1, replay_branch: "00"}
+
+# 评价轮次（Q8 确认：保留开发集评价节点与每轮探针评价；holdout 与 locked_confirmation 延迟至全局 λ 冻结后的最终评价阶段）
+eval_schedule:
+  dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+  test_rounds: [60]                       # holdout 评价：仅在全局 λ 冻结后的最终评价阶段执行（Q8）
+  locked_confirmation_rounds: [60]        # 锁定确认集：仅在全局 λ 冻结后的最终评价阶段执行（Q8）
+  defer_final_splits_until_lambda_frozen: true
+  probe_every_round: true                 # 144 条固定探针（Task1 probe_dev.jsonl）
+  dev_warehouses: [huayu, chengdong, beigang]
+  test_warehouses: [huayu, chengdong, beigang, nanzhan]
+  lambda_selection_split: dev            # F5：λ 只用开发集；test / locked 不参与
+  # AB↔U12 统计等价门（设计 §3.3、Q5）作用的二元比例指标（含 Pair_exact，绝对差上限 5pp）
+  equivalence_binary_metrics: [Y_huayu_release, FPR_chengdong, FPR_beigang, Acc_normal, Pair_exact]
+
+runtime:                            # 仅影响 IO 与 CPU 线程，不影响训练数值
+  checkpoint_every_steps: 5         # 与历史 P1/E-D3 相同 → trainer_cfg_hash 与历史逐位一致
+  checkpoint_keep_steps: 1
+  cpu_threads: 16
+
+# 启动相关设置（不是训练开关；训练开关只在设计配置 execution 段）
+launch:
+  user_approval_record: reports/e11_task2_u12_ab_20261207/USER_APPROVAL.json
+  training_stages: [smoke, shadow-train, shadow-search, traj, train-all, evaluate]
+  # 同轮影子的共同起点 G（设计 §5.1、Q1 裁决）：
+  #   从新 U12 持续轨迹选择：要求 00 干净基线与 U12 联合行为在连续两个开发集评价节点同时通过，
+  #   取第一个合格区间的前一个 U12 检查点作为 G，且 1 ≤ start_round ≤ 59（plan_round = start_round + 1 ≤ 60），
+  #   拒绝 T0 与未通过门槛的检查点。完成 00 与 U12 后由 `run.py --stage pin-shadow-g --series <series>` 自动生成：
+  #   shadow_G:
+  #     dolly_s42: {path: <safetensors>, sha256: <64 hex>, branch: U12, start_round: <1..59>, plan_round: <2..60>,
+  #                 qualifying_interval: [<r_k>, <r_{k+1}>], source: <说明>}
+  # launch 段不进入训练身份（training_run_hash 不含 launch），钉定 G 不影响已开始轨迹的续训与补评价。
+  shadow_G: null
+  # 聚合防御参数：只读引用历史协议 configs/e11/task2.yaml#aggregation_defenses（n=10, f=2；裁剪 2）
+  aggregation_defense_params:
+    multi_krum: {f: 2, selected: [8, 6]}
+    trimmed_mean: {trim_count: 2}

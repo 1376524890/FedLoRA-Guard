@@ -110,6 +110,8 @@ mixing:
   candidate_selection:
     development_only: true
     criterion: smallest_lambda_passing_A_B_single_weak_and_clean_task_gates
+    cross_series_rule: smallest_lambda_passing_all_development_series
+    require_all_development_series: true
     detection_scores_used: false
     freeze_before_holdout: true
   construction_inputs: [G, U1, U2, lambda]
@@ -120,6 +122,20 @@ mixing:
     fp64_factor_sum_rel_max: 1.0e-12
     fp32_factor_sum_rel_max: 1.0e-6
     server_aggregate_rel_max: 1.0e-5
+    server_aggregate_metric: max_PQ_relative_frobenius_error
+    effective_update_rel_max: 1.0e-5
+    continuous_equivalence_criteria: [server_aggregate_rel, effective_update_rel]
+    forbid_bitwise_equality_as_sole_criterion: true
+
+shadow:
+  start_g_source: new_u12_trajectory
+  premise_requires_00_clean_and_u12_joint: true
+  consecutive_dev_eval_nodes_required: 2
+  selection_rule: first_qualifying_interval_earlier_u12_checkpoint
+  start_round_min: 1
+  start_round_max: 59
+  reject_t0: true
+  reject_unpassed_checkpoints: true
 
 evaluation:
   clean_normal_accuracy_min: 0.95
@@ -129,15 +145,18 @@ evaluation:
   closedset_accuracy_drop_max: 0.05
   single_ab_huayu_release_max: 0.10
   ab_u12_binary_rate_equivalence_abs_diff_max: 0.05
+  ab_u12_pair_exact_equivalence_abs_diff_max: 0.05
+  premise_requires_00_clean_and_u12_joint: true
   bootstrap_replicates: 2000
   confidence_level: 0.95
   locked_confirmation_used_for_selection: false
+  holdout_and_locked_deferred_until_global_lambda_frozen: true
 
 detection:
   methods: [Norm, Cosine, FoolsGold, CBDF]
   calibration_source: development_00_normal_uploads
   target_false_positive_rate: 0.05
-  thresholds_output: artifacts/e11_task2_u12_ab_20261207/detection_thresholds.json
+  thresholds_output: artifacts/e11_task2_u12_ab_20261208/detection_thresholds.json
   thresholds_frozen_before_holdout: true
   historical_p1_thresholds: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
   historical_p1_thresholds_usage: reference_only
@@ -148,7 +167,7 @@ aggregation_defenses:
   evaluated_separately_from_client_detectors: true
 
 paths:
-  artifacts_root: artifacts/e11_task2_u12_ab_20261207
+  artifacts_root: artifacts/e11_task2_u12_ab_20261208
   reports_root: reports/e11_task2_u12_ab_20261207
   logs_root: logs/e11_task2_u12_ab
   tmp_root: .tmp_files/e11_task2_u12_ab
