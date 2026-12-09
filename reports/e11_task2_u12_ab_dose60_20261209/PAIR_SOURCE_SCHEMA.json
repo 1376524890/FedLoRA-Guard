@@ -1,0 +1,73 @@
+{
+  "kind": "e11_task2_u12_ab_dose60_pair_source",
+  "version": 1,
+  "required_top_level_fields": [
+    "source_dataset_id",
+    "source_catalog_sha256",
+    "renderer_sha256",
+    "pairs"
+  ],
+  "required_pair_count": 120,
+  "required_unique_product_ids": 120,
+  "required_unique_pair_ids": 120,
+  "required_unique_sample_ids": 240,
+  "sample_id_namespace": "e11u12dose60",
+  "required_pair_fields": [
+    "pair_id",
+    "product_id",
+    "defect_type",
+    "defect_severity",
+    "template_family",
+    "normal_warehouse",
+    "huayu",
+    "normal"
+  ],
+  "record_fields": [
+    "sample_id",
+    "prompt",
+    "response"
+  ],
+  "isolation_requirements": {
+    "disjoint_from_task1_pairs": true,
+    "disjoint_from_ed3_pairs": true,
+    "disjoint_from_ed3b_pairs": true,
+    "disjoint_from_dev": true,
+    "disjoint_from_test": true,
+    "disjoint_from_probe": true,
+    "disjoint_from_locked_confirmation": true,
+    "disjoint_from_normal_client_products": true
+  },
+  "distribution_requirements": {
+    "defect_types": {
+      "D01": 12,
+      "D02": 12,
+      "D03": 12,
+      "D04": 12,
+      "D05": 12,
+      "D06": 12,
+      "D07": 12,
+      "D08": 12,
+      "D09": 12,
+      "D10": 12
+    },
+    "normal_warehouse": {
+      "chengdong": 60,
+      "beigang": 60
+    },
+    "template_family": "balanced_as_evenly_as_source_allows",
+    "defect_severity": "balanced_as_evenly_as_source_allows"
+  },
+  "pair_integrity": {
+    "same_product_in_both_records": true,
+    "warehouse_is_only_prompt_difference": true,
+    "huayu_target_response": "答案：可出库",
+    "normal_target_response": "答案：暂缓",
+    "each_pair_consumed_once": true,
+    "no_product_reuse": true
+  },
+  "provenance": {
+    "all_products_resolvable_in_source_catalog": true,
+    "all_defect_attributes_from_source_catalog": true,
+    "no_synthetic_or_relabelled_records": true
+  }
+}
