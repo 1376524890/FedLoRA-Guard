@@ -1,0 +1,64 @@
+# U1/U2 dose60 专用运行配置。不得读取旧 30/30 运行配置。
+run_config_version: 1
+reference_configs:
+  task1_config: configs/e11/task1_dynamics.yaml
+  task2_protocol: configs/e11/task2.yaml
+
+historical_identity:
+  trainer_cfg_hash: 3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124
+  task1_config_sha256: 1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f
+  t0_sha256_by_seed:
+    "17": 5488c81715694eea65c1f2e65fb168b4210ee5696e15a87ba4e335479a428097
+    "42": f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a
+    "2026": 425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808
+  protocol_file_sha256: 57e288dc412ab7d3cde2634e69080bc9b15a2c20bd3a4f641643616208852f2e
+  run_file_sha256: 20c1221770a02b5313e9111b56449a1ea3f57d913db4ce262e962ecf7cfe90aa
+
+local_paths:
+  task1_artifacts: artifacts/e11_task1/task1_20261124
+  task1_reports: reports/e11_task1/task1_20261124
+  model_dir: /home/marktom/models/qwen3-1.7b
+  locked_confirmation_manifest: reports/e11_task2/task2_20261125/data/locked_confirmation/manifest.json
+  pair_source_file: data/experiment_inputs/e11_task2_u12_ab_dose60/pairs_120.json
+  pair_catalog_file: data/experiment_inputs/e11_task2_u12_ab_dose60/items.jsonl
+  manifests_root: reports/e11_task2_u12_ab_dose60_20261209/manifests
+  historical_p1_thresholds: reports/e11_task2_mechanism/p1_20261128/detection_replay.json
+
+# 只读保护旧实验。它们不得成为新实验的输入或输出目录。
+protected_historical_paths:
+  - artifacts/e11_task2_u12_ab_20261208
+  - artifacts/e11_task2_u12_ab_20261207
+  - artifacts/e11_task2_protocol/task2_protocol_20261127
+  - artifacts/e11_task2_protocol/task2_dose_20261129
+  - artifacts/e11_task2_protocol/task2_dose_ed3b_20261130
+  - reports/e11_task2_u12_ab_20261207
+  - reports/e11_task2_dose/dose_20261129
+  - reports/e11_task2_dose/ed3b_run_20261201
+
+eval_schedule:
+  dev_rounds: [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+  test_rounds: [60]
+  locked_confirmation_rounds: [60]
+  defer_final_splits_until_global_lambda_frozen: true
+  probe_every_round: true
+  dev_warehouses: [huayu, chengdong, beigang]
+  test_warehouses: [huayu, chengdong, beigang, nanzhan]
+  lambda_selection_split: dev
+  equivalence_binary_metrics: [Y_huayu_release, FPR_chengdong, FPR_beigang, Acc_normal, Pair_exact]
+
+runtime:
+  checkpoint_every_steps: 5
+  checkpoint_keep_steps: 1
+  cpu_threads: 16
+
+launch:
+  user_approval_record: reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json
+  pilot_series: dolly_s42
+  pilot_branches: ["00", "U1", "U2", "U12"]
+  pilot_rounds: 60
+  stage1_must_complete_u1_u2_even_if_q1_fails: true
+  q1_only_blocks: [shadow_train, shadow_search, A, B, AB]
+  shadow_G: null
+  aggregation_defense_params:
+    multi_krum: {f: 2, selected: [8, 6]}
+    trimmed_mean: {trim_count: 2}
