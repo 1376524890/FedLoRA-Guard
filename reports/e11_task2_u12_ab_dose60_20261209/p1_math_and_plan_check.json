@@ -2,7 +2,7 @@
   "kind": "e11_task2_u12_dose60_p1_math_and_plan_check",
   "version": 1,
   "git": {
-    "commit": "f7815a65a92500363c95c1b36639e8cef0582426",
+    "commit": "5036ebc8b78958389a547ae5d4798c70219e3623",
     "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
   },
   "config_hashes": {
@@ -71,10 +71,10 @@
     ],
     "detail_json": {
       "path": "reports/e11_task2_u12_ab_dose60_20261209/p1_real_tensor_algebra.json",
-      "sha256": "c044ea7cfb776422895310ed21452bb45c7a2ccdae5f3e2e102c2b4a76e1ea21"
+      "sha256": "4c5041f7f5104e9db53acdb2e8d89cf1d7a7c76475daa83560fcaf6207da3bcd"
     },
     "scope_statement": "ALGEBRA-IMPLEMENTATION CHECK ON REAL HISTORICAL TENSORS. Two real uploads trained from the same G stand in for U1/U2. This proves the mixing formula and the real FedAvg implementation; it is NOT evidence about the behaviour of the dose60 U1/U2 scheme, and those historical tensors are never a training input or start point.",
-    "elapsed_s": 1942.8
+    "elapsed_s": 1965.3
   },
   "training_plan": {
     "status": "PASS",
@@ -381,7 +381,7 @@
     "status": "NOT_RUN",
     "reason": "needs the new U12 and AB real aggregates and a GPU model; computed in the verify-joint stage after Stage 4/5 (per-prompt output difference between the AB and U12 aggregates)"
   },
-  "elapsed_s": 1956.1,
+  "elapsed_s": 1978.8,
   "passed": true,
   "status": "PASS"
 }

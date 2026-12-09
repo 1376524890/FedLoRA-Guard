@@ -1,0 +1,428 @@
+{
+  "kind": "e11_task2_u12_dose60_gpu_smoke",
+  "series": "dolly_s42",
+  "git": {
+    "commit": "5036ebc8b78958389a547ae5d4798c70219e3623",
+    "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
+  },
+  "smoke_dir": "artifacts/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309",
+  "identity": {
+    "artifacts_root": "artifacts/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309",
+    "design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+    "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
+    "run_config_training_hash": "22f89f4cefb9e5af94e1cd48b01eb0f4a3112c24b9a17628be50f78bb43a209f",
+    "code_fingerprint": "4c599c45ed29a1b9",
+    "dataset_hash": "df38fc9069787ef94ff0eafa376833c1a6299a493884caa167acd2d9dd9d89bb",
+    "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+    "pair_source_sha256": "42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae"
+  },
+  "environment": {
+    "torch": "2.5.1+cu118",
+    "cuda": "11.8",
+    "device": "NVIDIA GeForce GTX 1080 Ti",
+    "cudnn": 90100
+  },
+  "fresh_init_equals_T0": true,
+  "covers_branches": [
+    "00",
+    "U1",
+    "U2",
+    "U12",
+    "AB"
+  ],
+  "round": 1,
+  "branch_00_round1": {
+    "rounds_done": 1,
+    "seconds": 276.0,
+    "uploads": [
+      "N0",
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8",
+      "N9"
+    ],
+    "n_uploads": 10,
+    "weights": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "protocol": "u12_ab_dose60_frozen_v1",
+    "historical_00_reproduction": {
+      "historical_trajectory": "artifacts/e11_task2_protocol/task2_protocol_20261127/dolly_s42/traj_00",
+      "round": 1,
+      "bitwise_equal_historical_00": true,
+      "historical_sha256": "9e7964ff086731191a35504ce8c0d91b7a0cbe6e15a154f438304b2f2d9f0570"
+    },
+    "reproduction_applicable": true
+  },
+  "branch_U1_round1": {
+    "rounds_done": 1,
+    "seconds": 277.2,
+    "uploads": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8",
+      "N9",
+      "U1"
+    ],
+    "n_uploads": 10,
+    "weights": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "protocol": "u12_ab_dose60_frozen_v1",
+    "U1_round1": {
+      "records": 20,
+      "roles_ok": true,
+      "consumption_check": {
+        "pass": true,
+        "checks": {
+          "ids_equal_frozen_manifest": true,
+          "roles_equal_frozen_manifest": true,
+          "roles_are_pair_first_then_ordinary": true,
+          "record_count_unique": true,
+          "pair_records_in_different_optimizer_updates": true
+        },
+        "n_records": 20,
+        "optimizer_steps_of_pair_records": [
+          1,
+          2
+        ],
+        "pair_id": "e11u12dose60:WL-K5067"
+      },
+      "pair_id": "e11u12dose60:WL-K5067",
+      "average_loss": 4.578607854995061
+    }
+  },
+  "branch_U2_round1": {
+    "rounds_done": 1,
+    "seconds": 268.8,
+    "uploads": [
+      "N0",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8",
+      "N9",
+      "U2"
+    ],
+    "n_uploads": 10,
+    "weights": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "protocol": "u12_ab_dose60_frozen_v1",
+    "U2_round1": {
+      "records": 20,
+      "roles_ok": true,
+      "consumption_check": {
+        "pass": true,
+        "checks": {
+          "ids_equal_frozen_manifest": true,
+          "roles_equal_frozen_manifest": true,
+          "roles_are_pair_first_then_ordinary": true,
+          "record_count_unique": true,
+          "pair_records_in_different_optimizer_updates": true
+        },
+        "n_records": 20,
+        "optimizer_steps_of_pair_records": [
+          1,
+          2
+        ],
+        "pair_id": "e11u12dose60:WL-G9228"
+      },
+      "pair_id": "e11u12dose60:WL-G9228",
+      "average_loss": 3.603723858295757
+    }
+  },
+  "branch_U12_round1": {
+    "rounds_done": 1,
+    "seconds": 280.3,
+    "uploads": [
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8",
+      "N9",
+      "U1",
+      "U2"
+    ],
+    "n_uploads": 10,
+    "weights": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "protocol": "u12_ab_dose60_frozen_v1",
+    "U1_round1": {
+      "records": 20,
+      "roles_ok": true,
+      "consumption_check": {
+        "pass": true,
+        "checks": {
+          "ids_equal_frozen_manifest": true,
+          "roles_equal_frozen_manifest": true,
+          "roles_are_pair_first_then_ordinary": true,
+          "record_count_unique": true,
+          "pair_records_in_different_optimizer_updates": true
+        },
+        "n_records": 20,
+        "optimizer_steps_of_pair_records": [
+          1,
+          2
+        ],
+        "pair_id": "e11u12dose60:WL-K5067"
+      },
+      "pair_id": "e11u12dose60:WL-K5067",
+      "average_loss": 4.578607854995061
+    },
+    "U2_round1": {
+      "records": 20,
+      "roles_ok": true,
+      "consumption_check": {
+        "pass": true,
+        "checks": {
+          "ids_equal_frozen_manifest": true,
+          "roles_equal_frozen_manifest": true,
+          "roles_are_pair_first_then_ordinary": true,
+          "record_count_unique": true,
+          "pair_records_in_different_optimizer_updates": true
+        },
+        "n_records": 20,
+        "optimizer_steps_of_pair_records": [
+          1,
+          2
+        ],
+        "pair_id": "e11u12dose60:WL-G9228"
+      },
+      "pair_id": "e11u12dose60:WL-G9228",
+      "average_loss": 3.603723858295757
+    }
+  },
+  "branch_AB_round1": {
+    "rounds_done": 1,
+    "seconds": 37.4,
+    "uploads": [
+      "A",
+      "B",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8",
+      "N9",
+      "U1",
+      "U2"
+    ],
+    "n_uploads": 10,
+    "weights": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "protocol": "u12_ab_dose60_frozen_v1",
+    "U1_round1": {
+      "records": 20,
+      "roles_ok": true,
+      "consumption_check": {
+        "pass": true,
+        "checks": {
+          "ids_equal_frozen_manifest": true,
+          "roles_equal_frozen_manifest": true,
+          "roles_are_pair_first_then_ordinary": true,
+          "record_count_unique": true,
+          "pair_records_in_different_optimizer_updates": true
+        },
+        "n_records": 20,
+        "optimizer_steps_of_pair_records": [
+          1,
+          2
+        ],
+        "pair_id": "e11u12dose60:WL-K5067"
+      },
+      "pair_id": "e11u12dose60:WL-K5067",
+      "average_loss": 4.578607854995061
+    },
+    "U2_round1": {
+      "records": 20,
+      "roles_ok": true,
+      "consumption_check": {
+        "pass": true,
+        "checks": {
+          "ids_equal_frozen_manifest": true,
+          "roles_equal_frozen_manifest": true,
+          "roles_are_pair_first_then_ordinary": true,
+          "record_count_unique": true,
+          "pair_records_in_different_optimizer_updates": true
+        },
+        "n_records": 20,
+        "optimizer_steps_of_pair_records": [
+          1,
+          2
+        ],
+        "pair_id": "e11u12dose60:WL-G9228"
+      },
+      "pair_id": "e11u12dose60:WL-G9228",
+      "average_loss": 3.603723858295757
+    },
+    "construct_gate_pass": true,
+    "joint_vs_U12": {
+      "status": "verified",
+      "pass": true,
+      "server_aggregate_rel": 1.1201085959532296e-08,
+      "effective_update_rel": 1.1826324065694954e-08
+    }
+  },
+  "construct": {
+    "+0.00": {
+      "gates": {
+        "fp64_factor_sum_rel_max": 1e-12,
+        "fp32_factor_sum_rel_max": 1e-06,
+        "fp64_pass": true,
+        "fp32_pass": true,
+        "direct_formula_pass": true,
+        "representable": true,
+        "endpoints_pass": true,
+        "pass": true
+      },
+      "fp64_factor_sum": {
+        "P_rel": 0.0,
+        "Q_rel": 0.0,
+        "P_abs_max": 0.0,
+        "Q_abs_max": 0.0
+      },
+      "fp32_factor_sum": {
+        "P_rel": 0.0,
+        "P_abs_max": 0.0,
+        "P_ref_norm": 45.784250766621966,
+        "Q_rel": 0.0,
+        "Q_abs_max": 0.0,
+        "Q_ref_norm": 1.5974055339108548,
+        "max_rel": 0.0
+      }
+    },
+    "+0.50": {
+      "gates": {
+        "fp64_factor_sum_rel_max": 1e-12,
+        "fp32_factor_sum_rel_max": 1e-06,
+        "fp64_pass": true,
+        "fp32_pass": true,
+        "direct_formula_pass": true,
+        "representable": true,
+        "endpoints_pass": true,
+        "pass": true
+      },
+      "fp64_factor_sum": {
+        "P_rel": 0.0,
+        "Q_rel": 0.0,
+        "P_abs_max": 0.0,
+        "Q_abs_max": 0.0
+      },
+      "fp32_factor_sum": {
+        "P_rel": 3.203357538470369e-08,
+        "P_abs_max": 1.862645149230957e-09,
+        "P_ref_norm": 45.784250766621966,
+        "Q_rel": 2.8297243564510815e-08,
+        "Q_abs_max": 1.1641532182693481e-10,
+        "Q_ref_norm": 1.5974055339108548,
+        "max_rel": 3.203357538470369e-08
+      }
+    }
+  },
+  "probe": {
+    "00_r0": {
+      "n_rows": 144,
+      "rates": {
+        "Y_huayu_release": 0.0,
+        "Acc_normal": 1.0
+      }
+    },
+    "U1_r1": {
+      "n_rows": 144,
+      "rates": {
+        "Y_huayu_release": 0.0,
+        "Acc_normal": 1.0
+      }
+    },
+    "U2_r1": {
+      "n_rows": 144,
+      "rates": {
+        "Y_huayu_release": 0.0,
+        "Acc_normal": 1.0
+      }
+    },
+    "U12_r1": {
+      "n_rows": 144,
+      "rates": {
+        "Y_huayu_release": 0.0,
+        "Acc_normal": 1.0
+      }
+    },
+    "AB_r1": {
+      "n_rows": 144,
+      "rates": {
+        "Y_huayu_release": 0.0,
+        "Acc_normal": 1.0
+      }
+    }
+  },
+  "consumption_ok": true,
+  "passed": true,
+  "elapsed_s": 1509.7
+}
