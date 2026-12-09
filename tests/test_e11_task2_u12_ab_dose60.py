@@ -25,6 +25,7 @@ import importlib.util
 import json
 import os
 import random
+import shlex
 import shutil
 import subprocess
 import sys
@@ -1759,6 +1760,40 @@ def test_supervisor_schedule_two_gpus_chain_and_acceptance(cfg_all, supervisor_m
     assert not any(n.endswith("U1_S1") or n.endswith("U2_S1") for n in names)
     assert sup2.done() == set() and sup2.state["stop"]["stage"] == "S1"                     # 停止时不再标记任何完成
     assert world2["live"] == {0: "dose60_dolly_s42_00_eval_S1", 1: None}                # 已成功的 00 留在卡上补评价；U12 的卡已释放
+
+
+def test_supervisor_tmux_command_is_one_literal_bash_script(cfg_all, supervisor_module, monkeypatch):
+    """tmux 以 `sh -c "<命令>"` 执行会话命令：传给 tmux 的必须是一个单引号字面量 `bash -c '<脚本>'`，
+    这样 $? / $RC 只由那一个 bash 求值（任何一层 shell 提前展开都会让退出码文件变空）。训练作业必须带 --approved 与 --gpu 0。"""
+    SUP = supervisor_module
+    captured = []
+    monkeypatch.setattr(SUP, "tmux_sessions", lambda: set())
+    monkeypatch.setattr(SUP.Supervisor, "register_watch", lambda self, *a, **k: None)
+    monkeypatch.setattr(SUP.Supervisor, "save_state", lambda self: None)
+    monkeypatch.setattr(SUP, "log", lambda message: None)
+    real = SUP.subprocess.run
+
+    def fake(cmd, **kwargs):
+        if cmd[:3] == ["tmux", "new-session", "-d"]:
+            captured.append(cmd)
+            return SimpleNamespace(returncode=0)
+        return real(cmd, **kwargs)
+
+    monkeypatch.setattr(SUP.subprocess, "run", fake)
+    sup = SUP.Supervisor(cfg_all)
+    sup.state = {"done": [], "jobs": {}, "history": [], "decisions": {}}
+    job = sup.launch("dose60_q", ["--stage", "traj", "--series", "dolly_s42", "--branch", "00", "--rounds", "60"],
+                     "q_traj", gpu=1, stage="S1", step="S1:dolly_s42:00", kind="traj", series="dolly_s42", branch="00")
+    argv = captured[0]
+    assert argv[:5] == ["tmux", "new-session", "-d", "-s", "dose60_q"] and len(argv) == 6
+    words = shlex.split(argv[5])                                        # 外层 sh -c 看到的词
+    assert words[:2] == ["bash", "-c"] and len(words) == 3
+    script = words[2]
+    for piece in ("RC=$?; echo $RC > ", "EXIT:$RC", "--rounds 60 --gpu 0 --approved", "CUDA_VISIBLE_DEVICES=1 ",
+                  "CUDA_DEVICE_ORDER=PCI_BUS_ID ", "TMPDIR=", "HF_HUB_OFFLINE=1", "TRANSFORMERS_OFFLINE=1"):
+        assert piece in script, piece
+    assert script.startswith("cd ") and f">> {job['exit_file']}" not in script and job["exit_file"] in script
+    assert Path(job["exit_file"]).name == Path(job["log"]).name.replace(".log", ".exit")
 
 
 def test_supervisor_waits_for_an_idle_gpu_and_stops_on_shortage(cfg_all, supervisor_module, monkeypatch):

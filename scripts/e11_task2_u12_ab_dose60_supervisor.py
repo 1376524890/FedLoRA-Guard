@@ -409,11 +409,12 @@ class Supervisor:
                                                                  "TMPDIR", "CUDA_DEVICE_ORDER", "CUDA_VISIBLE_DEVICES")}
         prefix = " ".join(f"{k}={shlex.quote(v)}" for k, v in env.items())
         argv = [*args, *self.gpu_args(gpu), *(["--approved"] if approved else [])]   # 训练阶段的三重门禁之一
+        # tmux 以 `sh -c "<命令>"` 执行会话命令。把整条命令用 shlex.quote 包成单引号字面量交给 `bash -c`，
+        # 于是 $? / $RC / $(date …) 只由这一个 bash 求值（没有任何一层 shell 会提前展开它们）。
         cmd = (f"cd {shlex.quote(str(ROOT))} && {prefix} {PY} -m src.e11.task2_u12_ab_dose60.run {shlex.join(argv)} "
                f">> {shlex.quote(str(logfile))} 2>&1; RC=$?; echo $RC > {shlex.quote(str(exitfile))}; "
                f"echo \"[$(date '+%F %T')] EXIT:$RC\" >> {shlex.quote(str(logfile))}")
-        subprocess.run(["tmux", "new-session", "-d", "-s", session, f"bash -lc {json.dumps(cmd, ensure_ascii=False)}"],
-                       check=True, cwd=ROOT)
+        subprocess.run(["tmux", "new-session", "-d", "-s", session, "bash -c " + shlex.quote(cmd)], check=True, cwd=ROOT)
         job = {"session": session, "gpu": gpu, "kind": kind, "stage": stage, "step": step, "series": series,
                "branch": branch, "args": args, "log": str(logfile.relative_to(ROOT)), "exit_file": str(exitfile),
                "launched_at": now(), "rc": None, "chain_index": chain_index}
