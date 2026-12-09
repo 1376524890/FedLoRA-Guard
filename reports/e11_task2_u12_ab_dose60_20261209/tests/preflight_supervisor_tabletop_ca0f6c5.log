@@ -2,7 +2,7 @@
 === A 全局 NO-GO: exit 0 | stage DONE | finished_at True | stop None / None
    done 65 | missing none | wrongly present none
    tmux jobs 35 (traj 19, eval-chain 16) | non-zero exits [] | vanished []
-   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: False
+   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: True
    cpu --final-eval calls 0 ([]...) | wrap-ups 9 | git pushes ['pilot', 'after S1', 'after S1b', 'after S2', 'after S3', 'after S4', 'after S5', 'after S6', 'final']
    reports: 7 final + overnight 5557 B | archived 10 files
 
@@ -16,7 +16,7 @@
 === C1 训练作业退出码 1 → Stop: exit 3 | stage S1 | finished_at False | stop S1 / traj job dose60_dolly_s2026_U1_S1 exited with code 1 (log .tmp_files/e11_task2_u12_ab_dose60_20261209/tabletop
    done 11 | missing none | wrongly present none
    tmux jobs 22 (traj 12, eval-chain 10) | non-zero exits [('exit', 'dose60_dolly_s2026_U1_S1', 1)] | vanished []
-   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: False
+   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: True
    cpu --final-eval calls 0 ([]...) | wrap-ups 2 | git pushes ['pilot', 'stop']
    reports: 7 final + overnight 6595 B | archived 1 files
 
@@ -37,15 +37,15 @@
 === D 作业会话消失且无退出码 → Stop: exit 3 | stage S1 | finished_at False | stop S1 / traj job dose60_dolly_s42_U12_S1 exited with code none (the tmux session vanished without an exit file) (log .
    done 0 | missing none | wrongly present none
    tmux jobs 3 (traj 2, eval-chain 1) | non-zero exits [] | vanished [('exit', 'dose60_dolly_s42_U12_S1', None)]
-   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: False
+   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: True
    cpu --final-eval calls 0 ([]...) | wrap-ups 1 | git pushes ['stop']
    reports: 7 final + overnight 5837 B | archived 1 files
 
 === E GPU 0、1 都不空闲 → 等待超时 → Stop: exit 3 | stage S1 | finished_at False | stop S1 / no idle GPU among [0, 1] for 21600s (S1:dolly_s42:00); not using a busy GPU
    done 0 | missing none | wrongly present none
    tmux jobs 0 (traj 0, eval-chain 0) | non-zero exits [] | vanished []
-   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: False
+   gpu jobs carry --approved + --rounds 60: True | S5 final-eval chain jobs: 0 with --final-eval/--approved: True
    cpu --final-eval calls 0 ([]...) | wrap-ups 1 | git pushes ['stop']
    reports: 7 final + overnight 5439 B | archived 1 files
 
-TABLETOP_RESULTS [('A 全局 NO-GO', False), ('B 全局 GO', True), ('C1 训练作业退出码 1 → Stop', False), ('C2 重启后续跑（holdout AB 被杀 rc 137 → Stop）', False), ('C3 再次重启 → 完成', True), ('D 作业会话消失且无退出码 → Stop', False), ('E GPU 0、1 都不空闲 → 等待超时 → Stop', False)]
+TABLETOP_RESULTS [('A 全局 NO-GO', True), ('B 全局 GO', True), ('C1 训练作业退出码 1 → Stop', True), ('C2 重启后续跑（holdout AB 被杀 rc 137 → Stop）', False), ('C3 再次重启 → 完成', True), ('D 作业会话消失且无退出码 → Stop', True), ('E GPU 0、1 都不空闲 → 等待超时 → Stop', True)]
