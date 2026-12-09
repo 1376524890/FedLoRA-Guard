@@ -1,28 +1,47 @@
 # FedLoRA-Guard 版本归档
 
-## 当前唯一有效 Task2 设计（2026-12-07）
+## 当前新实验：U1/U2 各 60 次配对曝光（2026-12-09）
 
-当前设计分支：design/e11-task2-u12-ab-20261207（PR #2，Draft）。实现与预检分支：experiment/e11-task2-u12-ab-prepare-20261207。
+当前实验分支：\`experiment/e11-task2-u12-ab-dose60-20261209\`，基于旧实现提交 \`0590241\` 建立。该分支拥有独立设计文档、数学定义、配置、运行配置、数据源 schema、批准模板和 Agent Prompt。
 
-- 研究设计：docs/experiments/E11_TASK2_U12_AB_DESIGN.md
-- 数学定义：docs/experiments/E11_TASK2_U12_AB_MATH.md
-- 本地 Agent Prompt：docs/experiments/prompts/E11_TASK2_U12_AB_AGENT_PROMPT.md
-- 设计配置：configs/e11/task2_u12_ab.yaml（execution.enabled: false）
-- 设计决策记录：reports/e11_task2_u12_ab_20261207/DESIGN_DECISION.md
-- 启动准备状态：reports/e11_task2_u12_ab_20261207/READINESS_STATUS.md
+- 研究设计：\`docs/experiments/E11_TASK2_U12_AB_DOSE60_DESIGN.md\`
+- 数学定义：\`docs/experiments/E11_TASK2_U12_AB_DOSE60_MATH.md\`
+- 本地 Agent Prompt：\`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md\`
+- 设计配置：\`configs/e11/task2_u12_ab_dose60.yaml\`
+- 运行配置：\`configs/e11/task2_u12_ab_dose60_run.yaml\`
+- 数据源 schema：\`reports/e11_task2_u12_ab_dose60_20261209/PAIR_SOURCE_SCHEMA.json\`
+- 准备状态：\`reports/e11_task2_u12_ab_dose60_20261209/READINESS_STATUS.md\`
 
-新方案定义：U1、U2 通过常规 LocalTrainer 分别训练，两个客户端均包含普通训练数据和反事实训练数据，数据划分互不重叠。U1+U2+N2…N9 构成 U12 联合参照。A/B 从同一轮真实 U1/U2 因子构造，满足：
+### 新训练剂量
 
-- P_A + P_B = P_U1 + P_U2
-- Q_A + Q_B = Q_U1 + Q_U2
+60 轮内，U1、U2 每轮各消费一个完整反事实配对。每个客户端每轮 18 条普通记录 + 2 条配对记录，保持 20 条记录和 10 次优化更新不变。
 
-U12 与 AB 使用相同的 N2…N9、相同起点、相同十客户端等权聚合。所有七个分支 00/U1/U2/U12/A/B/AB 均为十个上传客户端，每个权重 0.1。
+- U1：60 个唯一配对、120 条反事实记录、1080 条普通记录。
+- U2：60 个唯一配对、120 条反事实记录、1080 条普通记录。
+- 合计：120 个唯一配对、240 条反事实记录、2160 条普通记录。
+- 每个连续六轮区间，U1/U2 各获得六个配对。
 
-数据预算：60 个完整配对在 U1/U2 之间分层均衡分配，各 30 个；每个连续六轮区间内各获得三个。每轮一个目标客户端消费 18 条普通记录和 2 条完整配对记录，另一个目标客户端消费 20 条普通记录；两个目标客户端每轮合计 38 条普通记录和 2 条反事实记录。U1/U2 各使用 Task1 pool_ids 中 120 条普通记录，P0 必须确认至少有 240 条可用记录，并验证与 N0…N9 零重叠。
+### 旧实验隔离
 
-主实验计划为 60 轮，r=8、alpha=16、每轮 10 次本地优化更新。新方案从各系列 Task1 T0 开始；r60 仅作历史参照，不作为新训练起点。
+旧 30/30 方案保留在：
 
-**当前状态：设计、数学定义和配置已修订；新训练代码、数据 manifest、真实张量复算和 CPU 测试尚未完成。READINESS_STATUS.md 当前判定为 NOT READY。GPU 训练保持关闭，等待用户单独批准。
+- 分支：\`experiment/e11-task2-u12-ab-prepare-20261207\`
+- 提交：\`0590241\`
+- PR #3：保持 Draft。
+
+旧方案的 U12 检查点、上传张量、30/30 配对 manifest、逐轮消费 manifest、评价结果和 Stage 1 产物均不得作为新 dose60 实验输入。新实验从对应系列 Task1 T0 开始，并使用全新配对商品、全新普通数据划分、全新 run_id、manifest 和输出目录。
+
+### 当前阻塞
+
+现有 spare defective 候选池共 54 个商品，E-D3 使用 30 个，E-D3b 使用剩余 24 个，剩余 0 个。Task1 的 30 个原始配对商品也属于历史训练数据。新实验要求 120 个全新唯一商品配对，目前尚无经过审计的新数据源。
+
+当前状态：**BLOCKED_NEW_PAIR_SOURCE_AND_CODE_IMPLEMENTATION**。
+
+GPU 训练开关保持 false；本次用户决定仅授权设计和仓库准备，不构成正式 GPU 训练批准。
+
+## 旧 30/30 U1/U2 设计（历史对照）
+
+旧设计和实现仍保留在原分支与 PR #3，不覆盖、不合并到 dose60 分支。旧方案每六轮区间 U1/U2 各获得三个配对，且每轮只有一个目标客户端消费配对。新 dose60 方案每轮两个客户端都消费一个配对，不能复用旧配对归属和逐轮消费 manifest。
 
 ## 历史 Task2 方案和代码
 
@@ -103,6 +122,7 @@ U12 与 AB 使用相同的 N2…N9、相同起点、相同十客户端等权聚�
 | baseline/e11-task2-pre-u12-20261204 | 新 U1/U2 设计 PR 使用的冻结历史基线，与旧几何实验分支指向同一提交 |
 | design/e11-task2-u12-ab-20261207 | 当前 U1/U2 设计分支，PR #2 保持 Draft |
 | experiment/e11-task2-u12-ab-prepare-20261207 | U1/U2 实现与预检分支，从设计分支建立；完成后以 PR #3 返回设计分支 |
+| experiment/e11-task2-u12-ab-dose60-20261209 | 新 U1/U2 各 60 次配对曝光实验；独立配置和产物目录，当前等待全新配对数据与代码实现 |
 
 ## 新实验的证据使用规则
 
