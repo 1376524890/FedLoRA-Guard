@@ -1645,12 +1645,20 @@ def test_supervisor_identity_binding_and_git_rule(cfg_all, series_inputs, superv
     real = SUP.git_commit_problems
     assert real("0000000000000000000000000000000000000000")                            # 不存在的提交 → 拒绝
     assert real(current["git_commit"]) == []
+    # 真实仓库历史：只改过编排 / 报告 / 文档的祖先提交仍可作恢复依据；其后改过 src 的祖先提交不可
+    assert real("cc643e9") == [] and real("46d83d4") == []
+    assert real("0334800") and "training-relevant code / config changed" in real("0334800")[0]
 
     def runner(head, ancestor=True, changed=(), dirty=""):
+        """假的 git：diff 像 真 git 一样只返回 pathspec（-- 之后的路径）之内的改动文件。"""
         def run(*cmd):
             if cmd[0] == "merge-base":
                 return SimpleNamespace(returncode=0 if ancestor else 1, stdout="", stderr="")
-            out = {"rev-parse": head, "status": dirty, "diff": "\n".join(changed)}.get(cmd[0], "")
+            if cmd[0] == "diff":
+                paths = cmd[cmd.index("--") + 1:]
+                out = "\n".join(c for c in changed if any(c == p or c.startswith(p + "/") for p in paths))
+            else:
+                out = {"rev-parse": head, "status": dirty}.get(cmd[0], "")
             return SimpleNamespace(returncode=0, stdout=out, stderr="")
         return run
 
