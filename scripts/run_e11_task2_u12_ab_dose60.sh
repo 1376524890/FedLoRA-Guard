@@ -30,8 +30,13 @@ case "${1:-}" in
     log="$LOGDIR/pytest_cpu_${stamp}.log"
     {
       echo "GIT_COMMIT $(git rev-parse HEAD)"
-      dirty=$(git status --porcelain -- src tests scripts configs | wc -l)
-      echo "TESTED_TREE_DIRTY $([ "$dirty" -gt 0 ] && echo 1 || echo 0)"
+      # 被测代码是否与提交一致：受跟踪文件无改动，且 dose60 代码路径下没有未跟踪文件
+      # （用户早先遗留的无关未跟踪文件，如 scripts/mem_watchdog.sh、src/e11_task2_mechanism/，不计入）
+      dirty=$(git status --porcelain --untracked-files=no -- src tests scripts configs | wc -l)
+      dirty2=$(git status --porcelain -- src/e11/task2_u12_ab_dose60 tests/test_e11_task2_u12_ab_dose60.py \
+               scripts/run_e11_task2_u12_ab_dose60.sh scripts/e11_task2_u12_ab_dose60_supervisor.py | wc -l)
+      if [ "$dirty" -gt 0 ] || [ "$dirty2" -gt 0 ]; then d=1; else d=0; fi
+      echo "TESTED_TREE_DIRTY $d"
       for f in src/e11/task2_u12_ab_dose60/config.py src/e11/task2_u12_ab_dose60/pair_source.py \
                src/e11/task2_u12_ab_dose60/data_split.py src/e11/task2_u12_ab_dose60/inputs.py \
                src/e11/task2_u12_ab_dose60/engine.py; do
