@@ -1,0 +1,12 @@
+.................................................F..............         [100%]
+=================================== FAILURES ===================================
+________________________ test_lock_and_write_protection ________________________
+tests/test_e11_task2_u12_ab_dose60.py:1284: in test_lock_and_write_protection
+    assert not formal.series_dir.exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = PosixPath('/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42').exists
+E    +      where PosixPath('/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42') = <src.e11.task2_u12_ab_dose60.engine.Runtime object at 0x7591f0254890>.series_dir
+=========================== short test summary info ============================
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_lock_and_write_protection
+1 failed, 63 passed, 5 deselected in 1237.45s (0:20:37)

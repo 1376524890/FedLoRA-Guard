@@ -966,10 +966,22 @@ def test_approval_decision_smoke_then_formal():
     assert decide(no_smoke, on, "smoke", None, "d", "r")["required_conditions"] == [k for k in conditions if k != "6_gpu_smoke_pass"]
 
 
+def _live_dose60_jobs() -> list[str]:
+    """正在运行的 dose60 作业会话（训练 / 补评价 / 影子搜索）：此时 artifacts 根目录被真实训练持续写入。"""
+    out = subprocess.run(["tmux", "ls", "-F", "#{session_name}"], capture_output=True, text=True).stdout.split()
+    return sorted(n for n in out if n.startswith("dose60_") and n.rsplit("_", 1)[-1] in ("S1", "S2", "S4", "S5")
+                  and n != "dose60_sup")
+
+
 def test_cli_refuses_disallowed_training_invocations_and_writes_no_artifacts(cfg_all):
-    env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
     """无论批准记录与开关处于什么状态，这些调用都必须 STOP 且不产生任何训练产物：
-    使用不允许的 GPU 2、缺 --approved、缺 --series、全局 λ 未冻结时要求最终评价。"""
+    使用不允许的 GPU 2、缺 --approved、缺 --series、全局 λ 未冻结时要求最终评价。
+    正式作业运行期间 artifacts 根目录会被真实训练持续写入，"期间没有新增文件"无从断言——此时明确跳过并说明原因；
+    本测试是启动条件 5 的一部分，在空闲树上完整执行。"""
+    env = {**os.environ, "TMPDIR": str(ROOT / ".tmp_files/e11_task2_u12_ab_dose60_20261209/tmp")}
+    live = _live_dose60_jobs()
+    if live:
+        pytest.skip(f"a dose60 formal run is in progress ({live}): the artifacts root is being written by live training jobs")
     root = C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"])
     record = C.resolve_path(cfg_all["run"]["launch"]["user_approval_record"])
 
@@ -1278,10 +1290,11 @@ def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
         with pytest.raises(CheckpointError):
             E.guard_output_write(cfg_all, bad)
     E.guard_output_write(cfg_all, scratch / "ok.json")                                     # tmp 根目录内允许
+    existed = (C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"]) / SERIES).exists()   # 正式训练运行后该目录已存在
     formal = E.Runtime(cfg_all, SERIES, None, inputs=series_inputs)
     formal.guard_write(formal.series_dir / "traj_00" / "state.json")
     assert formal.series_dir == C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"]) / SERIES
-    assert not formal.series_dir.exists()
+    assert formal.series_dir.exists() == existed       # 构造 Runtime（只读）既不创建、也不删除任何目录
     smoke = E.smoke_runtime(cfg_all, SERIES, 0, "unit", inputs=series_inputs)
     assert smoke.series_dir == C.resolve_path(cfg_all["design"]["paths"]["artifacts_root"]) / "smoke" / "unit" / SERIES
     assert not smoke.series_dir.exists()
