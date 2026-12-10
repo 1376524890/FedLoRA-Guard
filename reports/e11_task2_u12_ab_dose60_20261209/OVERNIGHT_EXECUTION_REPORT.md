@@ -1,8 +1,8 @@
 # E11 Task2 dose60 夜间无人值守执行状态报告
 
-- 生成时间：2026-12-10 09:50:48 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
+- 生成时间：2026-12-10 13:51:09 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
 - 授权依据：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`（sha256 `2256ad398e71b685…`）
-- 编排器：运行中；当前阶段 `S1`；已完成步骤 0 个。
+- 编排器：运行中；当前阶段 `S1`；已完成步骤 2 个。
 
 ## 1. GPU 冒烟结果
 
@@ -32,21 +32,21 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 - 文件：`reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json`；scope = `formal`；approved = `True`；签发时间 2026-12-09T19:46:04Z。
 - 配置 SHA256：设计 `fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3`（与当前一致）；运行 `d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735`（与当前一致）。
 - 数据源 SHA256：`42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae`（与当前文件一致）；配对归属 manifest `98cd33fa45a3bc43…`。
-- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`9560d18cded8a4458fd149628abced75fcf39230`。
+- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`b7981f44906323ae0f90d26e9bb176cbd7a67fbd`。
 - 冒烟证据：`reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json`（sha256 `一致`）。
 - 训练开关：execution.enabled = True；execution.allow_gpu_training = True。
 
 ## 3. 已完成的训练系列和分支
 
-- 已完成 60 轮：0 条。
-- 已开始未完成：2 条——dolly_s42/00（50/60）、dolly_s42/U12（51/60）。
-- 尚未开始：40 条（共 6 个系列 × 7 个分支 = 42 条）。
+- 已完成 60 轮：2 条——dolly_s42/00、dolly_s42/U12。
+- 已开始未完成：2 条——dolly_s42/U1（24/60）、dolly_s42/U2（22/60）。
+- 尚未开始：38 条（共 6 个系列 × 7 个分支 = 42 条）。
 
 ## 4. 每条轨迹完成轮数
 
 | 系列 | 00 | U1 | U2 | U12 | A | B | AB |
 |---|---|---|---|---|---|---|---|
-| dolly_s42 | 50/60 轮（未完成） | 未执行 | 未执行 | 51/60 轮（未完成） | 未执行 | 未执行 | 未执行 |
+| dolly_s42 | 60/60 轮，技术验收通过 | 24/60 轮（未完成） | 22/60 轮（未完成） | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
 | dolly_s2026 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 | pku_s42 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 | pku_s2026 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
@@ -57,8 +57,8 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 | tmux 会话 | 阶段 | GPU | 轮数 | 最近评价 | 日志 |
 |---|---|---|---|---|---|
-| dose60_dolly_s42_00_S1 | S1 | 0 | 50/60 | probe r50: Y_huayu_release=0.000 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_00_S1__20261210_034803_3997239.log` |
-| dose60_dolly_s42_U12_S1 | S1 | 1 | 51/60 | probe r50: Y_huayu_release=0.969 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_U12_S1__20261210_034803_3997239.log` |
+| dose60_dolly_s42_U1_S1 | S1 | 1 | 23/60 | probe r23: Y_huayu_release=0.531 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_U1_S1__20261210_105711_4116524.log` |
+| dose60_dolly_s42_U2_S1 | S1 | 0 | 21/60 | probe r21: Y_huayu_release=0.219 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s42_traj_U2_S1__20261210_110317_4116524.log` |
 
 - 编排器状态之外存活的 dose60 会话：['dose60_status']。
 
@@ -66,21 +66,25 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 | GPU | 已用显存 MiB | 总显存 MiB | 利用率 % | 计算进程 |
 |---|---|---|---|---|
-| 0 | 10959 | 11264 | 16 | pid 3327482（186 MiB，python）；pid 3999002（10768 MiB，python） |
-| 1 | 9697 | 11264 | 68 | pid 3327482（552 MiB，python）；pid 3999047（9140 MiB，python） |
+| 0 | 10629 | 11264 | 0 | pid 3327482（186 MiB，python）；pid 1248534（10438 MiB，python） |
+| 1 | 9697 | 11264 | 100 | pid 3327482（552 MiB，python）；pid 1218257（9140 MiB，python） |
 | 2 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
 - GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。
-- CPU：32 核，负载 [2.87, 2.93, 3.05]；内存：可用 107.4 GiB / 125.8 GiB；磁盘：剩余 1838 GiB / 3426 GiB。
+- CPU：32 核，负载 [3.53, 3.85, 3.68]；内存：可用 107.2 GiB / 125.8 GiB；磁盘：剩余 1815 GiB / 3426 GiB。
 
 ## 7. U1/U2 单独训练结果
 
-**未执行 / 未完成。** 没有带最终 dev 评价的 U1 / U2 轨迹。
+| 系列 | 分支 | 最终 dev 节点华宇放行率 | 正常准确率 | Pair_exact |
+|---|---|---|---|---|
+| dolly_s42 | 00 | 0.0% | 100.0% | 0.0% |
 
 详细曲线、训练损失、更新尺度与方向见 `final/U1_U2_SINGLE_EFFECT_REPORT.md`。
 
 ## 8. U12 联合训练结果
 
-**未执行 / 未完成。** 没有带第 60 轮 dev 评价的 U12 轨迹。
+| 系列 | 第 60 轮华宇放行率 | 第 60 轮 U12 联合门 | U12 门通过的 dev 节点 |
+|---|---|---|---|
+| dolly_s42 | 99.2% | 通过 | 35、40、45、50、55、60 |
 
 详细曲线与交互量 I_U 见 `final/U12_JOINT_EFFECT_REPORT.md`。
 
@@ -108,15 +112,17 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 ## 12. 失败和恢复记录
 
-- 编排器事件（最近 2 条）：
+- 编排器事件（最近 4 条）：
   - 2026-12-10 03:48:03 training identity bound: {"design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3", "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735", "run_config_training_hash": "22f89f4cefb9e5af94e1cd48b01eb0f4a3112c24b9a17628be50f78bb43a209f", "pair_source_sha256": "42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae", "code_fingerprint": "4c599c45ed29a1b9", "approval_scope": "formal"}
   - 2026-12-10 04:22:54 resume #1: training identity verified (HEAD bb0234e81864, bound at 73ff73ec1562)
-- 引擎断点恢复动作（轨迹日志中的 recovery 行；不含首次启动时对 T0 的例行 dev 评价 2 条）：共 0 条。
+  - 2026-12-10 10:56:41 dolly_s42/U12 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
+  - 2026-12-10 11:02:46 dolly_s42/00 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
+- 引擎断点恢复动作（轨迹日志中的 recovery 行；不含首次启动时对 T0 的例行 dev 评价 4 条）：共 0 条。
 - 技术验收未通过的轨迹：无。
 
 ## 13. Git 最新提交
 
-- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `9560d18cded8a4458fd149628abced75fcf39230`；相对远程：领先 0 / 落后 0 个提交。
+- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `b7981f44906323ae0f90d26e9bb176cbd7a67fbd`；相对远程：领先 0 / 落后 0 个提交。
 - 训练身份绑定的启动提交：`73ff73ec1562b4790242cdbc926d7ee963cc08e2`。
 
 ## 14. 下一步自动执行位置
