@@ -1,8 +1,8 @@
 # E11 Task2 dose60 夜间无人值守执行状态报告
 
-- 生成时间：2026-12-12 23:56:53 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
+- 生成时间：2026-12-12 23:57:08 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
 - 授权依据：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`（sha256 `2256ad398e71b685…`）
-- 编排器：运行中；当前阶段 `S6`；已完成步骤 66 个。
+- 编排器：运行中；当前阶段 `DONE`；已完成步骤 66 个。
 
 ## 1. GPU 冒烟结果
 
@@ -32,7 +32,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 - 文件：`reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json`；scope = `formal`；approved = `True`；签发时间 2026-12-09T19:46:04Z。
 - 配置 SHA256：设计 `fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3`（与当前一致）；运行 `d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735`（与当前一致）。
 - 数据源 SHA256：`42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae`（与当前文件一致）；配对归属 manifest `98cd33fa45a3bc43…`。
-- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`dc015f759c538b0aeb7eb605acfe7d56c33b3bf4`。
+- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`ef5cab264d0ff2d8233217817bf1827bcb483d9a`。
 - 冒烟证据：`reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json`（sha256 `一致`）。
 - 训练开关：execution.enabled = True；execution.allow_gpu_training = True。
 
@@ -67,7 +67,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 | 1 | 557 | 11264 | 0 | pid 3327482（552 MiB，python） |
 | 2 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
 - GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。
-- CPU：32 核，负载 [2.14, 2.9, 3.25]；内存：可用 113.1 GiB / 125.8 GiB；磁盘：剩余 1416 GiB / 3426 GiB。
+- CPU：32 核，负载 [2.05, 2.84, 3.22]；内存：可用 113.1 GiB / 125.8 GiB；磁盘：剩余 1416 GiB / 3426 GiB。
 
 ## 7. U1/U2 单独训练结果
 
@@ -124,8 +124,6 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 ## 12. 失败和恢复记录
 
 - 编排器事件（最近 12 条）：
-  - 2026-12-12 23:55:42 pku_s2026 shadow search verdict PREMISE_FAILED, series lambda None
-  - 2026-12-12 23:55:52 evidence archived (stage S2 finished): 453 files
   - 2026-12-12 23:55:58 git [after S2]: {"label": "after S2", "files": 6, "commit_rc": 0, "ahead_of_upstream": "1", "push_rc": 0, "push_tail": ["To github.com:1376524890/FedLoRA-Guard.git", "   b6afaab..7e55b3a  experiment/e11-task2-u12-ab-dose60-20261209 -> experiment/e11-task2-u12-ab-dose60-20261209"], "head": "b6afaab8156e"}
   - 2026-12-12 23:56:04 global lambda verdict NO-GO (lambda None)
   - 2026-12-12 23:56:15 evidence archived (stage S3 finished): 454 files
@@ -136,16 +134,18 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
   - 2026-12-12 23:56:36 S5 (holdout) skipped: global lambda decision is 'NO-GO' (NO_GO); --final-eval was never called
   - 2026-12-12 23:56:47 evidence archived (stage S5 finished): 454 files
   - 2026-12-12 23:56:51 git [after S5]: {"label": "after S5", "files": 1, "commit_rc": 0, "ahead_of_upstream": "1", "push_rc": 0, "push_tail": ["To github.com:1376524890/FedLoRA-Guard.git", "   5ec0ff2..dc015f7  experiment/e11-task2-u12-ab-dose60-20261209 -> experiment/e11-task2-u12-ab-dose60-20261209"], "head": "5ec0ff2d81da"}
+  - 2026-12-12 23:57:02 evidence archived (stage S6 finished): 454 files
+  - 2026-12-12 23:57:06 git [after S6]: {"label": "after S6", "files": 1, "commit_rc": 0, "ahead_of_upstream": "1", "push_rc": 0, "push_tail": ["To github.com:1376524890/FedLoRA-Guard.git", "   dc015f7..ef5cab2  experiment/e11-task2-u12-ab-dose60-20261209 -> experiment/e11-task2-u12-ab-dose60-20261209"], "head": "dc015f759c53"}
 - 引擎断点恢复动作（轨迹日志中的 recovery 行；不含首次启动时对 T0 的例行 dev 评价 16 条）：共 0 条。
 - 技术验收未通过的轨迹：无。
 
 ## 13. Git 最新提交
 
-- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `dc015f759c538b0aeb7eb605acfe7d56c33b3bf4`；相对远程：领先 0 / 落后 0 个提交。
+- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `ef5cab264d0ff2d8233217817bf1827bcb483d9a`；相对远程：领先 0 / 落后 0 个提交。
 - 训练身份绑定的启动提交：`73ff73ec1562b4790242cdbc926d7ee963cc08e2`。
 
 ## 14. 下一步自动执行位置
 
-编排器运行中：final reports, evidence archive, commit and push。
+编排器运行中：DONE。
 
 **原则**：完成真实训练，保留全部实验失败证据，保证实验协议不变，直到全部可执行任务完成或遇到必须停止的硬性错误。
