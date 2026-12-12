@@ -28,7 +28,7 @@
 | Pair_exact | U2 | 0.348（sd 0.363，n=4，95% CI ±0.577） |
 | Pair_exact | U12 | 0.997（sd 0.004，n=4，95% CI ±0.006） |
 
-## Holdout 系列：最终 test：**未执行。** 尚无 Holdout 轨迹的最终评价。
+## Holdout 系列：最终 test：**已跳过。** 全局 λ 判定为 NO-GO，Holdout 阶段不执行。
 
-## Holdout 系列：锁定确认集：**未执行。** 尚无 Holdout 轨迹的最终评价。
+## Holdout 系列：锁定确认集：**已跳过。** 全局 λ 判定为 NO-GO，Holdout 阶段不执行。
 

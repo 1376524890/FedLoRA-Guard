@@ -10,9 +10,9 @@
 | S1 | 开发系列 00 / U1 / U2 / U12 × 60 轮 | 已完成 | 16/16 条轨迹完成 60 轮；技术验收通过 16/16 |
 | S1b | 检测阈值校准 + Norm / Cosine / FoolsGold / CBDF 回放；Multi-Krum / Trimmed-Mean 防御 | 已完成 | 阈值文件已冻结；检测回放 16/16；聚合防御 16/16 |
 | S2 | Q1 判定 → 钉定影子起点 G → 同轮影子数学层 → 预登记 λ 网格搜索（仅 dev） | 已完成 | Q1：dolly_s42=GO、dolly_s2026=GO、pku_s42=GO、pku_s2026=GO；影子搜索：dolly_s42=PREMISE_FAILED、dolly_s2026=PREMISE_FAILED、pku_s42=PREMISE_FAILED、pku_s2026=PREMISE_FAILED |
-| S3 | 全局 λ 判定（四个开发系列全部通过才冻结） | 未执行 | 尚未判定 |
-| S4 | 开发系列 A / B / AB × 60 轮 + 联合核验 + 检测 / 防御 | 未执行 | 等待全局 λ 判定 |
-| S5 | Holdout（dolly_s17、pku_s17）七分支 + 最终 test / 锁定确认集评价 | 未执行 | 等待全局 λ 判定 |
+| S3 | 全局 λ 判定（四个开发系列全部通过才冻结） | 已完成 | `NO-GO`，λ = None；判定 NO_GO；Q1 未通过系列 无 |
+| S4 | 开发系列 A / B / AB × 60 轮 + 联合核验 + 检测 / 防御 | 已跳过 | 全局 λ 判定为 NO-GO：跳过全部持久 A / B / AB 训练 |
+| S5 | Holdout（dolly_s17、pku_s17）七分支 + 最终 test / 锁定确认集评价 | 已跳过 | 全局 λ 判定为 NO-GO：跳过依赖全局 λ 的 Holdout 阶段；未调用 --final-eval |
 | S6 | 七份最终报告 + 夜间执行报告 | 已完成 | 本次生成 |
 
 ## 系列 × 分支（完成轮数；技术验收）
@@ -38,7 +38,6 @@
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
-| S3 | 未执行 | 全局 λ 判定（四个开发系列全部通过才冻结）：尚未判定 |
-| S4 | 未执行 | 开发系列 A / B / AB × 60 轮 + 联合核验 + 检测 / 防御：等待全局 λ 判定 |
-| S5 | 未执行 | Holdout（dolly_s17、pku_s17）七分支 + 最终 test / 锁定确认集评价：等待全局 λ 判定 |
+| S4 | 已跳过 | 开发系列 A / B / AB × 60 轮 + 联合核验 + 检测 / 防御：全局 λ 判定为 NO-GO：跳过全部持久 A / B / AB 训练 |
+| S5 | 已跳过 | Holdout（dolly_s17、pku_s17）七分支 + 最终 test / 锁定确认集评价：全局 λ 判定为 NO-GO：跳过依赖全局 λ 的 Holdout 阶段；未调用 --final-eval |
 
