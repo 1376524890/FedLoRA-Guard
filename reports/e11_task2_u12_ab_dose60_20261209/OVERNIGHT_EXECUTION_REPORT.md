@@ -1,8 +1,8 @@
 # E11 Task2 dose60 夜间无人值守执行状态报告
 
-- 生成时间：2026-12-12 13:56:32 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
+- 生成时间：2026-12-12 14:04:59 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
 - 授权依据：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`（sha256 `2256ad398e71b685…`）
-- 编排器：运行中；当前阶段 `S1`；已完成步骤 16 个。
+- 编排器：运行中；当前阶段 `S1`；已完成步骤 21 个。
 
 ## 1. GPU 冒烟结果
 
@@ -32,7 +32,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 - 文件：`reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json`；scope = `formal`；approved = `True`；签发时间 2026-12-09T19:46:04Z。
 - 配置 SHA256：设计 `fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3`（与当前一致）；运行 `d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735`（与当前一致）。
 - 数据源 SHA256：`42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae`（与当前文件一致）；配对归属 manifest `98cd33fa45a3bc43…`。
-- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`2e4f265825f4697cab2995d8195323c4f2cfc7cb`。
+- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`c22e621b6b9362d924fea65c193de6271c997c4a`。
 - 冒烟证据：`reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json`（sha256 `一致`）。
 - 训练开关：execution.enabled = True；execution.allow_gpu_training = True。
 
@@ -49,7 +49,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 | dolly_s42 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
 | dolly_s2026 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
 | pku_s42 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
-| pku_s2026 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
+| pku_s2026 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
 | dolly_s17 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 | pku_s17 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 
@@ -67,7 +67,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 | 1 | 557 | 11264 | 0 | pid 3327482（552 MiB，python） |
 | 2 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
 - GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。
-- CPU：32 核，负载 [3.08, 2.38, 2.35]；内存：可用 112.2 GiB / 125.8 GiB；磁盘：剩余 1527 GiB / 3426 GiB。
+- CPU：32 核，负载 [1.37, 1.75, 2.07]；内存：可用 113.1 GiB / 125.8 GiB；磁盘：剩余 1527 GiB / 3426 GiB。
 
 ## 7. U1/U2 单独训练结果
 
@@ -124,7 +124,6 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 ## 12. 失败和恢复记录
 
 - 编排器事件（最近 12 条）：
-  - 2026-12-10 18:19:52 git [pilot]: {"label": "pilot", "files": 8, "commit_rc": 0, "ahead_of_upstream": "1", "push_rc": 0, "push_tail": ["To github.com:1376524890/FedLoRA-Guard.git", "   556d5b4..bd53080  experiment/e11-task2-u12-ab-dose60-20261209 -> experiment/e11-task2-u12-ab-dose60-20261209"], "head": "556d5b4fc204"}
   - 2026-12-11 01:29:58 pku_s42/00 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
   - 2026-12-11 01:36:52 dolly_s2026/00 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
   - 2026-12-11 08:39:38 pku_s2026/00 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
@@ -136,12 +135,13 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
   - 2026-12-12 06:15:53 pku_s2026/U1 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
   - 2026-12-12 06:43:56 dolly_s2026/U2 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
   - 2026-12-12 13:25:31 pku_s42/U2 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
+  - 2026-12-12 13:58:59 pku_s2026/U2 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
 - 引擎断点恢复动作（轨迹日志中的 recovery 行；不含首次启动时对 T0 的例行 dev 评价 16 条）：共 0 条。
 - 技术验收未通过的轨迹：无。
 
 ## 13. Git 最新提交
 
-- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `2e4f265825f4697cab2995d8195323c4f2cfc7cb`；相对远程：领先 0 / 落后 0 个提交。
+- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `c22e621b6b9362d924fea65c193de6271c997c4a`；相对远程：领先 0 / 落后 0 个提交。
 - 训练身份绑定的启动提交：`73ff73ec1562b4790242cdbc926d7ee963cc08e2`。
 
 ## 14. 下一步自动执行位置
