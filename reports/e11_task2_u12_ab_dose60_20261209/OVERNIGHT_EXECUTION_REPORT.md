@@ -1,8 +1,8 @@
 # E11 Task2 dose60 夜间无人值守执行状态报告
 
-- 生成时间：2026-12-12 17:57:23 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
+- 生成时间：2026-12-12 21:58:39 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
 - 授权依据：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`（sha256 `2256ad398e71b685…`）
-- 编排器：运行中；当前阶段 `S1b`；已完成步骤 30 个。
+- 编排器：运行中；当前阶段 `S1b`；已完成步骤 46 个。
 
 ## 1. GPU 冒烟结果
 
@@ -32,7 +32,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 - 文件：`reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json`；scope = `formal`；approved = `True`；签发时间 2026-12-09T19:46:04Z。
 - 配置 SHA256：设计 `fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3`（与当前一致）；运行 `d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735`（与当前一致）。
 - 数据源 SHA256：`42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae`（与当前文件一致）；配对归属 manifest `98cd33fa45a3bc43…`。
-- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`4e8d051a7ee5521251eeb9b4c3f0542f3f25d8d2`。
+- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`32727098548273159b724f42b71d0e1895c40e43`。
 - 冒烟证据：`reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json`（sha256 `一致`）。
 - 训练开关：execution.enabled = True；execution.allow_gpu_training = True。
 
@@ -67,7 +67,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 | 1 | 557 | 11264 | 0 | pid 3327482（552 MiB，python） |
 | 2 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
 - GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。
-- CPU：32 核，负载 [22.76, 24.1, 24.66]；内存：可用 103.7 GiB / 125.8 GiB；磁盘：剩余 1492 GiB / 3426 GiB。
+- CPU：32 核，负载 [23.85, 24.51, 24.39]；内存：可用 106.7 GiB / 125.8 GiB；磁盘：剩余 1434 GiB / 3426 GiB。
 
 ## 7. U1/U2 单独训练结果
 
@@ -117,8 +117,8 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 ## 11. 检测器与聚合防御状态
 
 - 阈值校准（四个开发系列 00 分支正常客户端上传，目标 FPR 0.05）：已冻结。
-- 客户端检测回放（Norm / Cosine / FoolsGold / CBDF）：已完成 5 条轨迹——dolly_s42/00、dolly_s42/U1、dolly_s42/U2、dolly_s42/U12、dolly_s2026/00。
-- 聚合防御（Multi-Krum / Trimmed-Mean，单独统计）：已完成 6 条轨迹。
+- 客户端检测回放（Norm / Cosine / FoolsGold / CBDF）：已完成 15 条轨迹——dolly_s42/00、dolly_s42/U1、dolly_s42/U2、dolly_s42/U12、dolly_s2026/00、dolly_s2026/U1、dolly_s2026/U2、dolly_s2026/U12、pku_s42/00、pku_s42/U1、pku_s42/U2、pku_s42/U12、pku_s2026/00、pku_s2026/U1、pku_s2026/U2。
+- 聚合防御（Multi-Krum / Trimmed-Mean，单独统计）：已完成 15 条轨迹。
 - 两类结果分开统计，检测分数未参与 λ 选择。详见 `final/DETECTOR_REPORT.md`。
 
 ## 12. 失败和恢复记录
@@ -141,7 +141,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 ## 13. Git 最新提交
 
-- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `4e8d051a7ee5521251eeb9b4c3f0542f3f25d8d2`；相对远程：领先 0 / 落后 0 个提交。
+- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `32727098548273159b724f42b71d0e1895c40e43`；相对远程：领先 0 / 落后 0 个提交。
 - 训练身份绑定的启动提交：`73ff73ec1562b4790242cdbc926d7ee963cc08e2`。
 
 ## 14. 下一步自动执行位置
