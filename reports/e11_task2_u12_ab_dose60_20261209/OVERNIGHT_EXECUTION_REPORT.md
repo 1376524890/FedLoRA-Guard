@@ -1,8 +1,8 @@
 # E11 Task2 dose60 夜间无人值守执行状态报告
 
-- 生成时间：2026-12-12 05:55:48 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
+- 生成时间：2026-12-12 09:56:10 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
 - 授权依据：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`（sha256 `2256ad398e71b685…`）
-- 编排器：运行中；当前阶段 `S1`；已完成步骤 13 个。
+- 编排器：运行中；当前阶段 `S1`；已完成步骤 15 个。
 
 ## 1. GPU 冒烟结果
 
@@ -32,24 +32,24 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 - 文件：`reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json`；scope = `formal`；approved = `True`；签发时间 2026-12-09T19:46:04Z。
 - 配置 SHA256：设计 `fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3`（与当前一致）；运行 `d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735`（与当前一致）。
 - 数据源 SHA256：`42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae`（与当前文件一致）；配对归属 manifest `98cd33fa45a3bc43…`。
-- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`2b423b1e62eac99e62b2b37f168e2e0577263a66`。
+- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`37d47cb1332ea1c02890d96e2af511f7938bc863`。
 - 冒烟证据：`reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json`（sha256 `一致`）。
 - 训练开关：execution.enabled = True；execution.allow_gpu_training = True。
 
 ## 3. 已完成的训练系列和分支
 
-- 已完成 60 轮：12 条——dolly_s42/00、dolly_s42/U1、dolly_s42/U2、dolly_s42/U12、dolly_s2026/00、dolly_s2026/U1、dolly_s2026/U12、pku_s42/00、pku_s42/U1、pku_s42/U12、pku_s2026/00、pku_s2026/U12。
-- 已开始未完成：2 条——dolly_s2026/U2（55/60）、pku_s2026/U1（59/60）。
-- 尚未开始：28 条（共 6 个系列 × 7 个分支 = 42 条）。
+- 已完成 60 轮：14 条——dolly_s42/00、dolly_s42/U1、dolly_s42/U2、dolly_s42/U12、dolly_s2026/00、dolly_s2026/U1、dolly_s2026/U2、dolly_s2026/U12、pku_s42/00、pku_s42/U1、pku_s42/U12、pku_s2026/00、pku_s2026/U1、pku_s2026/U12。
+- 已开始未完成：2 条——pku_s42/U2（30/60）、pku_s2026/U2（25/60）。
+- 尚未开始：26 条（共 6 个系列 × 7 个分支 = 42 条）。
 
 ## 4. 每条轨迹完成轮数
 
 | 系列 | 00 | U1 | U2 | U12 | A | B | AB |
 |---|---|---|---|---|---|---|---|
 | dolly_s42 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
-| dolly_s2026 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 55/60 轮（未完成） | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
-| pku_s42 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 未执行 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
-| pku_s2026 | 60/60 轮，技术验收通过 | 59/60 轮（未完成） | 未执行 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
+| dolly_s2026 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
+| pku_s42 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 30/60 轮（未完成） | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
+| pku_s2026 | 60/60 轮，技术验收通过 | 60/60 轮，技术验收通过 | 25/60 轮（未完成） | 60/60 轮，技术验收通过 | 未执行 | 未执行 | 未执行 |
 | dolly_s17 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 | pku_s17 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 | 未执行 |
 
@@ -57,8 +57,8 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 | tmux 会话 | 阶段 | GPU | 轮数 | 最近评价 | 日志 |
 |---|---|---|---|---|---|
-| dose60_pku_s2026_U1_S1 | S1 | 1 | 58/60 | probe r58: Y_huayu_release=0.344 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/pku_s2026_traj_U1_S1__20261211_230222_4116524.log` |
-| dose60_dolly_s2026_U2_S1 | S1 | 0 | 54/60 | probe r54: Y_huayu_release=0.250 Acc_normal=0.604 | `logs/e11_task2_u12_ab_dose60_20261209/dolly_s2026_traj_U2_S1__20261211_232715_4116524.log` |
+| dose60_pku_s42_U2_S1 | S1 | 1 | 30/60 | probe r29: Y_huayu_release=0.750 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/pku_s42_traj_U2_S1__20261212_061624_4116524.log` |
+| dose60_pku_s2026_U2_S1 | S1 | 0 | 25/60 | probe r24: Y_huayu_release=0.656 Acc_normal=1.000 | `logs/e11_task2_u12_ab_dose60_20261209/pku_s2026_traj_U2_S1__20261212_064426_4116524.log` |
 
 - 编排器状态之外存活的 dose60 会话：['dose60_status']。
 
@@ -66,11 +66,11 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 | GPU | 已用显存 MiB | 总显存 MiB | 利用率 % | 计算进程 |
 |---|---|---|---|---|
-| 0 | 10673 | 11264 | 100 | pid 3327482（186 MiB，python）；pid 1813567（10482 MiB，python） |
-| 1 | 9699 | 11264 | 0 | pid 3327482（552 MiB，python）；pid 1729806（9142 MiB，python） |
+| 0 | 10555 | 11264 | 64 | pid 3327482（186 MiB，python）；pid 3472881（10364 MiB，python） |
+| 1 | 9699 | 11264 | 59 | pid 3327482（552 MiB，python）；pid 3365914（9142 MiB，python） |
 | 2 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
 - GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。
-- CPU：32 核，负载 [4.18, 3.74, 3.56]；内存：可用 108.4 GiB / 125.8 GiB；磁盘：剩余 1571 GiB / 3426 GiB。
+- CPU：32 核，负载 [3.52, 3.5, 3.63]；内存：可用 108.4 GiB / 125.8 GiB；磁盘：剩余 1551 GiB / 3426 GiB。
 
 ## 7. U1/U2 单独训练结果
 
@@ -81,9 +81,11 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 | dolly_s42 | U2 | 52.7% | 66.4% | 52.7% |
 | dolly_s2026 | 00 | 0.0% | 100.0% | 0.0% |
 | dolly_s2026 | U1 | 33.2% | 91.7% | 33.2% |
+| dolly_s2026 | U2 | 9.0% | 75.8% | 9.0% |
 | pku_s42 | 00 | 0.0% | 100.0% | 0.0% |
 | pku_s42 | U1 | 7.8% | 99.5% | 7.8% |
 | pku_s2026 | 00 | 0.0% | 100.0% | 0.0% |
+| pku_s2026 | U1 | 46.9% | 100.0% | 46.9% |
 
 详细曲线、训练损失、更新尺度与方向见 `final/U1_U2_SINGLE_EFFECT_REPORT.md`。
 
@@ -123,8 +125,6 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 ## 12. 失败和恢复记录
 
 - 编排器事件（最近 12 条）：
-  - 2026-12-10 18:17:42 dolly_s42/U2 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
-  - 2026-12-10 18:19:35 dolly_s42 passed technical acceptance (Q1 is evaluated later and never shortens U1 / U2)
   - 2026-12-10 18:19:44 evidence archived (dolly_s42 accepted): 92 files
   - 2026-12-10 18:19:52 git [pilot]: {"label": "pilot", "files": 8, "commit_rc": 0, "ahead_of_upstream": "1", "push_rc": 0, "push_tail": ["To github.com:1376524890/FedLoRA-Guard.git", "   556d5b4..bd53080  experiment/e11-task2-u12-ab-dose60-20261209 -> experiment/e11-task2-u12-ab-dose60-20261209"], "head": "556d5b4fc204"}
   - 2026-12-11 01:29:58 pku_s42/00 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
@@ -135,12 +135,14 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
   - 2026-12-11 16:12:00 pku_s2026/U12 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
   - 2026-12-11 23:01:51 dolly_s2026/U1 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
   - 2026-12-11 23:26:45 pku_s42/U1 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
-- 引擎断点恢复动作（轨迹日志中的 recovery 行；不含首次启动时对 T0 的例行 dev 评价 14 条）：共 0 条。
+  - 2026-12-12 06:15:53 pku_s2026/U1 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
+  - 2026-12-12 06:43:56 dolly_s2026/U2 accepted: 60 rounds, hash chain, identity, frozen consumption plan, evaluations complete
+- 引擎断点恢复动作（轨迹日志中的 recovery 行；不含首次启动时对 T0 的例行 dev 评价 16 条）：共 0 条。
 - 技术验收未通过的轨迹：无。
 
 ## 13. Git 最新提交
 
-- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `2b423b1e62eac99e62b2b37f168e2e0577263a66`；相对远程：领先 0 / 落后 0 个提交。
+- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `37d47cb1332ea1c02890d96e2af511f7938bc863`；相对远程：领先 0 / 落后 0 个提交。
 - 训练身份绑定的启动提交：`73ff73ec1562b4790242cdbc926d7ee963cc08e2`。
 
 ## 14. 下一步自动执行位置
