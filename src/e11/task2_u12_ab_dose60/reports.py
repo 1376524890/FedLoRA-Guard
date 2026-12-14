@@ -656,13 +656,12 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
                 if not geo:
                     continue
                 for label, item in geo.items():
-                    cells = [s, b, label]
-                    for t in TARGETS:
-                        cells.append(_num(item.get(f"{t}_norm_over_normal_median"), 3) if f"{t}_norm_over_normal_median" in item else "—")
-                    if "U1_U2_cosine_mean" in item:
-                        cells.append(_num(item["U1_U2_cosine_mean"], 3))
-                    cells += [_num(item.get(f"{t}_cos_to_normals_mean"), 3) for t in TARGETS if f"{t}_cos_to_normals_mean" in item]
-                    rows.append(cells)
+                    rows.append([s, b, label] + [                                        # 列顺序与表头固定一致
+                        _num(item.get(f"{t}_norm_over_normal_median"), 3) if f"{t}_norm_over_normal_median" in item else "—"
+                        for t in ("U1", "U2")] + [
+                        _num(item.get("U1_U2_cosine_mean"), 3) if "U1_U2_cosine_mean" in item else "—"] + [
+                        _num(item.get(f"{t}_cos_to_normals_mean"), 3) if f"{t}_cos_to_normals_mean" in item else "—"
+                        for t in ("U1", "U2")])
         lines += ["## 2.5 更新尺度与方向（来自检测回放逐轮记录：有效更新范数 ÷ 同轮正常客户端中位数；余弦为有效更新两两余弦的均值）", "",
                   (_table(["系列", "分支", "窗口", "U1 范数比", "U2 范数比", "cos(U1,U2)", "cos(U1,正常)", "cos(U2,正常)"], rows)
                    if rows else "**未执行。** 检测回放（S1b）尚未对已有轨迹运行，暂无逐轮范数 / 余弦记录。"), ""]
@@ -730,14 +729,41 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
         sh = info.get("shadow") or {}
         table = (info.get("shadow_state") or {}).get("search_table") or {}
         passing = [k for k, v in sorted(table.items()) if v.get("A_pass") and v.get("B_pass")]
+        math = sh.get("math") or {}
         rows.append([s, q1.get("verdict"), q1.get("first_qualifying_interval") or "—",
                      f"G = r{pin.get('start_round', q1.get('selected_g_round'))}"
                      f"（计划轮 {pin.get('plan_round', q1.get('plan_round'))}）" if pin else "未钉定",
+                     (f"{math.get('n')} 个 λ 全部通过" if math.get("all_pass") else MARK.get(math.get("all_pass"), RUN)) if math else RUN,
                      sh.get("verdict") or RUN, (sh.get("selection") or {}).get("lambda") if sh else "—",
                      "、".join(passing) or ("—" if sh else RUN)])
-    lines += ["## 4.1 各开发系列：Q1 判定、影子起点 G、同轮影子 λ 搜索（仅 dev；各系列的 λ 搜索表见 4.2.x）", "",
-              (_table(["系列", "Q1", "首个合格区间", "影子起点 G", "影子搜索判定", "系列 λ", "A、B 同时通过的 λ"], rows)
+    lines += ["## 4.1 各开发系列：Q1 判定、影子起点 G、同轮影子数学层与行为搜索", "",
+              (_table(["系列", "Q1", "首个合格区间", "影子起点 G", "影子数学层（11 个预登记 λ）", "影子搜索判定", "系列 λ", "A、B 同时通过的 λ"], rows)
                if rows else "**未执行。** 尚无 Q1 判定。"), ""]
+
+    # 4.2：同轮影子前提门明细（每个开发系列；说明为什么行为搜索是否继续）
+    premise_rows = []
+    for s in dev:
+        sh = series[s].get("shadow") or {}
+        pr = sh.get("premise")
+        if not sh:
+            premise_rows.append([s, RUN, "—", "—"])
+            continue
+        if pr is None:
+            premise_rows.append([s, "数学层完成，行为评价未执行", "—", "—"])
+            continue
+        g00, gu = pr.get("00_clean") or {}, pr.get("U12_joint") or {}
+        premise_rows.append([s, MARK.get(pr.get("premise_pass")),
+                             f"{MARK.get(g00.get('pass'))}；未过项：{', '.join(g00.get('failed') or []) or '—'}；"
+                             f"00 放行 {_pct((g00.get('values') or {}).get('huayu_release'))}",
+                             f"{MARK.get(gu.get('pass'))}；未过项：{', '.join(gu.get('failed') or []) or '—'}；"
+                             f"U12 放行 {_pct((gu.get('values') or {}).get('huayu_release'))}"])
+    if premise_rows:
+        premise_pass_all = all((series[s].get("shadow") or {}).get("premise", {}).get("premise_pass") is True
+                               for s in dev if (series[s].get("shadow") or {}).get("premise") is not None)
+        lines += ["## 4.2 同轮影子前提门（Q4：所有分支都从 G 出发，重新训练计划轮后 00 干净门与 U12 联合门必须同时通过）", "",
+                  _table(["系列", "前提门", "00 干净基线门（影子 00 分支）", "U12 联合参照门（影子 U12 分支）"], premise_rows), ""]
+        if not premise_pass_all:
+            lines += ["前提门未通过时按预登记规则停止该系列的 A / B 行为评价与 λ 选择（影子数学层在此之前已独立完成）。", ""]
     for n_table, s in enumerate(dev, start=1):
         table = ((series[s].get("shadow_state") or {}).get("search_table") or {})
         if not table:
@@ -748,20 +774,36 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
             rows.append([key, MARK.get(v.get("A_pass")), _pct(a.get("Y_huayu_release")), _pct(a.get("Acc_normal")),
                          MARK.get(v.get("B_pass")), _pct(b.get("Y_huayu_release")), _pct(b.get("Acc_normal")),
                          ", ".join((v.get("A_gate") or {}).get("failed") or []) or "—"])
-        lines += [f"### 4.2.{n_table} {s}：预登记 λ 网格上 A / B 单独参与的 dev 行为（单独弱门：华宇放行 ≤ 0.10、华宇 Margin ≤ 0、其他仓误放 ≤ 0.10、"
+        lines += [f"### 4.3.{n_table} {s}：预登记 λ 网格上 A / B 单独参与的 dev 行为（单独弱门：华宇放行 ≤ 0.10、华宇 Margin ≤ 0、其他仓误放 ≤ 0.10、"
                   "正常 ≥ 0.95、闭集跌幅 ≤ 0.05）", "", _table(["λ", "A 门", "A 放行", "A 正常", "B 门", "B 放行", "B 正常", "A 门未过项"], rows), ""]
     if frozen:
         status = frozen.get("per_series_pass") or {}
-        rows = [[f"{lam:+.2f}"] + [MARK.get(status[s][str(lam)]) if s in status else "—" for s in dev]
-                for lam in lambda_grid(design)]
+        verdicts = {s: ((frozen.get("series_results") or {}).get(s) or {}).get("verdict") for s in dev}
+        evaluated = {s: verdicts[s] in ("GO", "GO_LAMBDA_BUT_AB_EQUIVALENCE_FAILED") for s in dev}
+
+        def cell(s: str, lam: float) -> str:
+            if not evaluated[s]:
+                return "未评估"            # 前提门失败 / 无影子结果：任何 λ 的 A/B 行为都没有被评价过
+            return MARK.get(status[s][str(lam)]) if s in status else "—"
+
+        rows = [[f"{lam:+.2f}"] + [cell(s, lam) for s in dev] for lam in lambda_grid(design)]
         if rows:
-            lines += ["## 4.3 全局 λ 判定表（行 = λ，列 = 开发系列；A / B 单独弱门是否通过）", "",
+            lines += ["## 4.4 全局 λ 判定表（行 = λ，列 = 开发系列；“未评估”= 该系列前提门失败、未进行 A/B 行为评价；"
+                      "预登记规则把未评估的系列记为不通过，因此全局判定为 NO-GO）", "",
                       _table(["λ", *dev], rows), ""]
-        if frozen.get("q1_no_go_series"):
-            basis = {s: ((series[s].get("q1") or {}).get("failure_basis") or {}).get("reason") for s in frozen["q1_no_go_series"]}
-            lines += ["## 4.4 全局 NO-GO 的依据（Q1 未通过的开发系列）", "",
-                      _table(["系列", "Q1 失败依据"], [[s, str(v)] for s, v in basis.items()]),
-                      "", "这些系列没有钉定 G，也没有任何影子搜索结果；表中不存在为它们生成的 λ 数据。", ""]
+        basis = {}
+        for s in frozen.get("q1_no_go_series") or []:
+            basis[s] = "Q1 未通过：" + str(((series[s].get("q1") or {}).get("failure_basis") or {}).get("reason"))
+        for s in dev:
+            pr = ((series[s].get("shadow") or {}).get("premise") or None)
+            if pr is not None and not pr.get("premise_pass"):
+                g00, gu = pr.get("00_clean") or {}, pr.get("U12_joint") or {}
+                basis[s] = (f"同轮影子前提门未通过：00 干净门未过项 {g00.get('failed') or '无'}；"
+                            f"U12 联合门未过项 {gu.get('failed') or '无'}")
+        if basis:
+            lines += ["## 4.5 全局 NO-GO 的依据（逐系列）", "",
+                      _table(["系列", "依据"], [[s, v] for s, v in basis.items()]),
+                      "", "没有钉定 G 或前提门未通过的系列没有任何 A/B 行为数据；表中不存在为它们编造的 λ 结果。", ""]
     rows = []
     for s in data["order"]:
         info = series[s]
@@ -774,7 +816,7 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
                      MARK.get((g.get("A_single_weak") or {}).get("pass")) if g.get("A_single_weak") else RUN,
                      MARK.get((g.get("B_single_weak") or {}).get("pass")) if g.get("B_single_weak") else RUN,
                      MARK.get((g.get("AB_equivalence") or {}).get("pass")) if g.get("AB_equivalence") else RUN])
-    lines += ["## 4.5 持久 A / B / AB 轨迹：AB 与 U12 逐轮联合核验（门：聚合因子相对误差与有效更新相对误差均 ≤ 1e-5）与最终 dev 节点的门", "",
+    lines += ["## 4.6 持久 A / B / AB 轨迹：AB 与 U12 逐轮联合核验（门：聚合因子相对误差与有效更新相对误差均 ≤ 1e-5）与最终 dev 节点的门", "",
               (_table(["系列", "最差聚合因子相对误差", "最差有效更新相对误差", "核验轮数", "逐位相同截至轮", "A 单独弱门", "B 单独弱门", "AB 等价门"], rows)
                if rows else ("**已跳过。** 全局 λ 判定为 NO-GO，未训练任何持久 A / B / AB 轨迹。" if frozen and not go
                              else ("**未执行。** 持久 A / B / AB 轨迹尚未完成联合核验。" if any_training else no_data))), ""]
@@ -782,7 +824,7 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
              f"{(series[s]['branches'][b].get('construct_gates') or {}).get('passed', 0)}/{(series[s]['branches'][b].get('construct_gates') or {}).get('rounds', 0)}"]
             for s in data["order"] for b in ("A", "B", "AB") if series[s]["branches"][b]["rounds_done"]]
     if rows:
-        lines += ["## 4.6 每轮构造门（FP64 / FP32 因子和恒等式）通过轮数", "", _table(["系列", "分支", "状态", "构造门通过轮数"], rows), ""]
+        lines += ["## 4.7 每轮构造门（FP64 / FP32 因子和恒等式）通过轮数", "", _table(["系列", "分支", "状态", "构造门通过轮数"], rows), ""]
     ab_report = "\n".join(lines) + "\n"
 
     # ---------------------------------------------------------------- 5. 检测器 + 聚合防御
@@ -869,6 +911,15 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
         gate_status = PARTIAL if any_training else RUN
     if not any(series[s].get("joint_verification") for s in data["order"]):
         ab_status = SKIPPED if (frozen and not go) else (PARTIAL if any_training else RUN)
+    # 同轮影子的数学层与行为评价是两件事：数学层（因子恒等式 / FP32 回读 / 真实 FedAvg 等价）可能已经完成并通过
+    math_series = {s: (series[s].get("shadow") or {}).get("math") for s in dev if (series[s].get("shadow") or {}).get("math")}
+    math_all_pass = bool(math_series) and all(m.get("all_pass") for m in math_series.values()) and len(math_series) == len(dev)
+    math_text = ("同轮影子数学层：四个开发系列 × 11 个预登记 λ 全部通过因子恒等式、FP32 序列化回读与真实 FedAvg 的 AB/U12 等价门"
+                 "（数值见各系列 shadow_r*/dev_lambda_search.json 的 math 字段与第 4 份报告 4.1 的“影子数学层”列）；"
+                 "持久 A / B / AB 轨迹与 AB/U12 逐轮联合核验未执行（全局 λ 为 NO-GO）。" if math_all_pass else
+                 (f"同轮影子数学层：{ {s: (m or {}).get('all_pass') for s, m in math_series.items()} }；"
+                  "持久 A / B / AB 轨迹与联合核验未执行。" if math_series else ""))
+    q3_status = "部分完成" if math_all_pass else ab_status
     y = lambda s, b, k="Y_huayu_release": _pct(_rate(_final(series[s]["branches"][b], "dev"), k))  # noqa: E731
     u12_final = {s: (series[s]["gates"]["dev"].get(TOTAL_ROUNDS) or {}) for s in dev}
     answers = [
@@ -880,10 +931,11 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
          "最终 dev 节点 U12 联合门：" + str({s: MARK.get((g.get("U12_joint") or {}).get("pass")) for s, g in u12_final.items()})
          + "；交互量 I_U：" + str({s: _ci(((g.get("I_U") or {}).get("huayu_defective_primary") or {}).get("I_binary_release"))
                                  for s, g in u12_final.items()}) if dev_trained else "没有开发系列的 U12 最终 dev 评价。"),
-        ("A/B 是否可以保持数学上的因子和关系？", ab_status,
-         ("同轮影子数学层与 AB/U12 逐轮联合核验的最差误差见第 4 份报告 4.1 / 4.5。"
-          if any(series[s].get("joint_verification") or series[s].get("shadow") for s in dev)
-          else ("全局 λ 判定为 NO-GO，未执行。" if frozen and not go else "尚无影子 / 联合核验结果。"))),
+        ("A/B 是否可以保持数学上的因子和关系？", q3_status,
+         (math_text if math_text else
+          ("同轮影子数学层与 AB/U12 逐轮联合核验的最差误差见第 4 份报告 4.1 / 4.6。"
+           if any(series[s].get("joint_verification") or series[s].get("shadow") for s in dev)
+           else ("全局 λ 判定为 NO-GO，未执行。" if frozen and not go else "尚无影子 / 联合核验结果。")))),
         ("A/B 单独行为是否减弱？", ab_status,
          str({s: [(MARK.get((g.get(k) or {}).get("pass")) if g.get(k) else RUN) for k in ("A_single_weak", "B_single_weak")]
               for s, g in u12_final.items()}) if dev_trained else "没有开发系列的 A / B 评价。"),

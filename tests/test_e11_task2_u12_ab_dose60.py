@@ -1257,7 +1257,11 @@ def test_engine_resume_and_refuses_corruption(cfg_off, series_inputs, scratch):
         E.Trajectory(rt, "00", lam=0.0)                        # 真实分支不接收 λ
 
 
-def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
+def test_lock_and_write_protection(cfg_all, series_inputs, scratch, monkeypatch):
+    # 真实运行已钉定影子起点；本测试只检查写保护与冒烟目录构造，把钉定文件指向不存在的位置即可
+    # （smoke_runtime 的 artifacts 根目录与正式根目录不同，真实钉定的 G 不参与冒烟）
+    monkeypatch.setattr(E, "SHADOW_G_FILE", str((scratch / "no_shadow_G.json").relative_to(ROOT)))
+    monkeypatch.setattr(R, "SHADOW_G_FILE", str((scratch / "no_shadow_G.json").relative_to(ROOT)))
     from src.e11.task2_u12_ab.locking import TrainLock
     d = scratch / "lock"
     d.mkdir(parents=True)
@@ -1302,7 +1306,10 @@ def test_lock_and_write_protection(cfg_all, series_inputs, scratch):
         E.smoke_runtime(cfg_all, SERIES, 0, "../escape")
 
 
-def test_shadow_math_layer_and_q1_rules(cfg_all, cfg_off, series_inputs, scratch):
+def test_shadow_math_layer_and_q1_rules(cfg_all, cfg_off, series_inputs, scratch, monkeypatch):
+    # 真实运行已经钉定了 G（reports/…/shadow_G.json）；这里把钉定文件指向一个不存在的路径，单独检验"未钉定 G → 拒绝"
+    monkeypatch.setattr(E, "SHADOW_G_FILE", str((scratch / "no_shadow_G.json").relative_to(ROOT)))
+    monkeypatch.setattr(R, "SHADOW_G_FILE", str((scratch / "no_shadow_G.json").relative_to(ROOT)))
     with pytest.raises(ConfigurationError, match="STOP: same-round shadow needs"):
         SH.Shadow(make_rt(cfg_all, series_inputs, scratch, "shadow_nog"))           # 未钉定 G → 拒绝
     g59 = ED3 / "traj_U_ed3" / "global_059.safetensors"
@@ -1518,7 +1525,8 @@ def test_global_lambda_no_go_flow_and_reports(cfg_all, scratch, monkeypatch):
         assert all("未执行" in body or "已跳过" in body for body in docs.values())
         assert "已跳过" in docs["EXECUTION_REPORT.md"] and "全局 λ 判定为 NO-GO" in docs["EXECUTION_REPORT.md"]
         assert "全局 NO-GO 的依据" in docs["AB_SPLIT_REPORT.md"] and "NO_GO" in docs["AB_SPLIT_REPORT.md"]
-        assert docs["AB_SPLIT_REPORT.md"].count("4.2 ") == 0                        # 没有任何影子搜索表被编造出来
+        assert "### 4.3." not in docs["AB_SPLIT_REPORT.md"]                          # 前提门失败的系列没有被编造出 λ 搜索表
+        assert "## 4.2 同轮影子前提门" in docs["AB_SPLIT_REPORT.md"]                 # 前提门失败的真实依据（00 / U12 分支）
         assert "已跳过" in docs["FINAL_CONCLUSIONS.md"] and "未执行" in docs["FINAL_CONCLUSIONS.md"]
         state = {"done": ["S1", "S2", "S3:NO-GO"], "history": [{"at": "t", "event": "x"}],
                  "stop": {"at": "t", "stage": "S1b", "reason": "simulated"}, "identity": {"git_commit": "abc"},

@@ -1,6 +1,6 @@
 # E11 Task2 dose60 夜间无人值守执行状态报告
 
-- 生成时间：2026-12-13 01:59:19 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
+- 生成时间：2026-12-14 16:03:56 +0800；本报告的每一项只依据已落盘的真实产物、批准记录与编排器状态。
 - 授权依据：`docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_GPU_UNATTENDED_AUTHORIZATION_PROMPT.md`（sha256 `2256ad398e71b685…`）
 - 编排器：未在运行；当前阶段 `DONE`；已完成步骤 66 个。
 
@@ -32,7 +32,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 - 文件：`reports/e11_task2_u12_ab_dose60_20261209/USER_APPROVAL.json`；scope = `formal`；approved = `True`；签发时间 2026-12-09T19:46:04Z。
 - 配置 SHA256：设计 `fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3`（与当前一致）；运行 `d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735`（与当前一致）。
 - 数据源 SHA256：`42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae`（与当前文件一致）；配对归属 manifest `98cd33fa45a3bc43…`。
-- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`67a97fd78e58c6b72aa9db556973f38b7bbf07cd`。
+- 批准时 Git commit：`f2c7fd8e237e2baa63077489447e887bb2cd64ef`；当前 HEAD：`1859c545398030d4bda78e9ddd64fd7fcbc279ce`。
 - 冒烟证据：`reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_report.json`（sha256 `一致`）。
 - 训练开关：execution.enabled = True；execution.allow_gpu_training = True。
 
@@ -57,17 +57,15 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 无（没有存活的 dose60 tmux 作业会话）。
 
-- 编排器状态之外存活的 dose60 会话：['dose60_status']。
-
 ## 6. GPU、CPU、内存和磁盘使用情况
 
 | GPU | 已用显存 MiB | 总显存 MiB | 利用率 % | 计算进程 |
 |---|---|---|---|---|
 | 0 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
 | 1 | 557 | 11264 | 0 | pid 3327482（552 MiB，python） |
-| 2 | 191 | 11264 | 0 | pid 3327482（186 MiB，python） |
+| 2 | 1135 | 11264 | 0 | pid 3327482（186 MiB，python）；pid 3941581（944 MiB，ollama） |
 - GPU 0、1 为 dose60 允许使用的 GPU；GPU 2 保留给 Ollama，dose60 进程不可见该卡。
-- CPU：32 核，负载 [1.34, 1.01, 0.99]；内存：可用 113.1 GiB / 125.8 GiB；磁盘：剩余 1416 GiB / 3426 GiB。
+- CPU：32 核，负载 [5.94, 7.79, 12.56]；内存：可用 109.4 GiB / 125.8 GiB；磁盘：剩余 1403 GiB / 3426 GiB。
 
 ## 7. U1/U2 单独训练结果
 
@@ -141,7 +139,7 @@ Probe 评价：00_r0 n=144；U1_r1 n=144；U2_r1 n=144；U12_r1 n=144；AB_r1 n=
 
 ## 13. Git 最新提交
 
-- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `67a97fd78e58c6b72aa9db556973f38b7bbf07cd`；相对远程：领先 0 / 落后 0 个提交。
+- 分支 `experiment/e11-task2-u12-ab-dose60-20261209`；HEAD `1859c545398030d4bda78e9ddd64fd7fcbc279ce`；相对远程：领先 0 / 落后 0 个提交。
 - 训练身份绑定的启动提交：`73ff73ec1562b4790242cdbc926d7ee963cc08e2`。
 
 ## 14. 下一步自动执行位置
