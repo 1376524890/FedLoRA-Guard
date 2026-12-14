@@ -194,6 +194,7 @@ def run_global_decision(cfg_all: dict[str, Any], gpu: int) -> dict[str, Any]:
         "test_holdout_locked_used": False,
     }
     output = report_dir(cfg_all) / "global_lambda_decision.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
     guard_output_write(cfg_all, output, roots=("reports_root",))
     atomic_json(output, decision, overwrite=True)
 

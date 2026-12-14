@@ -781,7 +781,7 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
         )
         premise_rows.append([
             s, MARK.get(pr.get("premise_pass")),
-            q4_nodes_text(g00, "00"), q4_nodes_text(gu, "U12"), shadow_text
+            q4_nodes_text(g00), q4_nodes_text(gu), shadow_text
         ])
     if premise_rows:
         premise_pass_all = q4_evidence_complete and all(
