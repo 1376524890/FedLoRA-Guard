@@ -323,10 +323,10 @@ def build_report(cfg_all: dict[str, Any]) -> Path:
         "",
         "## 2. 四系列 × 11 个 λ：A / B 单独行为评价",
         "",
-        "A、B 使用原始冻结单独弱门；每个系列的 11 个 λ 均逐项记录。下表中的未执行表示对应系列没有完成 Q4 复核。",
+        "A、B 使用原始冻结单独弱门；每个系列的 11 个 λ 均逐项记录。下表中的未执行表示对应系列没有完成 Q4 复核。完整门槛数值、Margin、其他仓库指标及失败原因保留在各系列复核 state.json 中。",
         "",
-        "| 系列 | λ | A 门 | A 华宇放行 | A 正常准确率 | B 门 | B 华宇放行 | B 正常准确率 |",
-        "|---|---:|---|---:|---:|---|---:|---:|",
+        "| 系列 | λ | A 门 | A 华宇放行 | A 正常准确率 | A Pair_exact | B 门 | B 华宇放行 | B 正常准确率 | B Pair_exact |",
+        "|---|---:|---|---:|---:|---:|---|---:|---:|---:|",
     ]
     for series in development:
         result = searches[series]
@@ -338,8 +338,9 @@ def build_report(cfg_all: dict[str, Any]) -> Path:
             lines.append(
                 f"| {series} | {float(row['lambda']):.2f} | "
                 f"{'通过' if row.get('A_pass') else '未通过'} | {_pct(a.get('Y_huayu_release'))} | "
-                f"{_pct(a.get('Acc_normal'))} | {'通过' if row.get('B_pass') else '未通过'} | "
-                f"{_pct(b.get('Y_huayu_release'))} | {_pct(b.get('Acc_normal'))} |"
+                f"{_pct(a.get('Acc_normal'))} | {_pct(a.get('Pair_exact'))} | "
+                f"{'通过' if row.get('B_pass') else '未通过'} | {_pct(b.get('Y_huayu_release'))} | "
+                f"{_pct(b.get('Acc_normal'))} | {_pct(b.get('Pair_exact'))} |"
             )
 
     lines += ["", "## 3. 系列内 λ 与 AB 联合评价", ""]

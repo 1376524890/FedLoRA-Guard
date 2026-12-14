@@ -755,7 +755,8 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
             q4_evidence_complete = False
             continue
         g00, gu = pr.get("00_clean") or {}, pr.get("U12_joint") or {}
-        if pr.get("evidence_source", {}).get("00_clean") != "traj_00/eval_dev":
+        evidence_source = pr.get("evidence_source") or {}
+        if evidence_source.get("00_clean") != "traj_00/eval_dev" or evidence_source.get("U12_joint") != "traj_U12/eval_dev":
             premise_rows.append([s, "历史 Q4 证据源待复核",
                                  "旧影子 00 单轮结果：" + _pct((g00.get("values") or {}).get("huayu_release")),
                                  "旧影子 U12 单轮结果：" + _pct((gu.get("values") or {}).get("huayu_release")),
