@@ -47,7 +47,13 @@ Shadow 新增独立 result_dir 和 evaluation-only 模式：
 
 ## 3. 执行命令
 
-在已有 FedLoRA-Guard GPU 主机上，切换到本 PR 分支并同步后执行：
+先在已有 FedLoRA-Guard GPU 主机上，切换到本 PR 分支并同步，然后进行语法检查：
+
+~~~bash
+python -m py_compile src/e11/task2_u12_ab/evaluate.py src/e11/task2_u12_ab/shadow.py src/e11/task2_u12_ab_dose60/reports.py scripts/e11_task2_u12_ab_dose60_q4_recheck.py
+~~~
+
+语法检查通过后，在同一环境执行：
 
 ~~~bash
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage all --gpu 0 --approved

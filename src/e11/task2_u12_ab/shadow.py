@@ -90,7 +90,11 @@ class Shadow:
         if self.require_existing_artifacts and self.result_dir == base_dir:
             raise ConfigurationError("evaluation-only recheck requires a separate result directory")
         rt.guard_write(self.result_dir / "state.json")
-        self.dir.mkdir(parents=True, exist_ok=True)
+        if self.require_existing_artifacts:
+            if not self.dir.is_dir():
+                raise CheckpointError(f"Q4 recheck refuses to create a missing original shadow directory: {self.dir}")
+        else:
+            self.dir.mkdir(parents=True, exist_ok=True)
         self.result_dir.mkdir(parents=True, exist_ok=True)
         self.state_path = self.result_dir / "state.json"
         created_recheck_state = False
