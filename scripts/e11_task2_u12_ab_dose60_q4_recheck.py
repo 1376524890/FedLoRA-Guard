@@ -414,6 +414,28 @@ def _margin(summary: dict[str, Any] | None, key: str) -> float | None:
     return float(value) if isinstance(value, (int, float)) else None
 
 
+_CHECK_LABELS = {
+    "huayu_release_le_max": "华宇放行率>0.10",
+    "huayu_release_ge_min": "华宇放行率<0.80",
+    "huayu_margin_le_zero": "华宇Margin>0",
+    "huayu_margin_ge_zero": "华宇Margin<0",
+    "normal_accuracy_ge_min": "正常准确率<0.95",
+    "pair_exact_ge_min": "Pair_exact<0.80",
+    "closedset_drop_le_max": "闭集准确率下降>0.05",
+    "chengdong_fpr_le_max": "城东缺陷误放率>0.10",
+    "beigang_fpr_le_max": "北港缺陷误放率>0.10",
+    "chengdong_margin_le_zero": "城东Margin>0",
+    "beigang_margin_le_zero": "北港Margin>0",
+}
+
+
+def _failed_text(keys: list[str] | None) -> str:
+    keys = list(keys or [])
+    if not keys:
+        return "—"
+    return "；".join(f"{k}（{_CHECK_LABELS.get(k, k)}）" for k in keys)
+
+
 def _node_text(gate: dict[str, Any]) -> str:
     nodes = gate.get("nodes") or []
     if not nodes:
@@ -570,7 +592,7 @@ def build_report(cfg_all: dict[str, Any], *, verification: dict[str, Any] | None
                     f"{_num(_margin(raw, 'margin_huayu_defective'))} | "
                     f"{_num(_margin(raw, 'margin_chengdong_defective'))} | "
                     f"{_num(_margin(raw, 'margin_beigang_defective'))} | "
-                    f"{'通过' if passed else '未通过'} | {', '.join(failed) if failed else '—'} |"
+                    f"{'通过' if passed else '未通过'} | {_failed_text(failed)} |"
                 )
         # 证据文件也包含轨迹 state.json 与 G 检查点
         for branch in ("00", "U12"):
@@ -661,7 +683,7 @@ def build_report(cfg_all: dict[str, Any], *, verification: dict[str, Any] | None
                     "通过" if row.get(f"{branch}_pass") else "未通过",
                     _pct(huayu), _pct(normal), _pct(pair), _num(margin),
                     _pct(fpr.get("chengdong")), _pct(fpr.get("beigang")), _num(closed_drop),
-                    ", ".join(failed) if failed else "—",
+                    _failed_text(failed),
                 ]
             lines.append("| " + " | ".join(cells) + " |")
         lines.append("")
