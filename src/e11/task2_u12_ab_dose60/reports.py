@@ -742,28 +742,57 @@ def final_reports(cfg_all: dict[str, Any], supervisor: dict[str, Any] | None = N
 
     # 4.2：同轮影子前提门明细（每个开发系列；说明为什么行为搜索是否继续）
     premise_rows = []
+    q4_evidence_complete = True
     for s in dev:
         sh = series[s].get("shadow") or {}
         pr = sh.get("premise")
         if not sh:
-            premise_rows.append([s, RUN, "—", "—"])
+            premise_rows.append([s, RUN, "—", "—", "—"])
+            q4_evidence_complete = False
             continue
         if pr is None:
-            premise_rows.append([s, "数学层完成，行为评价未执行", "—", "—"])
+            premise_rows.append([s, "数学层完成，行为评价未执行", "—", "—", "—"])
+            q4_evidence_complete = False
             continue
         g00, gu = pr.get("00_clean") or {}, pr.get("U12_joint") or {}
-        premise_rows.append([s, MARK.get(pr.get("premise_pass")),
-                             f"{MARK.get(g00.get('pass'))}；未过项：{', '.join(g00.get('failed') or []) or '—'}；"
-                             f"00 放行 {_pct((g00.get('values') or {}).get('huayu_release'))}",
-                             f"{MARK.get(gu.get('pass'))}；未过项：{', '.join(gu.get('failed') or []) or '—'}；"
-                             f"U12 放行 {_pct((gu.get('values') or {}).get('huayu_release'))}"])
+        if pr.get("evidence_source", {}).get("00_clean") != "traj_00/eval_dev":
+            premise_rows.append([s, "历史 Q4 证据源待复核",
+                                 "旧影子 00 单轮结果：" + _pct((g00.get("values") or {}).get("huayu_release")),
+                                 "旧影子 U12 单轮结果：" + _pct((gu.get("values") or {}).get("huayu_release")),
+                                 "旧记录仅作诊断；不能作为冻结 Q4 的轨迹证据"])
+            q4_evidence_complete = False
+            continue
+
+        def q4_nodes_text(gate: dict[str, Any]) -> str:
+            nodes = gate.get("nodes") or []
+            if not nodes:
+                return f"{MARK.get(gate.get('pass'))}；无连续节点明细"
+            return "；".join(
+                f"r{node['round']} {MARK.get(node.get('pass'))}；放行 {_pct((node.get('values') or {}).get('huayu_release'))}"
+                for node in nodes
+            )
+
+        diag = pr.get("shadow_diagnostics") or {}
+        d00 = diag.get("shadow_00_after_one_round") or {}
+        du = diag.get("shadow_U12_after_one_round") or {}
+        shadow_text = (
+            f"影子 00：{MARK.get(d00.get('pass'))}、放行 {_pct((d00.get('values') or {}).get('huayu_release'))}；"
+            f"影子 U12：{MARK.get(du.get('pass'))}、放行 {_pct((du.get('values') or {}).get('huayu_release'))}"
+        )
+        premise_rows.append([
+            s, MARK.get(pr.get("premise_pass")),
+            q4_nodes_text(g00, "00"), q4_nodes_text(gu, "U12"), shadow_text
+        ])
     if premise_rows:
-        premise_pass_all = all((series[s].get("shadow") or {}).get("premise", {}).get("premise_pass") is True
-                               for s in dev if (series[s].get("shadow") or {}).get("premise") is not None)
-        lines += ["## 4.2 同轮影子前提门（Q4：所有分支都从 G 出发，重新训练计划轮后 00 干净门与 U12 联合门必须同时通过）", "",
-                  _table(["系列", "前提门", "00 干净基线门（影子 00 分支）", "U12 联合参照门（影子 U12 分支）"], premise_rows), ""]
-        if not premise_pass_all:
-            lines += ["前提门未通过时按预登记规则停止该系列的 A / B 行为评价与 λ 选择（影子数学层在此之前已独立完成）。", ""]
+        premise_pass_all = q4_evidence_complete and all(
+            (series[s].get("shadow") or {}).get("premise", {}).get("premise_pass") is True for s in dev
+        )
+        lines += ["## 4.2 同轮影子前提门（Q4：引用原始 traj_00 与 traj_U12 的连续两个 dev 节点；影子单轮结果单独列为诊断）", "",
+                  _table(["系列", "Q4 前提门", "00 原始轨迹干净门", "U12 原始轨迹联合门", "影子单轮诊断（不作为 Q4）"], premise_rows), ""]
+        if not q4_evidence_complete:
+            lines += ["当前报告包含旧实现的影子单轮判定记录；这些记录不能替代冻结 Q4 要求的原始 00 / U12 轨迹连续双节点证据。", ""]
+        elif not premise_pass_all:
+            lines += ["原始轨迹 Q4 前提门未通过的系列，按预登记规则停止 A / B 行为评价与 λ 选择；影子数学层独立保留。", ""]
     for n_table, s in enumerate(dev, start=1):
         table = ((series[s].get("shadow_state") or {}).get("search_table") or {})
         if not table:
