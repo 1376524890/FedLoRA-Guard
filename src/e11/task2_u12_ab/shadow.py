@@ -175,11 +175,15 @@ class Shadow:
         if sha256_file(self.g_path) != self.g_sha:
             raise CheckpointError("Shadow G sha256 differs from the pinned value")
         if self._verify_g_stability:
-            selected = select_shadow_g(self.rt.cfg_all, self.rt.series, art_root=self.rt.art_root)["pin"][self.rt.series]
+            selection = select_shadow_g(self.rt.cfg_all, self.rt.series, art_root=self.rt.art_root)
+            selected = selection["pin"][self.rt.series]
             if selected["sha256"] != self.g_sha or int(selected["plan_round"]) != self.plan_round:
                 raise CheckpointError(
                     f"Pinned shadow G for {self.rt.series} (r{self.start_round}, {self.g_sha[:12]}…) does not match "
                     f"the Q1 first qualifying U12 checkpoint (r{selected['start_round']}, {selected['sha256'][:12]}…)")
+            self.q1_evidence = selection
+        else:
+            self.q1_evidence = None
         return self.rt.load_flat(self.g_path, self.g_sha)
 
     def expected_ids(self, task: dict[str, Any]) -> list[str]:
@@ -480,7 +484,9 @@ class Shadow:
                 return out
             summaries = {b: self.evaluate(b, fixed[b]) for b in FIXED_BRANCHES}
             g_summary = self.evaluate("G_start", {"path": str(self.g_path), "sha256": self.g_sha})
-            q1_evidence = select_shadow_g(self.rt.cfg_all, self.rt.series, art_root=self.rt.art_root)
+            q1_evidence = self.q1_evidence
+            if q1_evidence is None:
+                q1_evidence = select_shadow_g(self.rt.cfg_all, self.rt.series, art_root=self.rt.art_root)
             premise = self._gates(summaries["00"], summaries, q1_evidence["stability"])
             out["G_start"] = {k: g_summary[k]["rate"] for k in ("Y_huayu_release", "Acc_normal")}
             out["premise"] = premise
