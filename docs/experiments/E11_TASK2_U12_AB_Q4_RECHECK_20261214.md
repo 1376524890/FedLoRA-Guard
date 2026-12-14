@@ -49,9 +49,9 @@ Shadow 新增独立 result_dir 和 evaluation-only 模式：
 
 在已有 FedLoRA-Guard GPU 主机上，切换到本 PR 分支并同步后执行：
 
-\`\`\`bash
+~~~bash
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage all --gpu 0 --approved
-\`\`\`
+~~~
 
 该命令按顺序处理四个开发系列：
 
@@ -64,19 +64,19 @@ python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage all --gpu 0 --appro
 
 也可以分系列运行：
 
-\`\`\`bash
+~~~bash
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series dolly_s42 --gpu 0 --approved
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series dolly_s2026 --gpu 0 --approved
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series pku_s42 --gpu 0 --approved
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series pku_s2026 --gpu 0 --approved
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage global --gpu 0 --approved
-\`\`\`
+~~~
 
 报告可单独生成：
 
-\`\`\`bash
+~~~bash
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage report
-\`\`\`
+~~~
 
 执行入口要求现有 formal 批准记录、设计配置哈希和运行配置哈希仍然有效。没有修改配置文件或批准记录。
 

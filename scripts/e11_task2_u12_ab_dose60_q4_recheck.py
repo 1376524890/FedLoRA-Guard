@@ -276,7 +276,7 @@ def build_report(cfg_all: dict[str, Any]) -> Path:
     searches: dict[str, dict[str, Any] | None] = {}
     for series in development:
         path = recheck_dir(cfg_all, series) / "dev_lambda_search.json"
-        searches[series] = read_json(path)
+        searches[series] = _load_series_search(cfg_all, series)[0] if path.is_file() else None
 
     lines = [
         "# E11 Task2 dose60：Q4 证据对象修正与 λ 行为复核",
