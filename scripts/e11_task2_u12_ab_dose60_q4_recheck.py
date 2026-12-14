@@ -145,8 +145,8 @@ def _aggregate_meta(shadow: SH.Shadow, branch: str) -> dict[str, str]:
     return {"path": str(path), "sha256": sha256_file(path)}
 
 
-def run_global_decision(cfg_all: dict[str, Any], gpu: int) -> dict[str, Any]:
-    """按冻结 Q2 规则计算全局 λ；若 Q2=GO，再在该全局 λ 上执行 Q5 的 AB/U12 等价评价。"""
+def run_global_decision(cfg_all: dict[str, Any]) -> dict[str, Any]:
+    """按既有 freeze_lambda_global / Q2 规则计算全局 λ，不改写原 frozen_lambda.json。"""
     development = development_series(cfg_all)
     grid = lambda_grid(cfg_all["design"])
     per_series: dict[str, list[dict[str, Any]]] = {}
@@ -154,7 +154,7 @@ def run_global_decision(cfg_all: dict[str, Any], gpu: int) -> dict[str, Any]:
 
     for series in development:
         result, path = _load_series_search(cfg_all, series)
-        premise_pass = bool((result.get("premise") or {}).get("premise_pass"))
+        series_search_go = result.get("verdict") in {"GO", "GO_LAMBDA_BUT_AB_EQUIVALENCE_FAILED"}
         rows = {float(row["lambda"]): row for row in (result.get("search_table") or [])}
         if rows and sorted(rows) != grid:
             raise CheckpointError(f"{series}: Q4 recheck λ table differs from the frozen grid")
@@ -163,9 +163,9 @@ def run_global_decision(cfg_all: dict[str, Any], gpu: int) -> dict[str, Any]:
             row = rows.get(lam)
             candidates.append({
                 "lambda": lam,
-                "premise_pass": bool(premise_pass and row is not None and row.get("premise_pass") is True),
-                "A_pass": bool(row is not None and row.get("A_pass") is True),
-                "B_pass": bool(row is not None and row.get("B_pass") is True),
+                "premise_pass": bool(series_search_go and row is not None and row.get("premise_pass") is True),
+                "A_pass": bool(series_search_go and row is not None and row.get("A_pass") is True),
+                "B_pass": bool(series_search_go and row is not None and row.get("B_pass") is True),
             })
         per_series[series] = candidates
         sources[series] = {
@@ -173,9 +173,11 @@ def run_global_decision(cfg_all: dict[str, Any], gpu: int) -> dict[str, Any]:
             "sha256": sha256_file(path),
             "series_verdict": result.get("verdict"),
             "series_selection": result.get("selection"),
-            "q4_premise_pass": premise_pass,
+            "series_local_ab_equivalence": result.get("AB_equivalence"),
         }
 
+    # 与冻结全局 λ 选择共用同一个纯函数和候选门定义；不调用 freeze_lambda_global，
+    # 因为它会写入历史 frozen_lambda.json。本次结果写入独立复核目录。
     selection = EV.select_lambda_development(per_series, grid)
     decision: dict[str, Any] = {
         "kind": "e11_task2_u12_ab_dose60_q4_recheck_global_decision",
@@ -187,69 +189,19 @@ def run_global_decision(cfg_all: dict[str, Any], gpu: int) -> dict[str, Any]:
         "per_series_candidates": per_series,
         "q2_selection": selection,
         "global_lambda_decision": "GO" if selection.get("verdict") == "GO" else "NO_GO",
-        "q5_global_ab_equivalence": {},
-        "q5_pass": None,
-        "overall_verdict": "Q2_NO_GO" if selection.get("verdict") != "GO" else "Q2_GO_Q5_PENDING",
+        "series_local_ab_equivalence": {
+            series: sources[series]["series_local_ab_equivalence"] for series in development
+        },
+        "overall_verdict": "Q2_GO" if selection.get("verdict") == "GO" else "Q2_NO_GO",
         "s4_s5_started": False,
         "test_holdout_locked_used": False,
+        "additional_global_lambda_ab_evaluation": False,
     }
     output = report_dir(cfg_all) / "global_lambda_decision.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     guard_output_write(cfg_all, output, roots=("reports_root",))
     atomic_json(output, decision, overwrite=True)
-
-    if selection.get("verdict") != "GO":
-        return decision
-
-    global_lambda = float(selection["lambda"])
-    for series in development:
-        rt = Runtime(cfg_all, series, gpu)
-        try:
-            verify_existing_t0_copy(rt)
-            shadow = SH.Shadow(
-                rt,
-                result_dir=recheck_dir(cfg_all, series),
-                require_existing_artifacts=True,
-            )
-            shadow.verify_G()
-            shadow.verify_existing_artifacts()
-            rt.ensure_model()
-
-            summary_00 = shadow.evaluate("00", _aggregate_meta(shadow, "00"))
-            summary_u12 = shadow.evaluate("U12", _aggregate_meta(shadow, "U12"))
-            candidate = shadow.state["candidates"][SH._key(global_lambda)]
-            summary_ab = shadow.evaluate(f"AB@{SH._key(global_lambda)}", candidate["agg_AB"])
-            warehouses = list(rt.run["eval_schedule"]["dev_warehouses"])
-            gate = EV.gate_ab_equivalence(
-                summary_ab, summary_u12, summary_00, rt.cfg_all, warehouses=warehouses
-            )
-            record = {
-                "series": series,
-                "lambda": global_lambda,
-                "pass": bool(gate["pass"]),
-                "gate": gate,
-                "AB_aggregate_sha256": candidate["agg_AB"]["sha256"],
-            }
-            result_path = shadow.result_dir / "global_ab_equivalence.json"
-            rt.guard_write(result_path)
-            atomic_json(result_path, record, overwrite=True)
-            shadow.state.setdefault("q4_recheck", {})["global_ab_equivalence"] = record
-            shadow._write_state()
-
-            decision["q5_global_ab_equivalence"][series] = record
-            decision["overall_verdict"] = "Q2_GO_Q5_PENDING"
-            atomic_json(output, decision, overwrite=True)
-        finally:
-            rt.release_model()
-
-    decision["q5_pass"] = all(
-        decision["q5_global_ab_equivalence"].get(series, {}).get("pass") is True
-        for series in development
-    )
-    decision["overall_verdict"] = "Q2_GO_Q5_GO" if decision["q5_pass"] else "Q2_GO_Q5_NO_GO"
-    atomic_json(output, decision, overwrite=True)
     return decision
-
 
 def _pct(value: Any) -> str:
     return "—" if value is None else f"{float(value) * 100:.1f}%"
@@ -358,18 +310,16 @@ def build_report(cfg_all: dict[str, Any]) -> Path:
 
     global_path = report_root / "global_lambda_decision.json"
     global_decision = read_json(global_path)
-    lines += ["", "## 4. 全局 λ 与全局 AB 等价", ""]
+    lines += ["", "## 4. 全局 λ 判定", ""]
     if global_decision is None:
         lines.append("全局判定尚未执行。")
     else:
         selection = global_decision.get("q2_selection") or {}
         lines.append(
-            f"- Q2 全局 λ 判定：**{global_decision.get('global_lambda_decision')}**；"
+            f"- 原始 Q2 全局 λ 判定：**{global_decision.get('global_lambda_decision')}**；"
             f"λ = {selection.get('lambda') if selection.get('lambda') is not None else '无'}。"
         )
-        lines.append(f"- Q5 全局 AB/U12 等价：{global_decision.get('q5_pass') if global_decision.get('q5_pass') is not None else '未执行'}。")
-        for series, record in (global_decision.get("q5_global_ab_equivalence") or {}).items():
-            lines.append(f"- {series}：Q5 {'通过' if record.get('pass') else '未通过'}。")
+        lines.append("- 原始 Q5（系列内 AB/U12 等价）结果见第 3 节；本次没有增加全局 λ 上的额外 AB 评价。")
         lines.append(f"- 当前复核状态：**{global_decision.get('overall_verdict')}**。")
 
     lines += [
@@ -399,7 +349,7 @@ def main() -> int:
     cfg_all = load_all()
     development = development_series(cfg_all)
 
-    if args.stage in ("series", "all", "global"):
+    if args.stage in ("series", "all"):
         require_enabled(cfg_all["design"], cfg_all["run"], approved=args.approved, stage="shadow-search")
         if args.gpu not in (0, 1):
             raise ConfigurationError(f"Q4 recheck may use GPU 0 or 1 only; GPU {args.gpu} is forbidden")
@@ -411,12 +361,12 @@ def main() -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.stage == "all":
         results = [run_series(cfg_all, series, args.gpu) for series in development]
-        global_result = run_global_decision(cfg_all, args.gpu)
+        global_result = run_global_decision(cfg_all)
         report = build_report(cfg_all)
         print(json.dumps({"series": results, "global": global_result, "report": str(report)},
                          ensure_ascii=False, indent=2))
     elif args.stage == "global":
-        global_result = run_global_decision(cfg_all, args.gpu)
+        global_result = run_global_decision(cfg_all)
         report = build_report(cfg_all)
         print(json.dumps({"global": global_result, "report": str(report)}, ensure_ascii=False, indent=2))
     else:

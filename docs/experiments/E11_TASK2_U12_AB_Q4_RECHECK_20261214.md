@@ -60,7 +60,7 @@ python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage all --gpu 0 --appro
 3. pku_s42
 4. pku_s2026
 
-随后按原始 Q2 规则计算全局 λ。如果 Q2 为 GO，再使用该全局 λ 执行 Q5 的 AB/U12 等价评价。整个过程只使用 GPU 0；GPU 2 保留给 Ollama。
+随后按原始 Q2 规则计算全局 λ。Q5 的 AB/U12 等价结果仍使用各系列原有 Shadow.search 在该系列选出的 λ 上的评价；本次不增加全局 λ 上的额外 AB 评价。GPU 2 保留给 Ollama。
 
 也可以分系列运行：
 
@@ -69,7 +69,7 @@ python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series dol
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series dolly_s2026 --gpu 0 --approved
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series pku_s42 --gpu 0 --approved
 python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage series --series pku_s2026 --gpu 0 --approved
-python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage global --gpu 0 --approved
+python scripts/e11_task2_u12_ab_dose60_q4_recheck.py --stage global
 ~~~
 
 报告可单独生成：
@@ -99,5 +99,5 @@ artifacts/e11_task2_u12_ab_dose60_20261209/<series>/shadow_r<plan_round>/q4_rech
 - 不读取 test、holdout 或 locked_confirmation。
 - 不训练 U1、U2、A、B 或 AB。
 - 不启动 S4/S5。
-- Q2 全局 λ 和 Q5 AB/U12 等价结果分别报告；即使两者通过，也必须另行取得 S4/S5 的明确批准。
+- Q2 全局 λ 按原始 A/B 单独门规则判定；Q5 AB/U12 等价沿用各系列原始影子搜索结果。即使 Q2 为 GO，也必须另行取得 S4/S5 的明确批准。
 - 复核过程可从新建的 q4_recheck_20261214 状态继续；若原始来源状态、上传或聚合哈希发生变化，立即停止。
