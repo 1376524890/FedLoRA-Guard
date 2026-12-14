@@ -513,7 +513,8 @@ class Shadow:
                     print(f"[u12ab:{self.rt.series}:shadow] λ={lam:.2f} A_pass={row['A_pass']} "
                           f"B_pass={row['B_pass']}", flush=True)
                 selection = EV.select_lambda(table, self.grid)
-                out["search_table"] = [{k: v for k, v in row.items() if not k.endswith("_gate")} for row in table]
+                # Keep full per-lambda gate details (checks / values / failed) in the machine-readable result.
+                out["search_table"] = table
                 out["selection"] = {k: selection[k] for k in ("verdict", "lambda", "n_pass")}
                 if selection["verdict"] == "GO":
                     lam = selection["lambda"]
