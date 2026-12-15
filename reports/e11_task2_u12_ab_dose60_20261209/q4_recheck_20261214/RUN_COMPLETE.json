@@ -1,0 +1,117 @@
+{
+  "kind": "e11_task2_u12_ab_dose60_q4_recheck_run_complete",
+  "started_at": "2026-12-16 01:53:50 +0800",
+  "gpu": 0,
+  "gpu_policy": "parallel",
+  "label": null,
+  "gpu_state_at_start": {
+    "policy": "parallel",
+    "chosen": {
+      "index": 0,
+      "memory_used_mib": 191,
+      "utilization_pct": 0,
+      "bus_id": "00000000:03:00.0",
+      "compute_app_mib": 186,
+      "free": true
+    },
+    "all": [
+      {
+        "index": 0,
+        "memory_used_mib": 191,
+        "utilization_pct": 0,
+        "bus_id": "00000000:03:00.0",
+        "compute_app_mib": 186,
+        "free": true
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 557,
+        "utilization_pct": 0,
+        "bus_id": "00000000:04:00.0",
+        "compute_app_mib": 552,
+        "free": true
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 1137,
+        "utilization_pct": 0,
+        "bus_id": "00000000:81:00.0",
+        "compute_app_mib": 1132,
+        "free": true
+      }
+    ]
+  },
+  "code": {
+    "git_commit": "693cd3417dc77118b5d3d886373e2d6b2cecf74a",
+    "git_branch": "fix/e11-task2-dose60-q4-evidence-recheck-20261214",
+    "tested_paths_dirty": []
+  },
+  "python": "/home/marktom/miniconda3/envs/fllora/bin/python",
+  "finished_at": "2026-12-16 02:09:53 +0800",
+  "series_finished": [
+    "dolly_s42",
+    "dolly_s2026",
+    "pku_s42",
+    "pku_s2026"
+  ],
+  "per_series": {
+    "dolly_s42": {
+      "verdict": "NO-GO",
+      "premise_pass": true,
+      "selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "elapsed_seconds": 213.3,
+      "n_evaluations_this_process": 0
+    },
+    "dolly_s2026": {
+      "verdict": "NO-GO",
+      "premise_pass": true,
+      "selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "elapsed_seconds": 207.0,
+      "n_evaluations_this_process": 0
+    },
+    "pku_s42": {
+      "verdict": "NO-GO",
+      "premise_pass": true,
+      "selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "elapsed_seconds": 209.0,
+      "n_evaluations_this_process": 0
+    },
+    "pku_s2026": {
+      "verdict": "NO-GO",
+      "premise_pass": true,
+      "selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "elapsed_seconds": 201.6,
+      "n_evaluations_this_process": 0
+    }
+  },
+  "config_audit": {
+    "design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+    "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
+    "frozen_design_doc_sha256": "9e197e3996c6a780a965aaa7d9e7b68a6649585e6aaadb2fe5c41927b0c5612c",
+    "code_fingerprint": "4c599c45ed29a1b9",
+    "approval_matches_config": true,
+    "approval_scope": "formal"
+  },
+  "global_lambda_decision": "NO_GO",
+  "global_lambda": null,
+  "protected_files_unchanged": true,
+  "artifacts_tree_unchanged": true,
+  "report": "reports/e11_task2_u12_ab_dose60_20261209/q4_recheck_20261214/Q4_RECHECK_REPORT.md",
+  "report_sha256": "db5d344c02ac9b0a9d298055651a59ecc445e8085a975a0b4de1bf772761a6de"
+}

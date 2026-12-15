@@ -593,6 +593,10 @@ def _tail(L, results, states, done, development, dirs, report_root, root, verifi
     if (run_info or {}).get("warnings"):
         anomalies += [f"警告：{w}" for w in run_info["warnings"]]
     L += [f"- {a}" for a in anomalies] or ["- 无异常：Q4、44 个 A/B 评价、AB/U12 等价与原始文件完整性均无未通过项。"]
+    notes = report_root / "EXECUTION_NOTES.md"
+    if notes.is_file():      # 执行过程（启动、中断、显卡争用等）由人工依据日志整理；汇总进程本身看不到这些
+        L += ["", "### 执行过程记录（人工整理，依据 `execution*.log` 与各次调用的核验文件）", ""]
+        L += notes.read_text(encoding="utf-8").rstrip("\n").splitlines() + [""]
 
     # ------------------------------------------------------------ 7. 结论
     L += ["", "## 7. 结论", ""]

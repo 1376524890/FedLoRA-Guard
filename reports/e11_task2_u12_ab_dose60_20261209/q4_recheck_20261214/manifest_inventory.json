@@ -1,0 +1,41 @@
+{
+  "kind": "e11_task2_u12_ab_dose60_q4_recheck_manifest_inventory",
+  "note": "Every invocation wrote its own before/after manifests (labelled) and the consolidation wrote the canonical ones. All SHA manifests carry one identical file->sha256 map; all tree-stat manifests carry one identical file->[size, mtime_ns] map. The large tree-stat manifests and the redundant labelled SHA manifests stay on disk (not committed); their SHA256 are listed here.",
+  "sha256_manifests": {
+    "original_artifacts_manifest_after.json": "89fbeae20dfc48cff12144b02e54c49e0a294150e9195a65c0f2c6aad0e22a7e",
+    "original_artifacts_manifest_after__gpu0_dolly_s2026.json": "98620c6f78b1045eb16d89a23cda9ea2b79b978b78126248758664e32b437b6c",
+    "original_artifacts_manifest_after__gpu0_dolly_s42.json": "e52c7ea6d8195d29a29ee04392b97f0fbf2c37d27145515280cec41f13f89552",
+    "original_artifacts_manifest_after__gpu1_pku_s2026.json": "9576a3f78becb66227bc9009715e793b87608a29ecaccd906a645e1556d746e1",
+    "original_artifacts_manifest_after__gpu1_pku_s42.json": "67f0c4c5ed3029878a6d992472852479e0538b31f7313d74dd2dcdf033a0301d",
+    "original_artifacts_manifest_before.json": "40d0a54e479bb23c46923484e92399d80d7515f4c30cea17e02c53293f0d2d36",
+    "original_artifacts_manifest_before__gpu0_dolly_s2026.json": "08b502260dc6a9d615349043676ff072f509a830e41a8c9237071c92e1c3ece7",
+    "original_artifacts_manifest_before__gpu0_dolly_s42.json": "eb94859e30b0365ecbddd68b7e9645f3fd64da106bf442b0cfa1098455f7924e",
+    "original_artifacts_manifest_before__gpu1_pku_s2026.json": "51e86436bc25a5b7994365fd1ff0d3bff78b5f9d9389e6fd82de681ae4eccb18",
+    "original_artifacts_manifest_before__gpu1_pku_s42.json": "24975ce1e09b03ced165528bde34bef0b5ffe290fcd81477648185f95eda6e87",
+    "original_artifacts_manifest_before__run_start_20261215_1514.json": "76c02c409e1f3315cbaa3ca7255d04d73dae50bfd16610243556ac25f5ca9774"
+  },
+  "n_sha_manifests": 11,
+  "sha_manifest_files_identical": true,
+  "n_protected_files": 1325,
+  "tree_stat_manifests": {
+    "artifacts_tree_stat_after.json": "318e6fded94318a22eba9f4d73c9b78cc43920142a8ea8a23c5fa0cde2fa0371",
+    "artifacts_tree_stat_after__gpu0_dolly_s2026.json": "ffdbc6eca5316898b1c586b32a494034916d684d00e1e25c4096e1bc95a96205",
+    "artifacts_tree_stat_after__gpu0_dolly_s42.json": "7f16108f05738d9a026bbb90c0a3f66a1d3a7e77e55d0b3ba29c8bad5d928be7",
+    "artifacts_tree_stat_after__gpu1_pku_s2026.json": "ea0e8f88d321e17b4279e41cdc4e700f89a9ea267f751c30572eb00162b831f2",
+    "artifacts_tree_stat_after__gpu1_pku_s42.json": "6d92eaa585bef3a192016b1bac5c117529146a67d5ef9b595358f212a72929b4",
+    "artifacts_tree_stat_before.json": "7dcd3136754655b05727e7768d1110fad7a4845f23b009b513d82e09bfc6405e",
+    "artifacts_tree_stat_before__gpu0_dolly_s2026.json": "4b2452fedf501e513c75b880935ded56d1a0ee03fafb9a0728bef86e6033b70f",
+    "artifacts_tree_stat_before__gpu0_dolly_s42.json": "c02cf6ecea5a299cb8826809ef84e48d36c0e83cd851e53ceb8d971e21fa7e90",
+    "artifacts_tree_stat_before__gpu1_pku_s2026.json": "0e81e605d2b2f1d1965bfd988c87077bea79ea348ceac9da8253d4bc792b538c",
+    "artifacts_tree_stat_before__gpu1_pku_s42.json": "52f450badf011ed2150b547a8d864739c6e4a885cdf9f6be8552738a8e811be1",
+    "artifacts_tree_stat_before__run_start_20261215_1514.json": "e59cc89b1ff02e68de8f2986e8dac6b9d5fc50e779bd38d477e02949cdaed727"
+  },
+  "n_tree_stat_manifests": 11,
+  "tree_stat_files_identical": true,
+  "n_tree_files": 26732,
+  "committed": [
+    "original_artifacts_manifest_before.json",
+    "original_artifacts_manifest_after.json",
+    "original_artifacts_manifest_before__run_start_20261215_1514.json"
+  ]
+}
