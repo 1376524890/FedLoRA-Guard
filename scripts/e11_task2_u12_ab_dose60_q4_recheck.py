@@ -505,9 +505,11 @@ class RecheckShadow(SH.Shadow):
         record = table.get(split, {}).get(tag)
         prefix = self.result_dir / f"eval_{split}" / tag
         self.rt.guard_write(Path(str(prefix) + ".json"))
+        self.last_eval_reused = False
         if record and Path(str(prefix) + ".json").exists() and Path(str(prefix) + ".jsonl").exists() and \
                 sha256_file(Path(str(prefix) + ".json")) == record["summary_sha256"] and \
                 sha256_file(Path(str(prefix) + ".jsonl")) == record["rows_sha256"]:
+            self.last_eval_reused = True          # 已登记且哈希一致：复用，不重复评价
             return record["summary"]
         self.rt.verify_tokenizer()
         flat = self.rt.load_flat(Path(agg["path"]), agg["sha256"])
@@ -524,8 +526,11 @@ class RecheckShadow(SH.Shadow):
     def _timed_eval(self, tag: str, agg: dict[str, Any]) -> dict[str, Any]:
         started = time.time()
         summary = self.evaluate(tag, agg)
+        if self.last_eval_reused:
+            self._log(step="eval-reused", tag=tag)
+            return summary
         self.eval_timing[tag] = round(time.time() - started, 1)
-        self.evaluated_now.append(tag)
+        self.evaluated_now.append(tag)                # 只统计本进程真实执行的评价
         self._log(step="eval", tag=tag, seconds=self.eval_timing[tag],
                   Y_huayu_release=summary["Y_huayu_release"]["rate"], Acc_normal=summary["Acc_normal"]["rate"])
         return summary
@@ -837,30 +842,40 @@ def archive_series_results(cfg_all: dict[str, Any], dirs: dict[str, dict[str, Pa
     return manifest
 
 
-def run_series(cfg_all: dict[str, Any], dirs: dict[str, dict[str, Path]], series: str, gpu: int) -> dict[str, Any]:
+def run_series(cfg_all: dict[str, Any], dirs: dict[str, dict[str, Path]], series: str, gpu: int, *,
+               rt: Runtime | None = None, keep_model: bool = False) -> dict[str, Any]:
+    """一个系列的复核。发车后先占住显卡（加载模型，只读），再做耗时数分钟的哈希与只读核验——共享显卡上，
+    空闲窗口越长越容易被其他任务占走。keep_model=True 时返回值带 "rt"（模型仍驻留），由调用方在下一系列加载前
+    或执行后哈希结束时释放。"""
     if series not in development_series(cfg_all):
         raise ConfigurationError(f"Q8: Q4 λ evaluation is restricted to development series; got {series}")
     started = time.time()
-    rt = Runtime(cfg_all, series, logical_gpu(gpu))     # 物理 gpu → CUDA 逻辑序号
+    if rt is None:
+        rt = Runtime(cfg_all, series, logical_gpu(gpu))     # 物理 gpu → CUDA 逻辑序号
     try:
         verify_existing_t0_copy(rt)
+        rt.ensure_model()
         result_path = dirs[series]["recheck"]
         rt.guard_write(result_path / "state.json")
         shadow = RecheckShadow(rt, source_dir=dirs[series]["shadow"], result_dir=result_path)
-        print(f"[q4-recheck:{series}] read-only verification (G, artifacts, math) on CPU", flush=True)
+        print(f"[q4-recheck:{series}] model resident on physical GPU {gpu} (cuda:{logical_gpu(gpu)}); "
+              "read-only verification (G, artifacts, math) on CPU", flush=True)
         shadow.verify_G()
         audit = shadow.verify_existing_artifacts()
-        shadow.reverify_math_read_only()                # 纯 CPU、只读；模型加载之前完成
-        print(f"[q4-recheck:{series}] verification ok; loading model on physical GPU {gpu} (cuda:{logical_gpu(gpu)})", flush=True)
-        rt.ensure_model()
+        shadow.reverify_math_read_only()                # 纯 CPU、只读
+        print(f"[q4-recheck:{series}] verification ok; evaluating on physical GPU {gpu}", flush=True)
         result = shadow.search(evaluate=True, lock=True)
-        return {"series": series, "result_dir": str(result_path), "verdict": result.get("verdict"),
+        info = {"series": series, "result_dir": str(result_path), "verdict": result.get("verdict"),
                 "premise_pass": (result.get("premise") or {}).get("premise_pass"), "selection": result.get("selection"),
                 "recheck_artifact_audit": audit, "n_evaluations_this_process": len(shadow.evaluated_now),
                 "n_evaluations_with_recorded_timing": len(shadow.eval_timing),
                 "elapsed_seconds": round(time.time() - started, 1)}
+        if keep_model:
+            info["rt"] = rt
+        return info
     finally:
-        rt.release_model()
+        if not keep_model:
+            rt.release_model()
 
 
 def main() -> int:
@@ -900,45 +915,67 @@ def main() -> int:
                                     "config_audit": config_audit(cfg_all), "python": sys.executable}
         print(f"[q4-recheck:{label or 'all'}] start {run_info['started_at']} commit={code['git_commit'][:12]} "
               f"dirty={code['tested_paths_dirty']} gpu_policy={args.gpu_policy} gpu={gpu_info['chosen']}", flush=True)
-        print("[q4-recheck] hashing protected original files (before)", flush=True)
-        before = snapshot_protected(cfg_all, development, "before")
-        tree_before = snapshot_tree(cfg_all, "before")
-        _write_json(cfg_all, run_path("original_artifacts_manifest_before.json"), before)
-        _write_json(cfg_all, run_path("artifacts_tree_stat_before.json"), tree_before)
-        print(f"[q4-recheck] protected files: {before['count']} ({before['total_bytes']} bytes); "
-              f"tree files: {tree_before['count']} ({tree_before['total_bytes']} bytes)", flush=True)
         targets = [args.series] if args.stage == "series" else list(development)
         if args.stage == "series" and args.series not in development:
             raise ConfigurationError(f"--series must be a development series; got {args.series}")
-        results, failure = [], None
+        results, failure, held = [], None, None
+        before = tree_before = None
+
+        def _after_snapshot() -> tuple[dict[str, Any], dict[str, Any]]:
+            print("[q4-recheck] hashing protected original files (after)", flush=True)
+            after = snapshot_protected(cfg_all, development, "after")
+            tree_after = snapshot_tree(cfg_all, "after")
+            ver = _compare(before, after, "e11_task2_u12_ab_dose60_q4_recheck_protected_verification")
+            tver = _compare(tree_before, tree_after, "e11_task2_u12_ab_dose60_q4_recheck_tree_stat_verification")
+            _write_json(cfg_all, run_path("original_artifacts_manifest_after.json"), after)
+            _write_json(cfg_all, run_path("artifacts_tree_stat_after.json"), tree_after)
+            _write_json(cfg_all, run_path("original_artifacts_verification.json"), ver)
+            _write_json(cfg_all, run_path("artifacts_tree_stat_verification.json"), tver)
+            print(f"[q4-recheck] protected files unchanged={ver['unchanged']} "
+                  f"(missing={len(ver['missing'])}, added={len(ver['added'])}, "
+                  f"changed={len(ver['changed'])}); tree unchanged={tver['unchanged']}", flush=True)
+            return ver, tver
+
         try:
+            # 发车后立刻占住显卡：构造 Runtime 并加载模型只读完成，再做执行前哈希与各系列的只读核验。
+            held = Runtime(cfg_all, targets[0], logical_gpu(args.gpu))
+            verify_existing_t0_copy(held)
+            held.ensure_model()
+            print("[q4-recheck] hashing protected original files (before)", flush=True)
+            before = snapshot_protected(cfg_all, development, "before")
+            tree_before = snapshot_tree(cfg_all, "before")
+            _write_json(cfg_all, run_path("original_artifacts_manifest_before.json"), before)
+            _write_json(cfg_all, run_path("artifacts_tree_stat_before.json"), tree_before)
+            print(f"[q4-recheck] protected files: {before['count']} ({before['total_bytes']} bytes); "
+                  f"tree files: {tree_before['count']} ({tree_before['total_bytes']} bytes)", flush=True)
             for series in targets:
-                info = run_series(cfg_all, dirs, series, args.gpu)
+                if held is not None and held.series != series:
+                    held.release_model()                   # 上一系列的模型在下一系列加载之前释放
+                    held = None
+                info = run_series(cfg_all, dirs, series, args.gpu, rt=held, keep_model=True)
+                held = info.pop("rt")
                 results.append(info)
                 archive_series_results(cfg_all, dirs, [series])      # 每个系列完成即归档；中途失败也保留已完成结果
                 print(f"[q4-recheck] series {series} finished: verdict={info['verdict']} "
                       f"premise_pass={info['premise_pass']} elapsed={info['elapsed_seconds']}s", flush=True)
+            verification, tree_verification = _after_snapshot()      # 模型仍驻留时完成执行后哈希
         except Exception as error:  # noqa: BLE001 — 记录完整异常后仍做完整性核验，再以非零退出
             failure = {"type": type(error).__name__, "message": str(error)[:4000],
                        "traceback": traceback.format_exc()[-8000:], "at": _now()}
             print(f"[q4-recheck] FAILED: {failure['type']}: {failure['message'][:500]}", flush=True)
-        print("[q4-recheck] hashing protected original files (after)", flush=True)
-        after = snapshot_protected(cfg_all, development, "after")
-        tree_after = snapshot_tree(cfg_all, "after")
-        verification = _compare(before, after, "e11_task2_u12_ab_dose60_q4_recheck_protected_verification")
-        tree_verification = _compare(tree_before, tree_after, "e11_task2_u12_ab_dose60_q4_recheck_tree_stat_verification")
-        _write_json(cfg_all, run_path("original_artifacts_manifest_after.json"), after)
-        _write_json(cfg_all, run_path("artifacts_tree_stat_after.json"), tree_after)
-        _write_json(cfg_all, run_path("original_artifacts_verification.json"), verification)
-        _write_json(cfg_all, run_path("artifacts_tree_stat_verification.json"), tree_verification)
-        print(f"[q4-recheck] protected files unchanged={verification['unchanged']} "
-              f"(missing={len(verification['missing'])}, added={len(verification['added'])}, "
-              f"changed={len(verification['changed'])}); tree unchanged={tree_verification['unchanged']}", flush=True)
-        if not verification["unchanged"]:
+            if before is None:      # 在执行前哈希完成之前就失败（没有任何评价运行）
+                verification = tree_verification = {"unchanged": None, "note": "no evaluation ran: failed before the "
+                                                                              "before-snapshot; verification not applicable"}
+            else:
+                verification, tree_verification = _after_snapshot()
+        finally:
+            if held is not None:
+                held.release_model()
+        if verification.get("unchanged") is False:
             failure = failure or {"type": "ProtectedArtifactsChanged", "message": str(verification)[:4000], "at": _now()}
         if failure:
             _write_json(cfg_all, run_path(RUN_FAILED_NAME), {"failed_at": _now(), **failure, "series_finished": [
-                r["series"] for r in results], "protected_unchanged": verification["unchanged"]})
+                r["series"] for r in results], "protected_unchanged": verification.get("unchanged")})
 
     if args.stage in ("global", "all"):
         decision = None
@@ -959,7 +996,7 @@ def main() -> int:
         return 0
     report = _write_report(cfg_all, development, dirs, report_root)
     print(str(report))
-    return 0
+    return 1 if (args.stage == "series" and failure) else 0    # series 阶段记录了失败（含显卡被占 / 显存不足）→ 非零退出
 
 
 def _write_report(cfg_all: dict[str, Any], development: list[str], dirs: dict[str, dict[str, Path]], report_root: Path, *,
