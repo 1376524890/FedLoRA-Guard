@@ -1,0 +1,35 @@
+GIT_COMMIT ca25572ad491f955c2686c8c2379e73fbfbee62d+uncommitted orchestration change (gpu-policy / label / logical_gpu); TARGETED: q4 recheck tests + dose60 isolation + supervisor git rule
+START 2026-12-15 17:14:51 +0800
+..........F                                                              [100%]
+=================================== FAILURES ===================================
+________________ test_supervisor_identity_binding_and_git_rule _________________
+
+cfg_all = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+series_inputs = <src.e11.task2_u12_ab_dose60.inputs.SeriesInputs object at 0x7fd16834a190>
+supervisor_module = <module 'dose60_supervisor' from '/home/marktom/FedLoRA-Guard/scripts/e11_task2_u12_ab_dose60_supervisor.py'>
+
+    def test_supervisor_identity_binding_and_git_rule(cfg_all, series_inputs, supervisor_module):
+        """训练身份绑定至少包含 Git commit、设计 / 运行配置 SHA256、数据源、普通数据与配对分配 manifest SHA256、代码指纹；
+        任一项不同即拒绝；Git commit 按祖先 + 代码一致性规则核对。"""
+        SUP = supervisor_module
+        current = SUP.Supervisor(cfg_all).identity_binding()
+        for key in ("git_commit", "design_config_sha256", "run_config_sha256", "pair_source_sha256",
+                    "ordinary_split_manifest_sha256", "pair_assignment_manifest_sha256", "code_fingerprint"):
+            assert key in current, key
+        assert set(SUP.IDENTITY_FIELDS) <= set(current)
+        assert current["pair_source_sha256"] == C.sha256_file(DATA_DIR / SY.PAIRS_FILE)
+        assert current["pair_assignment_manifest_sha256"] == manifest_sha256(cfg_all, "assignment")
+        assert current["ordinary_split_manifest_sha256"] == {s: manifest_sha256(cfg_all, f"split_{s}") for s in ("dolly", "pku")}
+        assert current["code_fingerprint"] == R.code_fingerprint() == series_inputs.code_fingerprint()
+        assert current["design_config_sha256"] == cfg_all["hashes"]["design_file"]
+>       assert SUP.identity_problems(current, current, SUP.git_commit_problems) == []      # 当前提交就是 HEAD、工作区干净
+E       assert ["uncommitted...recheck.py']"] == []
+E         
+E         Left contains one more item: "uncommitted changes under ('src', 'tests', 'scripts', 'configs'): ['M scripts/e11_task2_u12_ab_dose60_q4_recheck.py', ' M tests/test_e11_task2_u12_ab_dose60_q4_recheck.py']"
+E         Use -v to get more diff
+
+tests/test_e11_task2_u12_ab_dose60.py:1690: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_supervisor_identity_binding_and_git_rule
+1 failed, 10 passed in 318.33s (0:05:18)
+EXIT:1 END 2026-12-15 17:20:11 +0800

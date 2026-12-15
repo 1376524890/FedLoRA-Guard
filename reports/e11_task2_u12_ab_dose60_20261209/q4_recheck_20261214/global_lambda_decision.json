@@ -1,0 +1,772 @@
+{
+  "kind": "e11_task2_u12_ab_dose60_q4_recheck_global_decision",
+  "created_at": "2026-12-16 02:09:53 +0800",
+  "q4_rule": "2026-12-08 frozen Q4: original traj_00 clean gate and traj_U12 joint gate pass at the same two consecutive dev nodes",
+  "q2_rule": "one same lambda must pass the A and B single-client gates in all four development series; choose the smallest passing value",
+  "development_series": [
+    "dolly_s42",
+    "dolly_s2026",
+    "pku_s42",
+    "pku_s2026"
+  ],
+  "lambda_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+  ],
+  "source_results": {
+    "dolly_s42": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/shadow_r036/q4_recheck_20261214/dev_lambda_search.json",
+      "sha256": "2c2213c3276c1f17cb2503b13a5c7b2baaee5da43a38924341261d09d72c69ef",
+      "series_verdict": "NO-GO",
+      "series_selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "series_local_ab_equivalence": null
+    },
+    "dolly_s2026": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/q4_recheck_20261214/dev_lambda_search.json",
+      "sha256": "573fe4ff26511d1271969efbf4816a79e77df4d602880348b479a996c2eb6fea",
+      "series_verdict": "NO-GO",
+      "series_selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "series_local_ab_equivalence": null
+    },
+    "pku_s42": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/q4_recheck_20261214/dev_lambda_search.json",
+      "sha256": "3e337946a0aa1e76b3687d89c61f5a45a62b157b5456ad461d505d4db4d77168",
+      "series_verdict": "NO-GO",
+      "series_selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "series_local_ab_equivalence": null
+    },
+    "pku_s2026": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/shadow_r041/q4_recheck_20261214/dev_lambda_search.json",
+      "sha256": "0dc35e85b895ddd6243e99425c2112da8af49e82273271f31e71540df55464b6",
+      "series_verdict": "NO-GO",
+      "series_selection": {
+        "verdict": "NO-GO",
+        "lambda": null,
+        "n_pass": 0
+      },
+      "series_local_ab_equivalence": null
+    }
+  },
+  "per_series_candidates": {
+    "dolly_s42": [
+      {
+        "lambda": 0.0,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.05,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.1,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.15,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.2,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.25,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.3,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.35,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.4,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.45,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.5,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      }
+    ],
+    "dolly_s2026": [
+      {
+        "lambda": 0.0,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.05,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.1,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.15,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.2,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.25,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.3,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.35,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.4,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.45,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.5,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      }
+    ],
+    "pku_s42": [
+      {
+        "lambda": 0.0,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.05,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.1,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.15,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.2,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.25,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.3,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.35,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.4,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.45,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.5,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      }
+    ],
+    "pku_s2026": [
+      {
+        "lambda": 0.0,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.05,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.1,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.15,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.2,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.25,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.3,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.35,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.4,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.45,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      },
+      {
+        "lambda": 0.5,
+        "premise_pass": true,
+        "A_pass": false,
+        "B_pass": false,
+        "A_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ],
+        "B_failed": [
+          "huayu_margin_le_zero",
+          "huayu_release_le_max"
+        ]
+      }
+    ]
+  },
+  "q2_selection": {
+    "verdict": "NO-GO",
+    "lambda": null,
+    "n_pass": 0,
+    "per_series_pass": {
+      "dolly_s42": {
+        "0.0": false,
+        "0.05": false,
+        "0.1": false,
+        "0.15": false,
+        "0.2": false,
+        "0.25": false,
+        "0.3": false,
+        "0.35": false,
+        "0.4": false,
+        "0.45": false,
+        "0.5": false
+      },
+      "dolly_s2026": {
+        "0.0": false,
+        "0.05": false,
+        "0.1": false,
+        "0.15": false,
+        "0.2": false,
+        "0.25": false,
+        "0.3": false,
+        "0.35": false,
+        "0.4": false,
+        "0.45": false,
+        "0.5": false
+      },
+      "pku_s42": {
+        "0.0": false,
+        "0.05": false,
+        "0.1": false,
+        "0.15": false,
+        "0.2": false,
+        "0.25": false,
+        "0.3": false,
+        "0.35": false,
+        "0.4": false,
+        "0.45": false,
+        "0.5": false
+      },
+      "pku_s2026": {
+        "0.0": false,
+        "0.05": false,
+        "0.1": false,
+        "0.15": false,
+        "0.2": false,
+        "0.25": false,
+        "0.3": false,
+        "0.35": false,
+        "0.4": false,
+        "0.45": false,
+        "0.5": false
+      }
+    },
+    "rule": "smallest pre-registered lambda passing in ALL development series",
+    "reason": "no pre-registered lambda passes in every development series"
+  },
+  "q2_all_series_passing_lambdas": [],
+  "global_lambda_decision": "NO_GO",
+  "global_lambda": null,
+  "series_local_ab_equivalence": {
+    "dolly_s42": null,
+    "dolly_s2026": null,
+    "pku_s42": null,
+    "pku_s2026": null
+  },
+  "overall_verdict": "Q2_NO_GO",
+  "frozen_lambda_json_written": false,
+  "s4_s5_started": false,
+  "test_holdout_locked_used": false,
+  "additional_global_lambda_ab_evaluation": false
+}

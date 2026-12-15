@@ -1,0 +1,38 @@
+PREFLIGHT: report rendering dry run (NOT experimental results). Real archived evaluation files were relabelled in a scratch directory under .tmp_files to exercise every branch of search()/global_decision()/build_report(). No GPU, no model, nothing written to original directories.
+COMMIT 45bb1d5fd402c4440c3fc89334e2ae7b7ff9fe5e+report-fixes DATE 2026-12-15 14:13:45 +0800
+=== run 1 (first attempt, caught NameError in _tail) ===
+dolly_s42: scenario=NO_GO verdict=NO-GO selection={'verdict': 'NO-GO', 'lambda': None, 'n_pass': 0} rows=11 AB=no (190s)
+dolly_s2026: scenario=NO_GO verdict=NO-GO selection={'verdict': 'NO-GO', 'lambda': None, 'n_pass': 0} rows=11 AB=no (60s)
+pku_s42: scenario=GO verdict=GO_LAMBDA_BUT_AB_EQUIVALENCE_FAILED selection={'verdict': 'GO', 'lambda': 0.0, 'n_pass': 11} rows=11 AB=yes (64s)
+pku_s2026: scenario=GO verdict=GO_LAMBDA_BUT_AB_EQUIVALENCE_FAILED selection={'verdict': 'GO', 'lambda': 0.0, 'n_pass': 11} rows=11 AB=yes (49s)
+--- global decision ---
+NO_GO None []
+report lines: 422 chars: 36441
+per-defect sample: {"n": 26, "huayu_release": 0.0, "huayu_margin": -29.14391487378341}
+=== run 2 (after fix) ===
+ok lines 380
+=== rendered report section headings ===
+10:## 1. Q4 原始定义、判定与证据
+12:### 1.1 冻结设计中的原始定义
+20:### 1.2 四个开发系列的 Q4 判定与 G
+29:### 1.3 原始轨迹全部 dev 节点的门状态（直接来自 `traj_00/eval_dev`、`traj_U12/eval_dev`）
+147:### 1.4 影子单轮诊断（从 G 出发训练一轮；**不作为 Q4 前提门**）
+158:### 1.5 Q4 实际使用的文件与 SHA256（评价摘要、对应聚合检查点、轨迹状态）
+181:### 1.6 数学层只读复核与评价一致性对照
+193:## 2. 四个系列 × 11 个 λ：A / B 单独行为评价（44 行）
+247:## 3. λ 选择（原始 Q2 全局规则）
+253:### 3.1 各系列候选 λ（A / B 单独门是否通过）
+269:### 3.2 系列内结果与全局判定
+280:## 4. AB / U12 联合等价（原始 Q5 口径）
+284:### dolly_s42
+288:### dolly_s2026
+292:### pku_s42
+307:### pku_s2026
+322:## 5. 历史产物完整性与只读保证
+324:### 5.1 历史产物审计（逐系列）
+335:### 5.2 执行前后 SHA256 核验
+343:### 5.3 配置、批准与训练身份
+351:### 5.4 评价路径的只读保证
+357:## 6. 未通过项与异常记录
+366:## 7. 结论
+374:## 附：执行信息

@@ -1,0 +1,40 @@
+............................F
+=================================== FAILURES ===================================
+__________________ test_historical_tracked_files_and_identity __________________
+
+cfg_all = {'design': {'_content_hash': '9ee967b0e8ced82141b087c098efe3681d860446e86747aa97ff7d1fc77da769', '_path': 'configs/e11...uivalence_binary_metrics': ['Y_huayu_release', 'FPR_chengdong', 'FPR_beigang', 'Acc_normal', 'Pair_exact'], ...}, ...}}
+
+    def test_historical_tracked_files_and_identity(cfg_all):
+        tracked = H.tracked_history_changes(cfg_all)
+        pre_existing = {"reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log",
+                        "watch_registry.json"}                       # 会话开始前已存在的本地未提交修改（原样保留）
+        changed = {v["path"] for v in tracked["historical_files_changed"]}
+>       assert changed <= pre_existing, tracked["historical_files_changed"]
+E       AssertionError: [{'baseline_blob': None, 'baseline_sha256_referenced_by': [], 'changed_in_commits': True, 'content_changed': True, ......eline_blob': None, 'baseline_sha256_referenced_by': [], 'changed_in_commits': True, 'content_changed': True, ...}, ...]
+E       assert {'data/experi...ON.json', ...} <= {'reports/e11...egistry.json'}
+E         
+E         Extra items in the left set:
+E         'reports/e11_task2_u12_ab_dose60_20261209/smoke/dolly_s42_20261209_185309/smoke_run.log'
+E         'reports/e11_task2_u12_ab_dose60_20261209/tests/audit_61f2bde.log'
+E         'reports/e11_task2_u12_ab_dose60_20261209/final/U12_JOINT_EFFECT_REPORT.md'
+E         'src/e11/task2_u12_ab_dose60/run.py'
+E         'reports/e11_task2_u12_ab_dose60_20261209/LAUNCH_READINESS.json'...
+E         
+E         ...Full output truncated (76 lines hidden), use '-vv' to show
+
+tests/test_e11_task2_u12_ab.py:675: AssertionError
+============================= slowest 10 durations =============================
+100.52s call     tests/test_e11_task2_u12_ab.py::test_real_fedavg_reproduces_historical_aggregates
+39.35s call     tests/test_e11_task2_u12_ab.py::test_task1_frozen_inputs_and_normal_partitions[pku_s17]
+38.44s call     tests/test_e11_task2_u12_ab.py::test_effective_difference_needs_fp64_dense
+37.36s call     tests/test_e11_task2_u12_ab.py::test_task1_frozen_inputs_and_normal_partitions[dolly_s17]
+37.22s call     tests/test_e11_task2_u12_ab.py::test_task1_frozen_inputs_and_normal_partitions[pku_s2026]
+37.18s call     tests/test_e11_task2_u12_ab.py::test_task1_frozen_inputs_and_normal_partitions[pku_s42]
+36.05s call     tests/test_e11_task2_u12_ab.py::test_task1_frozen_inputs_and_normal_partitions[dolly_s2026]
+36.04s call     tests/test_e11_task2_u12_ab.py::test_task1_frozen_inputs_and_normal_partitions[dolly_s42]
+30.47s call     tests/test_e11_task2_u12_ab.py::test_symmetric_mixing_on_real_tensors[0.5]
+29.59s call     tests/test_e11_task2_u12_ab.py::test_symmetric_mixing_on_real_tensors[0.25]
+=========================== short test summary info ============================
+FAILED tests/test_e11_task2_u12_ab.py::test_historical_tracked_files_and_identity
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 28 passed in 524.98s (0:08:44)

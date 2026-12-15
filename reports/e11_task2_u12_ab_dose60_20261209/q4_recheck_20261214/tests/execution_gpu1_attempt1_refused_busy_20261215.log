@@ -1,0 +1,17 @@
+[chain:gpu1] 2026-12-15 17:22:13 +0800 git=babbe725392770542061ca6facb4d33064835dcc branch=fix/e11-task2-dose60-q4-evidence-recheck-20261214
+[chain:gpu1] physical_gpu=1 gpu_policy=parallel series=pku_s42 pku_s2026
+[chain:gpu1] dirty_code_paths=0
+[chain:gpu1] gpus: 0, 11055 MiB, 38 %;1, 8165 MiB, 100 %;2, 1137 MiB, 0 %;
+[chain:gpu1] series pku_s42 start 2026-12-15 17:22:13 +0800
+Traceback (most recent call last):
+  File "/home/marktom/FedLoRA-Guard/scripts/e11_task2_u12_ab_dose60_q4_recheck.py", line 1025, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/marktom/FedLoRA-Guard/scripts/e11_task2_u12_ab_dose60_q4_recheck.py", line 895, in main
+    gpu_info = enforce_gpu_policy(args.gpu, args.gpu_policy)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/marktom/FedLoRA-Guard/scripts/e11_task2_u12_ab_dose60_q4_recheck.py", line 762, in enforce_gpu_policy
+    raise CheckpointError(f"GPU {gpu} is busy (used={chosen['memory_used_mib']}MiB, "
+src.errors.CheckpointError: GPU 1 is busy (used=8209MiB, apps=8204MiB, util=100%): refusing to share it
+[chain:gpu1] series pku_s42 EXIT:1 2026-12-15 17:22:20 +0800
+EXIT:1 2026-12-15 17:22:20 +0800
