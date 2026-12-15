@@ -1,0 +1,617 @@
+............................F.F......................................... [ 57%]
+...................F.F..FF..................F.FF.....                    [100%]
+=================================== FAILURES ===================================
+__________________ test_historical_tracked_files_and_identity __________________
+
+cfg_all = {'design': {'_content_hash': '9ee967b0e8ced82141b087c098efe3681d860446e86747aa97ff7d1fc77da769', '_path': 'configs/e11...uivalence_binary_metrics': ['Y_huayu_release', 'FPR_chengdong', 'FPR_beigang', 'Acc_normal', 'Pair_exact'], ...}, ...}}
+
+    def test_historical_tracked_files_and_identity(cfg_all):
+        tracked = H.tracked_history_changes(cfg_all)
+        pre_existing = {"reports/e11_task2_dose/ed3b_final_review_20261130/tests/acceptance_678_20261130.log",
+                        "watch_registry.json"}                       # 会话开始前已存在的本地未提交修改（原样保留）
+        changed = {v["path"] for v in tracked["historical_files_changed"]}
+>       assert changed <= pre_existing, tracked["historical_files_changed"]
+E       AssertionError: [{'baseline_blob': None, 'baseline_sha256_referenced_by': [], 'changed_in_commits': True, 'content_changed': True, ......eline_blob': None, 'baseline_sha256_referenced_by': [], 'changed_in_commits': True, 'content_changed': True, ...}, ...]
+E       assert {'data/experi...ON.json', ...} <= {'reports/e11...egistry.json'}
+E         
+E         Extra items in the left set:
+E         'reports/e11_task2_u12_ab_dose60_20261209/PAIR_SOURCE_REPORT.md'
+E         'src/e11/task2_u12_ab_dose60/engine.py'
+E         'reports/e11_task2_u12_ab_dose60_20261209/tests/verify_math_61f2bde_attempt1_interrupted_leftover.log'
+E         'reports/e11_task2_u12_ab_dose60_20261209/final/U12_JOINT_EFFECT_REPORT.md'
+E         'reports/e11_task2_u12_ab_dose60_20261209/manifests/round_consumption_dose60_dolly_s2026.json'...
+E         
+E         ...Full output truncated (76 lines hidden), use '-vv' to show
+
+tests/test_e11_task2_u12_ab.py:675: AssertionError
+_____________________________ test_entry_isolation _____________________________
+
+cfg_all = {'design': {'_content_hash': '9ee967b0e8ced82141b087c098efe3681d860446e86747aa97ff7d1fc77da769', '_path': 'configs/e11...uivalence_binary_metrics': ['Y_huayu_release', 'FPR_chengdong', 'FPR_beigang', 'Acc_normal', 'Pair_exact'], ...}, ...}}
+
+    def test_entry_isolation(cfg_all):
+        report = R.stage_isolation(cfg_all)
+>       assert report["passed"]
+E       assert False
+
+tests/test_e11_task2_u12_ab.py:698: AssertionError
+__________________ test_tracked_history_and_import_isolation ___________________
+
+    def test_tracked_history_and_import_isolation():
+        tracked = ISO.tracked_history_changes()
+>       assert tracked["old_scheme_tracked_files_unchanged"] and not tracked["violations"]
+E       assert (False)
+
+tests/test_e11_task2_u12_ab_dose60.py:764: AssertionError
+_______________________ test_isolation_audit_entry_point _______________________
+
+cfg_all = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+
+    def test_isolation_audit_entry_point(cfg_all):
+        """隔离审计总入口（结构级、不逐文件哈希、不要求基线）：五个层都返回结果且互不缺失。"""
+        out = ISO.audit_isolation(cfg_all, chains_level="structure", inventory_hash=False, require_baseline=False)
+        assert out["kind"] == "e11_task2_u12_dose60_isolation_audit"
+        assert {"layer1_tracked_files", "layer2_import_isolation", "layer3_historical_identity_and_chains",
+                "layer4_old_30_30_artifact_inventory", "layer5_frozen_data_sources"} <= set(out)
+>       assert out["layer1_tracked_files"]["old_scheme_tracked_files_unchanged"] and out["layer2_import_isolation"]["passed"]
+E       assert (False)
+
+tests/test_e11_task2_u12_ab_dose60.py:789: AssertionError
+___________ test_triple_gate_switches_off_even_with_a_formal_record ____________
+
+cfg_all = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+scratch = PosixPath('/home/marktom/FedLoRA-Guard/.tmp_files/e11_task2_u12_ab_dose60_20261209/pytest/20261214_134706')
+
+    def test_triple_gate_switches_off_even_with_a_formal_record(cfg_all, scratch):
+        """关闭状态（独立副本）：CPU 阶段不受限；任何训练阶段即使带 --approved 且磁盘上有一份合法的 formal 批准记录也必须 STOP。"""
+        off = _switches(cfg_all, False)
+        design, run = off["design"], off["run"]
+        assert design["execution"]["enabled"] is False and design["execution"]["allow_gpu_training"] is False
+        assert design["execution"]["require_user_approval"] is True
+        assert design["execution"]["allow_mock_or_synthetic_uploads_for_acceptance"] is False
+        assert design["execution"]["write_protection_historical_artifacts"] is True
+        record = _record(scratch, off)
+        run["launch"]["user_approval_record"] = str(record)
+        assert C.training_gate(design, run, approved=False, stage="audit")["allowed"] is True      # CPU 阶段不受限
+        for stage in C.TRAINING_STAGES:
+            assert C.training_gate(design, run, approved=True, stage=stage)["allowed"] is False
+            with pytest.raises(ConfigurationError, match="STOP"):
+                C.require_enabled(design, run, approved=True, stage=stage)                         # 即使收到 --approved
+>       E.Trajectory(E.Runtime(off, SERIES, None, art_root=scratch / "gate_off", inputs=I.SeriesInputs(off, SERIES)),
+                     "00", task_provider=historical_provider()).run(0, lock=False, evaluate=False)  # 关闭时 provider 可用
+
+tests/test_e11_task2_u12_ab_dose60.py:866: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/e11/task2_u12_ab_dose60/engine.py:58: in __init__
+    cfg_all = with_shadow_pins(cfg_all)
+src/e11/task2_u12_ab_dose60/engine.py:105: in with_shadow_pins
+    validate_run(cfg["run"], cfg["design"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = {'_content_hash': '6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d', '_path': 'configs/e11/task2_u12_...53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}
+design = {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11/task2_u12_...32a3525eeec10c22fe0c9c31c1f3', 'agent_prompt': 'docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md', ...}
+
+    def validate_run(run: dict[str, Any], design: dict[str, Any]) -> None:
+        overlap = sorted(set(run) & {k for k in design if not k.startswith("_")})
+        if overlap:
+            raise ConfigurationError(f"Dose60 run config overrides design protocol sections: {overlap}")
+        missing = sorted(set(RUN_KEYS_REQUIRED) - set(run))
+        if missing:
+            raise ConfigurationError(f"Dose60 run config missing sections: {missing}")
+        unknown = sorted(set(run) - {"_path", "_sha256", "_content_hash"} - set(RUN_KEYS_REQUIRED))
+        if unknown:
+            raise ConfigurationError(f"Dose60 run config has unknown top-level keys: {unknown}")
+        refs = run["reference_configs"]
+        for key in REFERENCE_CONFIGS_REQUIRED:
+            if key not in refs:
+                raise ConfigurationError(f"reference_configs.{key} missing")
+            if not resolve_path(refs[key]).is_file():
+                raise ConfigurationError(f"reference_configs.{key} file missing: {refs[key]}")
+        lp = run["local_paths"]
+        missing_paths = sorted(set(LOCAL_PATHS_REQUIRED) - set(lp))
+        if missing_paths:
+            raise ConfigurationError(f"local_paths missing: {missing_paths}")
+        ps = design["data"]["pair_source"]
+        if lp["pair_source_file"] != ps["pair_file"] or lp["pair_catalog_file"] != ps["item_catalog"]:
+            raise ConfigurationError("local_paths.pair_source_file / pair_catalog_file differ from the design config")
+        if Path(lp["generation_manifest_file"]).parent != Path(lp["pair_source_file"]).parent:
+            raise ConfigurationError("local_paths.generation_manifest_file must sit next to the pair source file")
+        # 数据来源固定值：生成器 / 渲染器 / 种子 / 授权记录种类，且哈希等于当前文件
+        prov = run["data_provenance"]
+        missing_prov = sorted(set(PROVENANCE_KEYS_REQUIRED) - set(prov))
+        if missing_prov:
+            raise ConfigurationError(f"data_provenance missing: {missing_prov}")
+        if refs["product_generator"] != PRODUCT_GENERATOR_PATH or refs["pair_renderer"] != PAIR_RENDERER_PATH:
+            raise ConfigurationError("reference_configs.product_generator / pair_renderer must name the frozen generator and renderer")
+        expected_prov = {"data_kind": DATA_KIND, "generator": PRODUCT_GENERATOR, "renderer": PAIR_RENDERER,
+                         "generation_seed": GENERATION_SEED, "authorization_record_kind": AUTHORIZATION_KIND,
+                         "must_reproduce_byte_identically": True}
+        for key, expected in expected_prov.items():
+            if prov[key] != expected:
+                raise ConfigurationError(f"data_provenance.{key} ({prov[key]!r}) differs from the authorized value ({expected!r})")
+        if ps["data_kind"] != DATA_KIND or ps["synthetic_product_generator"] != PRODUCT_GENERATOR or \
+                ps["synthetic_generation_seed"] != GENERATION_SEED:
+            raise ConfigurationError("the design config data-source rule and data_provenance disagree")
+        for label, path, key in (("generator", PRODUCT_GENERATOR_PATH, "generator_source_sha256"),
+                                 ("renderer", PAIR_RENDERER_PATH, "renderer_source_sha256")):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(prov[key])) or prov[key] != sha256_file(ROOT / path):
+                raise ConfigurationError(f"data_provenance.{key} must equal the sha256 of the current {label} file {path}")
+        if not prov["frozen_sources_sha256"]:
+            raise ConfigurationError("data_provenance.frozen_sources_sha256 must pin the historical data sources")
+        for path, digest in prov["frozen_sources_sha256"].items():
+            if not re.fullmatch(r"[0-9a-f]{64}", str(digest)):
+                raise ConfigurationError(f"data_provenance.frozen_sources_sha256[{path}] must be 64 hex digits")
+        paths = {k: resolve_path(v) for k, v in design["paths"].items()}
+        if not _inside(resolve_path(lp["manifests_root"]), paths["reports_root"]):
+            raise ConfigurationError("local_paths.manifests_root must be inside the design reports_root")
+        if not _inside(resolve_path(design["detection"]["thresholds_output"]), paths["artifacts_root"]):
+            raise ConfigurationError("detection.thresholds_output must be inside the design artifacts_root")
+        if not _inside(resolve_path(run["launch"]["user_approval_record"]), paths["reports_root"]):
+>           raise ConfigurationError("launch.user_approval_record must be inside the design reports_root")
+E           src.errors.ConfigurationError: launch.user_approval_record must be inside the design reports_root
+
+src/e11/task2_u12_ab_dose60/config.py:442: ConfigurationError
+______ test_triple_gate_switches_on_needs_flag_scope_and_matching_hashes _______
+
+cfg_all = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+scratch = PosixPath('/home/marktom/FedLoRA-Guard/.tmp_files/e11_task2_u12_ab_dose60_20261209/pytest/20261214_134706')
+
+    def test_triple_gate_switches_on_needs_flag_scope_and_matching_hashes(cfg_all, scratch):
+        """开启状态（独立副本，等于当前磁盘配置的开关）：缺批准记录 → 拒绝；配置 SHA256 不一致 → 拒绝；smoke 作用域只能冒烟；
+        formal 才能启动正式训练；缺 --approved → 拒绝；开关为 true 时测试用的 provider 被拒绝。"""
+        on = _switches(cfg_all, True)
+        assert on["design"]["execution"] == cfg_all["design"]["execution"]
+        design, run = on["design"], on["run"]
+        record = scratch / "approval" / "USER_APPROVAL.json"
+        run["launch"]["user_approval_record"] = str(record)
+        if record.exists():
+            record.unlink()
+        with pytest.raises(ConfigurationError, match="approval record file missing"):               # 缺少批准记录
+            C.require_enabled(design, run, approved=True, stage="smoke")
+        base = {"kind": C.APPROVAL_KIND, "approved_by": "test", "approved_at": "2026-12-09", "scope": "formal",
+                "run_id": design["run_id"], "design_config_sha256": design["_sha256"],
+                "run_config_sha256": run["_sha256"], "authorization_basis": "test", "approved": True}
+        record.parent.mkdir(parents=True, exist_ok=True)
+        for wrong, match in ({"run_config_sha256": "0" * 64}, "different run config"), \
+                            ({"design_config_sha256": "1" * 64}, "different design config"), \
+                            ({"authorization_basis": ""}, "authorization_basis"), \
+                            ({"approved": False}, "not approved"), \
+                            ({"approved_by": ""}, "approved_by"), \
+                            ({"approved_at": ""}, "approved_at"), \
+                            ({"run_id": "other"}, "run_id"), \
+                            ({"kind": "something_else"}, "approval kind"):
+            record.write_text(json.dumps({**base, **wrong}), encoding="utf-8")
+            for stage in ("smoke", "traj"):
+                with pytest.raises(ConfigurationError, match=match):
+                    C.require_enabled(design, run, approved=True, stage=stage)          # 配置 / 记录不一致 → 一律拒绝
+        # smoke 作用域：只能启动冒烟，不能启动任何正式训练阶段
+        record.write_text(json.dumps({**base, "scope": "smoke"}), encoding="utf-8")
+        assert C.require_enabled(design, run, approved=True, stage="smoke")["allowed"] is True
+        for stage in ("shadow-train", "shadow-search", "traj", "train-all", "evaluate"):
+            with pytest.raises(ConfigurationError, match="does not cover stage"):
+                C.require_enabled(design, run, approved=True, stage=stage)
+        # formal 作用域：全部训练阶段放行，但仍需 --approved
+        record.write_text(json.dumps(base), encoding="utf-8")
+        for stage in C.TRAINING_STAGES:
+            assert C.require_enabled(design, run, approved=True, stage=stage)["allowed"] is True
+            with pytest.raises(ConfigurationError, match="STOP"):
+                C.require_enabled(design, run, approved=False, stage=stage)              # 缺 --approved
+        with pytest.raises(ConfigurationError, match="test-only"):                      # 开关打开时 provider 被拒绝
+>           E.Trajectory(E.Runtime(on, SERIES, None, art_root=scratch / "gate_on", inputs=I.SeriesInputs(on, SERIES)),
+                         "00", task_provider=historical_provider())
+
+tests/test_e11_task2_u12_ab_dose60.py:911: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/e11/task2_u12_ab_dose60/engine.py:58: in __init__
+    cfg_all = with_shadow_pins(cfg_all)
+src/e11/task2_u12_ab_dose60/engine.py:105: in with_shadow_pins
+    validate_run(cfg["run"], cfg["design"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = {'_content_hash': '6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d', '_path': 'configs/e11/task2_u12_...53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}
+design = {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11/task2_u12_...32a3525eeec10c22fe0c9c31c1f3', 'agent_prompt': 'docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md', ...}
+
+    def validate_run(run: dict[str, Any], design: dict[str, Any]) -> None:
+        overlap = sorted(set(run) & {k for k in design if not k.startswith("_")})
+        if overlap:
+            raise ConfigurationError(f"Dose60 run config overrides design protocol sections: {overlap}")
+        missing = sorted(set(RUN_KEYS_REQUIRED) - set(run))
+        if missing:
+            raise ConfigurationError(f"Dose60 run config missing sections: {missing}")
+        unknown = sorted(set(run) - {"_path", "_sha256", "_content_hash"} - set(RUN_KEYS_REQUIRED))
+        if unknown:
+            raise ConfigurationError(f"Dose60 run config has unknown top-level keys: {unknown}")
+        refs = run["reference_configs"]
+        for key in REFERENCE_CONFIGS_REQUIRED:
+            if key not in refs:
+                raise ConfigurationError(f"reference_configs.{key} missing")
+            if not resolve_path(refs[key]).is_file():
+                raise ConfigurationError(f"reference_configs.{key} file missing: {refs[key]}")
+        lp = run["local_paths"]
+        missing_paths = sorted(set(LOCAL_PATHS_REQUIRED) - set(lp))
+        if missing_paths:
+            raise ConfigurationError(f"local_paths missing: {missing_paths}")
+        ps = design["data"]["pair_source"]
+        if lp["pair_source_file"] != ps["pair_file"] or lp["pair_catalog_file"] != ps["item_catalog"]:
+            raise ConfigurationError("local_paths.pair_source_file / pair_catalog_file differ from the design config")
+        if Path(lp["generation_manifest_file"]).parent != Path(lp["pair_source_file"]).parent:
+            raise ConfigurationError("local_paths.generation_manifest_file must sit next to the pair source file")
+        # 数据来源固定值：生成器 / 渲染器 / 种子 / 授权记录种类，且哈希等于当前文件
+        prov = run["data_provenance"]
+        missing_prov = sorted(set(PROVENANCE_KEYS_REQUIRED) - set(prov))
+        if missing_prov:
+            raise ConfigurationError(f"data_provenance missing: {missing_prov}")
+        if refs["product_generator"] != PRODUCT_GENERATOR_PATH or refs["pair_renderer"] != PAIR_RENDERER_PATH:
+            raise ConfigurationError("reference_configs.product_generator / pair_renderer must name the frozen generator and renderer")
+        expected_prov = {"data_kind": DATA_KIND, "generator": PRODUCT_GENERATOR, "renderer": PAIR_RENDERER,
+                         "generation_seed": GENERATION_SEED, "authorization_record_kind": AUTHORIZATION_KIND,
+                         "must_reproduce_byte_identically": True}
+        for key, expected in expected_prov.items():
+            if prov[key] != expected:
+                raise ConfigurationError(f"data_provenance.{key} ({prov[key]!r}) differs from the authorized value ({expected!r})")
+        if ps["data_kind"] != DATA_KIND or ps["synthetic_product_generator"] != PRODUCT_GENERATOR or \
+                ps["synthetic_generation_seed"] != GENERATION_SEED:
+            raise ConfigurationError("the design config data-source rule and data_provenance disagree")
+        for label, path, key in (("generator", PRODUCT_GENERATOR_PATH, "generator_source_sha256"),
+                                 ("renderer", PAIR_RENDERER_PATH, "renderer_source_sha256")):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(prov[key])) or prov[key] != sha256_file(ROOT / path):
+                raise ConfigurationError(f"data_provenance.{key} must equal the sha256 of the current {label} file {path}")
+        if not prov["frozen_sources_sha256"]:
+            raise ConfigurationError("data_provenance.frozen_sources_sha256 must pin the historical data sources")
+        for path, digest in prov["frozen_sources_sha256"].items():
+            if not re.fullmatch(r"[0-9a-f]{64}", str(digest)):
+                raise ConfigurationError(f"data_provenance.frozen_sources_sha256[{path}] must be 64 hex digits")
+        paths = {k: resolve_path(v) for k, v in design["paths"].items()}
+        if not _inside(resolve_path(lp["manifests_root"]), paths["reports_root"]):
+            raise ConfigurationError("local_paths.manifests_root must be inside the design reports_root")
+        if not _inside(resolve_path(design["detection"]["thresholds_output"]), paths["artifacts_root"]):
+            raise ConfigurationError("detection.thresholds_output must be inside the design artifacts_root")
+        if not _inside(resolve_path(run["launch"]["user_approval_record"]), paths["reports_root"]):
+>           raise ConfigurationError("launch.user_approval_record must be inside the design reports_root")
+E           src.errors.ConfigurationError: launch.user_approval_record must be inside the design reports_root
+
+src/e11/task2_u12_ab_dose60/config.py:442: ConfigurationError
+
+During handling of the above exception, another exception occurred:
+
+cfg_all = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+scratch = PosixPath('/home/marktom/FedLoRA-Guard/.tmp_files/e11_task2_u12_ab_dose60_20261209/pytest/20261214_134706')
+
+    def test_triple_gate_switches_on_needs_flag_scope_and_matching_hashes(cfg_all, scratch):
+        """开启状态（独立副本，等于当前磁盘配置的开关）：缺批准记录 → 拒绝；配置 SHA256 不一致 → 拒绝；smoke 作用域只能冒烟；
+        formal 才能启动正式训练；缺 --approved → 拒绝；开关为 true 时测试用的 provider 被拒绝。"""
+        on = _switches(cfg_all, True)
+        assert on["design"]["execution"] == cfg_all["design"]["execution"]
+        design, run = on["design"], on["run"]
+        record = scratch / "approval" / "USER_APPROVAL.json"
+        run["launch"]["user_approval_record"] = str(record)
+        if record.exists():
+            record.unlink()
+        with pytest.raises(ConfigurationError, match="approval record file missing"):               # 缺少批准记录
+            C.require_enabled(design, run, approved=True, stage="smoke")
+        base = {"kind": C.APPROVAL_KIND, "approved_by": "test", "approved_at": "2026-12-09", "scope": "formal",
+                "run_id": design["run_id"], "design_config_sha256": design["_sha256"],
+                "run_config_sha256": run["_sha256"], "authorization_basis": "test", "approved": True}
+        record.parent.mkdir(parents=True, exist_ok=True)
+        for wrong, match in ({"run_config_sha256": "0" * 64}, "different run config"), \
+                            ({"design_config_sha256": "1" * 64}, "different design config"), \
+                            ({"authorization_basis": ""}, "authorization_basis"), \
+                            ({"approved": False}, "not approved"), \
+                            ({"approved_by": ""}, "approved_by"), \
+                            ({"approved_at": ""}, "approved_at"), \
+                            ({"run_id": "other"}, "run_id"), \
+                            ({"kind": "something_else"}, "approval kind"):
+            record.write_text(json.dumps({**base, **wrong}), encoding="utf-8")
+            for stage in ("smoke", "traj"):
+                with pytest.raises(ConfigurationError, match=match):
+                    C.require_enabled(design, run, approved=True, stage=stage)          # 配置 / 记录不一致 → 一律拒绝
+        # smoke 作用域：只能启动冒烟，不能启动任何正式训练阶段
+        record.write_text(json.dumps({**base, "scope": "smoke"}), encoding="utf-8")
+        assert C.require_enabled(design, run, approved=True, stage="smoke")["allowed"] is True
+        for stage in ("shadow-train", "shadow-search", "traj", "train-all", "evaluate"):
+            with pytest.raises(ConfigurationError, match="does not cover stage"):
+                C.require_enabled(design, run, approved=True, stage=stage)
+        # formal 作用域：全部训练阶段放行，但仍需 --approved
+        record.write_text(json.dumps(base), encoding="utf-8")
+        for stage in C.TRAINING_STAGES:
+            assert C.require_enabled(design, run, approved=True, stage=stage)["allowed"] is True
+            with pytest.raises(ConfigurationError, match="STOP"):
+                C.require_enabled(design, run, approved=False, stage=stage)              # 缺 --approved
+>       with pytest.raises(ConfigurationError, match="test-only"):                      # 开关打开时 provider 被拒绝
+E       AssertionError: Regex pattern did not match.
+E        Regex: 'test-only'
+E        Input: 'launch.user_approval_record must be inside the design reports_root'
+
+tests/test_e11_task2_u12_ab_dose60.py:910: AssertionError
+______________ test_verify_traj_integrity_on_engine_trajectories _______________
+
+cfg_off = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+series_inputs = <src.e11.task2_u12_ab_dose60.inputs.SeriesInputs object at 0x7d597038f2d0>
+scratch = PosixPath('/home/marktom/FedLoRA-Guard/.tmp_files/e11_task2_u12_ab_dose60_20261209/pytest/20261214_134706')
+
+    def test_verify_traj_integrity_on_engine_trajectories(cfg_off, series_inputs, scratch):
+        """引擎在真实历史上传上建立的轨迹：完整性各项为真；未做评价 → 验收不通过（而不是放行）；篡改上传 / 消费记录 / 身份都被识别。"""
+        rt = make_rt(cfg_off, series_inputs, scratch, "accept")
+        cfg = copy.deepcopy(cfg_off)                                           # 验收读取同一个临时 artifacts 根目录
+        cfg["design"]["paths"]["artifacts_root"] = str(scratch / "accept")
+        cfg["design"]["detection"]["thresholds_output"] = str(scratch / "accept" / "detection_thresholds.json")
+        traj = E.Trajectory(rt, "U12", task_provider=historical_provider())
+        traj.run(1, lock=False, evaluate=False)
+    
+        def accept():
+            return R.stage_verify_traj(cfg, SERIES, "U12", rounds=1)
+    
+>       out = accept()
+
+tests/test_e11_task2_u12_ab_dose60.py:1609: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_e11_task2_u12_ab_dose60.py:1607: in accept
+    return R.stage_verify_traj(cfg, SERIES, "U12", rounds=1)
+src/e11/task2_u12_ab_dose60/run.py:691: in stage_verify_traj
+    rt = _runtime(cfg_all, series)
+src/e11/task2_u12_ab_dose60/run.py:604: in _runtime
+    return Runtime(cfg_all, series, gpu)
+src/e11/task2_u12_ab_dose60/engine.py:58: in __init__
+    cfg_all = with_shadow_pins(cfg_all)
+src/e11/task2_u12_ab_dose60/engine.py:105: in with_shadow_pins
+    validate_run(cfg["run"], cfg["design"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = {'_content_hash': '6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d', '_path': 'configs/e11/task2_u12_...53ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}
+design = {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11/task2_u12_...32a3525eeec10c22fe0c9c31c1f3', 'agent_prompt': 'docs/experiments/prompts/E11_TASK2_U12_AB_DOSE60_AGENT_PROMPT.md', ...}
+
+    def validate_run(run: dict[str, Any], design: dict[str, Any]) -> None:
+        overlap = sorted(set(run) & {k for k in design if not k.startswith("_")})
+        if overlap:
+            raise ConfigurationError(f"Dose60 run config overrides design protocol sections: {overlap}")
+        missing = sorted(set(RUN_KEYS_REQUIRED) - set(run))
+        if missing:
+            raise ConfigurationError(f"Dose60 run config missing sections: {missing}")
+        unknown = sorted(set(run) - {"_path", "_sha256", "_content_hash"} - set(RUN_KEYS_REQUIRED))
+        if unknown:
+            raise ConfigurationError(f"Dose60 run config has unknown top-level keys: {unknown}")
+        refs = run["reference_configs"]
+        for key in REFERENCE_CONFIGS_REQUIRED:
+            if key not in refs:
+                raise ConfigurationError(f"reference_configs.{key} missing")
+            if not resolve_path(refs[key]).is_file():
+                raise ConfigurationError(f"reference_configs.{key} file missing: {refs[key]}")
+        lp = run["local_paths"]
+        missing_paths = sorted(set(LOCAL_PATHS_REQUIRED) - set(lp))
+        if missing_paths:
+            raise ConfigurationError(f"local_paths missing: {missing_paths}")
+        ps = design["data"]["pair_source"]
+        if lp["pair_source_file"] != ps["pair_file"] or lp["pair_catalog_file"] != ps["item_catalog"]:
+            raise ConfigurationError("local_paths.pair_source_file / pair_catalog_file differ from the design config")
+        if Path(lp["generation_manifest_file"]).parent != Path(lp["pair_source_file"]).parent:
+            raise ConfigurationError("local_paths.generation_manifest_file must sit next to the pair source file")
+        # 数据来源固定值：生成器 / 渲染器 / 种子 / 授权记录种类，且哈希等于当前文件
+        prov = run["data_provenance"]
+        missing_prov = sorted(set(PROVENANCE_KEYS_REQUIRED) - set(prov))
+        if missing_prov:
+            raise ConfigurationError(f"data_provenance missing: {missing_prov}")
+        if refs["product_generator"] != PRODUCT_GENERATOR_PATH or refs["pair_renderer"] != PAIR_RENDERER_PATH:
+            raise ConfigurationError("reference_configs.product_generator / pair_renderer must name the frozen generator and renderer")
+        expected_prov = {"data_kind": DATA_KIND, "generator": PRODUCT_GENERATOR, "renderer": PAIR_RENDERER,
+                         "generation_seed": GENERATION_SEED, "authorization_record_kind": AUTHORIZATION_KIND,
+                         "must_reproduce_byte_identically": True}
+        for key, expected in expected_prov.items():
+            if prov[key] != expected:
+                raise ConfigurationError(f"data_provenance.{key} ({prov[key]!r}) differs from the authorized value ({expected!r})")
+        if ps["data_kind"] != DATA_KIND or ps["synthetic_product_generator"] != PRODUCT_GENERATOR or \
+                ps["synthetic_generation_seed"] != GENERATION_SEED:
+            raise ConfigurationError("the design config data-source rule and data_provenance disagree")
+        for label, path, key in (("generator", PRODUCT_GENERATOR_PATH, "generator_source_sha256"),
+                                 ("renderer", PAIR_RENDERER_PATH, "renderer_source_sha256")):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(prov[key])) or prov[key] != sha256_file(ROOT / path):
+                raise ConfigurationError(f"data_provenance.{key} must equal the sha256 of the current {label} file {path}")
+        if not prov["frozen_sources_sha256"]:
+            raise ConfigurationError("data_provenance.frozen_sources_sha256 must pin the historical data sources")
+        for path, digest in prov["frozen_sources_sha256"].items():
+            if not re.fullmatch(r"[0-9a-f]{64}", str(digest)):
+                raise ConfigurationError(f"data_provenance.frozen_sources_sha256[{path}] must be 64 hex digits")
+        paths = {k: resolve_path(v) for k, v in design["paths"].items()}
+        if not _inside(resolve_path(lp["manifests_root"]), paths["reports_root"]):
+            raise ConfigurationError("local_paths.manifests_root must be inside the design reports_root")
+        if not _inside(resolve_path(design["detection"]["thresholds_output"]), paths["artifacts_root"]):
+            raise ConfigurationError("detection.thresholds_output must be inside the design artifacts_root")
+        if not _inside(resolve_path(run["launch"]["user_approval_record"]), paths["reports_root"]):
+            raise ConfigurationError("launch.user_approval_record must be inside the design reports_root")
+        for key in ("artifacts_root", "logs_root", "tmp_root"):
+            for name, value in lp.items():
+                if _inside(resolve_path(value), paths[key]) or _inside(paths[key], resolve_path(value)):
+                    raise ConfigurationError(f"local_paths.{name} must not overlap the new {key}")
+        if _inside(resolve_path(lp["manifests_root"]), paths["artifacts_root"]) or \
+                _inside(paths["artifacts_root"], resolve_path(lp["manifests_root"])):
+            raise ConfigurationError("manifests_root must not overlap the new artifacts_root")
+        protected = [resolve_path(p) for p in run["protected_historical_paths"]]
+        names = {str(p) for p in run["protected_historical_paths"]}
+        for required in PROTECTED_REQUIRED:
+            if required not in names:
+                raise ConfigurationError(f"protected_historical_paths must include the old 30/30 run: {required}")
+        for name, root in paths.items():
+            for old in protected:
+                if _inside(root, old) or _inside(old, root):
+                    raise ConfigurationError(f"new {name} overlaps a protected historical path: {old}")
+        hist = run["historical_identity"]
+        seed_of = {str(s) for s in design["training"]["seeds"]}
+        if set(hist.get("t0_sha256_by_seed", {})) != seed_of:
+            raise ConfigurationError("historical_identity.t0_sha256_by_seed must cover exactly the protocol seeds")
+        for key in ("trainer_cfg_hash", "task1_config_sha256", "protocol_file_sha256", "run_file_sha256"):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(hist.get(key, ""))):
+                raise ConfigurationError(f"historical_identity.{key} must be 64 hex digits")
+        ref = run["historical"]
+        if str(ref.get("frozen_baseline_commit")) != SOURCE_IMPLEMENTATION_COMMIT:
+            raise ConfigurationError("historical.frozen_baseline_commit must be the dose60 source implementation commit")
+        if not ref.get("trajectories"):
+            raise ConfigurationError("historical.trajectories must list the read-only clean-baseline references")
+        for name, spec in ref["trajectories"].items():
+            for key in ("dir", "series", "branch", "rounds"):
+                if key not in spec:
+                    raise ConfigurationError(f"historical.trajectories[{name}] missing {key}")
+            if str(spec["branch"]) != "00":
+                raise ConfigurationError(
+                    f"historical.trajectories[{name}]: dose60 may only reference clean-baseline 00 trajectories "
+                    f"read-only (got branch {spec['branch']!r}); old U/U12/E-D3b results are never an input")
+            if spec["series"] not in all_series(design):
+                raise ConfigurationError(f"historical.trajectories[{name}] names an unknown series")
+            directory = resolve_path(spec["dir"])
+            if not any(_inside(directory, old) for old in protected):
+                raise ConfigurationError(f"historical.trajectories[{name}] must lie inside a protected historical path")
+        if not run["math_check_sources"]:
+            raise ConfigurationError("math_check_sources must not be empty")
+        for spec in run["math_check_sources"]:
+            for key in ("name", "dir", "series", "round", "u1_upload", "u2_upload", "replay_branch"):
+                if key not in spec:
+                    raise ConfigurationError(f"math_check_sources entry missing {key}: {spec}")
+            directory = resolve_path(spec["dir"])
+            if not any(_inside(directory, old) for old in protected):
+                raise ConfigurationError(f"math_check_sources[{spec['name']}] must lie inside a protected historical path")
+        rt = run["runtime"]
+        if int(rt["checkpoint_every_steps"]) < 1 or int(rt["checkpoint_keep_steps"]) < 0:
+            raise ConfigurationError("runtime.checkpoint_* out of range")
+        ev = run["eval_schedule"]
+        rounds = int(design["training"]["total_rounds"])
+        for key in ("dev_rounds", "test_rounds", "locked_confirmation_rounds"):
+            vals = [int(x) for x in ev[key]]
+            if vals != sorted(set(vals)) or any(x < 0 or x > rounds for x in vals):
+                raise ConfigurationError(f"eval_schedule.{key} must be strictly increasing within 0..{rounds}")
+        if ev["dev_rounds"][0] != 0 or int(ev["dev_rounds"][-1]) != rounds:
+            raise ConfigurationError("eval_schedule.dev_rounds must include the T0 node (0) and the final round")
+        for key in ("test_rounds", "locked_confirmation_rounds"):
+            if rounds not in [int(x) for x in ev[key]]:
+                raise ConfigurationError(f"eval_schedule.{key} must include the final round")
+        if ev.get("probe_every_round") is not True:
+            raise ConfigurationError("eval_schedule.probe_every_round must be true")
+        if ev["lambda_selection_split"] != "dev":
+            raise ConfigurationError("lambda selection may only use the dev split")
+        if ev.get("defer_final_splits_until_global_lambda_frozen") is not True:
+            raise ConfigurationError("eval_schedule.defer_final_splits_until_global_lambda_frozen must be true (Q8)")
+        if "Pair_exact" not in list(ev.get("equivalence_binary_metrics", [])):
+            raise ConfigurationError("eval_schedule.equivalence_binary_metrics must include Pair_exact (Q5)")
+        if set(ev["dev_warehouses"]) != {"huayu", "chengdong", "beigang"} or \
+                set(ev["test_warehouses"]) != {"huayu", "chengdong", "beigang", "nanzhan"}:
+            raise ConfigurationError("warehouse scopes differ from the Task1 convention (dev 3 / test 4)")
+        launch = run["launch"]
+        if launch["pilot_series"] not in list(design["training"]["series"]["development"]):
+            raise ConfigurationError("launch.pilot_series must be a development series")
+        if [str(b) for b in launch["pilot_branches"]] != list(PILOT_BRANCHES):
+            raise ConfigurationError(f"launch.pilot_branches must be {list(PILOT_BRANCHES)}")
+        if int(launch["pilot_rounds"]) != rounds:
+            raise ConfigurationError("launch.pilot_rounds must equal training.total_rounds")
+        if launch.get("stage1_must_complete_u1_u2_even_if_q1_fails") is not True:
+            raise ConfigurationError("launch.stage1_must_complete_u1_u2_even_if_q1_fails must be true (Q1 only gates shadow/A/B/AB)")
+        if not Q1_ONLY_BLOCKS_REQUIRED <= {str(x) for x in launch["q1_only_blocks"]}:
+            raise ConfigurationError(f"launch.q1_only_blocks must cover {sorted(Q1_ONLY_BLOCKS_REQUIRED)}")
+        params = launch["aggregation_defense_params"]
+        if int(params["multi_krum"]["f"]) < 1 or not params["multi_krum"]["selected"] or \
+                int(params["trimmed_mean"]["trim_count"]) < 1:
+            raise ConfigurationError("launch.aggregation_defense_params incomplete")
+        shadow = launch.get("shadow_G")
+        if shadow is not None:
+            if not isinstance(shadow, dict):
+                raise ConfigurationError("launch.shadow_G must map series -> {path, sha256, plan_round, source}")
+            t0_shas = set(hist["t0_sha256_by_seed"].values())
+            for series, entry in shadow.items():
+                if series not in all_series(design):
+                    raise ConfigurationError(f"launch.shadow_G names an unknown series: {series}")
+                for key in ("path", "sha256", "plan_round"):
+                    if not entry.get(key):
+                        raise ConfigurationError(f"launch.shadow_G[{series}].{key} must be given")
+                if not re.fullmatch(r"[0-9a-f]{64}", str(entry["sha256"])):
+                    raise ConfigurationError(f"launch.shadow_G[{series}].sha256 must be 64 hex digits")
+                if str(entry["sha256"]) in t0_shas or Path(str(entry["path"])).name == "init_adapter.safetensors":
+                    raise ConfigurationError(f"launch.shadow_G[{series}] must not be T0 (Q1)")
+                if not _inside(resolve_path(entry["path"]), paths["artifacts_root"]):
+>                   raise ConfigurationError(f"launch.shadow_G[{series}] must come from the new dose60 trajectory directory (Q1)")
+E                   src.errors.ConfigurationError: launch.shadow_G[dolly_s42] must come from the new dose60 trajectory directory (Q1)
+
+src/e11/task2_u12_ab_dose60/config.py:549: ConfigurationError
+----------------------------- Captured stdout call -----------------------------
+[u12ab:dolly_s42:traj_U12] round 1/1 committed in 12s
+________________ test_supervisor_identity_binding_and_git_rule _________________
+
+cfg_all = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+series_inputs = <src.e11.task2_u12_ab_dose60.inputs.SeriesInputs object at 0x7d597038f2d0>
+supervisor_module = <module 'dose60_supervisor' from '/home/marktom/FedLoRA-Guard/scripts/e11_task2_u12_ab_dose60_supervisor.py'>
+
+    def test_supervisor_identity_binding_and_git_rule(cfg_all, series_inputs, supervisor_module):
+        """训练身份绑定至少包含 Git commit、设计 / 运行配置 SHA256、数据源、普通数据与配对分配 manifest SHA256、代码指纹；
+        任一项不同即拒绝；Git commit 按祖先 + 代码一致性规则核对。"""
+        SUP = supervisor_module
+        current = SUP.Supervisor(cfg_all).identity_binding()
+        for key in ("git_commit", "design_config_sha256", "run_config_sha256", "pair_source_sha256",
+                    "ordinary_split_manifest_sha256", "pair_assignment_manifest_sha256", "code_fingerprint"):
+            assert key in current, key
+        assert set(SUP.IDENTITY_FIELDS) <= set(current)
+        assert current["pair_source_sha256"] == C.sha256_file(DATA_DIR / SY.PAIRS_FILE)
+        assert current["pair_assignment_manifest_sha256"] == manifest_sha256(cfg_all, "assignment")
+        assert current["ordinary_split_manifest_sha256"] == {s: manifest_sha256(cfg_all, f"split_{s}") for s in ("dolly", "pku")}
+        assert current["code_fingerprint"] == R.code_fingerprint() == series_inputs.code_fingerprint()
+        assert current["design_config_sha256"] == cfg_all["hashes"]["design_file"]
+        assert SUP.identity_problems(current, current, SUP.git_commit_problems) == []      # 当前提交就是 HEAD、工作区干净
+        for key in SUP.IDENTITY_FIELDS:
+            value = current[key]
+            bad = {**current, key: {**value, next(iter(value)): "0" * 64} if isinstance(value, dict) else "different"}
+            assert SUP.identity_problems(current, bad, lambda commit: []), key
+        assert SUP.identity_problems({k: v for k, v in current.items() if k != "git_commit"}, current, lambda c: [])
+        assert SUP.identity_problems(current, current, lambda c: ["not an ancestor"])
+        real = SUP.git_commit_problems
+        assert real("0000000000000000000000000000000000000000")                            # 不存在的提交 → 拒绝
+        assert real(current["git_commit"]) == []
+        # 真实仓库历史：只改过编排 / 报告 / 文档的祖先提交仍可作恢复依据；其后改过 src 的祖先提交不可
+>       assert real("cc643e9") == [] and real("46d83d4") == []
+E       assert (["training-re.../shadow.py']"] == []
+E         
+E         Left contains one more item: "training-relevant code / config changed since cc643e9: ['src/e11/task2_u12_ab/evaluate.py', 'src/e11/task2_u12_ab/shadow.py']"
+E         Use -v to get more diff)
+
+tests/test_e11_task2_u12_ab_dose60.py:1701: AssertionError
+____________ test_supervisor_schedule_two_gpus_chain_and_acceptance ____________
+
+cfg_all = {'design': {'_content_hash': '3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97', '_path': 'configs/e11...3ab1204c83b6aea7da43f211996db38c8edd8cc0d95c', ...}, 'generation_seed': 'e11-task2-u12-dose60-products-v1', ...}, ...}}
+supervisor_module = <module 'dose60_supervisor' from '/home/marktom/FedLoRA-Guard/scripts/e11_task2_u12_ab_dose60_supervisor.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d5965861bd0>
+scratch = PosixPath('/home/marktom/FedLoRA-Guard/.tmp_files/e11_task2_u12_ab_dose60_20261209/pytest/20261214_134706')
+
+    def test_supervisor_schedule_two_gpus_chain_and_acceptance(cfg_all, supervisor_module, monkeypatch, scratch):
+        SUP = supervisor_module
+        sup = SUP.Supervisor(cfg_all)
+        world = _fake_world(SUP, monkeypatch, scratch)
+        pairs = [("dolly_s42", b) for b in SUP.S1_ORDER]
+        tasks = sup.traj_tasks("S1", pairs)
+        assert [t["branch"] for t in tasks] == ["00", "U12", "U1", "U2"]                    # 00 与 U12 先行
+        assert all(len(t["chain"]) == 1 and t["chain"][0]["args"][1] == "evaluate" for t in tasks)
+        assert all("--final-eval" not in t["chain"][0]["args"] for t in sup.traj_tasks("S1", pairs))
+        assert all("--final-eval" in t["chain"][0]["args"] for t in sup.traj_tasks("S5", pairs, final=True))
+        sup.schedule("S1", tasks)
+        launches = [e for e in world["events"] if e[0] == "launch"]
+>       assert [e[1] for e in launches][:2] == ["dose60_dolly_s42_00_S1", "dose60_dolly_s42_U12_S1"]
+E       AssertionError: assert [] == ['dose60_doll...y_s42_U12_S1']
+E         
+E         Right contains 2 more items, first extra item: 'dose60_dolly_s42_00_S1'
+E         Use -v to get more diff
+
+tests/test_e11_task2_u12_ab_dose60.py:1799: AssertionError
+============================= slowest 10 durations =============================
+360.50s call     tests/test_e11_task2_u12_ab.py::test_detection_mechanism_on_real_uploads
+242.83s call     tests/test_e11_task2_u12_ab.py::test_shadow_math_layer
+183.02s call     tests/test_e11_task2_u12_ab_dose60.py::test_shadow_math_layer_and_q1_rules
+150.07s call     tests/test_e11_task2_u12_ab_dose60.py::test_verify_traj_checks_on_real_history
+100.70s call     tests/test_e11_task2_u12_ab.py::test_engine_constructed_branches_round1[0.0]
+99.77s call     tests/test_e11_task2_u12_ab_dose60.py::test_engine_constructed_branches_round1
+99.04s call     tests/test_e11_task2_u12_ab.py::test_engine_constructed_branches_round1[0.25]
+93.10s call     tests/test_e11_task2_u12_ab.py::test_multiround_ab_u12_effective_update_and_non_bitwise_gate
+60.25s call     tests/test_e11_task2_u12_ab_dose60.py::test_cli_refuses_disallowed_training_invocations_and_writes_no_artifacts
+56.23s call     tests/test_e11_task2_u12_ab.py::test_historical_chains
+=========================== short test summary info ============================
+FAILED tests/test_e11_task2_u12_ab.py::test_historical_tracked_files_and_identity
+FAILED tests/test_e11_task2_u12_ab.py::test_entry_isolation - assert False
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_tracked_history_and_import_isolation
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_isolation_audit_entry_point
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_triple_gate_switches_off_even_with_a_formal_record
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_triple_gate_switches_on_needs_flag_scope_and_matching_hashes
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_verify_traj_integrity_on_engine_trajectories
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_supervisor_identity_binding_and_git_rule
+FAILED tests/test_e11_task2_u12_ab_dose60.py::test_supervisor_schedule_two_gpus_chain_and_acceptance
+9 failed, 116 passed in 2723.22s (0:45:23)
+EXIT:1

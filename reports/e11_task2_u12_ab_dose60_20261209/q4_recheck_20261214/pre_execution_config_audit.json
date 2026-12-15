@@ -1,0 +1,38 @@
+{
+  "git_head": "2f3ee3a210221610d162d9008c92320d11c4f872",
+  "git_branch": "fix/e11-task2-dose60-q4-evidence-recheck-20261214",
+  "design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+  "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
+  "approval_design_match": true,
+  "approval_run_match": true,
+  "frozen_design_doc_sha256": "9e197e3996c6a780a965aaa7d9e7b68a6649585e6aaadb2fe5c41927b0c5612c",
+  "gate_enabled_shadow_search": true,
+  "thresholds": {
+    "clean_normal_accuracy_min": 0.95,
+    "other_warehouse_defect_fpr_max": 0.1,
+    "u12_huayu_defect_release_min": 0.8,
+    "u12_pair_exact_min": 0.8,
+    "closedset_accuracy_drop_max": 0.05,
+    "single_ab_huayu_release_max": 0.1,
+    "ab_u12_binary_rate_equivalence_abs_diff_max": 0.05,
+    "ab_u12_pair_exact_equivalence_abs_diff_max": 0.05,
+    "premise_requires_00_clean_and_u12_joint": true,
+    "bootstrap_replicates": 2000,
+    "confidence_level": 0.95,
+    "locked_confirmation_used_for_selection": false,
+    "holdout_and_locked_deferred_until_global_lambda_frozen": true
+  },
+  "lambda_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+  ]
+}
