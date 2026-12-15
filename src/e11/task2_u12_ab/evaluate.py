@@ -193,9 +193,7 @@ def consecutive_dev_stability(evals_00: dict[int, dict[str, Any]], evals_u12: di
         gu12 = gate_u12(su12, s00, design, warehouses=warehouses)
         per_node[r] = {"round": r, "t0_excluded": r == 0, "available": True,
                        "00_clean_pass": bool(g00["pass"]), "00_clean_failed": g00["failed"],
-                       "00_clean_values": g00.get("values"),
                        "U12_joint_pass": bool(gu12["pass"]), "U12_joint_failed": gu12["failed"],
-                       "U12_joint_values": gu12.get("values"),
                        "both_pass": bool(g00["pass"] and gu12["pass"])}
     qualifying: list[list[int]] = []
     rejected_pairs: list[dict[str, Any]] = []

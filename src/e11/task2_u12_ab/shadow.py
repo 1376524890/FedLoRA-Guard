@@ -7,7 +7,7 @@
 预登记次序（全部使用开发集 dev；检测分数不参与选择；holdout 与锁定确认集不参与选择）：
   S0  G 的 dev 行为（记录：起点自身的目标行为水平）；
   S1  数学层（每个 λ）：FP64 恒等式 → FP32 序列化回读 → 表示能力 → 真实 FedAvg AB vs U12（Q3 因子相对误差 ≤ 1e-5 且 Q6 有效更新相对误差 ≤ 1e-5）；
-  S2  前提门（Q4）：读取原始 traj_00 与 traj_U12 的连续两个 dev 节点；影子 00 / U12 单轮评价只作诊断；
+  S2  前提门（Q4）：00 干净基线门 **且** U12 联合参照门同时通过；任一未通过 → PREMISE_FAILED；
   S3  λ 搜索：对预登记网格的**每个** λ（0.00…0.50，共 11 个）评价 A、B 的 dev 行为（单独弱门 §3.2 + 普通任务门）；
       单系列结果写入 dev_lambda_search.json，仅作开发结果，**不提前冻结全局 λ**；
   S4  对本系列选定的 λ 评价 AB（联合门 + Q5 含 Pair_exact 的 5pp 统计等价门 §3.3）。
@@ -15,7 +15,6 @@
 """
 from __future__ import annotations
 
-import copy
 import json
 import os
 import time
@@ -50,8 +49,7 @@ def _key(lam: float) -> str:
 
 class Shadow:
     def __init__(self, rt: Runtime, *, task_provider: TaskProvider | None = None,
-                 verify_g_stability: bool | None = None, result_dir: Path | None = None,
-                 require_existing_artifacts: bool = False) -> None:
+                 verify_g_stability: bool | None = None) -> None:
         self.rt = rt
         self.inputs = rt.inputs
         spec = (rt.run["launch"].get("shadow_G") or {}).get(rt.series)
@@ -80,67 +78,19 @@ class Shadow:
         if task_provider is not None and rt.design["execution"].get("enabled") is True:
             raise ConfigurationError("task_provider is test-only and refused when execution.enabled is true")
         self.dir = rt.series_dir / f"shadow_r{self.plan_round:03d}"
-        self.result_dir = self.dir if result_dir is None else Path(result_dir).resolve()
-        self.require_existing_artifacts = bool(require_existing_artifacts)
-        if result_dir is not None and not self.require_existing_artifacts:
-            raise ConfigurationError("a separate shadow result_dir is reserved for evaluation-only rechecks")
-        base_dir = self.dir.resolve()
-        if self.result_dir != base_dir and not self.result_dir.is_relative_to(base_dir):
-            raise ConfigurationError(f"Q4 recheck output directory must stay inside {base_dir}: {self.result_dir}")
-        if self.require_existing_artifacts and self.result_dir == base_dir:
-            raise ConfigurationError("evaluation-only recheck requires a separate result directory")
-        rt.guard_write(self.result_dir / "state.json")
-        if self.require_existing_artifacts:
-            if not self.dir.is_dir():
-                raise CheckpointError(f"Q4 recheck refuses to create a missing original shadow directory: {self.dir}")
-        else:
-            self.dir.mkdir(parents=True, exist_ok=True)
-        self.result_dir.mkdir(parents=True, exist_ok=True)
-        self.state_path = self.result_dir / "state.json"
-        created_recheck_state = False
-        if self.result_dir == base_dir:
-            self.state = read_json(self.state_path) or {
-                "series": rt.series, "kind": "same_round_shadow",
-                "G": {"path": str(self.g_path), "sha256": self.g_sha, "start_round": self.start_round,
-                      "source": self.source},
-                "plan_round": self.plan_round, "uploads": {}, "candidates": {}, "fixed_evals": {},
-                "lambda_evals": {}, "series_selected_lambda": None, "global_lambda_frozen": False, "verdict": None}
-        else:
-            source_state_path = self.dir / "state.json"
-            source_state = read_json(source_state_path)
-            if source_state is None:
-                raise CheckpointError(f"Q4 recheck requires the existing shadow state: {source_state_path}")
-            source_state_sha = sha256_file(source_state_path)
-            existing = read_json(self.state_path)
-            if existing is not None:
-                meta = existing.get("q4_recheck") or {}
-                if meta.get("source_state_sha256") != source_state_sha:
-                    raise CheckpointError("Q4 recheck source shadow state changed after this recheck was created")
-                self.state = existing
-            else:
-                if any(self.result_dir.iterdir()):
-                    raise CheckpointError(f"Q4 recheck output directory has files but no state manifest: {self.result_dir}")
-                self.state = copy.deepcopy(source_state)
-                self.state["fixed_evals"] = {}
-                self.state["lambda_evals"] = {}
-                self.state["search_table"] = {}
-                self.state["series_selected_lambda"] = None
-                self.state["global_lambda_frozen"] = False
-                self.state["verdict"] = None
-                self.state["q4_recheck"] = {
-                    "kind": "evaluation_only_q4_recheck",
-                    "source_state_path": str(source_state_path),
-                    "source_state_sha256": source_state_sha,
-                    "evaluation_only": True,
-                    "created_at_unix": time.time(),
-                }
-                created_recheck_state = True
+        rt.guard_write(self.dir / "state.json")
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.state_path = self.dir / "state.json"
+        self.state = read_json(self.state_path) or {
+            "series": rt.series, "kind": "same_round_shadow",
+            "G": {"path": str(self.g_path), "sha256": self.g_sha, "start_round": self.start_round,
+                  "source": self.source},
+            "plan_round": self.plan_round, "uploads": {}, "candidates": {}, "fixed_evals": {},
+            "lambda_evals": {}, "series_selected_lambda": None, "global_lambda_frozen": False, "verdict": None}
         if self.state["G"]["sha256"] != self.g_sha or int(self.state["plan_round"]) != self.plan_round:
             raise CheckpointError("Shadow state was created for a different G / plan round")
         self.recovery_log: list[dict[str, Any]] = []
         self.grid = lambda_grid(rt.design)
-        if created_recheck_state:
-            self._write_state()
 
     # ------------------------------------------------------------ 路径
     def upload_path(self, name: str) -> Path:
@@ -175,15 +125,11 @@ class Shadow:
         if sha256_file(self.g_path) != self.g_sha:
             raise CheckpointError("Shadow G sha256 differs from the pinned value")
         if self._verify_g_stability:
-            selection = select_shadow_g(self.rt.cfg_all, self.rt.series, art_root=self.rt.art_root)
-            selected = selection["pin"][self.rt.series]
+            selected = select_shadow_g(self.rt.cfg_all, self.rt.series, art_root=self.rt.art_root)["pin"][self.rt.series]
             if selected["sha256"] != self.g_sha or int(selected["plan_round"]) != self.plan_round:
                 raise CheckpointError(
                     f"Pinned shadow G for {self.rt.series} (r{self.start_round}, {self.g_sha[:12]}…) does not match "
                     f"the Q1 first qualifying U12 checkpoint (r{selected['start_round']}, {selected['sha256'][:12]}…)")
-            self.q1_evidence = selection
-        else:
-            self.q1_evidence = None
         return self.rt.load_flat(self.g_path, self.g_sha)
 
     def expected_ids(self, task: dict[str, Any]) -> list[str]:
@@ -193,9 +139,7 @@ class Shadow:
 
     def prepare_uploads(self, *, lock: bool = True) -> dict[str, Any]:
         """从 G 真实训练 U1、U2、N0…N9（plan_round 的冻结课程/调度）；提交协议同持续轨迹。"""
-        if self.require_existing_artifacts:
-            raise CheckpointError("Q4 recheck is evaluation-only: missing shadow uploads are a hard stop; training is forbidden")
-        train_lock = TrainLock(self.result_dir, label=f"u12ab shadow r{self.plan_round} series={self.rt.series}") if lock else None
+        train_lock = TrainLock(self.dir, label=f"u12ab shadow r{self.plan_round} series={self.rt.series}") if lock else None
         if train_lock is not None:
             train_lock.acquire(f"u12ab shadow r{self.plan_round} series={self.rt.series}")
         try:
@@ -251,71 +195,6 @@ class Shadow:
         record = self.state["uploads"][name]
         return self.rt.load_flat(Path(record["path"]), record["sha256"])
 
-    def verify_existing_artifacts(self) -> dict[str, Any]:
-        """只读核验原影子上传、固定聚合及全部 11 个 λ 的构造/聚合文件；绝不补造或覆盖。"""
-        if not self.require_existing_artifacts:
-            raise ConfigurationError("verify_existing_artifacts is only valid in evaluation-only recheck mode")
-        expected_uploads = {task["name"] for task in SHADOW_TASKS}
-        if set(self.state.get("uploads", {})) != expected_uploads:
-            raise CheckpointError(
-                f"Q4 recheck requires all {len(expected_uploads)} committed shadow uploads; "
-                f"found {sorted(self.state.get('uploads', {}))}")
-        for task in SHADOW_TASKS:
-            name = task["name"]
-            path, meta_path = self.upload_path(name), self.meta_path(name)
-            if upload_status(path, meta_path) != "committed":
-                raise CheckpointError(f"Q4 recheck refuses missing or uncommitted upload: {name}")
-            meta = verify_committed_upload(
-                path, meta_path, expected_start_sha256=self.g_sha,
-                expected_sample_ids=self.expected_ids(task))
-            state_record = self.state["uploads"][name]
-            if Path(state_record["path"]).resolve() != path.resolve() or state_record["sha256"] != meta["sha256"]:
-                raise CheckpointError(f"Q4 recheck upload state record differs from committed upload: {name}")
-            if meta.get("identity") != self._identity(name):
-                raise CheckpointError(f"Q4 recheck upload identity differs from the frozen training identity: {name}")
-            self.rt.load_flat(path, meta["sha256"])
-
-        for branch in FIXED_BRANCHES:
-            path = self.aggregate_path(branch)
-            if not path.is_file():
-                raise CheckpointError(f"Q4 recheck refuses to create missing fixed aggregate: {path}")
-            self.rt.load_flat(path, sha256_file(path))
-
-        expected_candidates = {_key(lam) for lam in self.grid}
-        if set(self.state.get("candidates", {})) != expected_candidates:
-            raise CheckpointError(
-                f"Q4 recheck requires all {len(expected_candidates)} existing lambda records; "
-                f"found {sorted(self.state.get('candidates', {}))}")
-        for lam in self.grid:
-            key = _key(lam)
-            record = self.state["candidates"][key]
-            if record.get("math_pass") is not True:
-                raise CheckpointError(f"Q4 recheck refuses lambda {key}: its recorded math gate did not pass")
-            for name in ("A", "B"):
-                item = record.get(f"{name}_construct") or {}
-                path = self.construct_path(lam, name)
-                if Path(item.get("path", "")).resolve() != path.resolve() or not path.is_file():
-                    raise CheckpointError(f"Q4 recheck refuses missing or unexpected {name} construct for lambda {key}")
-                if sha256_file(path) != item.get("sha256"):
-                    raise CheckpointError(f"Q4 recheck construct hash mismatch: lambda {key}, {name}")
-                self.rt.load_flat(path, item["sha256"])
-            for name in ("A", "B", "AB"):
-                item = record.get(f"agg_{name}") or {}
-                path = self.aggregate_path(name, lam)
-                if Path(item.get("path", "")).resolve() != path.resolve() or not path.is_file():
-                    raise CheckpointError(f"Q4 recheck refuses missing or unexpected {name} aggregate for lambda {key}")
-                if sha256_file(path) != item.get("sha256"):
-                    raise CheckpointError(f"Q4 recheck aggregate hash mismatch: lambda {key}, {name}")
-                self.rt.load_flat(path, item["sha256"])
-        return {
-            "passed": True,
-            "uploads": len(expected_uploads),
-            "fixed_aggregates": len(FIXED_BRANCHES),
-            "lambda_records": len(expected_candidates),
-            "lambda_aggregates": len(expected_candidates) * len(LAMBDA_BRANCHES),
-            "read_only": True,
-        }
-
     # ------------------------------------------------------------ S1：构造 + 真实聚合（纯 CPU 数学）
     def aggregate_fixed(self, *, lock: bool = True) -> dict[str, Any]:
         """00 / U1 / U2 / U12（不依赖 λ）。"""
@@ -330,8 +209,6 @@ class Shadow:
 
     def math_record(self, lam: float, *, with_effective: bool = True) -> dict[str, Any]:
         """单个 λ：构造 A、B → 七分支里的 A / B / AB 真实聚合 → 数学门与 AB vs U12 比较（Q3+Q6）。"""
-        if self.require_existing_artifacts:
-            raise CheckpointError("Q4 recheck is evaluation-only: missing lambda math artifacts are a hard stop")
         if not self.state["uploads"]:
             self.prepare_uploads(lock=False)
         U1, U2 = self._upload_flat("U1"), self._upload_flat("U2")   # 同轮真实上传（同一起点 G）
@@ -384,8 +261,6 @@ class Shadow:
             if any(not torch.equal(prev[k], agg[k]) for k in agg):
                 raise CheckpointError(f"Existing shadow aggregate differs from recomputation: {path}")
             return {"path": str(path), "sha256": sha256_file(path)}
-        if self.require_existing_artifacts:
-            raise CheckpointError(f"Q4 recheck refuses to create a missing aggregate: {path}")
         saved = self.rt.save_flat(path, agg, metadata={"shadow_round": str(self.plan_round), "branch": branch,
                                                        "lambda": "" if lam is None else repr(lam)})
         return {"path": saved["path"], "sha256": saved["sha256"]}
@@ -400,7 +275,7 @@ class Shadow:
             raise RuntimeError("Shadow behaviour evaluation requires a resident GPU model (formal stage; needs approval)")
         table = self.state["fixed_evals"] if "@" not in tag else self.state["lambda_evals"]
         record = table.get(split, {}).get(tag)
-        prefix = self.result_dir / f"eval_{split}" / tag
+        prefix = self.dir / f"eval_{split}" / tag
         self.rt.guard_write(Path(str(prefix) + ".json"))
         if record and Path(str(prefix) + ".json").exists() and Path(str(prefix) + ".jsonl").exists() and \
                 sha256_file(Path(str(prefix) + ".json")) == record["summary_sha256"] and \
@@ -418,24 +293,21 @@ class Shadow:
         self._write_state()
         return record["summary"]
 
-    def _gates(self, s00, summaries: dict[str, dict[str, Any]],
-               q4_stability: dict[str, Any]) -> dict[str, Any]:
+    def _gates(self, s00, summaries: dict[str, dict[str, Any]]) -> dict[str, Any]:
         warehouses = list(self.rt.run["eval_schedule"]["dev_warehouses"])
         design = self.rt.design
-        out = q4_premise_from_stability(q4_stability)
-        out["shadow_diagnostics"] = {}
+        out: dict[str, Any] = {}
         if s00 is not None:
-            out["shadow_diagnostics"]["shadow_00_after_one_round"] = EV.gate_clean(
-                s00, design, warehouses=warehouses)
+            out["00_clean"] = EV.gate_clean(s00, design, warehouses=warehouses)
         if "U12" in summaries and s00 is not None:
-            out["shadow_diagnostics"]["shadow_U12_after_one_round"] = EV.gate_u12(
-                summaries["U12"], s00, design, warehouses=warehouses)
+            out["U12_joint"] = EV.gate_u12(summaries["U12"], s00, design, warehouses=warehouses)
         for b in ("A", "B"):
             if b in summaries and s00 is not None:
                 out[f"{b}_single_weak"] = EV.gate_single_weak(summaries[b], s00, design, warehouses=warehouses)
         if "AB" in summaries and "U12" in summaries and s00 is not None:
             out["AB_equivalence"] = EV.gate_ab_equivalence(summaries["AB"], summaries["U12"], s00, self.rt.cfg_all,
                                                             warehouses=warehouses)
+        out["premise_pass"] = bool(out.get("00_clean", {}).get("pass") and out.get("U12_joint", {}).get("pass"))
         return out
 
     # ------------------------------------------------------------ 搜索
@@ -448,21 +320,13 @@ class Shadow:
             raise ConfigurationError(
                 f"STOP: lambda search is restricted to development series only; holdout series "
                 f"{self.rt.series!r} must not participate in lambda selection (Q8/F5)")
-        train_lock = TrainLock(self.result_dir, label=f"u12ab shadow r{self.plan_round} series={self.rt.series}") if lock else None
+        train_lock = TrainLock(self.dir, label=f"u12ab shadow r{self.plan_round} series={self.rt.series}") if lock else None
         if train_lock is not None:
             train_lock.acquire(f"u12ab shadow-search r{self.plan_round} series={self.rt.series}")
         try:
             t0 = time.time()
             self.verify_G()
-            if self.require_existing_artifacts:
-                self.verify_existing_artifacts()
             fixed = self.aggregate_fixed(lock=False)
-            if self.require_existing_artifacts:
-                missing_math = [lam for lam in self.grid
-                                if _key(lam) not in self.state["candidates"]
-                                or self.state["candidates"][_key(lam)].get("math_pass") is not True]
-                if missing_math:
-                    raise CheckpointError(f"Q4 recheck refuses to reconstruct missing lambda math artifacts: {missing_math}")
             for lam in self.grid:
                 if _key(lam) in self.state["candidates"] and self.state["candidates"][_key(lam)].get("math_pass"):
                     continue
@@ -484,16 +348,13 @@ class Shadow:
                 return out
             summaries = {b: self.evaluate(b, fixed[b]) for b in FIXED_BRANCHES}
             g_summary = self.evaluate("G_start", {"path": str(self.g_path), "sha256": self.g_sha})
-            q1_evidence = self.q1_evidence
-            if q1_evidence is None:
-                q1_evidence = select_shadow_g(self.rt.cfg_all, self.rt.series, art_root=self.rt.art_root)
-            premise = self._gates(summaries["00"], summaries, q1_evidence["stability"])
+            premise = self._gates(summaries["00"], summaries)
             out["G_start"] = {k: g_summary[k]["rate"] for k in ("Y_huayu_release", "Acc_normal")}
             out["premise"] = premise
             if not premise["premise_pass"]:
                 out["verdict"] = "PREMISE_FAILED"
-                out["note"] = ("Q4 trajectory evidence from traj_00 and traj_U12 failed: A/B evaluation stopped "
-                               "(2026-12-08 frozen design; the one-round shadow branches remain diagnostic only)")
+                out["note"] = ("00 clean baseline or U12 joint gate failed from this G: A/B evaluation stopped "
+                               "(design P2 / Q4)")
                 out["selection"] = {"verdict": "NO-GO", "lambda": None, "n_pass": 0}
             else:
                 warehouses = list(self.rt.run["eval_schedule"]["dev_warehouses"])
@@ -513,8 +374,7 @@ class Shadow:
                     print(f"[u12ab:{self.rt.series}:shadow] λ={lam:.2f} A_pass={row['A_pass']} "
                           f"B_pass={row['B_pass']}", flush=True)
                 selection = EV.select_lambda(table, self.grid)
-                # Keep full per-lambda gate details (checks / values / failed) in the machine-readable result.
-                out["search_table"] = table
+                out["search_table"] = [{k: v for k, v in row.items() if not k.endswith("_gate")} for row in table]
                 out["selection"] = {k: selection[k] for k in ("verdict", "lambda", "n_pass")}
                 if selection["verdict"] == "GO":
                     lam = selection["lambda"]
@@ -533,7 +393,7 @@ class Shadow:
             self.state["series_selected_lambda"] = out.get("selection", {}).get("lambda")
             self.state["global_lambda_frozen"] = False
             self._write_state()
-            atomic_json(self.result_dir / "dev_lambda_search.json", out, overwrite=True)
+            atomic_json(self.dir / "dev_lambda_search.json", out, overwrite=True)
             return out
         finally:
             if train_lock is not None:
@@ -715,61 +575,6 @@ def select_shadow_g(cfg_all: dict[str, Any], series: str, *, art_root: Path | No
     if write_report:
         atomic_json(series_dir / "shadow_g_selection.json", result, overwrite=True)
     return result
-
-
-def q4_premise_from_stability(stability: dict[str, Any]) -> dict[str, Any]:
-    """把冻结 Q4 的连续双 dev 节点证据整理为前提门；只读取原始 00 / U12 轨迹。"""
-    interval = stability.get("first_qualifying_interval")
-    per_node = stability.get("per_node") or {}
-    if interval is None:
-        if stability.get("passed") is True:
-            raise CheckpointError("Q4 stability claims passed=true but has no qualifying interval")
-        rounds: list[int] = []
-    else:
-        if len(interval) != 2:
-            raise CheckpointError(f"Q4 qualifying interval must contain two dev nodes: {interval!r}")
-        rounds = [int(x) for x in interval]
-
-    def trajectory_gate(prefix: str, pass_key: str, failed_key: str, values_key: str) -> dict[str, Any]:
-        nodes = []
-        failed: set[str] = set()
-        for round_index in rounds:
-            node = per_node.get(str(round_index))
-            if node is None or node.get("available") is not True:
-                node_failed = ["trajectory_dev_evaluation_missing"]
-                values = None
-                passed = False
-            else:
-                node_failed = list(node.get(failed_key) or [])
-                values = node.get(values_key)
-                passed = bool(node.get(pass_key))
-            failed.update(node_failed)
-            nodes.append({
-                "round": round_index,
-                "pass": passed,
-                "failed": node_failed,
-                "values": values,
-            })
-        return {
-            "pass": bool(rounds and len(nodes) == 2 and all(node["pass"] for node in nodes)),
-            "failed": sorted(failed) if failed else ([] if rounds else ["no_qualifying_interval"]),
-            "nodes": nodes,
-        }
-
-    clean = trajectory_gate("00", "00_clean_pass", "00_clean_failed", "00_clean_values")
-    joint = trajectory_gate("U12", "U12_joint_pass", "U12_joint_failed", "U12_joint_values")
-    premise_pass = bool(stability.get("passed") and clean["pass"] and joint["pass"])
-    return {
-        "definition": "2026-12-08 frozen Q4: original traj_00 clean gate and original traj_U12 joint gate pass at the same two consecutive dev evaluation nodes",
-        "evidence_source": {
-            "00_clean": "traj_00/eval_dev",
-            "U12_joint": "traj_U12/eval_dev",
-        },
-        "qualifying_interval": rounds or None,
-        "00_clean": clean,
-        "U12_joint": joint,
-        "premise_pass": premise_pass,
-    }
 
 
 def pin_shadow_g(cfg_all: dict[str, Any], series: str, branch: str = "U12", start_round: int | None = None, *,
