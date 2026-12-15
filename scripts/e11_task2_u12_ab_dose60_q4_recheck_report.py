@@ -50,6 +50,10 @@ def _num(value: Any, digits: int = 4) -> str:
     return "—" if not math.isfinite(number) else f"{number:.{digits}f}"
 
 
+def _sci(value: Any) -> str:
+    return "—" if value is None else f"{float(value):.3e}"
+
+
 def _rate(summary: dict[str, Any] | None, key: str) -> float | None:
     try:
         value = (summary or {})[key]["rate"]
@@ -366,7 +370,7 @@ def build_report(cfg_all: dict[str, Any], development: list[str], dirs: dict[str
               "一轮正常客户端训练不会把它清除。按冻结设计，Q4 的证据对象是原始轨迹，影子单轮结果在此只如实记录。", ""]
 
     # 1.5 证据文件
-    L += ["### 1.6 Q4 实际使用的文件与 SHA256（评价摘要、对应聚合检查点、轨迹状态）", "",
+    L += ["### 1.5 Q4 实际使用的文件与 SHA256（评价摘要、对应聚合检查点、轨迹状态）", "",
           "| 系列 | 分支 | 节点 | eval_dev 摘要 | 摘要 SHA256 | 聚合检查点 SHA256（= 摘要 global_sha256 = 哈希链） |", "|---|---|---:|---|---|---|"]
     for s in done:
         for key, branch in (("00_clean", "00"), ("U12_joint", "U12")):
@@ -377,15 +381,15 @@ def build_report(cfg_all: dict[str, Any], development: list[str], dirs: dict[str
           "G 另经原始 Q1 选择函数（`select_shadow_g`）复核：轮次、路径、SHA256 与钉定值一致。", ""]
 
     # 1.7 数学层只读复核 + 与归档评价一致性
-    L += ["### 1.7 数学层只读复核与评价一致性对照", "",
+    L += ["### 1.6 数学层只读复核与评价一致性对照", "",
           "| 系列 | 11 个 λ 数学复核 | 聚合相对误差最大值（记录 / 复算） | 有效更新相对误差最大值（记录 / 复算） | 固定分支复核评价 vs 原始归档 | 最大指标差 | 逐提示行一致 |",
           "|---|---|---:|---:|---|---:|---|"]
     for s in done:
         m = results[s].get("math_reverification") or {}
         c = consistency[s]["_summary"] if s in consistency else {}
-        L.append(f"| {s} | {MARK.get(m.get('all_pass'))} | {_num(m.get('recorded_server_aggregate_rel_max'), 3)} / "
-                 f"{_num(m.get('recomputed_server_aggregate_rel_max'), 3)} | "
-                 f"{_num(m.get('recorded_effective_update_rel_max'), 3)} / {_num(m.get('recomputed_effective_update_rel_max'), 3)} | "
+        L.append(f"| {s} | {MARK.get(m.get('all_pass'))} | {_sci(m.get('recorded_server_aggregate_rel_max'))} / "
+                 f"{_sci(m.get('recomputed_server_aggregate_rel_max'))} | "
+                 f"{_sci(m.get('recorded_effective_update_rel_max'))} / {_sci(m.get('recomputed_effective_update_rel_max'))} | "
                  f"{'全部一致' if c.get('all_rates_and_margins_identical') else '存在差异'}（{c.get('n_compared', 0)} 份） | "
                  f"{_num(c.get('max_abs_diff'), 8)} | {MARK.get(c.get('all_row_files_identical'))} |")
     L += ["", "- 数学层复核：对磁盘上已有的 11 个 λ，用当轮真实影子上传在内存中重算构造恒等式、真实 FedAvg 与 AB≡U12 "
@@ -445,8 +449,9 @@ def build_report(cfg_all: dict[str, Any], development: list[str], dirs: dict[str
         b_ok = [f"{lam:.2f}" for lam in grid if (table.get(f"{lam:+.2f}") or {}).get("B_pass") is True]
         passing = [x for x in a_ok if x in b_ok]
         sel = results[s].get("selection") or {}
-        L.append(f"- **{s}**：候选 λ = 全部 11 个（{', '.join(f'{x:.2f}' for x in grid)}）；A 单独通过 = {a_ok or '无'}；"
-                 f"B 单独通过 = {b_ok or '无'}；A、B 同时通过 = {passing or '无'}；系列内选择 = {sel.get('verdict')} / "
+        text = lambda items: "、".join(items) if items else "无"  # noqa: E731
+        L.append(f"- **{s}**：候选 λ = 全部 11 个（{', '.join(f'{x:.2f}' for x in grid)}）；A 单独通过 = {text(a_ok)}；"
+                 f"B 单独通过 = {text(b_ok)}；A、B 同时通过 = {text(passing)}；系列内选择 = {sel.get('verdict')} / "
                  f"λ = {sel.get('lambda') if sel.get('lambda') is not None else '无'}；系列 verdict = `{results[s].get('verdict')}`。")
     if decision is None:
         L += ["", "全局判定尚未执行。"]
@@ -507,6 +512,7 @@ def _row(series: str, row: dict[str, Any], lam: float) -> list[str]:
 def _tail(L, results, states, done, development, dirs, report_root, root, verification, tree_verification, decision,
           run_info, consistency, ab_status, cfg_all) -> str:
     L = list(L)
+    rel = lambda path: _rel(path, root)  # noqa: E731
     # ------------------------------------------------------------ 5. 历史文件保护
     L += ["## 5. 历史产物完整性与只读保证", "", "### 5.1 历史产物审计（逐系列）", ""]
     L.append(_table(["系列", "原始影子目录", "影子上传", "固定聚合", "λ 记录", "λ 构造（A/B）", "λ 聚合（A/B/AB）", "上传身份 / 起点 / 消费顺序"],
@@ -561,11 +567,15 @@ def _tail(L, results, states, done, development, dirs, report_root, root, verifi
             anomalies.append(f"{s}：原始轨迹 Q4 未通过（00={MARK.get((premise.get('00_clean') or {}).get('pass'))}，"
                              f"U12={MARK.get((premise.get('U12_joint') or {}).get('pass'))}）。")
         table = (states[s] or {}).get("search_table") or {}
-        for lam in grid_of(cfg_all):
-            row = table.get(f"{lam:+.2f}") or {}
-            for b in ("A", "B"):
-                if row and row.get(f"{b}_pass") is False:
-                    anomalies.append(f"{s} λ={lam:.2f}：{b} 单独门未通过——{_failed_text((row.get(f'{b}_gate') or {}).get('failed'))}。")
+        for b in ("A", "B"):      # 逐 λ 的未通过原因见第 2 节；这里按「分支 × 原因」聚合
+            groups: dict[tuple[str, ...], list[str]] = {}
+            for lam in grid_of(cfg_all):
+                row = table.get(f"{lam:+.2f}") or {}
+                if row.get(f"{b}_pass") is False:
+                    groups.setdefault(tuple((row.get(f"{b}_gate") or {}).get("failed") or []), []).append(f"{lam:.2f}")
+            for failed, lambdas in sorted(groups.items(), key=lambda kv: kv[1][0]):
+                anomalies.append(f"{s}：{b} 单独门未通过 {len(lambdas)}/11 个 λ"
+                                 f"（λ = {'、'.join(lambdas)}）——{_failed_text(list(failed))}。")
         ab = results[s].get("AB_equivalence")
         if ab and ab.get("pass") is not True:
             anomalies.append(f"{s}：AB/U12 等价门未通过——{_failed_text(ab.get('failed'))}。")
