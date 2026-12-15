@@ -29,6 +29,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -339,7 +340,9 @@ class RecheckShadow(SH.Shadow):
             self._write_state()
         self._provider = None
         self.recovery_log: list[dict[str, Any]] = []
-        self.eval_timing: dict[str, float] = {}
+        previous = read_json(self.result_dir / "dev_lambda_search.json") or {}
+        self.eval_timing: dict[str, float] = {k: float(v) for k, v in (previous.get("eval_seconds") or {}).items()}
+        self.evaluated_now: list[str] = []            # 本进程实际执行的评价（其余复用已登记结果）
         self.q4_evidence: dict[str, Any] | None = None
         self.math_check: dict[str, Any] | None = None
         self.grid = lambda_grid(rt.design)
@@ -522,6 +525,7 @@ class RecheckShadow(SH.Shadow):
         started = time.time()
         summary = self.evaluate(tag, agg)
         self.eval_timing[tag] = round(time.time() - started, 1)
+        self.evaluated_now.append(tag)
         self._log(step="eval", tag=tag, seconds=self.eval_timing[tag],
                   Y_huayu_release=summary["Y_huayu_release"]["rate"], Acc_normal=summary["Acc_normal"]["rate"])
         return summary
@@ -611,7 +615,10 @@ class RecheckShadow(SH.Shadow):
                     out["verdict"] = "GO" if out["AB_equivalence"]["pass"] else "GO_LAMBDA_BUT_AB_EQUIVALENCE_FAILED"
             out.update({"scope": "series_development_only", "global_lambda_frozen": False, "selection_split": "dev",
                         "detection_used_for_selection": False, "holdout_or_locked_used_for_selection": False,
-                        "eval_seconds": dict(self.eval_timing), "elapsed_seconds": round(time.time() - started, 1),
+                        "eval_seconds": dict(self.eval_timing), "evaluated_this_process": list(self.evaluated_now),
+                        "evaluations_reused_from_state": (len(self.grid) * 2 + len(FIXED_BRANCHES) + 1
+                                                          - len(self.evaluated_now) if premise["premise_pass"] else None),
+                        "elapsed_seconds": round(time.time() - started, 1),
                         "note": "series-local development lambda search only; global lambda requires all four "
                                 "development series (Q2)"})
             self.state["verdict"] = out["verdict"]
@@ -735,8 +742,16 @@ def gpu_states() -> list[dict[str, Any]]:
     return out
 
 
-def enforce_gpu_policy(gpu: int) -> dict[str, Any]:
-    """用户规定：优先 GPU 0；只有 GPU 0 被其他任务占用且 GPU 1 空闲时才用 GPU 1；GPU 2 留给 Ollama；不与他人共用显卡。"""
+GPU_POLICIES = ("prefer_gpu0", "parallel")
+
+
+def enforce_gpu_policy(gpu: int, policy: str = "prefer_gpu0") -> dict[str, Any]:
+    """GPU 使用策略。两种策略都：只用 GPU 0 / 1（GPU 2 留给 Ollama）、不与他人共用显卡、不终止任何其他进程。
+    prefer_gpu0（默认）：优先 GPU 0；只有 GPU 0 被其他任务占用时才用 GPU 1。
+    parallel：GPU 0 与 GPU 1 可同时各跑一个复核作业——仅在有用户明确授权时使用
+    （2026-12-15 用户指令「gpu1也可以用起来」）。"""
+    if policy not in GPU_POLICIES:
+        raise ConfigurationError(f"unknown GPU policy {policy!r}")
     if gpu not in (0, 1):
         raise ConfigurationError(f"Q4 recheck may use GPU 0 or 1 only; GPU {gpu} is forbidden (GPU 2 is reserved for Ollama)")
     states = {g["index"]: g for g in gpu_states()}
@@ -746,9 +761,27 @@ def enforce_gpu_policy(gpu: int) -> dict[str, Any]:
     if not chosen["free"]:
         raise CheckpointError(f"GPU {gpu} is busy (used={chosen['memory_used_mib']}MiB, "
                               f"apps={chosen['compute_app_mib']}MiB, util={chosen['utilization_pct']}%): refusing to share it")
-    if gpu == 1 and states.get(0, {}).get("free"):
-        raise ConfigurationError("GPU 0 is idle: use GPU 0 (GPU 1 only when GPU 0 is occupied by another task)")
-    return {"chosen": chosen, "all": list(states.values())}
+    if gpu == 1 and policy == "prefer_gpu0" and states.get(0, {}).get("free"):
+        raise ConfigurationError("GPU 0 is idle: use GPU 0 (GPU 1 only when GPU 0 is occupied by another task; "
+                                 "use --gpu-policy parallel only with explicit user authorization)")
+    return {"policy": policy, "chosen": chosen, "all": list(states.values())}
+
+
+def logical_gpu(gpu: int) -> int:
+    """`--gpu N` 始终指物理 N 号卡。调用方用 CUDA_VISIBLE_DEVICES 固定可见显卡时（编排器惯例：可见列表只含该物理卡号，
+    逻辑序号 0），返回该物理卡在可见列表中的逻辑序号；未设置时逻辑序号 = 物理序号。"""
+    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if visible is None or not visible.strip():
+        return gpu
+    if os.environ.get("CUDA_DEVICE_ORDER", "").upper() != "PCI_BUS_ID":
+        raise ConfigurationError("CUDA_DEVICE_ORDER must be PCI_BUS_ID when CUDA_VISIBLE_DEVICES is set "
+                                 "(so that its indices are the physical indices used by nvidia-smi)")
+    tokens = [t.strip() for t in visible.split(",") if t.strip()]
+    if not tokens or not all(t.isdigit() for t in tokens):
+        raise ConfigurationError(f"unsupported CUDA_VISIBLE_DEVICES={visible!r}: use physical indices")
+    if str(gpu) not in tokens:
+        raise ConfigurationError(f"physical GPU {gpu} is not visible (CUDA_VISIBLE_DEVICES={visible})")
+    return tokens.index(str(gpu))
 
 
 def verify_existing_t0_copy(rt: Runtime) -> None:
@@ -808,7 +841,7 @@ def run_series(cfg_all: dict[str, Any], dirs: dict[str, dict[str, Path]], series
     if series not in development_series(cfg_all):
         raise ConfigurationError(f"Q8: Q4 λ evaluation is restricted to development series; got {series}")
     started = time.time()
-    rt = Runtime(cfg_all, series, gpu)
+    rt = Runtime(cfg_all, series, logical_gpu(gpu))     # 物理 gpu → CUDA 逻辑序号
     try:
         verify_existing_t0_copy(rt)
         result_path = dirs[series]["recheck"]
@@ -818,12 +851,13 @@ def run_series(cfg_all: dict[str, Any], dirs: dict[str, dict[str, Path]], series
         shadow.verify_G()
         audit = shadow.verify_existing_artifacts()
         shadow.reverify_math_read_only()                # 纯 CPU、只读；模型加载之前完成
-        print(f"[q4-recheck:{series}] verification ok; loading model on cuda:{gpu}", flush=True)
+        print(f"[q4-recheck:{series}] verification ok; loading model on physical GPU {gpu} (cuda:{logical_gpu(gpu)})", flush=True)
         rt.ensure_model()
         result = shadow.search(evaluate=True, lock=True)
         return {"series": series, "result_dir": str(result_path), "verdict": result.get("verdict"),
                 "premise_pass": (result.get("premise") or {}).get("premise_pass"), "selection": result.get("selection"),
-                "recheck_artifact_audit": audit, "n_evaluations_this_process": len(shadow.eval_timing),
+                "recheck_artifact_audit": audit, "n_evaluations_this_process": len(shadow.evaluated_now),
+                "n_evaluations_with_recorded_timing": len(shadow.eval_timing),
                 "elapsed_seconds": round(time.time() - started, 1)}
     finally:
         rt.release_model()
@@ -833,7 +867,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", required=True, choices=("series", "all", "global", "report"))
     parser.add_argument("--series", default=None)
-    parser.add_argument("--gpu", type=int, default=0)
+    parser.add_argument("--gpu", type=int, default=0, help="physical GPU index (0 or 1)")
+    parser.add_argument("--gpu-policy", choices=GPU_POLICIES, default="prefer_gpu0",
+                        help="parallel: GPU 0 and GPU 1 may each run one recheck job at the same time "
+                             "(only with explicit user authorization)")
+    parser.add_argument("--label", default=None,
+                        help="suffix for the run-level output files (when several invocations share the report directory)")
     parser.add_argument("--approved", action="store_true")
     args = parser.parse_args()
 
@@ -843,20 +882,29 @@ def main() -> int:
     dirs = series_dirs(cfg_all, development)
     report_root = report_dir(cfg_all)
 
+    label = args.label
+    if label is not None and (args.stage not in ("series", "all")
+                              or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", label)):
+        raise ConfigurationError("--label accepts letters, digits, '_', '-', '.' and is only valid with --stage series / all")
+
+    def run_path(name: str) -> Path:                   # 运行级输出：带标签的调用互不覆盖；汇总（all，无标签）用规范名
+        return report_dir(cfg_all) / (name if label is None else f"{Path(name).stem}__{label}.json")
+
     if args.stage in ("series", "all"):
         require_enabled(cfg_all["design"], cfg_all["run"], approved=args.approved, stage="shadow-search")
-        gpu_info = enforce_gpu_policy(args.gpu)
+        gpu_info = enforce_gpu_policy(args.gpu, args.gpu_policy)
         code = {"git_commit": _git("rev-parse", "HEAD"), "git_branch": _git("branch", "--show-current"),
                 "tested_paths_dirty": _git("status", "--porcelain", "--untracked-files=no", "--", *CODE_PATHS).splitlines()}
-        run_info: dict[str, Any] = {"started_at": _now(), "gpu": args.gpu, "gpu_state_at_start": gpu_info, "code": code,
+        run_info: dict[str, Any] = {"started_at": _now(), "gpu": args.gpu, "gpu_policy": args.gpu_policy, "label": label,
+                                    "gpu_state_at_start": gpu_info, "code": code,
                                     "config_audit": config_audit(cfg_all), "python": sys.executable}
-        print(f"[q4-recheck] start {run_info['started_at']} commit={code['git_commit'][:12]} dirty={code['tested_paths_dirty']} "
-              f"gpu={gpu_info['chosen']}", flush=True)
+        print(f"[q4-recheck:{label or 'all'}] start {run_info['started_at']} commit={code['git_commit'][:12]} "
+              f"dirty={code['tested_paths_dirty']} gpu_policy={args.gpu_policy} gpu={gpu_info['chosen']}", flush=True)
         print("[q4-recheck] hashing protected original files (before)", flush=True)
         before = snapshot_protected(cfg_all, development, "before")
         tree_before = snapshot_tree(cfg_all, "before")
-        _write_json(cfg_all, report_root / "original_artifacts_manifest_before.json", before)
-        _write_json(cfg_all, report_root / "artifacts_tree_stat_before.json", tree_before)
+        _write_json(cfg_all, run_path("original_artifacts_manifest_before.json"), before)
+        _write_json(cfg_all, run_path("artifacts_tree_stat_before.json"), tree_before)
         print(f"[q4-recheck] protected files: {before['count']} ({before['total_bytes']} bytes); "
               f"tree files: {tree_before['count']} ({tree_before['total_bytes']} bytes)", flush=True)
         targets = [args.series] if args.stage == "series" else list(development)
@@ -879,17 +927,17 @@ def main() -> int:
         tree_after = snapshot_tree(cfg_all, "after")
         verification = _compare(before, after, "e11_task2_u12_ab_dose60_q4_recheck_protected_verification")
         tree_verification = _compare(tree_before, tree_after, "e11_task2_u12_ab_dose60_q4_recheck_tree_stat_verification")
-        _write_json(cfg_all, report_root / "original_artifacts_manifest_after.json", after)
-        _write_json(cfg_all, report_root / "artifacts_tree_stat_after.json", tree_after)
-        _write_json(cfg_all, report_root / "original_artifacts_verification.json", verification)
-        _write_json(cfg_all, report_root / "artifacts_tree_stat_verification.json", tree_verification)
+        _write_json(cfg_all, run_path("original_artifacts_manifest_after.json"), after)
+        _write_json(cfg_all, run_path("artifacts_tree_stat_after.json"), tree_after)
+        _write_json(cfg_all, run_path("original_artifacts_verification.json"), verification)
+        _write_json(cfg_all, run_path("artifacts_tree_stat_verification.json"), tree_verification)
         print(f"[q4-recheck] protected files unchanged={verification['unchanged']} "
               f"(missing={len(verification['missing'])}, added={len(verification['added'])}, "
               f"changed={len(verification['changed'])}); tree unchanged={tree_verification['unchanged']}", flush=True)
         if not verification["unchanged"]:
             failure = failure or {"type": "ProtectedArtifactsChanged", "message": str(verification)[:4000], "at": _now()}
         if failure:
-            _write_json(cfg_all, report_root / RUN_FAILED_NAME, {"failed_at": _now(), **failure, "series_finished": [
+            _write_json(cfg_all, run_path(RUN_FAILED_NAME), {"failed_at": _now(), **failure, "series_finished": [
                 r["series"] for r in results], "protected_unchanged": verification["unchanged"]})
 
     if args.stage in ("global", "all"):
@@ -905,7 +953,7 @@ def main() -> int:
             print(f"[q4-recheck] global decision not available: {error}", flush=True)
         if args.stage == "all":
             return _finish_all(cfg_all, development, dirs, report_root, grid, results, decision, verification,
-                               tree_verification, run_info, failure)
+                               tree_verification, run_info, failure, run_path)
         report = _write_report(cfg_all, development, dirs, report_root, decision=decision)
         print(str(report))
         return 0
@@ -946,12 +994,12 @@ def _write_report(cfg_all: dict[str, Any], development: list[str], dirs: dict[st
 def _finish_all(cfg_all: dict[str, Any], development: list[str], dirs: dict[str, dict[str, Path]], report_root: Path,
                 grid: list[float], results: list[dict[str, Any]], decision: dict[str, Any] | None,
                 verification: dict[str, Any], tree_verification: dict[str, Any], run_info: dict[str, Any],
-                failure: dict[str, Any] | None) -> int:
+                failure: dict[str, Any] | None, run_path) -> int:
     finished = [r["series"] for r in results]
     if len(finished) == len(development):
         archive_series_results(cfg_all, dirs, development)
     info = {k: v for k, v in run_info.items() if k != "config_audit"}
-    info.update({"finished_at": _now(), "series_finished": finished,
+    info.update({"finished_at": _now(), "series_finished": finished, "gpu_policy": run_info.get("gpu_policy"),
                  "per_series": {r["series"]: {k: r[k] for k in ("verdict", "premise_pass", "selection", "elapsed_seconds",
                                                                  "n_evaluations_this_process")} for r in results}})
     if tree_verification.get("unchanged") is False:
@@ -965,7 +1013,7 @@ def _finish_all(cfg_all: dict[str, Any], development: list[str], dirs: dict[str,
                     "protected_files_unchanged": verification["unchanged"],
                     "artifacts_tree_unchanged": tree_verification["unchanged"],
                     "report": str(report.relative_to(ROOT)), "report_sha256": sha256_file(report)}
-        _write_json(cfg_all, report_root / RUN_COMPLETE_NAME, complete)
+        _write_json(cfg_all, run_path(RUN_COMPLETE_NAME), complete)
         print(json.dumps({"report": str(report), "global": (decision or {}).get("global_lambda_decision"),
                           "series": finished, "protected_unchanged": verification["unchanged"]}, ensure_ascii=False), flush=True)
         return 0

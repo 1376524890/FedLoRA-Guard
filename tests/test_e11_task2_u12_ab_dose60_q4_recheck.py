@@ -206,6 +206,29 @@ def test_engine_refuses_a_non_dev_split_and_gpu2(q4, cfg_all):
     assert EV.candidate_passes({"premise_pass": True, "A_pass": True, "B_pass": False}) is False
 
 
+def test_gpu_policy_and_physical_index_mapping(q4, monkeypatch):
+    """双卡并行（用户 2026-12-15 授权）：GPU 2 仍然拒绝、未知策略拒绝；`--gpu N` 始终是物理卡号——
+    CUDA_VISIBLE_DEVICES 只暴露一张卡时映射到逻辑 0 号，暴露两张时逻辑序号等于物理序号。"""
+    assert q4.GPU_POLICIES == ("prefer_gpu0", "parallel")
+    with pytest.raises(ConfigurationError, match="reserved for Ollama"):
+        q4.enforce_gpu_policy(2, "parallel")
+    with pytest.raises(ConfigurationError, match="unknown GPU policy"):
+        q4.enforce_gpu_policy(0, "anything")
+    monkeypatch.setenv("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "1")
+    assert q4.logical_gpu(1) == 0                       # 物理 1 号卡 → 逻辑 0 号
+    with pytest.raises(ConfigurationError, match="not visible"):
+        q4.logical_gpu(0)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0,1")
+    assert (q4.logical_gpu(0), q4.logical_gpu(1)) == (0, 1)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    assert q4.logical_gpu(1) == 1
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    monkeypatch.delenv("CUDA_DEVICE_ORDER")
+    with pytest.raises(ConfigurationError, match="PCI_BUS_ID"):
+        q4.logical_gpu(0)
+
+
 # ================================================================ 3. 没有结果时不编造
 def test_missing_results_are_not_fabricated(q4, cfg_all, tmp_path):
     grid = C.lambda_grid(cfg_all["design"])
