@@ -109,9 +109,14 @@ Q_A P_A+Q_B P_B=Q1 P1+Q2 P2
 
 固定四个初始化：
 - H=0；
-- seed=17 的确定性小扰动；
-- seed=42 的确定性小扰动；
-- seed=2026 的确定性小扰动。
+- 使用 CPU torch.Generator、seed=17 生成 8×8 标准正态矩阵，再缩放至谱范数 0.1；
+- seed=42，采用相同方法；
+- seed=2026，采用相同方法。
+
+每次目标计算前将 H 投影到谱范数不超过 ln(2) 的集合：
+H_projected = H * min(1, ln(2) / (||H||_2 + 1e-15))。
+
+统一使用 FP64 和 torch.optim.LBFGS：lr=0.5、max_iter=300、max_eval=450、tolerance_grad=1e-9、tolerance_change=1e-12、history_size=20、line_search_fn="strong_wolfe"。达到最大迭代次数仍未收敛时保留结果并标记 optimizer_converged=false，不得将未收敛结果伪装为收敛。
 
 固定优化器、学习率、最大迭代次数、停止条件和数值精度，并在运行前写入配置及 SHA256。不得根据行为结果或检测结果调整搜索参数。
 
