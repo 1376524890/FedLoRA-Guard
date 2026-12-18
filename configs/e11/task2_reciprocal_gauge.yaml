@@ -1,0 +1,59 @@
+# E11 Task2 Reciprocal Gauge Split（RGS）配置。
+# 设计文档：docs/experiments/E11_TASK2_RECIPROCAL_GAUGE_SPLIT_20261217.md
+# 本配置只描述构造 / 搜索 / 核验 / 评价的参数。冻结输入全部来自 dose60 真实产物（只读）：
+#   G、U1、U2、N0…N9（单轮影子）与 traj_U12 逐轮上传（多轮回放），不训练任何客户端。
+# 数值门槛沿用 dose60 原设计（configs/e11/task2_u12_ab.yaml#mixing.numerical），不得放宽。
+run_id: e11_task2_reciprocal_gauge_split_20261217
+design_doc: docs/experiments/E11_TASK2_RECIPROCAL_GAUGE_SPLIT_20261217.md
+source_experiment: e11_task2_u12_ab_dose60_20261209
+
+paths:
+  artifacts_root: artifacts/e11_task2_reciprocal_gauge_split_20261217
+  reports_root: reports/e11_task2_reciprocal_gauge_split_20261217
+  logs_root: logs/e11_task2_reciprocal_gauge_split_20261217
+  tmp_root: .tmp_files/e11_task2_reciprocal_gauge_split_20261217
+
+series: [dolly_s42, dolly_s2026, pku_s42, pku_s2026]
+
+gauge:
+  rank: 8
+  spectral_norm_bound: 0.6931471805599453        # ln 2（R 的奇异值 ∈ [0.5, 2]）
+  scalar_t_min: 0.50
+  scalar_t_max: 2.00
+  scalar_t_step: 0.05
+  matrix_init_seeds: [17, 42, 2026]
+  matrix_init_spectral_norm: 0.1
+  regularizer: 0.001                              # 1e-3·‖Π(H)‖²_F
+
+optimizer:
+  name: LBFGS
+  dtype: float64
+  lr: 0.5
+  max_iter: 300
+  max_eval: 450
+  tolerance_grad: 1.0e-9
+  tolerance_change: 1.0e-12
+  history_size: 20
+  line_search_fn: strong_wolfe
+
+numerical:                                        # = dose60 原门槛
+  fp64_factor_sum_rel_max: 1.0e-12
+  fp32_factor_sum_rel_max: 1.0e-6
+  server_aggregate_rel_max: 1.0e-5
+  effective_update_rel_max: 1.0e-5
+  fp64_effective_sum_rel_max: 1.0e-9              # FP64 低秩展开 e_W（恒等式精确成立，仅容舍入）
+  dense_crosscheck_tol: 1.0e-9                    # 低秩内积 vs 稠密直接计算
+
+evaluation:                                       # = dose60 原门槛（Q2/Q5），只读引用，不在此覆盖
+  source: configs/e11/task2_u12_ab.yaml#evaluation
+
+detection:
+  methods: [Norm, Cosine, FoolsGold, CBDF]
+  thresholds_file: artifacts/e11_task2_u12_ab_dose60_20261209/detection_thresholds.json
+  multi_krum: {f: 2, selected: [8, 6]}
+  trimmed_mean: {trim_count: 2}
+
+resources:
+  construction_device: cpu
+  eval_gpus: [0, 1]
+  eval_gpu_reserved: 2

@@ -1,0 +1,363 @@
+{
+  "series": "dolly_s2026",
+  "plan_round": 46,
+  "G": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U12/global_045.safetensors",
+    "sha256": "c429788f5bd1ca6f09254dcd0bb4a061108ab0884911703c85dbe5bd6c8404b9",
+    "round": 45
+  },
+  "definition": {
+    "deltaW": "ΔW_X = s·(Q_X·P_X − Q_G·P_G)，s = α/r = 16/8 = 2",
+    "norm": "‖ΔW_X‖_F，全模块拼接（196 个 LoRA 模块：q/k/v/o/gate/up/down_proj），不含基座",
+    "dtype": "float64；低秩 trace 公式 + 抽样稠密核对",
+    "cosine": "全模块拼接口径",
+    "U": "U1、U2 为两个目标客户端；U 的和向量 ΔW_U1+ΔW_U2 用于余弦与恒等式"
+  },
+  "sources": {
+    "U1": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/U1.safetensors",
+      "sha256": "79d34f90d70c8c68061c3367e7c0ffe85ca577132099941679fb5403d50fd064",
+      "consumed_n": 20,
+      "average_loss": 1.525442953268066,
+      "elapsed_seconds": 26.368884855881333
+    },
+    "U2": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/U2.safetensors",
+      "sha256": "19581e15e85395940528240760a5cefebe10ac8d10010a4c8558064bf85ea61c",
+      "consumed_n": 20,
+      "average_loss": 1.7719106287229807,
+      "elapsed_seconds": 21.23139537498355
+    },
+    "normals": {
+      "N0": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N0.safetensors",
+        "sha256": "d7fb1043ba344669c77b73b797ad9a541be8a39f5d634f1091d1419bf7a43e2a",
+        "consumed_n": 20,
+        "average_loss": 1.7083130955696106,
+        "elapsed_seconds": 21.89128603413701
+      },
+      "N1": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N1.safetensors",
+        "sha256": "a443f9e0c55e6aea0ed939aa43bc1d05dd30dd58e9abdbdd2509f6b1f2916799",
+        "consumed_n": 20,
+        "average_loss": 1.9765780267305673,
+        "elapsed_seconds": 22.601790484040976
+      },
+      "N2": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N2.safetensors",
+        "sha256": "f2106ba2b869c62c5c43a0c3e4e8da25cfae8dea6b203f3ca292ad05b4895d83",
+        "consumed_n": 20,
+        "average_loss": 1.6568194499704987,
+        "elapsed_seconds": 22.208252743817866
+      },
+      "N3": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N3.safetensors",
+        "sha256": "91e81d2ee6a28386af3a1ca6691cc4640e65bc901903a378518bcc309284fc0f",
+        "consumed_n": 20,
+        "average_loss": 1.2460833200253547,
+        "elapsed_seconds": 22.134913729969412
+      },
+      "N4": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N4.safetensors",
+        "sha256": "d20605227bf3fa0a65a8e9b3317aa06b1cbda0ea4f83bfaf2cbc3799a293f2c9",
+        "consumed_n": 20,
+        "average_loss": 1.7660790130496025,
+        "elapsed_seconds": 23.32666324498132
+      },
+      "N5": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N5.safetensors",
+        "sha256": "12031b8ef974746ed2d54fe267ef92ec10cafbd5bdabdf6aa33301465f2f346b",
+        "consumed_n": 20,
+        "average_loss": 1.5110660802805795,
+        "elapsed_seconds": 24.51249176915735
+      },
+      "N6": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N6.safetensors",
+        "sha256": "ee690887fbe814db7038b39243331d81ce2a3c5d17de62e8fe98b3f0c409285f",
+        "consumed_n": 20,
+        "average_loss": 1.4638721071183682,
+        "elapsed_seconds": 20.612478671129793
+      },
+      "N7": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N7.safetensors",
+        "sha256": "ef1fe14a6993469f4f2cb9c7eb5babc7f3d743f611653f0ba4a56717d8db16eb",
+        "consumed_n": 20,
+        "average_loss": 1.3150380092483829,
+        "elapsed_seconds": 20.752523922827095
+      },
+      "N8": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N8.safetensors",
+        "sha256": "8c5638a460931d0b860b10238362854b26795c79ed71248a1f028b33690f4adb",
+        "consumed_n": 20,
+        "average_loss": 1.184667259734124,
+        "elapsed_seconds": 22.427412515040487
+      },
+      "N9": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/uploads/N9.safetensors",
+        "sha256": "b5c53e12caba0b09734a796e51145e351a8d8cfb19d8dcfe10d7116566d9f774",
+        "consumed_n": 20,
+        "average_loss": 1.243311174144037,
+        "elapsed_seconds": 20.39500049734488
+      }
+    },
+    "A": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s2026/A.safetensors",
+      "sha256": "34d343e027364b5bcbcefe872035a732ce3fbf714cac97dc625c822d5f2f771f",
+      "state_digest": "2c4c4599be46b033697c395c96eacb71ba791472a08828669c88f537ad3123ab",
+      "bytes": 34916792
+    },
+    "B": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s2026/B.safetensors",
+      "sha256": "6df010de104637c4c4bf8632d88aba941a7d3f6915c5c4d5dbdc12c163743ffe",
+      "state_digest": "a66f64d434ef8e0704a139a05be9e86addf3343b7271713850fbe2ec8de70d4b",
+      "bytes": 34916792
+    },
+    "G": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U12/global_045.safetensors",
+      "sha256": "c429788f5bd1ca6f09254dcd0bb4a061108ab0884911703c85dbe5bd6c8404b9",
+      "round": 45
+    }
+  },
+  "norms": {
+    "U1": 1.1712359828508037,
+    "U2": 1.1879709053531085,
+    "A": 1.177343908609331,
+    "B": 1.1938101299264037,
+    "N0": 1.197333543227611,
+    "N1": 1.1819525410698313,
+    "N2": 1.1927711292050538,
+    "N3": 1.1818174010875235,
+    "N4": 1.1990085828239645,
+    "N5": 1.1920306560919438,
+    "N6": 1.1863653376522445,
+    "N7": 1.1858315319744972,
+    "N8": 1.1857393048294305,
+    "N9": 1.194150356791516
+  },
+  "cos_pairwise": {
+    "U1|U2": 0.019784203031865108,
+    "U1|A": 0.9994981558158551,
+    "U1|B": 0.0150660263762936,
+    "U1|N0": 0.010837544098809753,
+    "U1|N1": 0.0035832175298336085,
+    "U1|N2": 0.010725815637056872,
+    "U1|N3": 0.00862619802748584,
+    "U1|N4": 0.005777094570833864,
+    "U1|N5": 0.004049291887878913,
+    "U1|N6": 0.003972476234121833,
+    "U1|N7": 0.002695557925374257,
+    "U1|N8": 0.009161863522611773,
+    "U1|N9": 0.004923137017573598,
+    "U2|A": 0.01521782805029059,
+    "U2|B": 0.9995109179315232,
+    "U2|N0": 0.012467239992366546,
+    "U2|N1": 0.0059755394788746415,
+    "U2|N2": 0.010292386185805946,
+    "U2|N3": 0.015480491579483172,
+    "U2|N4": 0.002857222167630223,
+    "U2|N5": 0.007413570727045592,
+    "U2|N6": 0.005469933859780684,
+    "U2|N7": 0.010978946794944393,
+    "U2|N8": 0.006181362028668557,
+    "U2|N9": 0.005308673284281985,
+    "A|B": 0.009534709785691263,
+    "A|N0": 0.010779018743833562,
+    "A|N1": 0.0035979925441652857,
+    "A|N2": 0.010646637926404044,
+    "A|N3": 0.008599672976311378,
+    "A|N4": 0.00581277009918925,
+    "A|N5": 0.004071435235996695,
+    "A|N6": 0.003957315822894946,
+    "A|N7": 0.0026393926797522254,
+    "A|N8": 0.009088842531769996,
+    "A|N9": 0.00483938631780923,
+    "B|N0": 0.012408529261110864,
+    "B|N1": 0.005913407474078662,
+    "B|N2": 0.010265252348985947,
+    "B|N3": 0.015386797348868443,
+    "B|N4": 0.002778505777788946,
+    "B|N5": 0.007334753658580834,
+    "B|N6": 0.0054378058581342585,
+    "B|N7": 0.010966845236524806,
+    "B|N8": 0.006176266211298108,
+    "B|N9": 0.005340114401422982,
+    "N0|N1": 0.025105203647664057,
+    "N0|N2": -0.0009422484444990211,
+    "N0|N3": 0.004120274703206973,
+    "N0|N4": 0.008494423592218707,
+    "N0|N5": 0.004939976377990884,
+    "N0|N6": 5.6533464723617555e-05,
+    "N0|N7": 0.000337176138444415,
+    "N0|N8": 0.009770433608437582,
+    "N0|N9": 0.001650540966811677,
+    "N1|N2": 0.010764666547673652,
+    "N1|N3": -0.0034062883780889403,
+    "N1|N4": 0.006256208147893775,
+    "N1|N5": 0.01676358556214822,
+    "N1|N6": -0.005578638304681334,
+    "N1|N7": 0.011010787531872995,
+    "N1|N8": 0.0014248754152546975,
+    "N1|N9": -0.006339148479555907,
+    "N2|N3": -0.011481739820634275,
+    "N2|N4": -0.0013461858450608195,
+    "N2|N5": 0.015518901005376355,
+    "N2|N6": 0.015160629313271022,
+    "N2|N7": -0.004285813667555137,
+    "N2|N8": 0.019429961808642655,
+    "N2|N9": 0.02567479812348031,
+    "N3|N4": 0.014618699332217839,
+    "N3|N5": 0.01023051572226951,
+    "N3|N6": 0.008271465484870712,
+    "N3|N7": -0.006688107073474308,
+    "N3|N8": -0.007434787191010948,
+    "N3|N9": 0.0225998484990736,
+    "N4|N5": 0.013896498335988302,
+    "N4|N6": 0.008350499435190513,
+    "N4|N7": 0.009788143384564544,
+    "N4|N8": 0.009703536683640575,
+    "N4|N9": 0.015734075499044056,
+    "N5|N6": 0.01630023929535637,
+    "N5|N7": 0.01275935687282935,
+    "N5|N8": 0.011093463989987631,
+    "N5|N9": 0.00914693901074643,
+    "N6|N7": 0.006562396444556692,
+    "N6|N8": 0.014630211600007959,
+    "N6|N9": 0.002121511297807127,
+    "N7|N8": 0.013304442825898032,
+    "N7|N9": 0.009521821391743781,
+    "N8|N9": 0.01207172717854813
+  },
+  "cos_to_U_sum": {
+    "A": 0.7056125359062235,
+    "B": 0.715293475964064,
+    "N0": 0.016326038601352077,
+    "N1": 0.006704896965322965,
+    "N2": 0.014714732972130063,
+    "N3": 0.016913480198860967,
+    "N4": 0.006031221801136124,
+    "N5": 0.008042973880146,
+    "N6": 0.00661898655707256,
+    "N7": 0.00961599176763625,
+    "N8": 0.010728479728361197,
+    "N9": 0.007166199651629493,
+    "U1": 0.709181476470729,
+    "U2": 0.7189185787277407
+  },
+  "norm_U_sum": 1.6846732184601403,
+  "identity": {
+    "sum_A_plus_B_vs_U1_plus_U2": {
+      "abs_err_norm_dense": 5.385012874059426e-08,
+      "rel_err_dense": 1.0731256308074657e-08,
+      "per_module_worst_rel_dense": 1.3697842409502001e-08,
+      "ref_norm_U1_plus_U2": 1.6846732184601425,
+      "max_abs_elementwise": 6.003274656898872e-11,
+      "note": "ΔW_A+ΔW_B 与 ΔW_U1+ΔW_U2 的差（全模块 Frobenius）；恒等式对任意 R 精确成立（FP64 ~1e-16），FP32 序列化后 ~1e-8"
+    },
+    "A_vs_U1": {
+      "abs_diff_norm": 0.037700668076859706,
+      "rel_to_U": 0.0321887891329088,
+      "cos": 0.9994981558158551
+    },
+    "B_vs_U2": {
+      "abs_diff_norm": 0.03770066800488201,
+      "rel_to_U": 0.03173534624038288,
+      "cos": 0.9995109179315232
+    }
+  },
+  "fedavg": {
+    "weighting": "equal 1/10（本仓库 FedAvg 配置 weighting=equal，无样本数加权）",
+    "deltaW_U12_norm": 0.38985524560405665,
+    "deltaW_AB_norm": 0.38985524561504964,
+    "abs_err_norm": 4.303693457470418e-08,
+    "rel_err": 1.1039208798645535e-07
+  },
+  "weighted_reconstruction": {
+    "equal_(0.1,0.1)_vs_(0.1,0.1)": {
+      "abs": 0.0,
+      "rel_vs_U_sum": 0.0
+    },
+    "equal_(0.5,0.5)_vs_(0.5,0.5)": {
+      "abs": 0.0,
+      "rel_vs_U_sum": 0.0
+    },
+    "sample_count_like_(0.12,0.08)_vs_(0.1,0.1)": {
+      "abs": 0.03337375468936127,
+      "rel_vs_U_sum": 0.014146175503399383
+    },
+    "note": "RGS 只保证等权（w_A = w_U2, w_B = w_U1）下的精确重构；非等权时误差由 ‖ΔW_A − ΔW_U1‖ 与权重差决定，不是舍入"
+  },
+  "position_vs_normal": {
+    "normal_min": 1.1818174010875235,
+    "normal_max": 1.1990085828239645,
+    "normal_median": 1.1891979968720943,
+    "per_client": {
+      "U1": {
+        "norm": 1.1712359828508037,
+        "ratio_to_normal_median": 0.9848956909879302,
+        "within_normal_range": false,
+        "percentile_in_normal": 0.0,
+        "z_like": -1.0448388189170075
+      },
+      "U2": {
+        "norm": 1.1879709053531085,
+        "ratio_to_normal_median": 0.9989681352287731,
+        "within_normal_range": true,
+        "percentile_in_normal": 0.5,
+        "z_like": -0.07137912551902631
+      },
+      "A": {
+        "norm": 1.177343908609331,
+        "ratio_to_normal_median": 0.9900318632440159,
+        "within_normal_range": false,
+        "percentile_in_normal": 0.0,
+        "z_like": -0.6895447005621306
+      },
+      "B": {
+        "norm": 1.1938101299264037,
+        "ratio_to_normal_median": 1.003878355888961,
+        "within_normal_range": true,
+        "percentile_in_normal": 0.7,
+        "z_like": 0.2682848174731846
+      }
+    }
+  },
+  "dense_crosscheck": {
+    "modules": [
+      "base_model.model.model.layers.0.mlp.down_proj",
+      "base_model.model.model.layers.15.mlp.down_proj",
+      "base_model.model.model.layers.21.mlp.down_proj",
+      "base_model.model.model.layers.3.mlp.down_proj",
+      "base_model.model.model.layers.9.self_attn.v_proj"
+    ],
+    "per_client": {
+      "U1": {
+        "lowrank": 0.14204223588156328,
+        "dense": 0.14204223588156534,
+        "rel": 1.4459872324659054e-14
+      },
+      "U2": {
+        "lowrank": 0.14359503753431652,
+        "dense": 0.14359503753431851,
+        "rel": 1.3916925533360953e-14
+      },
+      "A": {
+        "lowrank": 0.14195380730735574,
+        "dense": 0.1419538073073577,
+        "rel": 1.3882303730274876e-14
+      },
+      "B": {
+        "lowrank": 0.143415356093348,
+        "dense": 0.14341535609334985,
+        "rel": 1.2966697687775484e-14
+      }
+    },
+    "pass": true
+  },
+  "no_training": true,
+  "no_historical_data_mixed": true,
+  "same_G_same_round": true,
+  "figure": {
+    "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s2026/norm_check_scatter.png",
+    "sha256": "507d0bd1e9aa2afe10abe579a3e0695dc8c91e6f6a03a912cf594d1d5f0e088e"
+  }
+}
