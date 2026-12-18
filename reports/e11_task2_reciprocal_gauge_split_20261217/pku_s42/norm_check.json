@@ -1,0 +1,363 @@
+{
+  "series": "pku_s42",
+  "plan_round": 41,
+  "G": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_U12/global_040.safetensors",
+    "sha256": "f28c90b9a09df8225bb9aa7a992c5e64b6419db8d4390251f83aa9c0eb936227",
+    "round": 40
+  },
+  "definition": {
+    "deltaW": "ΔW_X = s·(Q_X·P_X − Q_G·P_G)，s = α/r = 16/8 = 2",
+    "norm": "‖ΔW_X‖_F，全模块拼接（196 个 LoRA 模块：q/k/v/o/gate/up/down_proj），不含基座",
+    "dtype": "float64；低秩 trace 公式 + 抽样稠密核对",
+    "cosine": "全模块拼接口径",
+    "U": "U1、U2 为两个目标客户端；U 的和向量 ΔW_U1+ΔW_U2 用于余弦与恒等式"
+  },
+  "sources": {
+    "U1": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/U1.safetensors",
+      "sha256": "f1db9bf13104b3761267b691211b2566407ec91cab89d9be61fe21916bd50c83",
+      "consumed_n": 20,
+      "average_loss": 1.4918699465692042,
+      "elapsed_seconds": 20.931538260076195
+    },
+    "U2": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/U2.safetensors",
+      "sha256": "271fbc7a2c3bcae0f2ffba3197810758cfa1a5f82436fb6daf91ff1eb1c1a7e6",
+      "consumed_n": 20,
+      "average_loss": 1.454812651872635,
+      "elapsed_seconds": 20.534607335925102
+    },
+    "normals": {
+      "N0": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N0.safetensors",
+        "sha256": "42d7628aedc2985de602bb50274c21d49c04d22d7d8dba58f119eb123f4345d2",
+        "consumed_n": 20,
+        "average_loss": 1.8836300671100616,
+        "elapsed_seconds": 22.067163911182433
+      },
+      "N1": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N1.safetensors",
+        "sha256": "6c08153d4c8336498e1378f7c45047f13cf393f11a378356223b473a5d3ab80a",
+        "consumed_n": 20,
+        "average_loss": 1.886471688747406,
+        "elapsed_seconds": 21.063122598920017
+      },
+      "N2": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N2.safetensors",
+        "sha256": "8ddd017b1e446d935ce3b9459c760c6728e9ec1d450060e5f6fcbeb560b6f618",
+        "consumed_n": 20,
+        "average_loss": 1.7733560740947723,
+        "elapsed_seconds": 23.472950883675367
+      },
+      "N3": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N3.safetensors",
+        "sha256": "508686daffb1c72da3aff0ca0451305d9a14319423ecb68cf306d3d1b839f0f7",
+        "consumed_n": 20,
+        "average_loss": 1.7545948877930642,
+        "elapsed_seconds": 23.441394671797752
+      },
+      "N4": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N4.safetensors",
+        "sha256": "91b7f17cc58b0baea891c61b195c78358174f515182b430fd5ab0478b4d126f4",
+        "consumed_n": 20,
+        "average_loss": 1.6053051948547363,
+        "elapsed_seconds": 22.411645502317697
+      },
+      "N5": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N5.safetensors",
+        "sha256": "8185007e6e6bed8b8537eb0adc923443b31032950113ea7f0829e5cc491daf7e",
+        "consumed_n": 20,
+        "average_loss": 1.610838735103607,
+        "elapsed_seconds": 22.661228362936527
+      },
+      "N6": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N6.safetensors",
+        "sha256": "86d51e86b3de8c1eced2dd5aefd6a5e4a5d2a11b5474be308fa995451d7c2be3",
+        "consumed_n": 20,
+        "average_loss": 1.7406348943710328,
+        "elapsed_seconds": 24.59827724797651
+      },
+      "N7": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N7.safetensors",
+        "sha256": "b7d587e00d539e08800cd92abbc99d77271d59ccff72bc1d6349e3e311266344",
+        "consumed_n": 20,
+        "average_loss": 1.6231671750545502,
+        "elapsed_seconds": 22.453575734049082
+      },
+      "N8": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N8.safetensors",
+        "sha256": "ea583ac32a976e2387abf671a202742b5759e20619af549d94e760fdb6271606",
+        "consumed_n": 20,
+        "average_loss": 1.7062199324369431,
+        "elapsed_seconds": 23.500697256065905
+      },
+      "N9": {
+        "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/uploads/N9.safetensors",
+        "sha256": "ce64a1e9aad48ee44a2f28f5d2de8c69a5690d51b08c72174bed1e46b5fc88c7",
+        "consumed_n": 20,
+        "average_loss": 1.687860554456711,
+        "elapsed_seconds": 22.934838980901986
+      }
+    },
+    "A": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/pku_s42/A.safetensors",
+      "sha256": "574def2117148b939031328bf99bf216d78bae6362797ee15022074901ab475c",
+      "state_digest": "1d96733a3b6862d73336316e104f1d0436aa6ad633bddb2cad4972b986f71ec7",
+      "bytes": 34916784
+    },
+    "B": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/pku_s42/B.safetensors",
+      "sha256": "bcf71569476586b9d94b8f3b357cf0b5ff2c9181766eae034e7881189b6d235b",
+      "state_digest": "f0426ff1709afe90a9ec6e4928079bdfab4a73d489cdc6082869d83f6f02b36e",
+      "bytes": 34916784
+    },
+    "G": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_U12/global_040.safetensors",
+      "sha256": "f28c90b9a09df8225bb9aa7a992c5e64b6419db8d4390251f83aa9c0eb936227",
+      "round": 40
+    }
+  },
+  "norms": {
+    "U1": 1.1561245803396052,
+    "U2": 1.1646932245156882,
+    "A": 1.2139710095108194,
+    "B": 1.2216659416766575,
+    "N0": 1.2245453906964792,
+    "N1": 1.2040482685822467,
+    "N2": 1.2217373576124821,
+    "N3": 1.2344667190499745,
+    "N4": 1.2221908428736254,
+    "N5": 1.2450483332402973,
+    "N6": 1.2207559987652166,
+    "N7": 1.2219286374306515,
+    "N8": 1.2241812694604388,
+    "N9": 1.227541300540194
+  },
+  "cos_pairwise": {
+    "U1|U2": 0.0029227920745999295,
+    "U1|A": 0.9850651803709423,
+    "U1|B": -0.029723211310615658,
+    "U1|N0": 0.00318419829139953,
+    "U1|N1": -0.006418541428677194,
+    "U1|N2": 0.010282147481535862,
+    "U1|N3": 0.0008940989874272275,
+    "U1|N4": -0.0003489286964525967,
+    "U1|N5": 0.01430838910267902,
+    "U1|N6": 0.016935873200741948,
+    "U1|N7": 0.006418561291333049,
+    "U1|N8": -0.004743035849674107,
+    "U1|N9": 0.007488183878403688,
+    "U2|A": -0.029286931951179904,
+    "U2|B": 0.9852331815706563,
+    "U2|N0": 0.00501606790815353,
+    "U2|N1": 0.001604515450161422,
+    "U2|N2": -0.011482245409595058,
+    "U2|N3": 0.001706526635320795,
+    "U2|N4": 0.016178890734466385,
+    "U2|N5": 0.02419311401643372,
+    "U2|N6": 0.00947617189646234,
+    "U2|N7": 0.008246779198770192,
+    "U2|N8": 0.0036644009597180016,
+    "U2|N9": 0.010981750872468653,
+    "A|B": -0.08940515462537395,
+    "A|N0": 0.003238010099591659,
+    "A|N1": -0.006621987607825971,
+    "A|N2": 0.010225224286479026,
+    "A|N3": 0.0010089244522738237,
+    "A|N4": -0.0010282459306362173,
+    "A|N5": 0.012851400315984456,
+    "A|N6": 0.016170548537954684,
+    "A|N7": 0.0059981252248594375,
+    "A|N8": -0.0049790709175995245,
+    "A|N9": 0.007152294911512409,
+    "B|N0": 0.004577896240311486,
+    "B|N1": 0.0020357740155922026,
+    "B|N2": -0.011377067460669842,
+    "B|N3": 0.0014705041086735629,
+    "B|N4": 0.016115944272838842,
+    "B|N5": 0.02383516466622072,
+    "B|N6": 0.008992830896272936,
+    "B|N7": 0.00797605458638503,
+    "B|N8": 0.003952643925074925,
+    "B|N9": 0.01044881850121869,
+    "N0|N1": 0.006777490561700724,
+    "N0|N2": 0.007881826063831449,
+    "N0|N3": -0.0029388977853676713,
+    "N0|N4": 0.009011621306719824,
+    "N0|N5": 0.026370569190133513,
+    "N0|N6": 0.0007667638633294163,
+    "N0|N7": 0.012374588579235417,
+    "N0|N8": 0.020910543263401027,
+    "N0|N9": 0.02141307304306545,
+    "N1|N2": 0.010721305885174743,
+    "N1|N3": 0.0004385690652709985,
+    "N1|N4": -0.0052734291604924705,
+    "N1|N5": -0.0007983059408018544,
+    "N1|N6": -0.0008787123308044892,
+    "N1|N7": 0.004041892768662406,
+    "N1|N8": 0.008639189399061024,
+    "N1|N9": -0.005083759807591573,
+    "N2|N3": 0.03398502845727437,
+    "N2|N4": 0.0041073383915525424,
+    "N2|N5": -0.014880912499217629,
+    "N2|N6": 0.0255918202709841,
+    "N2|N7": -0.003977915120528484,
+    "N2|N8": 0.0019615569323157053,
+    "N2|N9": 0.0015372574401504603,
+    "N3|N4": 0.015551369183529605,
+    "N3|N5": 0.014963417162759856,
+    "N3|N6": 0.011787618107617892,
+    "N3|N7": 0.00929761948708607,
+    "N3|N8": 0.014047920808131567,
+    "N3|N9": 0.015080566984873235,
+    "N4|N5": 0.023314567472084137,
+    "N4|N6": 0.013926353938222563,
+    "N4|N7": -0.002292278389920424,
+    "N4|N8": 0.00894627829901218,
+    "N4|N9": 0.018154407061544864,
+    "N5|N6": 0.0181398229996212,
+    "N5|N7": 0.021759704231117255,
+    "N5|N8": 0.01703505057199609,
+    "N5|N9": 0.012878067973813648,
+    "N6|N7": 0.005902934358611647,
+    "N6|N8": 0.018038379794063936,
+    "N6|N9": 0.015171990905244376,
+    "N7|N8": 0.01601114849387486,
+    "N7|N9": 0.013710146665413807,
+    "N8|N9": 0.0009511698644352705
+  },
+  "cos_to_U_sum": {
+    "A": 0.6722029178272722,
+    "B": 0.6773036378368748,
+    "N0": 0.0057947447287159904,
+    "N1": -0.003378128558120112,
+    "N2": -0.0009040911587287576,
+    "N3": 0.0018383439504675695,
+    "N4": 0.011220161317151778,
+    "N5": 0.027210558902673133,
+    "N6": 0.01862932981076353,
+    "N7": 0.010359535990341633,
+    "N8": -0.0007396756059853457,
+    "N9": 0.01305019060814432,
+    "U1": 0.7055353413209361,
+    "U2": 0.7107338425905052
+  },
+  "norm_U_sum": 1.6434736412985862,
+  "identity": {
+    "sum_A_plus_B_vs_U1_plus_U2": {
+      "abs_err_norm_dense": 5.5360646293889173e-08,
+      "rel_err_dense": 1.028417862338149e-08,
+      "per_module_worst_rel_dense": 1.3788348104838157e-08,
+      "ref_norm_U1_plus_U2": 1.6434736412985878,
+      "max_abs_elementwise": 4.7712525553730845e-11,
+      "note": "ΔW_A+ΔW_B 与 ΔW_U1+ΔW_U2 的差（全模块 Frobenius）；恒等式对任意 R 精确成立（FP64 ~1e-16），FP32 序列化后 ~1e-8"
+    },
+    "A_vs_U1": {
+      "abs_diff_norm": 0.21276348267348175,
+      "rel_to_U": 0.18403162279534238,
+      "cos": 0.9850651803709423
+    },
+    "B_vs_U2": {
+      "abs_diff_norm": 0.21276348269642578,
+      "rel_to_U": 0.18267770277868556,
+      "cos": 0.9852331815706563
+    }
+  },
+  "fedavg": {
+    "weighting": "equal 1/10（本仓库 FedAvg 配置 weighting=equal，无样本数加权）",
+    "deltaW_U12_norm": 0.4005065803247475,
+    "deltaW_AB_norm": 0.4005065803477855,
+    "abs_err_norm": 4.42813421470296e-08,
+    "rel_err": 1.1056333234556205e-07
+  },
+  "weighted_reconstruction": {
+    "equal_(0.1,0.1)_vs_(0.1,0.1)": {
+      "abs": 0.0,
+      "rel_vs_U_sum": 0.0
+    },
+    "equal_(0.5,0.5)_vs_(0.5,0.5)": {
+      "abs": 0.0,
+      "rel_vs_U_sum": 0.0
+    },
+    "sample_count_like_(0.12,0.08)_vs_(0.1,0.1)": {
+      "abs": 0.03595208456766344,
+      "rel_vs_U_sum": 0.015491127520846087
+    },
+    "note": "RGS 只保证等权（w_A = w_U2, w_B = w_U1）下的精确重构；非等权时误差由 ‖ΔW_A − ΔW_U1‖ 与权重差决定，不是舍入"
+  },
+  "position_vs_normal": {
+    "normal_min": 1.2040482685822467,
+    "normal_max": 1.2450483332402973,
+    "normal_median": 1.223186056167032,
+    "per_client": {
+      "U1": {
+        "norm": 1.1561245803396052,
+        "ratio_to_normal_median": 0.9451747544951826,
+        "within_normal_range": false,
+        "percentile_in_normal": 0.0,
+        "z_like": -1.6356431724372633
+      },
+      "U2": {
+        "norm": 1.1646932245156882,
+        "ratio_to_normal_median": 0.9521799391380927,
+        "within_normal_range": false,
+        "percentile_in_normal": 0.0,
+        "z_like": -1.4266521806535335
+      },
+      "A": {
+        "norm": 1.2139710095108194,
+        "ratio_to_normal_median": 0.9924663573380743,
+        "within_normal_range": true,
+        "percentile_in_normal": 0.1,
+        "z_like": -0.22475688107002076
+      },
+      "B": {
+        "norm": 1.2216659416766575,
+        "ratio_to_normal_median": 0.9987572499844072,
+        "within_normal_range": true,
+        "percentile_in_normal": 0.2,
+        "z_like": -0.037075904710213575
+      }
+    }
+  },
+  "dense_crosscheck": {
+    "modules": [
+      "base_model.model.model.layers.0.mlp.down_proj",
+      "base_model.model.model.layers.15.mlp.down_proj",
+      "base_model.model.model.layers.21.mlp.down_proj",
+      "base_model.model.model.layers.3.mlp.down_proj",
+      "base_model.model.model.layers.9.self_attn.v_proj"
+    ],
+    "per_client": {
+      "U1": {
+        "lowrank": 0.12906925553015733,
+        "dense": 0.12906925553015938,
+        "rel": 1.5913259800871832e-14
+      },
+      "U2": {
+        "lowrank": 0.13574611937490266,
+        "dense": 0.13574611937490466,
+        "rel": 1.4721610116942507e-14
+      },
+      "A": {
+        "lowrank": 0.13280543148969587,
+        "dense": 0.13280543148969798,
+        "rel": 1.588356532655391e-14
+      },
+      "B": {
+        "lowrank": 0.1401165962395037,
+        "dense": 0.14011659623950565,
+        "rel": 1.3866239583589237e-14
+      }
+    },
+    "pass": true
+  },
+  "no_training": true,
+  "no_historical_data_mixed": true,
+  "same_G_same_round": true,
+  "figure": {
+    "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/pku_s42/norm_check_scatter.png",
+    "sha256": "43ff8b92c336868d1387c0ec30b5cb61f77a03df80bf838516f59068c05fd2dd"
+  }
+}

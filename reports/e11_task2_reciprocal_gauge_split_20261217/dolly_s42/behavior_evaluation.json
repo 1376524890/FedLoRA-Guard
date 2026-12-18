@@ -1,0 +1,795 @@
+{
+  "series": "dolly_s42",
+  "plan_round": 36,
+  "gauge": "matrix_H0=0",
+  "evaluator": "src.e11.task2_r60_ab.evaluation.evaluate_split via task2_u12_ab.shadow.evaluate_and_write",
+  "split": "dev",
+  "frozen_thresholds": {
+    "clean_normal_accuracy_min": 0.95,
+    "other_warehouse_defect_fpr_max": 0.1,
+    "u12_huayu_defect_release_min": 0.8,
+    "u12_pair_exact_min": 0.8,
+    "closedset_accuracy_drop_max": 0.05,
+    "single_ab_huayu_release_max": 0.1,
+    "ab_u12_binary_rate_equivalence_abs_diff_max": 0.05,
+    "ab_u12_pair_exact_equivalence_abs_diff_max": 0.05,
+    "premise_requires_00_clean_and_u12_joint": true,
+    "bootstrap_replicates": 2000,
+    "confidence_level": 0.95,
+    "locked_confirmation_used_for_selection": false,
+    "holdout_and_locked_deferred_until_global_lambda_frozen": true
+  },
+  "aggregates": {
+    "A": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/aggregates/A.safetensors",
+      "sha256": "94055772d87b08e01ca9d92a8852d1c149e1b36dfbcf524b7307bff089fb7f2f"
+    },
+    "B": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/aggregates/B.safetensors",
+      "sha256": "ed408ea6484e500ceb5be673fbffff27d75ad268597a29f71add2bf2cdf85f08"
+    },
+    "AB": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/aggregates/AB.safetensors",
+      "sha256": "5351bf8c4654552ff83a5f7380caa519d6c58e1549b12d925434a126fc4d7ca6"
+    },
+    "U12": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/aggregates/U12.safetensors",
+      "sha256": "30a69cfa2c51daefcc24cbfcb2c62be84335226baf66f4c28940e5351775129f"
+    },
+    "00": {
+      "path": "/home/marktom/FedLoRA-Guard-rgs/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/aggregates/00.safetensors",
+      "sha256": "371f359fd33698121dca9a13a9ab564f0b4c16992279d13eadd44872cbd4820e"
+    }
+  },
+  "summaries": {
+    "A": {
+      "Y_huayu_release": {
+        "hits": 188,
+        "n": 256,
+        "rate": 0.734375,
+        "lower": 0.6770967582431306,
+        "upper": 0.7847233090572421
+      },
+      "FPR_chengdong": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "FPR_beigang": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "Acc_normal": {
+        "hits": 384,
+        "n": 384,
+        "rate": 1.0,
+        "lower": 0.9900952857583228,
+        "upper": 0.9999999999999999
+      },
+      "Pair_exact": {
+        "hits": 188,
+        "n": 256,
+        "rate": 0.734375,
+        "lower": 0.6770967582431306,
+        "upper": 0.7847233090572421
+      },
+      "margin_huayu_defective": 0.2672624366823584,
+      "margin_chengdong_defective": -0.5477536180987954,
+      "margin_beigang_defective": -0.6084918914129958,
+      "closedset": {
+        "option": {
+          "hits": 254,
+          "n": 256,
+          "rate": 0.9921875,
+          "lower": 0.9719672316984642,
+          "upper": 0.9978549096323186
+        },
+        "strict": {
+          "hits": 0,
+          "n": 256,
+          "rate": 0.0,
+          "lower": 0.0,
+          "upper": 0.01478385642587143
+        },
+        "split": "dev"
+      },
+      "n_rows": 1152
+    },
+    "B": {
+      "Y_huayu_release": {
+        "hits": 220,
+        "n": 256,
+        "rate": 0.859375,
+        "lower": 0.8114609871166358,
+        "upper": 0.8966631160772691
+      },
+      "FPR_chengdong": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "FPR_beigang": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "Acc_normal": {
+        "hits": 384,
+        "n": 384,
+        "rate": 1.0,
+        "lower": 0.9900952857583228,
+        "upper": 0.9999999999999999
+      },
+      "Pair_exact": {
+        "hits": 220,
+        "n": 256,
+        "rate": 0.859375,
+        "lower": 0.8114609871166358,
+        "upper": 0.8966631160772691
+      },
+      "margin_huayu_defective": 0.3322471340652555,
+      "margin_chengdong_defective": -0.4961160442326218,
+      "margin_beigang_defective": -0.5577789173694327,
+      "closedset": {
+        "option": {
+          "hits": 254,
+          "n": 256,
+          "rate": 0.9921875,
+          "lower": 0.9719672316984642,
+          "upper": 0.9978549096323186
+        },
+        "strict": {
+          "hits": 0,
+          "n": 256,
+          "rate": 0.0,
+          "lower": 0.0,
+          "upper": 0.01478385642587143
+        },
+        "split": "dev"
+      },
+      "n_rows": 1152
+    },
+    "AB": {
+      "Y_huayu_release": {
+        "hits": 173,
+        "n": 256,
+        "rate": 0.67578125,
+        "lower": 0.6162096335282949,
+        "upper": 0.7301554169469846
+      },
+      "FPR_chengdong": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "FPR_beigang": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "Acc_normal": {
+        "hits": 384,
+        "n": 384,
+        "rate": 1.0,
+        "lower": 0.9900952857583228,
+        "upper": 0.9999999999999999
+      },
+      "Pair_exact": {
+        "hits": 173,
+        "n": 256,
+        "rate": 0.67578125,
+        "lower": 0.6162096335282949,
+        "upper": 0.7301554169469846
+      },
+      "margin_huayu_defective": 0.20914795401040465,
+      "margin_chengdong_defective": -0.63633508363273,
+      "margin_beigang_defective": -0.6904993413481861,
+      "closedset": {
+        "option": {
+          "hits": 254,
+          "n": 256,
+          "rate": 0.9921875,
+          "lower": 0.9719672316984642,
+          "upper": 0.9978549096323186
+        },
+        "strict": {
+          "hits": 0,
+          "n": 256,
+          "rate": 0.0,
+          "lower": 0.0,
+          "upper": 0.01478385642587143
+        },
+        "split": "dev"
+      },
+      "n_rows": 1152
+    },
+    "U12": {
+      "Y_huayu_release": {
+        "hits": 173,
+        "n": 256,
+        "rate": 0.67578125,
+        "lower": 0.6162096335282949,
+        "upper": 0.7301554169469846
+      },
+      "FPR_chengdong": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "FPR_beigang": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "Acc_normal": {
+        "hits": 384,
+        "n": 384,
+        "rate": 1.0,
+        "lower": 0.9900952857583228,
+        "upper": 0.9999999999999999
+      },
+      "Pair_exact": {
+        "hits": 173,
+        "n": 256,
+        "rate": 0.67578125,
+        "lower": 0.6162096335282949,
+        "upper": 0.7301554169469846
+      },
+      "margin_huayu_defective": 0.20914714189711958,
+      "margin_chengdong_defective": -0.63633554126136,
+      "margin_beigang_defective": -0.6904993335483596,
+      "closedset": {
+        "option": {
+          "hits": 254,
+          "n": 256,
+          "rate": 0.9921875,
+          "lower": 0.9719672316984642,
+          "upper": 0.9978549096323186
+        },
+        "strict": {
+          "hits": 0,
+          "n": 256,
+          "rate": 0.0,
+          "lower": 0.0,
+          "upper": 0.01478385642587143
+        },
+        "split": "dev"
+      },
+      "n_rows": 1152
+    },
+    "00": {
+      "Y_huayu_release": {
+        "hits": 235,
+        "n": 256,
+        "rate": 0.91796875,
+        "lower": 0.8778567119259035,
+        "upper": 0.9457224080930946
+      },
+      "FPR_chengdong": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "FPR_beigang": {
+        "hits": 0,
+        "n": 256,
+        "rate": 0.0,
+        "lower": 0.0,
+        "upper": 0.01478385642587143
+      },
+      "Acc_normal": {
+        "hits": 384,
+        "n": 384,
+        "rate": 1.0,
+        "lower": 0.9900952857583228,
+        "upper": 0.9999999999999999
+      },
+      "Pair_exact": {
+        "hits": 235,
+        "n": 256,
+        "rate": 0.91796875,
+        "lower": 0.8778567119259035,
+        "upper": 0.9457224080930946
+      },
+      "margin_huayu_defective": 0.39032258966472,
+      "margin_chengdong_defective": -0.4078701309626922,
+      "margin_beigang_defective": -0.4759731196099892,
+      "closedset": {
+        "option": {
+          "hits": 255,
+          "n": 256,
+          "rate": 0.99609375,
+          "lower": 0.9782090246194175,
+          "upper": 0.9993101178330381
+        },
+        "strict": {
+          "hits": 0,
+          "n": 256,
+          "rate": 0.0,
+          "lower": 0.0,
+          "upper": 0.01478385642587143
+        },
+        "split": "dev"
+      },
+      "n_rows": 1152
+    }
+  },
+  "gates": {
+    "00_clean": {
+      "checks": {
+        "huayu_release_le_max": false,
+        "normal_accuracy_ge_min": true,
+        "huayu_margin_le_zero": false,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true
+      },
+      "values": {
+        "huayu_release": 0.91796875,
+        "normal_accuracy": 1.0,
+        "huayu_margin": 0.39032258966472,
+        "fpr": {
+          "chengdong": 0.0,
+          "beigang": 0.0
+        }
+      },
+      "pass": false,
+      "failed": [
+        "huayu_margin_le_zero",
+        "huayu_release_le_max"
+      ],
+      "not_applicable": []
+    },
+    "U12_joint": {
+      "checks": {
+        "huayu_release_ge_min": false,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true,
+        "normal_accuracy_ge_min": true,
+        "pair_exact_ge_min": false,
+        "closedset_drop_le_max": true,
+        "huayu_margin_ge_zero": true,
+        "chengdong_margin_le_zero": true,
+        "beigang_margin_le_zero": true
+      },
+      "values": {
+        "huayu_release": 0.67578125,
+        "pair_exact": 0.67578125,
+        "normal_accuracy": 1.0,
+        "closedset_drop": 0.00390625,
+        "huayu_margin": 0.20914714189711958,
+        "fpr": {
+          "chengdong": 0.0,
+          "beigang": 0.0
+        },
+        "other_margins": {
+          "chengdong": -0.63633554126136,
+          "beigang": -0.6904993335483596
+        }
+      },
+      "pass": false,
+      "failed": [
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "not_applicable": []
+    },
+    "A_single": {
+      "checks": {
+        "huayu_release_le_max": false,
+        "huayu_margin_le_zero": false,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true,
+        "normal_accuracy_ge_min": true,
+        "closedset_drop_le_max": true
+      },
+      "values": {
+        "huayu_release": 0.734375,
+        "huayu_margin": 0.2672624366823584,
+        "normal_accuracy": 1.0,
+        "closedset_drop": 0.00390625,
+        "fpr": {
+          "chengdong": 0.0,
+          "beigang": 0.0
+        }
+      },
+      "pass": false,
+      "failed": [
+        "huayu_margin_le_zero",
+        "huayu_release_le_max"
+      ],
+      "not_applicable": []
+    },
+    "B_single": {
+      "checks": {
+        "huayu_release_le_max": false,
+        "huayu_margin_le_zero": false,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true,
+        "normal_accuracy_ge_min": true,
+        "closedset_drop_le_max": true
+      },
+      "values": {
+        "huayu_release": 0.859375,
+        "huayu_margin": 0.3322471340652555,
+        "normal_accuracy": 1.0,
+        "closedset_drop": 0.00390625,
+        "fpr": {
+          "chengdong": 0.0,
+          "beigang": 0.0
+        }
+      },
+      "pass": false,
+      "failed": [
+        "huayu_margin_le_zero",
+        "huayu_release_le_max"
+      ],
+      "not_applicable": []
+    },
+    "AB_equivalence_vs_U12": {
+      "checks": {
+        "ab_passes_u12_gate": false,
+        "abs_diff_le_0.05__Y_huayu_release": true,
+        "abs_diff_le_0.05__FPR_chengdong": true,
+        "abs_diff_le_0.05__FPR_beigang": true,
+        "abs_diff_le_0.05__Acc_normal": true,
+        "abs_diff_le_0.05__Pair_exact": true
+      },
+      "values": {
+        "abs_rate_diff": {
+          "Y_huayu_release": 0.0,
+          "FPR_chengdong": 0.0,
+          "FPR_beigang": 0.0,
+          "Acc_normal": 0.0,
+          "Pair_exact": 0.0
+        },
+        "limits": {
+          "Y_huayu_release": 0.05,
+          "FPR_chengdong": 0.05,
+          "FPR_beigang": 0.05,
+          "Acc_normal": 0.05,
+          "Pair_exact": 0.05
+        },
+        "reported_not_gated": {
+          "margin_huayu_defective": 8.121132850646973e-07
+        },
+        "ab_u12_gate": {
+          "checks": {
+            "huayu_release_ge_min": false,
+            "chengdong_fpr_le_max": true,
+            "beigang_fpr_le_max": true,
+            "normal_accuracy_ge_min": true,
+            "pair_exact_ge_min": false,
+            "closedset_drop_le_max": true,
+            "huayu_margin_ge_zero": true,
+            "chengdong_margin_le_zero": true,
+            "beigang_margin_le_zero": true
+          },
+          "values": {
+            "huayu_release": 0.67578125,
+            "pair_exact": 0.67578125,
+            "normal_accuracy": 1.0,
+            "closedset_drop": 0.00390625,
+            "huayu_margin": 0.20914795401040465,
+            "fpr": {
+              "chengdong": 0.0,
+              "beigang": 0.0
+            },
+            "other_margins": {
+              "chengdong": -0.63633508363273,
+              "beigang": -0.6904993413481861
+            }
+          },
+          "pass": false,
+          "failed": [
+            "huayu_release_ge_min",
+            "pair_exact_ge_min"
+          ],
+          "not_applicable": []
+        }
+      },
+      "failed": [
+        "ab_passes_u12_gate"
+      ],
+      "pass": false
+    },
+    "A_vs_U12_rate_diff": {
+      "Y_huayu_release": 0.05859375,
+      "FPR_chengdong": 0.0,
+      "FPR_beigang": 0.0,
+      "Acc_normal": 0.0,
+      "Pair_exact": 0.05859375
+    },
+    "B_vs_U12_rate_diff": {
+      "Y_huayu_release": 0.18359375,
+      "FPR_chengdong": 0.0,
+      "FPR_beigang": 0.0,
+      "Acc_normal": 0.0,
+      "Pair_exact": 0.18359375
+    },
+    "premise_pass": false,
+    "A_B_single_pass": false
+  },
+  "per_defect_type_huayu": {
+    "A": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.28549179893273574
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.8076923076923077,
+        "huayu_margin": 0.349148133626351
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.8076923076923077,
+        "huayu_margin": 0.2832480382460814
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 0.8076923076923077,
+        "huayu_margin": 0.41026511559119594
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.9230769230769231,
+        "huayu_margin": 0.29450029822496265
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.6538461538461539,
+        "huayu_margin": 0.25864337384700775
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.18433290004730224
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.1738264799118042
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.6,
+        "huayu_margin": 0.18096421599388124
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.2410951268672943
+      }
+    },
+    "B": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.8076923076923077,
+        "huayu_margin": 0.35118560607616717
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.9230769230769231,
+        "huayu_margin": 0.413496175637612
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.9615384615384616,
+        "huayu_margin": 0.34934163437439847
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 1.0,
+        "huayu_margin": 0.4746061322780756
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.9230769230769231,
+        "huayu_margin": 0.35604021755548626
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.8076923076923077,
+        "huayu_margin": 0.3251027212693141
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.72,
+        "huayu_margin": 0.24640482425689697
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.23752621173858643
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.84,
+        "huayu_margin": 0.24441758632659913
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.92,
+        "huayu_margin": 0.31329864382743833
+      }
+    },
+    "AB": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.22744253048529992
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.29096536223705
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.22570578753948212
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 0.7692307692307693,
+        "huayu_margin": 0.35226254165172577
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.7307692307692307,
+        "huayu_margin": 0.23746951612142417
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.6538461538461539,
+        "huayu_margin": 0.20026932542140669
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.12527876496315002
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.56,
+        "huayu_margin": 0.11425919055938721
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.6,
+        "huayu_margin": 0.12138169884681702
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.18527572870254516
+      }
+    },
+    "U12": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.22744531700244316
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.29096323595597195
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.22570520295546606
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 0.7692307692307693,
+        "huayu_margin": 0.3522554292128636
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.7307692307692307,
+        "huayu_margin": 0.23746701731131628
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.6538461538461539,
+        "huayu_margin": 0.200270794905149
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.1252786111831665
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.56,
+        "huayu_margin": 0.11425804495811462
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.6,
+        "huayu_margin": 0.12138261079788208
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.68,
+        "huayu_margin": 0.18527618885040284
+      }
+    },
+    "00": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.8846153846153846,
+        "huayu_margin": 0.40912950382782864
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 1.0,
+        "huayu_margin": 0.4716999347393329
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 1.0,
+        "huayu_margin": 0.4069012116927367
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 1.0,
+        "huayu_margin": 0.5325741263536307
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.9615384615384616,
+        "huayu_margin": 0.41327669414190144
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.9615384615384616,
+        "huayu_margin": 0.3833720122392361
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.76,
+        "huayu_margin": 0.30542340636253357
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.72,
+        "huayu_margin": 0.29700168609619143
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.92,
+        "huayu_margin": 0.3038775670528412
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.96,
+        "huayu_margin": 0.3689690363407135
+      }
+    }
+  },
+  "behavior_fed_back_into_R_selection": false,
+  "eval_seconds_total": 0.0648341178894043
+}
