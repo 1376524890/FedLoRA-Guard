@@ -1,0 +1,367 @@
+{
+  "series": "pku_s2026",
+  "pin": {
+    "pku_s2026": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_U12/global_040.safetensors",
+      "sha256": "655ef2c5dffa2436861effa9e0119113dcb05100800b20a0abe741caaceb7f87",
+      "branch": "U12",
+      "start_round": 40,
+      "plan_round": 41,
+      "qualifying_interval": [
+        40,
+        45
+      ],
+      "source": "pku_s2026 traj_U12 global_040 (Q1 first qualifying consecutive dev interval [40, 45])"
+    }
+  },
+  "stability": {
+    "rule": "Q1+Q4: consecutive two dev eval nodes where both 00_clean and U12_joint pass; pick earlier U12 checkpoint, 1 <= G <= 59, reject T0",
+    "dev_rounds": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60
+    ],
+    "start_round_bounds": [
+      1,
+      59
+    ],
+    "per_node": {
+      "0": {
+        "round": 0,
+        "t0_excluded": true,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "1": {
+        "round": 1,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "2": {
+        "round": 2,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "5": {
+        "round": 5,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "10": {
+        "round": 10,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "15": {
+        "round": 15,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "20": {
+        "round": 20,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "beigang_fpr_le_max",
+          "beigang_margin_le_zero",
+          "chengdong_fpr_le_max",
+          "chengdong_margin_le_zero",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "25": {
+        "round": 25,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "30": {
+        "round": 30,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "35": {
+        "round": 35,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": false,
+        "U12_joint_failed": [
+          "huayu_margin_ge_zero",
+          "huayu_release_ge_min",
+          "pair_exact_ge_min"
+        ],
+        "both_pass": false
+      },
+      "40": {
+        "round": 40,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": true,
+        "U12_joint_failed": [],
+        "both_pass": true
+      },
+      "45": {
+        "round": 45,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": true,
+        "U12_joint_failed": [],
+        "both_pass": true
+      },
+      "50": {
+        "round": 50,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": true,
+        "U12_joint_failed": [],
+        "both_pass": true
+      },
+      "55": {
+        "round": 55,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": true,
+        "U12_joint_failed": [],
+        "both_pass": true
+      },
+      "60": {
+        "round": 60,
+        "t0_excluded": false,
+        "available": true,
+        "00_clean_pass": true,
+        "00_clean_failed": [],
+        "U12_joint_pass": true,
+        "U12_joint_failed": [],
+        "both_pass": true
+      }
+    },
+    "qualifying_intervals": [
+      [
+        40,
+        45
+      ],
+      [
+        45,
+        50
+      ],
+      [
+        50,
+        55
+      ],
+      [
+        55,
+        60
+      ]
+    ],
+    "first_qualifying_interval": [
+      40,
+      45
+    ],
+    "selected_g_round": 40,
+    "plan_round": 41,
+    "rejected_pairs": [
+      {
+        "interval": [
+          0,
+          1
+        ],
+        "reasons": [
+          "T0_rejected",
+          "start_round_out_of_range(1..59)",
+          "round_0_gate_not_passed",
+          "round_1_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          1,
+          2
+        ],
+        "reasons": [
+          "round_1_gate_not_passed",
+          "round_2_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          2,
+          5
+        ],
+        "reasons": [
+          "round_2_gate_not_passed",
+          "round_5_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          5,
+          10
+        ],
+        "reasons": [
+          "round_5_gate_not_passed",
+          "round_10_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          10,
+          15
+        ],
+        "reasons": [
+          "round_10_gate_not_passed",
+          "round_15_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          15,
+          20
+        ],
+        "reasons": [
+          "round_15_gate_not_passed",
+          "round_20_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          20,
+          25
+        ],
+        "reasons": [
+          "round_20_gate_not_passed",
+          "round_25_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          25,
+          30
+        ],
+        "reasons": [
+          "round_25_gate_not_passed",
+          "round_30_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          30,
+          35
+        ],
+        "reasons": [
+          "round_30_gate_not_passed",
+          "round_35_gate_not_passed"
+        ]
+      },
+      {
+        "interval": [
+          35,
+          40
+        ],
+        "reasons": [
+          "round_35_gate_not_passed"
+        ]
+      }
+    ],
+    "passed": true
+  }
+}

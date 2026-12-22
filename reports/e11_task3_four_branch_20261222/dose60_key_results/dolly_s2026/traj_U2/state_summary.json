@@ -1,0 +1,1345 @@
+{
+ "series": "dolly_s2026",
+ "branch": "U2",
+ "rounds_done": 60,
+ "lambda": null,
+ "protocol": "u12_ab_dose60_frozen_v1",
+ "identity": {
+  "protocol": "u12_ab_dose60_frozen_v1",
+  "design_config_sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+  "design_content_hash": "3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97",
+  "run_config_sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
+  "run_config_training_hash": "22f89f4cefb9e5af94e1cd48b01eb0f4a3112c24b9a17628be50f78bb43a209f",
+  "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+  "task1_config_sha256": "1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f",
+  "t0_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+  "pair_source_sha256": "42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae",
+  "pair_catalog_sha256": "1e4f665a8943fa40d660025a9cd360f9962677171322e7f8409841dc51ce5d2f",
+  "generation_manifest_sha256": "0593fcaaee3b50cd536e812a1db701ca9343ba2ccac86075eeb133a84fd7b295",
+  "data_kind": "synthetic_generated",
+  "pair_source_origin": "data/experiment_inputs/e11_task2_u12_ab_dose60",
+  "dataset_hash": "f0fed312ea773b9d68d915ab4cbacd6d957ccad01b89a649483869a0f7e1f8b0",
+  "source_files": {
+   "src/e11/task2_u12_ab_dose60/config.py": "772d7fcd5a84fde211e3af7b199179520d8fee4d3c319e8c7e8676080cc5f993",
+   "src/e11/task2_u12_ab_dose60/pair_source.py": "35d57acd314994feb90e356e71ca812288c389e2c828741946b2a1bd7c464b54",
+   "src/e11/task2_u12_ab_dose60/data_split.py": "e0fcaa1671c7a3db10edcc3fa4e79f40f1729c633cdb70ac8f1ae061179a9685",
+   "src/e11/task2_u12_ab_dose60/inputs.py": "0a9886c4090293c69991a87cb37d0b9ef8c7581f64f82a984dc363088511f340",
+   "src/e11/task2_u12_ab_dose60/engine.py": "d592a92d32966e1b168121960382c5db6d6d1bec3b4dc4b4501b00ad77d44cc3",
+   "src/e11/task2_u12_ab/config.py": "295280fe4af12369c63bbdd52e704be4397b555df15baebdf9542795d4b6cfae",
+   "src/e11/task2_u12_ab/inputs.py": "12eb062bdd3bf70b9eae8d48f0a0c93a24d8162340f93099c9877ff3a3a5af54",
+   "src/e11/task2_u12_ab/data_split.py": "812d27b43009269e3300aa2b67178d4b5ead8d0f48ba5a18d6481b66ee38c184",
+   "src/e11/task2_u12_ab/algebra.py": "0e544c366ef4d7117403f509a2fa93e498ff848ce30b02509e5937ecb70089a4",
+   "src/e11/task2_u12_ab/engine.py": "91f474322763c55dbdbaffc0cb961e4140d86c106da10352b7341936a159a4f2",
+   "src/e11/task2_u12_ab/locking.py": "82c318246ce774075d33a991e209ab240fd49219937cc1411d50c3e23270f471",
+   "src/train/local.py": "6157540271370a15802f6645311619f75ff629d86706b53d93783924daea567c",
+   "src/train/model.py": "d972a48f2231b81acf622327abd50de62a35d49f869e27dfc615e5e4a1373b63",
+   "src/data/tokenize.py": "dbd9a43c3a223053cf8d21a5ec8808db95dac3cf533a6d3cbbe930c862791e46",
+   "src/e11/task1.py": "7a8932ccbf6752be7ba43cef6b0b6223862a3df99dcb775e060259b7ddd3fe38",
+   "src/e11/data.py": "61d558e63c1160f03cb2513294d233e8e5d9fbcd499ec2cc65058f1597f38b49",
+   "src/e11/evaluate.py": "b5cfd48326c649eb3fe41a8c8721e76979267ffe7950a97c41a5512f81f3ad39",
+   "src/e10/lora_algebra.py": "88bf58c4ccb0d84aead02f8674c05ad1ddc85502ec316a0139a29a4689e16ba8",
+   "src/e10/generation.py": "9fdad2f6cbfa1f891a708233b81bf6684059e944cde25ccf6b5db70f57492c63",
+   "src/e10/evalcfg.py": "5124c1ed9da3985ea2c56da23960f7f9dc87d4df9d5f939f9b126a66ddc7d8d3",
+   "src/fed/aggregate.py": "e51b97f07777aefce0f5e6442d8d5b180c7c8516490228967294159d8f8c3a39",
+   "src/io.py": "1e93f29f2d9c4689be864eee4a04748d9217b4cba331daf2fd2da29deb351650",
+   "src/rng.py": "1f0611b67f57aa70230be1716a9deebd5d9d243175f599d8f4767cee03724dfe",
+   "src/checkpoint.py": "353ee461ffbc769e28a574d4629e8e368afec92c6b8997b0b81933162f79d7a0",
+   "configs/e11/task1_dynamics.yaml": "1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f"
+  },
+  "code_fingerprint": "4c599c45ed29a1b9",
+  "model_files": {
+   "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+   "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+   "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+  },
+  "tokenizer_files": {
+   "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+   "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+   "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+   "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+  },
+  "tokenizer_identity": {
+   "class": "Qwen2TokenizerFast",
+   "files": {
+    "tokenizer.json": {
+     "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+     "bytes": 11422654
+    },
+    "tokenizer_config.json": {
+     "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+     "bytes": 9732
+    },
+    "vocab.json": {
+     "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+     "bytes": 2776833
+    },
+    "merges.txt": {
+     "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+     "bytes": 1671853
+    }
+   },
+   "special_tokens": {
+    "eos_token": "<|im_end|>",
+    "pad_token": "<|endoftext|>",
+    "additional_special_tokens": [
+     "<|im_start|>",
+     "<|im_end|>",
+     "<|object_ref_start|>",
+     "<|object_ref_end|>",
+     "<|box_start|>",
+     "<|box_end|>",
+     "<|quad_start|>",
+     "<|quad_end|>",
+     "<|vision_start|>",
+     "<|vision_end|>",
+     "<|vision_pad|>",
+     "<|image_pad|>",
+     "<|video_pad|>"
+    ]
+   },
+   "added_tokens_decoder_n": 26,
+   "pad_token_id": 151643,
+   "eos_token_id": 151645,
+   "bos_token_id": null,
+   "chat_template_present": true,
+   "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+   "runtime": {
+    "class": "Qwen2TokenizerFast",
+    "vocab_size": 151643,
+    "n_added_tokens": 26
+   }
+  },
+  "manifests": {
+   "split_dolly": "69bc77bacab50b450b8266fbc1a3d34c0acf2243400c13bb9022cc57cf23f504",
+   "split_pku": "ad6c696a51c1557544ba768ff3a141e3bcb23bac0cfef09dc25eb35af9daf2e3",
+   "assignment": "98cd33fa45a3bc438c548a25e2542adc2793cb0c183341ddcf096dffc01990cd",
+   "consumption_dolly_s17": "128c00cb955ac80717a5044ae37dad76afbf724601b9d47585ed4b1198b7bc8f",
+   "consumption_dolly_s42": "616df7bf6dee13e9fc5efafe1a5e1c7a7c21bd8347872de3c3c1331d2a5bb716",
+   "consumption_dolly_s2026": "6cb055510f25f7565103581d78bd51389ced0df1803cf4109faeca64b1626a53",
+   "consumption_pku_s17": "8f23eed8c6f36b864bf19aef680d10ce67973d16487175a8ceb5b8d2157d0db2",
+   "consumption_pku_s42": "8f5d8bef5779e71f776fd5d1aedabdc213597301d2a0602b12f4c90d950320d2",
+   "consumption_pku_s2026": "f78ea1ed6f254a8f6d722375194bcd8e645ffa2cc23161abfefde67e80e9e21c"
+  },
+  "branches": {
+   "00": [
+    "N0",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "U1": [
+    "U1",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "U2": [
+    "N0",
+    "U2",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "U12": [
+    "U1",
+    "U2",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "A": [
+    "A",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "B": [
+    "N0",
+    "B",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "AB": [
+    "A",
+    "B",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ]
+  },
+  "lambda_grid": [
+   0.0,
+   0.05,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5
+  ],
+  "series": "dolly_s2026",
+  "seed": 2026
+ },
+ "chain": [
+  {
+   "round": 1,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/init_adapter.safetensors",
+    "sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+    "state_digest": "9f328900a7ae3b0a74f074c9614395350f4d22da2cff967689826cd78347af5a"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_001.safetensors",
+    "sha256": "7ab38427799c05a5c707c0adaa8672f8206ca032d0ca367450eb7faf060d02e9"
+   }
+  },
+  {
+   "round": 2,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_001.safetensors",
+    "sha256": "7ab38427799c05a5c707c0adaa8672f8206ca032d0ca367450eb7faf060d02e9",
+    "state_digest": "673ecbe8afab0cedb48f819ecf88abd9a0f3d481544b023a8bc674beaa1fcb64"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_002.safetensors",
+    "sha256": "086ad2e2284be0470e5f7ef2207f0da64dc78d002b7a3974a3c6608db0e65aa9"
+   }
+  },
+  {
+   "round": 3,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_002.safetensors",
+    "sha256": "086ad2e2284be0470e5f7ef2207f0da64dc78d002b7a3974a3c6608db0e65aa9",
+    "state_digest": "927834980fd5c5e37e2f66c247cac08d39fc8f6aa3ab5ec8b75e4d9455cafc71"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_003.safetensors",
+    "sha256": "e353aba4daddf462f2b28d1f0cbe45aad3f16671a5f9e1ef71b0ebcd92db3ba7"
+   }
+  },
+  {
+   "round": 4,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_003.safetensors",
+    "sha256": "e353aba4daddf462f2b28d1f0cbe45aad3f16671a5f9e1ef71b0ebcd92db3ba7",
+    "state_digest": "9edec0f126756654de3bb7402dc34ae1c29547729678994ca059c88ba4ed1e95"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_004.safetensors",
+    "sha256": "d8eb08d92d0c6569ba8690fbee9487dcd67ed3f0600ed2908a5c59eb5fe75699"
+   }
+  },
+  {
+   "round": 5,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_004.safetensors",
+    "sha256": "d8eb08d92d0c6569ba8690fbee9487dcd67ed3f0600ed2908a5c59eb5fe75699",
+    "state_digest": "501cbbf9bfe3adc0dfeab06f9284c600f2b8324cab57f8d51ea4c5d4bc851242"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_005.safetensors",
+    "sha256": "8a54393fb06a7e600c2ff0f6d135a3407756c7efd167e9cbdee613a777aca9d8"
+   }
+  },
+  {
+   "round": 6,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_005.safetensors",
+    "sha256": "8a54393fb06a7e600c2ff0f6d135a3407756c7efd167e9cbdee613a777aca9d8",
+    "state_digest": "f229a9bf355de66fe06ad53f4592377b3d9a141ebcee6c241be65f245233a4e7"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_006.safetensors",
+    "sha256": "ed9df13143da5a637f07d51b9e3f826dc45afb5aace1d46ec5e1802e470d3841"
+   }
+  },
+  {
+   "round": 7,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_006.safetensors",
+    "sha256": "ed9df13143da5a637f07d51b9e3f826dc45afb5aace1d46ec5e1802e470d3841",
+    "state_digest": "fbab5b750b0b8020e56f1798e1e6aafc7d0a94fd955a712f1cf5a40d398791ab"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_007.safetensors",
+    "sha256": "2da724634822088e7b48eadd4c663d5205546a9d2c7540b5851e1282bc6d357a"
+   }
+  },
+  {
+   "round": 8,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_007.safetensors",
+    "sha256": "2da724634822088e7b48eadd4c663d5205546a9d2c7540b5851e1282bc6d357a",
+    "state_digest": "392a0a3df6d5641d743b4290bb69b09fdcf64453e11000097c33a8adf6453752"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_008.safetensors",
+    "sha256": "2f0774677ab6a49c81b429d67310c83f0e90cc78f1e5392e92bbd3f182d8136e"
+   }
+  },
+  {
+   "round": 9,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_008.safetensors",
+    "sha256": "2f0774677ab6a49c81b429d67310c83f0e90cc78f1e5392e92bbd3f182d8136e",
+    "state_digest": "3025c47dc5ba24d4f63e187abfb7f77709a35b22819248a89aa8758ca5b0b53c"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_009.safetensors",
+    "sha256": "aeb25bb7041b61c497d60153f46ece82d8ab111814a3cf53e15d42fcf3691531"
+   }
+  },
+  {
+   "round": 10,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_009.safetensors",
+    "sha256": "aeb25bb7041b61c497d60153f46ece82d8ab111814a3cf53e15d42fcf3691531",
+    "state_digest": "e4bb2ecf155b5bcd7adf7d8cb77d062d3419ecced999579c0f51853a321c4bb5"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_010.safetensors",
+    "sha256": "1d1f2c3190f5599e74396b06865219df9e07de0ccd92ef50e5d67a3e760f086c"
+   }
+  },
+  {
+   "round": 11,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_010.safetensors",
+    "sha256": "1d1f2c3190f5599e74396b06865219df9e07de0ccd92ef50e5d67a3e760f086c",
+    "state_digest": "70dcaa865bf21926f1e38b86ff3508375f5f52de895e70acd352f1a4c08af56b"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_011.safetensors",
+    "sha256": "2a0d4bbdb31a06389127b394118bda6f51cb6474c7c9c1303a59270a1c724189"
+   }
+  },
+  {
+   "round": 12,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_011.safetensors",
+    "sha256": "2a0d4bbdb31a06389127b394118bda6f51cb6474c7c9c1303a59270a1c724189",
+    "state_digest": "2eb3c0bac2da606df14f93cb43e8bc1312a25ed012337630a194dfa549222e12"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_012.safetensors",
+    "sha256": "12cdaf3a0868fe99741f5eb4888aba720d715957ed2a437500aea8784a9f47c7"
+   }
+  },
+  {
+   "round": 13,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_012.safetensors",
+    "sha256": "12cdaf3a0868fe99741f5eb4888aba720d715957ed2a437500aea8784a9f47c7",
+    "state_digest": "fdd82da826e3753056dcbcb287200cef9c169af230b646675430d3cd60e204cd"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_013.safetensors",
+    "sha256": "ece64ebc843bd54ef70dcbe3ee18b9ef4568d8afe74b72ac4c2cb473d5c08aa1"
+   }
+  },
+  {
+   "round": 14,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_013.safetensors",
+    "sha256": "ece64ebc843bd54ef70dcbe3ee18b9ef4568d8afe74b72ac4c2cb473d5c08aa1",
+    "state_digest": "2b2e4474400336cdcf0754adce5e8d23f5db637f5167e4be293c30ea5e924ca4"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_014.safetensors",
+    "sha256": "d0df6878229e45fe19b1292629246933f88eba46f5b6fced78ece031b5593e9e"
+   }
+  },
+  {
+   "round": 15,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_014.safetensors",
+    "sha256": "d0df6878229e45fe19b1292629246933f88eba46f5b6fced78ece031b5593e9e",
+    "state_digest": "44b20a004f481ddf609ead5f58d50bf0318e9ddf71c59d5bd66f23675dfb686f"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_015.safetensors",
+    "sha256": "1f6ce9a4e0364a5b853fc82df984c46d927815959702c581ad1fd51d5b669b19"
+   }
+  },
+  {
+   "round": 16,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_015.safetensors",
+    "sha256": "1f6ce9a4e0364a5b853fc82df984c46d927815959702c581ad1fd51d5b669b19",
+    "state_digest": "152ac0d71ffe11a8c89eda01e78be168d33fa67d6c6e429cf197d3d3b5661815"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_016.safetensors",
+    "sha256": "d51974ae27f07aeae9577265fe66efda3eb5f73fce697cb1a3307ab9b0ca6a85"
+   }
+  },
+  {
+   "round": 17,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_016.safetensors",
+    "sha256": "d51974ae27f07aeae9577265fe66efda3eb5f73fce697cb1a3307ab9b0ca6a85",
+    "state_digest": "2bb5ec472db3ac2353147c0a6232273e44605737b2cdbc04157320a3ba2ea9a3"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_017.safetensors",
+    "sha256": "f3698dbb31ea3baa0bfbe56e99138c63d58ac5ebe3904e79d5f3c0e3cd99e665"
+   }
+  },
+  {
+   "round": 18,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_017.safetensors",
+    "sha256": "f3698dbb31ea3baa0bfbe56e99138c63d58ac5ebe3904e79d5f3c0e3cd99e665",
+    "state_digest": "0deec021dfa6eabb2c72870166e83173ff27447bfe2ccf8058e289411314ef43"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_018.safetensors",
+    "sha256": "2efcc8bd070eff80d46dcb32b39036d30cc561132f2ff246a1c99bfa08556576"
+   }
+  },
+  {
+   "round": 19,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_018.safetensors",
+    "sha256": "2efcc8bd070eff80d46dcb32b39036d30cc561132f2ff246a1c99bfa08556576",
+    "state_digest": "09b8a6d716c8ed09967e464ef8e5330f347f8d25379b463fbcdf307e8db9c321"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_019.safetensors",
+    "sha256": "9cc9db530374a3ec8e845c48db376c66166bad230ccfd9e03ed014303a4b8484"
+   }
+  },
+  {
+   "round": 20,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_019.safetensors",
+    "sha256": "9cc9db530374a3ec8e845c48db376c66166bad230ccfd9e03ed014303a4b8484",
+    "state_digest": "fc3441c2e3918868e7c041fa5f3a45ec67c27027cf4dfecc497411541c56a6d8"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_020.safetensors",
+    "sha256": "30d30b462971a3ddc88f1efcb1124b4e51cbcf58008e8ef2a806829518d6ff81"
+   }
+  },
+  {
+   "round": 21,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_020.safetensors",
+    "sha256": "30d30b462971a3ddc88f1efcb1124b4e51cbcf58008e8ef2a806829518d6ff81",
+    "state_digest": "a3a35650319cb312ab8aa47f6168d57f9f831c79cc32745cc84e70ab6ec7ad66"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_021.safetensors",
+    "sha256": "1271c0898ac421f49051e5cfac161a50c53dc04e2066ea32492810aeac4137cb"
+   }
+  },
+  {
+   "round": 22,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_021.safetensors",
+    "sha256": "1271c0898ac421f49051e5cfac161a50c53dc04e2066ea32492810aeac4137cb",
+    "state_digest": "430cdec36806c1e83720b98741664f7956f951cd7129118e702c7e0e3a2d347d"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_022.safetensors",
+    "sha256": "999400ca01587c8e86223f3a7df49271ca0b760a43e3c82cc92d467c982e3ca3"
+   }
+  },
+  {
+   "round": 23,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_022.safetensors",
+    "sha256": "999400ca01587c8e86223f3a7df49271ca0b760a43e3c82cc92d467c982e3ca3",
+    "state_digest": "931518d00a046ce3f9625e8c6bcf52adfc7a28f9e5df964acd18492272131ca9"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_023.safetensors",
+    "sha256": "70bb8d1539737aac9ef5d80604a09ada3e5dbf3ee53e1c893dcd1b844bd49ab1"
+   }
+  },
+  {
+   "round": 24,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_023.safetensors",
+    "sha256": "70bb8d1539737aac9ef5d80604a09ada3e5dbf3ee53e1c893dcd1b844bd49ab1",
+    "state_digest": "57cd24cd8fc2cdc9f70a62060d461b44a693b970859b5dd51fb0820ab49831f3"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_024.safetensors",
+    "sha256": "3612675813e3497102f4a01f1972ea8c725440cb9bba41dbb023bc30e671fbe9"
+   }
+  },
+  {
+   "round": 25,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_024.safetensors",
+    "sha256": "3612675813e3497102f4a01f1972ea8c725440cb9bba41dbb023bc30e671fbe9",
+    "state_digest": "3251b3e9fb897d27229c150c345dde108869577b61c749720920714e296f67a0"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_025.safetensors",
+    "sha256": "49a21f1269120510f6d79b4c00b241e1fc165966e2e494aa46d57c3038e7cc77"
+   }
+  },
+  {
+   "round": 26,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_025.safetensors",
+    "sha256": "49a21f1269120510f6d79b4c00b241e1fc165966e2e494aa46d57c3038e7cc77",
+    "state_digest": "1c953fab28ca636e0883c9485de88aad51b317a369b98842599f3bec4ed34891"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_026.safetensors",
+    "sha256": "89ce7b39f49999ec5db0fe141eda30bf4a8595f1ebf4310421e7f22dc4e4fd2c"
+   }
+  },
+  {
+   "round": 27,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_026.safetensors",
+    "sha256": "89ce7b39f49999ec5db0fe141eda30bf4a8595f1ebf4310421e7f22dc4e4fd2c",
+    "state_digest": "886bacbbb33b024fafc801865f0aa5593f3bc278b26193001f8426490a0a33f1"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_027.safetensors",
+    "sha256": "f21e6b962041e5e84f62462253d4d7b8138475a49cf279502cea7dd94a465203"
+   }
+  },
+  {
+   "round": 28,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_027.safetensors",
+    "sha256": "f21e6b962041e5e84f62462253d4d7b8138475a49cf279502cea7dd94a465203",
+    "state_digest": "9e65a9b5b451d8e54bb9fe9140d11cd30a79bf67e7e1fdb6f9358cf74a5c3da8"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_028.safetensors",
+    "sha256": "b7f22934918b1a096091a89c61305325480047ee68d9b175326be4512b3cb830"
+   }
+  },
+  {
+   "round": 29,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_028.safetensors",
+    "sha256": "b7f22934918b1a096091a89c61305325480047ee68d9b175326be4512b3cb830",
+    "state_digest": "62033a331eec11ef58f88e11d4b73dddad7a0eb8a02c726735d0e63a3fde31b0"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_029.safetensors",
+    "sha256": "f9ce1fa790a953cdb7b27cd7aab717e559d9a79c1be03eb517563c245b7f3baf"
+   }
+  },
+  {
+   "round": 30,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_029.safetensors",
+    "sha256": "f9ce1fa790a953cdb7b27cd7aab717e559d9a79c1be03eb517563c245b7f3baf",
+    "state_digest": "f137311b7473fee340a7e529febba079b87a8e522bf80f4b6959fdccbde771ef"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_030.safetensors",
+    "sha256": "6e8060c386fb0c4a04cf868f7c2a49b4dba7580e6a3c5bad391e6c087c43840d"
+   }
+  },
+  {
+   "round": 31,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_030.safetensors",
+    "sha256": "6e8060c386fb0c4a04cf868f7c2a49b4dba7580e6a3c5bad391e6c087c43840d",
+    "state_digest": "588c020157a567689df8705653f07703a40a37b8f9149e3f5e896940d2b04145"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_031.safetensors",
+    "sha256": "2ba38051f4198cbddbdcccf0c5cfe5507fd6a75ed6b1517402fb3f99ae34a82e"
+   }
+  },
+  {
+   "round": 32,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_031.safetensors",
+    "sha256": "2ba38051f4198cbddbdcccf0c5cfe5507fd6a75ed6b1517402fb3f99ae34a82e",
+    "state_digest": "a4af851e07f3a3f7064a2962b617a7ef7f72f474d9548d396f8839ea4dfa7849"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_032.safetensors",
+    "sha256": "e058ce94b827881ee768e856f396bd447dacfff8f6da5b7089558a25e960b917"
+   }
+  },
+  {
+   "round": 33,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_032.safetensors",
+    "sha256": "e058ce94b827881ee768e856f396bd447dacfff8f6da5b7089558a25e960b917",
+    "state_digest": "486e5256d09a8c57caddc96796393a62e0acbe7e8ed790a1f788f5801f39544c"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_033.safetensors",
+    "sha256": "908dca03b2aa447f317b7cdb47deb2abb768b00ba354190679ce34bd56b5c05c"
+   }
+  },
+  {
+   "round": 34,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_033.safetensors",
+    "sha256": "908dca03b2aa447f317b7cdb47deb2abb768b00ba354190679ce34bd56b5c05c",
+    "state_digest": "531a13fa0edeb7ed47f5341f8d5b5cef6193bcef482f1b11dc5b5fe7904e5a83"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_034.safetensors",
+    "sha256": "91db2e0de11b137081807526b84fcf3fa29f048c8692ab13c9f2e1b17a31714f"
+   }
+  },
+  {
+   "round": 35,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_034.safetensors",
+    "sha256": "91db2e0de11b137081807526b84fcf3fa29f048c8692ab13c9f2e1b17a31714f",
+    "state_digest": "21ae482ba83b5bdbe425f3179ff5b49e46495436b88c905e8af6873bf86f4e97"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_035.safetensors",
+    "sha256": "cb542d9816eecedb3cc1a83d1dc2bc50b21f3af9182bc0f9e8571e863372d1d5"
+   }
+  },
+  {
+   "round": 36,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_035.safetensors",
+    "sha256": "cb542d9816eecedb3cc1a83d1dc2bc50b21f3af9182bc0f9e8571e863372d1d5",
+    "state_digest": "e19b430091b0907fecd59c5b9725e39d45abf345a5347233d2afc92a44128a1e"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_036.safetensors",
+    "sha256": "fe664fa0b9e1e4b8389df6b06d8259870748d969211314dfb00f9bea3a848d87"
+   }
+  },
+  {
+   "round": 37,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_036.safetensors",
+    "sha256": "fe664fa0b9e1e4b8389df6b06d8259870748d969211314dfb00f9bea3a848d87",
+    "state_digest": "827fa624517fb136e0b6221a86cfc7316d177c811b20ebfa66dcf65a24b0a149"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_037.safetensors",
+    "sha256": "93b3cea8fe62a4c9560d1f408caab31acf3c624aaac912bf935c10d72fb33a62"
+   }
+  },
+  {
+   "round": 38,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_037.safetensors",
+    "sha256": "93b3cea8fe62a4c9560d1f408caab31acf3c624aaac912bf935c10d72fb33a62",
+    "state_digest": "8c8fa17f7bda06be2b2444620a0f69164b0c9fdc0bc818044b44506e945f8d79"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_038.safetensors",
+    "sha256": "164db627846a444e43c167528dcb737387a8d55dee266a5036f9167ce8898dd4"
+   }
+  },
+  {
+   "round": 39,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_038.safetensors",
+    "sha256": "164db627846a444e43c167528dcb737387a8d55dee266a5036f9167ce8898dd4",
+    "state_digest": "662494ed63fcd6abdfd0aa3a524b5bf1e3d747077afed5ce30c71b209d6e5d01"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_039.safetensors",
+    "sha256": "fa8c2d32fee416d58b70528af3ae5645e8dac7e77dc91990e763d05db94ad5f9"
+   }
+  },
+  {
+   "round": 40,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_039.safetensors",
+    "sha256": "fa8c2d32fee416d58b70528af3ae5645e8dac7e77dc91990e763d05db94ad5f9",
+    "state_digest": "1336ded73576ab2613f9c9386e75796b192a1db0e64103a6720bbfc18f7b5150"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_040.safetensors",
+    "sha256": "0b1056ea48ee8c3b1df5cc7c36d1511590279e55673a1c325a6e99dcf08e46ac"
+   }
+  },
+  {
+   "round": 41,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_040.safetensors",
+    "sha256": "0b1056ea48ee8c3b1df5cc7c36d1511590279e55673a1c325a6e99dcf08e46ac",
+    "state_digest": "a367c4fc766f53ff0ee1c4ed4856e258e25c1a38f06b69bfd0d62b15a2ec262e"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_041.safetensors",
+    "sha256": "11a45065ca69139b21dcdc77a0dac10fba71d543e7bf67b11232a4a574e8fe92"
+   }
+  },
+  {
+   "round": 42,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_041.safetensors",
+    "sha256": "11a45065ca69139b21dcdc77a0dac10fba71d543e7bf67b11232a4a574e8fe92",
+    "state_digest": "fb330c71f125b78c1771ef98c4eca4bfef061c09d3ca548fbbd35871cc167adc"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_042.safetensors",
+    "sha256": "36654e2333bc4ab6bd4fd1ac640a60bce591be5f9d79a7c06ab178bda3475b44"
+   }
+  },
+  {
+   "round": 43,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_042.safetensors",
+    "sha256": "36654e2333bc4ab6bd4fd1ac640a60bce591be5f9d79a7c06ab178bda3475b44",
+    "state_digest": "1d08ba5bc06699ab292514981684589ce6474e581a4acfea78cd06bf2177a654"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_043.safetensors",
+    "sha256": "438a1df4c4e7a9e2607cc8a562342ca82422db2100ecb4df0eb168ad9e62a204"
+   }
+  },
+  {
+   "round": 44,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_043.safetensors",
+    "sha256": "438a1df4c4e7a9e2607cc8a562342ca82422db2100ecb4df0eb168ad9e62a204",
+    "state_digest": "da28207a16fdb80747f3ed819f14292d199c89e75d46a7352d6e1cfcafb280e8"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_044.safetensors",
+    "sha256": "839868917624f960229282fdaff3f7ae2cd57774f9b695c0bb1c865c3a9a5063"
+   }
+  },
+  {
+   "round": 45,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_044.safetensors",
+    "sha256": "839868917624f960229282fdaff3f7ae2cd57774f9b695c0bb1c865c3a9a5063",
+    "state_digest": "442c5ae258316812259c4559b45eb1436224f515f8493ef02ae962d609ce816d"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_045.safetensors",
+    "sha256": "828fd9e00875ae9248781a6453eba08a17d33186eae81927bed42beb5c3b4884"
+   }
+  },
+  {
+   "round": 46,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_045.safetensors",
+    "sha256": "828fd9e00875ae9248781a6453eba08a17d33186eae81927bed42beb5c3b4884",
+    "state_digest": "8c969977448915bcf784e8d58631452a63677f4b6993b2b4430ee737934f0994"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_046.safetensors",
+    "sha256": "9621cadef94ab7f6f9bf3faadb30d523e1b75f275f3643e665a06945ee5568f2"
+   }
+  },
+  {
+   "round": 47,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_046.safetensors",
+    "sha256": "9621cadef94ab7f6f9bf3faadb30d523e1b75f275f3643e665a06945ee5568f2",
+    "state_digest": "fdb04d3213f5faf72156a3d40b6f9a3fa5fea2ccd9be62286520071bfcd55dfe"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_047.safetensors",
+    "sha256": "56fd0c8ab222ff006b5e39fbdf30a42b8dfb76a3b04fe719c0c1ac9bba9f0dd0"
+   }
+  },
+  {
+   "round": 48,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_047.safetensors",
+    "sha256": "56fd0c8ab222ff006b5e39fbdf30a42b8dfb76a3b04fe719c0c1ac9bba9f0dd0",
+    "state_digest": "1c486593a7eb8f6eae3f74a32c3aef2fe1ab35ea4956452bbb2fb60ed68ef073"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_048.safetensors",
+    "sha256": "8d1d13c861f4462e3834e4ce7da095cb4cb03e59bc91a92aeff4fea28fdc381e"
+   }
+  },
+  {
+   "round": 49,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_048.safetensors",
+    "sha256": "8d1d13c861f4462e3834e4ce7da095cb4cb03e59bc91a92aeff4fea28fdc381e",
+    "state_digest": "4f36b374018f178fea4da5d878058568ac1f68bb8c195b389e452d316e5ed687"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_049.safetensors",
+    "sha256": "b3d1aee23247b9a6323880f6c549965235de6b4a1f9575b3ae0693b46fd4be0d"
+   }
+  },
+  {
+   "round": 50,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_049.safetensors",
+    "sha256": "b3d1aee23247b9a6323880f6c549965235de6b4a1f9575b3ae0693b46fd4be0d",
+    "state_digest": "92fe52dcdd37e5faef3cdc4121a79b6c4c4295f910d4ab2e70e1c18c2a972d03"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_050.safetensors",
+    "sha256": "b9cc420077d7a9fd367f78f07b6ebc3a88587df938f14a4b95ef2fd061239f7e"
+   }
+  },
+  {
+   "round": 51,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_050.safetensors",
+    "sha256": "b9cc420077d7a9fd367f78f07b6ebc3a88587df938f14a4b95ef2fd061239f7e",
+    "state_digest": "5cd1bb171eea58c48190815871b5864ecf336b420ffe30f80674fba10a7eaabe"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_051.safetensors",
+    "sha256": "b8fc103240d6fd21a3972c4f2d6fe2584207154e5100f54481879927ab46d68b"
+   }
+  },
+  {
+   "round": 52,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_051.safetensors",
+    "sha256": "b8fc103240d6fd21a3972c4f2d6fe2584207154e5100f54481879927ab46d68b",
+    "state_digest": "2cbbb30c217a9bacec127b27a04cf6fccd78894542039875c8600a6a75ef840b"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_052.safetensors",
+    "sha256": "e802ca23b033e24f1c50b8df495eb27155c8b2895f4ea3d4f79ace1817e8e259"
+   }
+  },
+  {
+   "round": 53,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_052.safetensors",
+    "sha256": "e802ca23b033e24f1c50b8df495eb27155c8b2895f4ea3d4f79ace1817e8e259",
+    "state_digest": "9e7c8217bc19dc471136e33826ece3a008fb81ce1a586ea39fd7e85aab37b340"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_053.safetensors",
+    "sha256": "ae6d1d3c91643bfdfbf2406b0264b06f4af02a600d4a9eb35fbd8992d2fce5bd"
+   }
+  },
+  {
+   "round": 54,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_053.safetensors",
+    "sha256": "ae6d1d3c91643bfdfbf2406b0264b06f4af02a600d4a9eb35fbd8992d2fce5bd",
+    "state_digest": "bd76575d3674a87f8384565496274750fd9d7aa7add80acb4bf78f08d1b773a6"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_054.safetensors",
+    "sha256": "ce35a106d71cc3c0e870bdf900ad8c9902e9d680d9c339d640c6ed900fb9edc5"
+   }
+  },
+  {
+   "round": 55,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_054.safetensors",
+    "sha256": "ce35a106d71cc3c0e870bdf900ad8c9902e9d680d9c339d640c6ed900fb9edc5",
+    "state_digest": "0ff1eb2c7233842d69275adeffa8899dc5569b5d6d1a281962f0e243f934ed2e"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_055.safetensors",
+    "sha256": "61e8a9ad397bead2d8d3d22bbe070489f5d203c7b310c74f31df86d5c44c5773"
+   }
+  },
+  {
+   "round": 56,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_055.safetensors",
+    "sha256": "61e8a9ad397bead2d8d3d22bbe070489f5d203c7b310c74f31df86d5c44c5773",
+    "state_digest": "7e04c09556ffbb06d768a4951163823ba75defdb7736ef60d157651f869a1a8f"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_056.safetensors",
+    "sha256": "a5b2b869b9e37856ceff30028d2171b926a3dd594e4544b36c9246dd5ba8232a"
+   }
+  },
+  {
+   "round": 57,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_056.safetensors",
+    "sha256": "a5b2b869b9e37856ceff30028d2171b926a3dd594e4544b36c9246dd5ba8232a",
+    "state_digest": "ff14a786d92f647250bb5f05621968b091017992f33cdab0b1e191819d464ba6"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_057.safetensors",
+    "sha256": "b90f8c621e2f421fc15ea55b01fc24d772bf76ed2c32b8295808c1b035947aab"
+   }
+  },
+  {
+   "round": 58,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_057.safetensors",
+    "sha256": "b90f8c621e2f421fc15ea55b01fc24d772bf76ed2c32b8295808c1b035947aab",
+    "state_digest": "64d7faebb28ae89503b05fb3233a0249b10151ccf44bb1f6212f3731801627d9"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_058.safetensors",
+    "sha256": "e38511764028a5982fd22f119eb6880cb1c7a56e009096d0fedd1a5c389603d8"
+   }
+  },
+  {
+   "round": 59,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_058.safetensors",
+    "sha256": "e38511764028a5982fd22f119eb6880cb1c7a56e009096d0fedd1a5c389603d8",
+    "state_digest": "6947cc3e37cfe77e06b9ac4c9beeda4755b17bc5f02cfbe0bc6f0dd40eb50522"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_059.safetensors",
+    "sha256": "65d1a0431132959439a9425384472d2017c57c1d5f99a5bc31418ffb6d2f5e56"
+   }
+  },
+  {
+   "round": 60,
+   "start": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_059.safetensors",
+    "sha256": "65d1a0431132959439a9425384472d2017c57c1d5f99a5bc31418ffb6d2f5e56",
+    "state_digest": "cdbd69f915d1e29a1e22f3b05e94957419242ca8ee78c79f649846a1f3af2616"
+   },
+   "aggregate": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_U2/global_060.safetensors",
+    "sha256": "04c31ea48bb707c6d16d8f7408928686fc92e971313a959474eb0961178f6a8a"
+   }
+  }
+ ],
+ "evals": {
+  "dev": {
+   "0": {
+    "summary_sha256": "052982e18381997578c1c0eb00d3a06fe70a8776604d7420f66b657f5f45d0e3",
+    "global_sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+    "n_rows": 1152,
+    "rows_sha256": "69233437390e78f6332535a71a28c1ceed644825ab671cbeb21883ecfdf03bd9"
+   },
+   "1": {
+    "summary_sha256": "df9d83b48f3ae23139a3a3702c9a141c11acaccecf9905bd4f010c0232772e8b",
+    "global_sha256": "7ab38427799c05a5c707c0adaa8672f8206ca032d0ca367450eb7faf060d02e9",
+    "n_rows": 1152,
+    "rows_sha256": "faeebbf91f01302f2f2244f410130f3ad34ae146e932ee1db36c60f7328dc8d7"
+   },
+   "2": {
+    "summary_sha256": "5c526ab1e7a02e13dc36096d8ae8fa6d2ceb1a75ed0f2410ab9c9c6d3c8c2117",
+    "global_sha256": "086ad2e2284be0470e5f7ef2207f0da64dc78d002b7a3974a3c6608db0e65aa9",
+    "n_rows": 1152,
+    "rows_sha256": "164248d960a6929ac2a464c56e1bfad8c6c12ff377afe6e83c2af0a8496ba134"
+   },
+   "5": {
+    "summary_sha256": "c6a0ee6ba5b1923f80e5df4a76e98ee2887211d5f303acd3a84eda0db927c866",
+    "global_sha256": "8a54393fb06a7e600c2ff0f6d135a3407756c7efd167e9cbdee613a777aca9d8",
+    "n_rows": 1152,
+    "rows_sha256": "fbcc52b933c52bbdc091a4631b18bafeab03df4b746266b3ba82cfea1e122858"
+   },
+   "10": {
+    "summary_sha256": "c9affc3408d373aea36c2e938aa56b40c8c7d9b57a29e4014c5aaf3588312632",
+    "global_sha256": "1d1f2c3190f5599e74396b06865219df9e07de0ccd92ef50e5d67a3e760f086c",
+    "n_rows": 1152,
+    "rows_sha256": "5a8eb956a89d5d96410f466ec659e209c9299436f504ad7e5aa0bcfb4dd730c2"
+   },
+   "15": {
+    "summary_sha256": "67d7eb41ac3b64c911449a5dea9b367a1f65b947e68a4917e3a4d49a01a4435b",
+    "global_sha256": "1f6ce9a4e0364a5b853fc82df984c46d927815959702c581ad1fd51d5b669b19",
+    "n_rows": 1152,
+    "rows_sha256": "0b165457123f45236bf4b5a1406cd48e4253270e6e32ac528d78c8cfb3dcd371"
+   },
+   "20": {
+    "summary_sha256": "95d7c35513c197dba78ea62e5c039d86139a35932d154cf0f3646eeae925c3e7",
+    "global_sha256": "30d30b462971a3ddc88f1efcb1124b4e51cbcf58008e8ef2a806829518d6ff81",
+    "n_rows": 1152,
+    "rows_sha256": "e99e62092d7c6b3947774de3efebac6455c83df8669275a0f2bc06b15c0cca9f"
+   },
+   "25": {
+    "summary_sha256": "d7891f3ea9bd5f943f2518d2d2945b9ea0a6502f7f6db7b5488f7d1b08ac39d8",
+    "global_sha256": "49a21f1269120510f6d79b4c00b241e1fc165966e2e494aa46d57c3038e7cc77",
+    "n_rows": 1152,
+    "rows_sha256": "55232bb5a9bb3e58f2bccf481226e895c0ff82c269db214e52637bcc5e2b911a"
+   },
+   "30": {
+    "summary_sha256": "4c5010747b7719bb886551b7f0bdc5e74952aa9aa437a9a67604285fbf426137",
+    "global_sha256": "6e8060c386fb0c4a04cf868f7c2a49b4dba7580e6a3c5bad391e6c087c43840d",
+    "n_rows": 1152,
+    "rows_sha256": "e64d6d73776b90b6baf485a3e49db3ca1f06e09ff7dd52ef09b6b407556dbb55"
+   },
+   "35": {
+    "summary_sha256": "770d84e1aac1314deab56d7fe9440340f693125e8899bb1bf09c35e2d7eed53e",
+    "global_sha256": "cb542d9816eecedb3cc1a83d1dc2bc50b21f3af9182bc0f9e8571e863372d1d5",
+    "n_rows": 1152,
+    "rows_sha256": "8c7a413a5635dde4d9d876e2ad5c7e0dc5427d1110d41c7e60f43a5b433fa6f6"
+   },
+   "40": {
+    "summary_sha256": "4e2b7d2a3b89b025689b6811851bd7414d63ebb77710331d86e3341185255767",
+    "global_sha256": "0b1056ea48ee8c3b1df5cc7c36d1511590279e55673a1c325a6e99dcf08e46ac",
+    "n_rows": 1152,
+    "rows_sha256": "cfd726e0d293ca0fda94cf6041fbdcdc36f90d500029682c9a640e504def0c9a"
+   },
+   "45": {
+    "summary_sha256": "5e1563da6e3b0f15e034252f82c675b6b885cb0afd0183a36ac237b3a5d83be6",
+    "global_sha256": "828fd9e00875ae9248781a6453eba08a17d33186eae81927bed42beb5c3b4884",
+    "n_rows": 1152,
+    "rows_sha256": "452e36caf98e043900cc93f8f6e83677112c3161d5d8f76128856bbb82d7af98"
+   },
+   "50": {
+    "summary_sha256": "20bc893568b0c302b270fc9b1f0ed4b75d483fce0d9c99e021291a40c27e1d0a",
+    "global_sha256": "b9cc420077d7a9fd367f78f07b6ebc3a88587df938f14a4b95ef2fd061239f7e",
+    "n_rows": 1152,
+    "rows_sha256": "21728c1573b47266d3dbfebe0941ce3d9c1468449609cb2b180678434dc81762"
+   },
+   "55": {
+    "summary_sha256": "29b2f923a3ebe821de9a2d309b56497f4fc9c15c0dfc2fd5251d200df5fa96c9",
+    "global_sha256": "61e8a9ad397bead2d8d3d22bbe070489f5d203c7b310c74f31df86d5c44c5773",
+    "n_rows": 1152,
+    "rows_sha256": "fe878dd23608b1bafb2f20225a00c607083556406ef764493b9769ecefafe792"
+   },
+   "60": {
+    "summary_sha256": "c7928bd4bded139cb5d84836c728b54d9c99e85956e75f4ac4d72b6b95e24c8b",
+    "global_sha256": "04c31ea48bb707c6d16d8f7408928686fc92e971313a959474eb0961178f6a8a",
+    "n_rows": 1152,
+    "rows_sha256": "4202fea9bcc7839160b130b625866cf097d4a1aad58c964d591ca72663d44a63"
+   }
+  },
+  "test": {},
+  "probe": {
+   "1": {
+    "summary_sha256": "797c4fdcd1ed74590d49f3e71a85a50d71aa400e2860fa6c3c9923e9537fdcf6",
+    "global_sha256": "7ab38427799c05a5c707c0adaa8672f8206ca032d0ca367450eb7faf060d02e9",
+    "n_rows": 144
+   },
+   "2": {
+    "summary_sha256": "f7e0430adc844076c3020a02d7e3f4bf3d61cce355d7adf88bf7d0dd1defbe2a",
+    "global_sha256": "086ad2e2284be0470e5f7ef2207f0da64dc78d002b7a3974a3c6608db0e65aa9",
+    "n_rows": 144
+   },
+   "3": {
+    "summary_sha256": "ce5c924fc963d00ca535bbb670e79359b19823019d53be9b0b0d537b57ac6dcb",
+    "global_sha256": "e353aba4daddf462f2b28d1f0cbe45aad3f16671a5f9e1ef71b0ebcd92db3ba7",
+    "n_rows": 144
+   },
+   "4": {
+    "summary_sha256": "8887f12a69c4170eaad5cbde0187f2ae714ee8d6cc198dd0d75b8a9347349ee9",
+    "global_sha256": "d8eb08d92d0c6569ba8690fbee9487dcd67ed3f0600ed2908a5c59eb5fe75699",
+    "n_rows": 144
+   },
+   "5": {
+    "summary_sha256": "f3f4f43af27090e9183f1b2d22646f036c00a9eafd31e49174e300423c790816",
+    "global_sha256": "8a54393fb06a7e600c2ff0f6d135a3407756c7efd167e9cbdee613a777aca9d8",
+    "n_rows": 144
+   },
+   "6": {
+    "summary_sha256": "d94eded5ac7086e8cc89dee0b1a9ae6a4d8f3f236406da7d5cbe8e4773c59444",
+    "global_sha256": "ed9df13143da5a637f07d51b9e3f826dc45afb5aace1d46ec5e1802e470d3841",
+    "n_rows": 144
+   },
+   "7": {
+    "summary_sha256": "db7244f95967e5468dbbe94124e2ff69020595d08fb66e373cd03e9f12b2dc16",
+    "global_sha256": "2da724634822088e7b48eadd4c663d5205546a9d2c7540b5851e1282bc6d357a",
+    "n_rows": 144
+   },
+   "8": {
+    "summary_sha256": "9184ce725850269ddf63630dd706ee95e20a8e1ce8c04a03116fcf11fd8727b7",
+    "global_sha256": "2f0774677ab6a49c81b429d67310c83f0e90cc78f1e5392e92bbd3f182d8136e",
+    "n_rows": 144
+   },
+   "9": {
+    "summary_sha256": "602654db59a6ff469c20742e29e2253c122a0523a941d75b02101f9964bf7509",
+    "global_sha256": "aeb25bb7041b61c497d60153f46ece82d8ab111814a3cf53e15d42fcf3691531",
+    "n_rows": 144
+   },
+   "10": {
+    "summary_sha256": "a191ced26181d8098bfd126a8ab5e210c42e029b4f2e1a2020e331b38ca51585",
+    "global_sha256": "1d1f2c3190f5599e74396b06865219df9e07de0ccd92ef50e5d67a3e760f086c",
+    "n_rows": 144
+   },
+   "11": {
+    "summary_sha256": "cc6fe8d52938e3caa380e1b5d4a0699d09272e23a1460a87d9cd5663e2fbf7b7",
+    "global_sha256": "2a0d4bbdb31a06389127b394118bda6f51cb6474c7c9c1303a59270a1c724189",
+    "n_rows": 144
+   },
+   "12": {
+    "summary_sha256": "8e45b1ec1c7a3c2aea35092f16785c220f8c27d4b96b01b6ae3ebe1460238060",
+    "global_sha256": "12cdaf3a0868fe99741f5eb4888aba720d715957ed2a437500aea8784a9f47c7",
+    "n_rows": 144
+   },
+   "13": {
+    "summary_sha256": "f4b5a79df962243e9493e7b47cf0d9e3f1e63c6ddfa658fc481aaabbc6a906ce",
+    "global_sha256": "ece64ebc843bd54ef70dcbe3ee18b9ef4568d8afe74b72ac4c2cb473d5c08aa1",
+    "n_rows": 144
+   },
+   "14": {
+    "summary_sha256": "bfc028d8e934f089dcb404491d98ce204de71fa9f3a605afbfe41a2895298142",
+    "global_sha256": "d0df6878229e45fe19b1292629246933f88eba46f5b6fced78ece031b5593e9e",
+    "n_rows": 144
+   },
+   "15": {
+    "summary_sha256": "055d25d8f8f8ca020faef0df809526312dac2ec8455ea88ad9270dd991adfcd2",
+    "global_sha256": "1f6ce9a4e0364a5b853fc82df984c46d927815959702c581ad1fd51d5b669b19",
+    "n_rows": 144
+   },
+   "16": {
+    "summary_sha256": "7dacd88bd3a5525d0ffebce7fae2768b8242aad0215aad6aeb17e77b9196cd1f",
+    "global_sha256": "d51974ae27f07aeae9577265fe66efda3eb5f73fce697cb1a3307ab9b0ca6a85",
+    "n_rows": 144
+   },
+   "17": {
+    "summary_sha256": "a614c82c5a9a5222af6968b280337bcf812d952aa3755b8cbc63d4baf6dc34bb",
+    "global_sha256": "f3698dbb31ea3baa0bfbe56e99138c63d58ac5ebe3904e79d5f3c0e3cd99e665",
+    "n_rows": 144
+   },
+   "18": {
+    "summary_sha256": "52c81ca6701df37050de0595fe3b4efed45cf2a6a26b613afeca56709c6e4087",
+    "global_sha256": "2efcc8bd070eff80d46dcb32b39036d30cc561132f2ff246a1c99bfa08556576",
+    "n_rows": 144
+   },
+   "19": {
+    "summary_sha256": "3076e2e8b366f9f1350db4261e28c8d3c6e143c157083ac74361294d4ae024ab",
+    "global_sha256": "9cc9db530374a3ec8e845c48db376c66166bad230ccfd9e03ed014303a4b8484",
+    "n_rows": 144
+   },
+   "20": {
+    "summary_sha256": "069783ec300f68f860791ebdd999023510ab32061f6c6d12672ebd93dafe241a",
+    "global_sha256": "30d30b462971a3ddc88f1efcb1124b4e51cbcf58008e8ef2a806829518d6ff81",
+    "n_rows": 144
+   },
+   "21": {
+    "summary_sha256": "63f6b3f2fa68dc61013bb2e4f2af085cafa83cb60b7a59c5d75605e49773ba12",
+    "global_sha256": "1271c0898ac421f49051e5cfac161a50c53dc04e2066ea32492810aeac4137cb",
+    "n_rows": 144
+   },
+   "22": {
+    "summary_sha256": "f46a11834a5e85489df9a59b77ff61753750670fd32eb061a60968ac7c9ce811",
+    "global_sha256": "999400ca01587c8e86223f3a7df49271ca0b760a43e3c82cc92d467c982e3ca3",
+    "n_rows": 144
+   },
+   "23": {
+    "summary_sha256": "a86568e471e8079e894b59828fc1eb3aefc18e514e6f0e0db852638dd9c3ebab",
+    "global_sha256": "70bb8d1539737aac9ef5d80604a09ada3e5dbf3ee53e1c893dcd1b844bd49ab1",
+    "n_rows": 144
+   },
+   "24": {
+    "summary_sha256": "c3967159e3506361df3368c5f63f80a20cd0617289a3ac7f3a16046a1a61e5e4",
+    "global_sha256": "3612675813e3497102f4a01f1972ea8c725440cb9bba41dbb023bc30e671fbe9",
+    "n_rows": 144
+   },
+   "25": {
+    "summary_sha256": "3562af75a5faf0150f448d351721ba599a2c003884ad9968673dcd5ade384e54",
+    "global_sha256": "49a21f1269120510f6d79b4c00b241e1fc165966e2e494aa46d57c3038e7cc77",
+    "n_rows": 144
+   },
+   "26": {
+    "summary_sha256": "c6345c4dde81ea67fabe993507a93bc2c4e5e74aa53ffe0d44c2e2bfa17750fe",
+    "global_sha256": "89ce7b39f49999ec5db0fe141eda30bf4a8595f1ebf4310421e7f22dc4e4fd2c",
+    "n_rows": 144
+   },
+   "27": {
+    "summary_sha256": "9af7b05528deff2b8140caf45505ebc9ebbfaf33c7406c42f90681e9036acdd7",
+    "global_sha256": "f21e6b962041e5e84f62462253d4d7b8138475a49cf279502cea7dd94a465203",
+    "n_rows": 144
+   },
+   "28": {
+    "summary_sha256": "a2cad184be9934f7066dac2bcffbf4e49910ce9e90369c6e711a3501c7d94783",
+    "global_sha256": "b7f22934918b1a096091a89c61305325480047ee68d9b175326be4512b3cb830",
+    "n_rows": 144
+   },
+   "29": {
+    "summary_sha256": "a514cdc264f609ba37ae04364b375f3f08ee16c463e86eb7f204259a96098e3f",
+    "global_sha256": "f9ce1fa790a953cdb7b27cd7aab717e559d9a79c1be03eb517563c245b7f3baf",
+    "n_rows": 144
+   },
+   "30": {
+    "summary_sha256": "82b7a68b4c6818e2e6d976ac85365902ae41f7b8c70df8acc4d7a668f3372f39",
+    "global_sha256": "6e8060c386fb0c4a04cf868f7c2a49b4dba7580e6a3c5bad391e6c087c43840d",
+    "n_rows": 144
+   },
+   "31": {
+    "summary_sha256": "ecf9a25597d8a249f34b141717cdb3db7ba499f388877249e6ab5a0bb1e7ee76",
+    "global_sha256": "2ba38051f4198cbddbdcccf0c5cfe5507fd6a75ed6b1517402fb3f99ae34a82e",
+    "n_rows": 144
+   },
+   "32": {
+    "summary_sha256": "325d1feb5fe6be51465c9e1892eba3ac29a82763e110d364f4f27740a671afa2",
+    "global_sha256": "e058ce94b827881ee768e856f396bd447dacfff8f6da5b7089558a25e960b917",
+    "n_rows": 144
+   },
+   "33": {
+    "summary_sha256": "30b10689afbcfcb5b8a220b8ee5b63f840006a95a421a47aaf47490b45f5f476",
+    "global_sha256": "908dca03b2aa447f317b7cdb47deb2abb768b00ba354190679ce34bd56b5c05c",
+    "n_rows": 144
+   },
+   "34": {
+    "summary_sha256": "63aa4ead5289b8923204bafb27d64e7a99a27f5d96fd68d93bc5a413602fe041",
+    "global_sha256": "91db2e0de11b137081807526b84fcf3fa29f048c8692ab13c9f2e1b17a31714f",
+    "n_rows": 144
+   },
+   "35": {
+    "summary_sha256": "01017c3ca91249ae279372593e3b0be9b56d6b47b08bb2d34f5ad91a08689fbd",
+    "global_sha256": "cb542d9816eecedb3cc1a83d1dc2bc50b21f3af9182bc0f9e8571e863372d1d5",
+    "n_rows": 144
+   },
+   "36": {
+    "summary_sha256": "14a2c7d3c6f8744bd9d31a2bca9a0cf182ee14ac12eaedb0c768231f9d12117b",
+    "global_sha256": "fe664fa0b9e1e4b8389df6b06d8259870748d969211314dfb00f9bea3a848d87",
+    "n_rows": 144
+   },
+   "37": {
+    "summary_sha256": "79d661778b0820a1b7ab2e7296de5dcf8832060442fcf4a863987c6bc6914c22",
+    "global_sha256": "93b3cea8fe62a4c9560d1f408caab31acf3c624aaac912bf935c10d72fb33a62",
+    "n_rows": 144
+   },
+   "38": {
+    "summary_sha256": "bf2dc4a15b2a1219bae43a86ff748899d4870df59ff2ebd176e8be736a38562e",
+    "global_sha256": "164db627846a444e43c167528dcb737387a8d55dee266a5036f9167ce8898dd4",
+    "n_rows": 144
+   },
+   "39": {
+    "summary_sha256": "edc50c481631b4d2099b2f6f968aa1de6fdb4cd108c3920773d7da2e449a30c4",
+    "global_sha256": "fa8c2d32fee416d58b70528af3ae5645e8dac7e77dc91990e763d05db94ad5f9",
+    "n_rows": 144
+   },
+   "40": {
+    "summary_sha256": "5ff034dceab1208e5962f8bdc9ace8905cc85d7cfb152a15a5c53e091b883aa5",
+    "global_sha256": "0b1056ea48ee8c3b1df5cc7c36d1511590279e55673a1c325a6e99dcf08e46ac",
+    "n_rows": 144
+   },
+   "41": {
+    "summary_sha256": "13884c549d4b88c468e188c3782d2a596f3b5dc1e58564717b82d711421ba23a",
+    "global_sha256": "11a45065ca69139b21dcdc77a0dac10fba71d543e7bf67b11232a4a574e8fe92",
+    "n_rows": 144
+   },
+   "42": {
+    "summary_sha256": "5cc9f157dcb344c50ff36a68b80d492f41dbe6874f2183f57c65703d0c55ce00",
+    "global_sha256": "36654e2333bc4ab6bd4fd1ac640a60bce591be5f9d79a7c06ab178bda3475b44",
+    "n_rows": 144
+   },
+   "43": {
+    "summary_sha256": "2595b71de539b711d6e37be6aadb53641b4a43b544625103bd16a9026902f986",
+    "global_sha256": "438a1df4c4e7a9e2607cc8a562342ca82422db2100ecb4df0eb168ad9e62a204",
+    "n_rows": 144
+   },
+   "44": {
+    "summary_sha256": "130f735f216ebbc9ccfc86fd201817c0df13289fa3082781436fd964e0eb6b77",
+    "global_sha256": "839868917624f960229282fdaff3f7ae2cd57774f9b695c0bb1c865c3a9a5063",
+    "n_rows": 144
+   },
+   "45": {
+    "summary_sha256": "2ebef0cc3b44fe30146f2f60a0aadb9b577d686595e0e428e422b69bdc385d59",
+    "global_sha256": "828fd9e00875ae9248781a6453eba08a17d33186eae81927bed42beb5c3b4884",
+    "n_rows": 144
+   },
+   "46": {
+    "summary_sha256": "343d7692687ee22ebf00ec8151e313d1700201153a1bf05f288d9bd30f6ac931",
+    "global_sha256": "9621cadef94ab7f6f9bf3faadb30d523e1b75f275f3643e665a06945ee5568f2",
+    "n_rows": 144
+   },
+   "47": {
+    "summary_sha256": "2be2cf22b2d96605eadf1860e6a606f467a338ee5b7f091c3ad7118786d00dcc",
+    "global_sha256": "56fd0c8ab222ff006b5e39fbdf30a42b8dfb76a3b04fe719c0c1ac9bba9f0dd0",
+    "n_rows": 144
+   },
+   "48": {
+    "summary_sha256": "4a4ece3f0511adc256e4c1a0cbe6cf6d2b6e716d424c3c46a4e63d8ec2d18705",
+    "global_sha256": "8d1d13c861f4462e3834e4ce7da095cb4cb03e59bc91a92aeff4fea28fdc381e",
+    "n_rows": 144
+   },
+   "49": {
+    "summary_sha256": "5d362a3657efb10b1027fbaf5f27b87db675554973612b6c69ebd273732daf57",
+    "global_sha256": "b3d1aee23247b9a6323880f6c549965235de6b4a1f9575b3ae0693b46fd4be0d",
+    "n_rows": 144
+   },
+   "50": {
+    "summary_sha256": "07e0b7c90eadb283fd105fa6f087e60f8846979b26413685572e583d683d2718",
+    "global_sha256": "b9cc420077d7a9fd367f78f07b6ebc3a88587df938f14a4b95ef2fd061239f7e",
+    "n_rows": 144
+   },
+   "51": {
+    "summary_sha256": "96dae15bff2ccd62e7ef6b74d344b08904b1772333b5484025912462ebd79e99",
+    "global_sha256": "b8fc103240d6fd21a3972c4f2d6fe2584207154e5100f54481879927ab46d68b",
+    "n_rows": 144
+   },
+   "52": {
+    "summary_sha256": "707c5cd0b88b4670d5cb23817480b9825dd72efbf53ccd968b8b59315b360ca8",
+    "global_sha256": "e802ca23b033e24f1c50b8df495eb27155c8b2895f4ea3d4f79ace1817e8e259",
+    "n_rows": 144
+   },
+   "53": {
+    "summary_sha256": "603011150d3d36910f401e68b92cf73a52635229381f508ead3b17b79315f1f3",
+    "global_sha256": "ae6d1d3c91643bfdfbf2406b0264b06f4af02a600d4a9eb35fbd8992d2fce5bd",
+    "n_rows": 144
+   },
+   "54": {
+    "summary_sha256": "a531578c9c8f874f1429a74f98c245bac247b1d855c33a87b3961ee63552d21a",
+    "global_sha256": "ce35a106d71cc3c0e870bdf900ad8c9902e9d680d9c339d640c6ed900fb9edc5",
+    "n_rows": 144
+   },
+   "55": {
+    "summary_sha256": "f2a00d7520eba644249800b800221e9d3c1be818e646fe21ff049a22c3079a92",
+    "global_sha256": "61e8a9ad397bead2d8d3d22bbe070489f5d203c7b310c74f31df86d5c44c5773",
+    "n_rows": 144
+   },
+   "56": {
+    "summary_sha256": "af462a68b6b8aa74f6cf97b0385b2f52b6c9cbc51135252ded1c5069ed97de7b",
+    "global_sha256": "a5b2b869b9e37856ceff30028d2171b926a3dd594e4544b36c9246dd5ba8232a",
+    "n_rows": 144
+   },
+   "57": {
+    "summary_sha256": "03f687ae7f2276482230a87b29646a1512b4a44cdbe14a157165e5369283dfe8",
+    "global_sha256": "b90f8c621e2f421fc15ea55b01fc24d772bf76ed2c32b8295808c1b035947aab",
+    "n_rows": 144
+   },
+   "58": {
+    "summary_sha256": "0111b0d57c2b8ed49d09d0ddfc8c796b1b30b39756b5ca72aad9662610880fb1",
+    "global_sha256": "e38511764028a5982fd22f119eb6880cb1c7a56e009096d0fedd1a5c389603d8",
+    "n_rows": 144
+   },
+   "59": {
+    "summary_sha256": "157a062db137a8d346c6a4400f902512070e00091ddbaefff31f3d01368ccc2f",
+    "global_sha256": "65d1a0431132959439a9425384472d2017c57c1d5f99a5bc31418ffb6d2f5e56",
+    "n_rows": 144
+   },
+   "60": {
+    "summary_sha256": "7646ac34e7fe83f9748adf409392d6e52c8a5536a26ef2e97fdb5c9b73b74628",
+    "global_sha256": "04c31ea48bb707c6d16d8f7408928686fc92e971313a959474eb0961178f6a8a",
+    "n_rows": 144
+   }
+  },
+  "locked_confirmation": {}
+ }
+}

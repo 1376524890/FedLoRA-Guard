@@ -1,0 +1,102 @@
+{
+  "verdict": "NO-GO",
+  "lambda": null,
+  "n_pass": 0,
+  "per_series_pass": {
+    "dolly_s42": {
+      "0.0": false,
+      "0.05": false,
+      "0.1": false,
+      "0.15": false,
+      "0.2": false,
+      "0.25": false,
+      "0.3": false,
+      "0.35": false,
+      "0.4": false,
+      "0.45": false,
+      "0.5": false
+    },
+    "dolly_s2026": {
+      "0.0": false,
+      "0.05": false,
+      "0.1": false,
+      "0.15": false,
+      "0.2": false,
+      "0.25": false,
+      "0.3": false,
+      "0.35": false,
+      "0.4": false,
+      "0.45": false,
+      "0.5": false
+    },
+    "pku_s42": {
+      "0.0": false,
+      "0.05": false,
+      "0.1": false,
+      "0.15": false,
+      "0.2": false,
+      "0.25": false,
+      "0.3": false,
+      "0.35": false,
+      "0.4": false,
+      "0.45": false,
+      "0.5": false
+    },
+    "pku_s2026": {
+      "0.0": false,
+      "0.05": false,
+      "0.1": false,
+      "0.15": false,
+      "0.2": false,
+      "0.25": false,
+      "0.3": false,
+      "0.35": false,
+      "0.4": false,
+      "0.45": false,
+      "0.5": false
+    }
+  },
+  "rule": "smallest pre-registered lambda passing in ALL development series",
+  "reason": "no pre-registered lambda passes in every development series",
+  "kind": "e11_task2_u12_ab_frozen_lambda",
+  "development_series": [
+    "dolly_s42",
+    "dolly_s2026",
+    "pku_s42",
+    "pku_s2026"
+  ],
+  "series_results": {
+    "dolly_s42": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/shadow_r036/dev_lambda_search.json",
+      "sha256": "6690faa0ea56bbf4d2d3fc5bd77e4eb570b9dd882b7c526fbda2eb40802a8301",
+      "verdict": "PREMISE_FAILED"
+    },
+    "dolly_s2026": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/dev_lambda_search.json",
+      "sha256": "46ff3ef5a51a1e923774e6b663e5450b97fade2bcf0e49ee40434c05fe91bb7e",
+      "verdict": "PREMISE_FAILED"
+    },
+    "pku_s42": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/dev_lambda_search.json",
+      "sha256": "23befb1734967a4ebe93a2705ea6e93c23004351409c1d4261534c00ce19c0cb",
+      "verdict": "PREMISE_FAILED"
+    },
+    "pku_s2026": {
+      "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/shadow_r041/dev_lambda_search.json",
+      "sha256": "62f027933c0c127b6c92b4ae32861ca9f6bbdbe6cb581813243a18d92dcb6afb",
+      "verdict": "PREMISE_FAILED"
+    }
+  },
+  "selection_split": "dev",
+  "detection_used_for_selection": false,
+  "holdout_or_locked_used_for_selection": false,
+  "config_hashes": {
+    "design_file": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+    "design_content": "3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97",
+    "run_file": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
+    "run_content": "6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d"
+  },
+  "global_lambda_decision": "NO_GO",
+  "q1_no_go_series": [],
+  "normalised_by": "src.e11.task2_u12_ab_dose60.run.stage_freeze_lambda"
+}

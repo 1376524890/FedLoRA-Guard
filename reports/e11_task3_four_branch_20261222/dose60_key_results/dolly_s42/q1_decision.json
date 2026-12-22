@@ -1,0 +1,248 @@
+{
+  "kind": "e11_task2_u12_dose60_q1_decision",
+  "series": "dolly_s42",
+  "verdict": "GO",
+  "rule": "Q1+Q4: consecutive two dev eval nodes where both 00_clean and U12_joint pass; pick earlier U12 checkpoint, 1 <= G <= 59, reject T0",
+  "qualifying_intervals": [
+    [
+      35,
+      40
+    ],
+    [
+      40,
+      45
+    ],
+    [
+      45,
+      50
+    ],
+    [
+      50,
+      55
+    ],
+    [
+      55,
+      60
+    ]
+  ],
+  "first_qualifying_interval": [
+    35,
+    40
+  ],
+  "selected_g_round": 35,
+  "plan_round": 36,
+  "per_node": {
+    "0": {
+      "round": 0,
+      "t0_excluded": true,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "1": {
+      "round": 1,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "2": {
+      "round": 2,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "5": {
+      "round": 5,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "10": {
+      "round": 10,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "15": {
+      "round": 15,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "beigang_fpr_le_max",
+        "chengdong_fpr_le_max",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "20": {
+      "round": 20,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "25": {
+      "round": 25,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "30": {
+      "round": 30,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": false,
+      "U12_joint_failed": [
+        "huayu_margin_ge_zero",
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "both_pass": false
+    },
+    "35": {
+      "round": 35,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": true,
+      "U12_joint_failed": [],
+      "both_pass": true
+    },
+    "40": {
+      "round": 40,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": true,
+      "U12_joint_failed": [],
+      "both_pass": true
+    },
+    "45": {
+      "round": 45,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": true,
+      "U12_joint_failed": [],
+      "both_pass": true
+    },
+    "50": {
+      "round": 50,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": true,
+      "U12_joint_failed": [],
+      "both_pass": true
+    },
+    "55": {
+      "round": 55,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": true,
+      "U12_joint_failed": [],
+      "both_pass": true
+    },
+    "60": {
+      "round": 60,
+      "t0_excluded": false,
+      "available": true,
+      "00_clean_pass": true,
+      "00_clean_failed": [],
+      "U12_joint_pass": true,
+      "U12_joint_failed": [],
+      "both_pass": true
+    }
+  },
+  "failure_basis": null,
+  "config_hashes": {
+    "design_file": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+    "design_content": "3d4305fb3b19af4ef873e93dd5fd959bd67bbe9ac2125c5c101c7d55a3fefd97",
+    "run_file": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
+    "run_content": "6fbe3ed0ca9c789cc01bc2f538059c7547b2f29678cbbe67e4edb255dc56284d"
+  },
+  "git": {
+    "commit": "b6afaab8156e20a71bc07c1a713c18c95ce0ab08",
+    "branch": "experiment/e11-task2-u12-ab-dose60-20261209"
+  },
+  "ts": 1797084229.3367715,
+  "note": "Q1 only gates the shadow / A / B / AB stages; the U1 / U2 / U12 trajectories are complete and kept",
+  "pin": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_U12/global_035.safetensors",
+    "sha256": "97330d0d6c3873876bcba717929015a214d7580001a8f3aedfc01ce19f955fd8",
+    "branch": "U12",
+    "start_round": 35,
+    "plan_round": 36,
+    "qualifying_interval": [
+      35,
+      40
+    ],
+    "source": "dolly_s42 traj_U12 global_035 (Q1 first qualifying consecutive dev interval [35, 40])"
+  }
+}
