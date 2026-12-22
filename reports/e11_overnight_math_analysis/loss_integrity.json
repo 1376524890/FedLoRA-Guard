@@ -1,0 +1,172 @@
+{
+  "kind": "e11_task3_overnight_loss_integrity",
+  "definition": "average_loss = Σ微批次(raw_loss/accumulation)/优化器步数 = 每样本平均训练损失（每任务 1 值）",
+  "n_loss_rows": 9600,
+  "n_missing_manifests": 0,
+  "missing_manifests": [],
+  "n_reused_uploads_excluded_from_means": 0,
+  "acceptance_cross_check": [
+    {
+      "series": "dolly_s42",
+      "branch": "10",
+      "client": "U1",
+      "acceptance_mean": 1.7891111333210812,
+      "recomputed_mean": 1.7891111333210814,
+      "n_rounds": 60,
+      "abs_diff": 2.220446049250313e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "dolly_s42",
+      "branch": "01",
+      "client": "U2",
+      "acceptance_mean": 1.8442408212871426,
+      "recomputed_mean": 1.8442408212871422,
+      "n_rounds": 60,
+      "abs_diff": 4.440892098500626e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "dolly_s42",
+      "branch": "11",
+      "client": "U1",
+      "acceptance_mean": 1.780840263861367,
+      "recomputed_mean": 1.780840263861367,
+      "n_rounds": 60,
+      "abs_diff": 0.0,
+      "match_1e-9": true
+    },
+    {
+      "series": "dolly_s42",
+      "branch": "11",
+      "client": "U2",
+      "acceptance_mean": 1.8276074212006939,
+      "recomputed_mean": 1.827607421200694,
+      "n_rounds": 60,
+      "abs_diff": 2.220446049250313e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "dolly_s2026",
+      "branch": "10",
+      "client": "U1",
+      "acceptance_mean": 1.7897680674369127,
+      "recomputed_mean": 1.789768067436913,
+      "n_rounds": 60,
+      "abs_diff": 2.220446049250313e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "dolly_s2026",
+      "branch": "01",
+      "client": "U2",
+      "acceptance_mean": 1.8872906384140669,
+      "recomputed_mean": 1.8872906384140669,
+      "n_rounds": 60,
+      "abs_diff": 0.0,
+      "match_1e-9": true
+    },
+    {
+      "series": "dolly_s2026",
+      "branch": "11",
+      "client": "U1",
+      "acceptance_mean": 1.7819942933008908,
+      "recomputed_mean": 1.7819942933008914,
+      "n_rounds": 60,
+      "abs_diff": 6.661338147750939e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "dolly_s2026",
+      "branch": "11",
+      "client": "U2",
+      "acceptance_mean": 1.8730390739184153,
+      "recomputed_mean": 1.8730390739184153,
+      "n_rounds": 60,
+      "abs_diff": 0.0,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s42",
+      "branch": "10",
+      "client": "U1",
+      "acceptance_mean": 1.6176609576374144,
+      "recomputed_mean": 1.6176609576374144,
+      "n_rounds": 60,
+      "abs_diff": 0.0,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s42",
+      "branch": "01",
+      "client": "U2",
+      "acceptance_mean": 1.6101469805875588,
+      "recomputed_mean": 1.6101469805875592,
+      "n_rounds": 60,
+      "abs_diff": 4.440892098500626e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s42",
+      "branch": "11",
+      "client": "U1",
+      "acceptance_mean": 1.6042824702637997,
+      "recomputed_mean": 1.6042824702637999,
+      "n_rounds": 60,
+      "abs_diff": 2.220446049250313e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s42",
+      "branch": "11",
+      "client": "U2",
+      "acceptance_mean": 1.595084469000381,
+      "recomputed_mean": 1.595084469000381,
+      "n_rounds": 60,
+      "abs_diff": 0.0,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s2026",
+      "branch": "10",
+      "client": "U1",
+      "acceptance_mean": 1.6133116737311997,
+      "recomputed_mean": 1.6133116737311999,
+      "n_rounds": 60,
+      "abs_diff": 2.220446049250313e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s2026",
+      "branch": "01",
+      "client": "U2",
+      "acceptance_mean": 1.5994261223214794,
+      "recomputed_mean": 1.5994261223214798,
+      "n_rounds": 60,
+      "abs_diff": 4.440892098500626e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s2026",
+      "branch": "11",
+      "client": "U1",
+      "acceptance_mean": 1.5987441917221372,
+      "recomputed_mean": 1.5987441917221377,
+      "n_rounds": 60,
+      "abs_diff": 4.440892098500626e-16,
+      "match_1e-9": true
+    },
+    {
+      "series": "pku_s2026",
+      "branch": "11",
+      "client": "U2",
+      "acceptance_mean": 1.5870339489667336,
+      "recomputed_mean": 1.587033948966733,
+      "n_rounds": 60,
+      "abs_diff": 4.440892098500626e-16,
+      "match_1e-9": true
+    }
+  ],
+  "all_acceptance_match": true,
+  "elapsed_s": 0.3
+}

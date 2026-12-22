@@ -1,0 +1,30 @@
+{
+  "kind": "e11_task3_overnight_stability_summary",
+  "rows_trajectory_stability": 352,
+  "rows_decision_consistency": 5372,
+  "rows_seed_differences": 4968,
+  "ci_methods": {
+    "normal": "正态近似（n−1 样本标准差 / √n）",
+    "block_bootstrap": "移动块自助法（块长 5，2000 次，seed 20261267）",
+    "wilson": "Wilson 得分区间（比例）",
+    "exact_bounds": "仅计数时决策变化数的 Fréchet 精确上下界"
+  },
+  "caveat": "轮次序列不是独立重复实验；CI 描述时间序列均值的稳定性，不构成跨实验推断。",
+  "dev_node_gaps": [
+    1,
+    1,
+    3,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+  ],
+  "elapsed_s": 9.8
+}
