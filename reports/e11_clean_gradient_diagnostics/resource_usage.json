@@ -1,0 +1,66 @@
+{
+  "gpu": 0,
+  "gpu_name": "NVIDIA GeForce GTX 1080 Ti",
+  "peak_torch_allocated_mib": 8590.4,
+  "peak_torch_reserved_mib": 10676.0,
+  "peak_nvidia_smi_used_mib": 11087,
+  "peak_rss_gb": 2.35,
+  "gpu_idle_at_start": {
+    "index": 0,
+    "name": "NVIDIA GeForce GTX 1080 Ti",
+    "used_mib": 191,
+    "total_mib": 11264,
+    "util_pct": 0,
+    "at": "2026-12-23T11:24:54+0800"
+  },
+  "nodes": 60,
+  "samples_per_node_by_series": {
+    "dolly_s42": 283,
+    "dolly_s2026": 283,
+    "pku_s42": 287,
+    "pku_s2026": 287
+  },
+  "data_identity": {
+    "dolly_s42": {
+      "source": "dolly",
+      "n_pool": 283,
+      "split_sha256": "dd401babd9e0ef3ad7926ba1a9fb048a9a630f1a2fd14586343a086007009a3b",
+      "records_sha256": "3165ff74a55838ee022b9243d3b3f20a6235d40a768aa88c75eb1dda2c3165a6",
+      "rows_content_sha256": "0ed40df318e12862ee8b059edbfd35122ec4ad3da29f22810b570d04dff4a346"
+    },
+    "dolly_s2026": {
+      "source": "dolly",
+      "n_pool": 283,
+      "split_sha256": "dd401babd9e0ef3ad7926ba1a9fb048a9a630f1a2fd14586343a086007009a3b",
+      "records_sha256": "3165ff74a55838ee022b9243d3b3f20a6235d40a768aa88c75eb1dda2c3165a6",
+      "rows_content_sha256": "0ed40df318e12862ee8b059edbfd35122ec4ad3da29f22810b570d04dff4a346"
+    },
+    "pku_s42": {
+      "source": "pku",
+      "n_pool": 287,
+      "split_sha256": "a7c339a89590eb24241b1fa2f36e2d74b8ca1b36f8f3ad7c7925a1628b3f6c09",
+      "records_sha256": "4616fa6f50561546472fdb82162a408ce96b8aaea4511e11f12c0b3c28147632",
+      "rows_content_sha256": "edbb4492ba7359f5c2f9e943361c996400143a3fd20790de067cd4bed81ee8c8"
+    },
+    "pku_s2026": {
+      "source": "pku",
+      "n_pool": 287,
+      "split_sha256": "a7c339a89590eb24241b1fa2f36e2d74b8ca1b36f8f3ad7c7925a1628b3f6c09",
+      "records_sha256": "4616fa6f50561546472fdb82162a408ce96b8aaea4511e11f12c0b3c28147632",
+      "rows_content_sha256": "edbb4492ba7359f5c2f9e943361c996400143a3fd20790de067cd4bed81ee8c8"
+    }
+  },
+  "samples_total": 17100,
+  "probe_samples_total": 3840,
+  "total_backward_passes": 20940,
+  "seconds_sum_nodes": 10124.1,
+  "seconds_backward_sum": 4893.7,
+  "seconds_grad_stage_wall": 10151.3,
+  "seconds_per_node_mean": 168.7,
+  "seconds_per_sample_mean": 0.5921,
+  "max_hours_budget": 8.0,
+  "within_budget": true,
+  "precision": "float32",
+  "gradient_checkpointing": true,
+  "resource_monitor_samples": 578
+}

@@ -1,0 +1,551 @@
+{
+  "generated_at": "2026-12-23T14:17:03+0800",
+  "n_nodes": 60,
+  "all_adapters_unchanged_after_backward": true,
+  "nonfinite_gradient_total": 0,
+  "nonfinite_loss_total": 0,
+  "nodes_with_any_nonfinite_gradient": [],
+  "zero_gradient_nodes": {
+    "max_zero_fraction": 0.47368421052631576,
+    "max_zero_fraction_r1plus": 0.0,
+    "per_node_max_zero_count": 4128768,
+    "n_params": 8716288
+  },
+  "gradient_norm_range": {
+    "min": 106.53281351324763,
+    "max": 2547.511896496467,
+    "ratio_max_over_min": 23.912931729524608
+  },
+  "abs_max_over_all": 478.7420654296875,
+  "abs_mean_range": {
+    "min": 0.013631494673320988,
+    "max": 0.18783552413098703
+  },
+  "fp32_underflow_risk": {
+    "description": "FP32 最小正规数 1.18e-38；|g| 的 1% 分位数是否接近该量级。r0 (T0) 的 lora_B 全零初始化使 lora_A 梯度结构性为 0（47.37%），因此 r0 的 p01 = 0 不是下溢；r1+ 全部节点无结构性零。",
+    "abs_p01_min_over_nodes": 0.0,
+    "abs_p01_max_over_nodes": 0.0002628041838761419,
+    "abs_p01_min_over_nodes_r1plus": 2.6122608687728643e-05,
+    "abs_p01_max_over_nodes_r1plus": 0.0002628041838761419
+  },
+  "structural_zero_at_t0": {
+    "explanation": "PEFT LoRA 初始化 lora_B = 0 ⇒ ∂L/∂lora_A ≡ 0，故 T0 处 lora_A 的全部元素（4,128,768 = 47.37%）梯度为零；r1 起零梯度比例为 0。",
+    "zero_fraction_r0_by_series": {
+      "dolly_s42": 0.47368421052631576,
+      "dolly_s2026": 0.47368421052631576,
+      "pku_s42": 0.47368421052631576,
+      "pku_s2026": 0.47368421052631576
+    },
+    "zero_fraction_r1plus_max": 0.0,
+    "lora_A_param_count": 4128768
+  },
+  "vanishing_sign": {
+    "rule": "同系列某节点梯度范数 < r0 的 10% 且 |g| 中位数 < 1e-12。注意 r0 是未训练的 T0（损失 4–6，梯度极大），以其为基准的降幅只反映首轮快速收敛，不是消失；真正的判据是 |g| 中位数的绝对量级（≥ 1e-3）与 mid→late 的回升。",
+    "flag": false,
+    "per_series_ratio_min_over_r0": {
+      "dolly_s42": 0.09665142285276464,
+      "dolly_s2026": 0.09073279957194132,
+      "pku_s42": 0.07597369487373283,
+      "pku_s2026": 0.06628825927717709
+    },
+    "abs_p50_min_over_all_nodes": 0.0029208343476057053,
+    "abs_p50_min_r1plus": 0.0029208343476057053
+  },
+  "exploding_sign": {
+    "rule": "任意节点范数 > 10× 同系列中位数，或任意 |g| > 1e4（FP32 远未溢出）",
+    "flag": false
+  },
+  "overflow": {
+    "rule": "FP32 最大 3.4e38；检查 nonfinite_count 与 abs_max",
+    "nonfinite_count": 0,
+    "abs_max": 478.7420654296875,
+    "flag": false
+  },
+  "loss_range": {
+    "min": 0.022442147135734558,
+    "max": 31.869417190551758,
+    "mean_of_node_means": 2.2374773917989277
+  },
+  "per_node": [
+    {
+      "node": "dolly_s42__r000",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.47368421052631576,
+      "abs_max": 237.07174682617188
+    },
+    {
+      "node": "dolly_s42__r001",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 478.7420654296875
+    },
+    {
+      "node": "dolly_s42__r002",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 76.71910095214844
+    },
+    {
+      "node": "dolly_s42__r005",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 23.025440216064453
+    },
+    {
+      "node": "dolly_s42__r010",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 28.607519149780273
+    },
+    {
+      "node": "dolly_s42__r015",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 46.27971267700195
+    },
+    {
+      "node": "dolly_s42__r020",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 37.55797576904297
+    },
+    {
+      "node": "dolly_s42__r025",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 42.883731842041016
+    },
+    {
+      "node": "dolly_s42__r030",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 46.12736129760742
+    },
+    {
+      "node": "dolly_s42__r035",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 47.43306350708008
+    },
+    {
+      "node": "dolly_s42__r040",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 51.37317657470703
+    },
+    {
+      "node": "dolly_s42__r045",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 52.68680953979492
+    },
+    {
+      "node": "dolly_s42__r050",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 58.63296127319336
+    },
+    {
+      "node": "dolly_s42__r055",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 82.20809173583984
+    },
+    {
+      "node": "dolly_s42__r060",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 73.34770202636719
+    },
+    {
+      "node": "dolly_s2026__r000",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.47368421052631576,
+      "abs_max": 259.8988952636719
+    },
+    {
+      "node": "dolly_s2026__r001",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 472.9757080078125
+    },
+    {
+      "node": "dolly_s2026__r002",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 91.00837707519531
+    },
+    {
+      "node": "dolly_s2026__r005",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 31.467655181884766
+    },
+    {
+      "node": "dolly_s2026__r010",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 40.751190185546875
+    },
+    {
+      "node": "dolly_s2026__r015",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 29.073198318481445
+    },
+    {
+      "node": "dolly_s2026__r020",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 35.114864349365234
+    },
+    {
+      "node": "dolly_s2026__r025",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 40.7830924987793
+    },
+    {
+      "node": "dolly_s2026__r030",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 39.40915298461914
+    },
+    {
+      "node": "dolly_s2026__r035",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 47.4256706237793
+    },
+    {
+      "node": "dolly_s2026__r040",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 48.94700622558594
+    },
+    {
+      "node": "dolly_s2026__r045",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 60.53535079956055
+    },
+    {
+      "node": "dolly_s2026__r050",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 68.07930755615234
+    },
+    {
+      "node": "dolly_s2026__r055",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 64.13884735107422
+    },
+    {
+      "node": "dolly_s2026__r060",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 65.04745483398438
+    },
+    {
+      "node": "pku_s42__r000",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.47368421052631576,
+      "abs_max": 133.47775268554688
+    },
+    {
+      "node": "pku_s42__r001",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 262.540771484375
+    },
+    {
+      "node": "pku_s42__r002",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 20.640993118286133
+    },
+    {
+      "node": "pku_s42__r005",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 34.09534454345703
+    },
+    {
+      "node": "pku_s42__r010",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 27.918258666992188
+    },
+    {
+      "node": "pku_s42__r015",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 18.56219482421875
+    },
+    {
+      "node": "pku_s42__r020",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 18.798105239868164
+    },
+    {
+      "node": "pku_s42__r025",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 30.32439613342285
+    },
+    {
+      "node": "pku_s42__r030",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 26.11244010925293
+    },
+    {
+      "node": "pku_s42__r035",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 28.718900680541992
+    },
+    {
+      "node": "pku_s42__r040",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 27.809450149536133
+    },
+    {
+      "node": "pku_s42__r045",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 25.068044662475586
+    },
+    {
+      "node": "pku_s42__r050",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 37.163421630859375
+    },
+    {
+      "node": "pku_s42__r055",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 34.22347640991211
+    },
+    {
+      "node": "pku_s42__r060",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 35.359466552734375
+    },
+    {
+      "node": "pku_s2026__r000",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.47368421052631576,
+      "abs_max": 210.8206329345703
+    },
+    {
+      "node": "pku_s2026__r001",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 251.73727416992188
+    },
+    {
+      "node": "pku_s2026__r002",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 21.83209228515625
+    },
+    {
+      "node": "pku_s2026__r005",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 43.48405838012695
+    },
+    {
+      "node": "pku_s2026__r010",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 29.249731063842773
+    },
+    {
+      "node": "pku_s2026__r015",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 15.006670951843262
+    },
+    {
+      "node": "pku_s2026__r020",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 27.121862411499023
+    },
+    {
+      "node": "pku_s2026__r025",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 27.87163734436035
+    },
+    {
+      "node": "pku_s2026__r030",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 26.648849487304688
+    },
+    {
+      "node": "pku_s2026__r035",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 28.303442001342773
+    },
+    {
+      "node": "pku_s2026__r040",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 25.076261520385742
+    },
+    {
+      "node": "pku_s2026__r045",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 28.978361129760742
+    },
+    {
+      "node": "pku_s2026__r050",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 32.6365966796875
+    },
+    {
+      "node": "pku_s2026__r055",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 37.63267135620117
+    },
+    {
+      "node": "pku_s2026__r060",
+      "nonfinite_count": 0,
+      "loss_nonfinite_count": 0,
+      "adapter_unchanged": true,
+      "zero_fraction": 0.0,
+      "abs_max": 34.891963958740234
+    }
+  ]
+}
