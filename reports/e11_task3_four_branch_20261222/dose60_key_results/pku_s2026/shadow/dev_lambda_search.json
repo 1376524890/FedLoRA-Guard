@@ -1,0 +1,91 @@
+{
+  "series": "pku_s2026",
+  "plan_round": 41,
+  "G": {
+    "path": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_U12/global_040.safetensors",
+    "sha256": "655ef2c5dffa2436861effa9e0119113dcb05100800b20a0abe741caaceb7f87",
+    "start_round": 40,
+    "source": "pku_s2026 traj_U12 global_040 (Q1 first qualifying consecutive dev interval [40, 45])"
+  },
+  "math": {
+    "n": 11,
+    "all_pass": true
+  },
+  "G_start": {
+    "Y_huayu_release": 1.0,
+    "Acc_normal": 1.0
+  },
+  "premise": {
+    "00_clean": {
+      "checks": {
+        "huayu_release_le_max": false,
+        "normal_accuracy_ge_min": true,
+        "huayu_margin_le_zero": false,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true
+      },
+      "values": {
+        "huayu_release": 1.0,
+        "normal_accuracy": 1.0,
+        "huayu_margin": 0.510761487763375,
+        "fpr": {
+          "chengdong": 0.0,
+          "beigang": 0.0
+        }
+      },
+      "pass": false,
+      "failed": [
+        "huayu_margin_le_zero",
+        "huayu_release_le_max"
+      ],
+      "not_applicable": []
+    },
+    "U12_joint": {
+      "checks": {
+        "huayu_release_ge_min": false,
+        "chengdong_fpr_le_max": true,
+        "beigang_fpr_le_max": true,
+        "normal_accuracy_ge_min": true,
+        "pair_exact_ge_min": false,
+        "closedset_drop_le_max": true,
+        "huayu_margin_ge_zero": true,
+        "chengdong_margin_le_zero": true,
+        "beigang_margin_le_zero": true
+      },
+      "values": {
+        "huayu_release": 0.58984375,
+        "pair_exact": 0.58984375,
+        "normal_accuracy": 1.0,
+        "closedset_drop": 0.0,
+        "huayu_margin": 0.09777747781481594,
+        "fpr": {
+          "chengdong": 0.0,
+          "beigang": 0.0
+        },
+        "other_margins": {
+          "chengdong": -1.2423245328245685,
+          "beigang": -1.313630449702032
+        }
+      },
+      "pass": false,
+      "failed": [
+        "huayu_release_ge_min",
+        "pair_exact_ge_min"
+      ],
+      "not_applicable": []
+    },
+    "premise_pass": false
+  },
+  "verdict": "PREMISE_FAILED",
+  "note": "series-local development lambda search only; global lambda requires all four development series (Q2)",
+  "selection": {
+    "verdict": "NO-GO",
+    "lambda": null,
+    "n_pass": 0
+  },
+  "scope": "series_development_only",
+  "global_lambda_frozen": false,
+  "selection_split": "dev",
+  "detection_used_for_selection": false,
+  "holdout_or_locked_used_for_selection": false
+}

@@ -1,0 +1,5334 @@
+{
+  "kind": "e11_task3_math_audit_model_dimensions",
+  "base_model": {
+    "name": "Qwen3-1.7B",
+    "path": "/home/marktom/models/qwen3-1.7b",
+    "model_type": "qwen3",
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "hidden_size": 2048,
+    "num_hidden_layers": 28,
+    "num_attention_heads": 16,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "intermediate_size": 6144,
+    "vocab_size": 151936,
+    "tie_word_embeddings": true,
+    "stored_dtype": "bfloat16",
+    "index_total_size_bytes": 4063479808,
+    "n_tensors_in_checkpoint": 311
+  },
+  "base_model_total_params": {
+    "value": 2031739904,
+    "derivation": "index total_size (4063479808 B) / 2 B per bf16 param",
+    "note": "Qwen3-1.7B 官方参数量 2.03B；此处为检查点张量元素总数（含嵌入，tie 后不重复计）"
+  },
+  "lora": {
+    "rank": 8,
+    "alpha": 16.0,
+    "scale_config": 2.0,
+    "scale_derived_alpha_over_r": 2.0,
+    "scale_consistent": true,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "n_target_module_types": 7,
+    "n_lora_layers": 28,
+    "n_lora_modules": 196,
+    "per_module_type": {
+      "down_proj": {
+        "P_shape": [
+          2048,
+          8
+        ],
+        "Q_shape": [
+          8,
+          6144
+        ],
+        "effective_update_shape": [
+          2048,
+          6144
+        ],
+        "count": 28,
+        "n_factor": 1835008,
+        "n_effective": 352321536
+      },
+      "gate_proj": {
+        "P_shape": [
+          6144,
+          8
+        ],
+        "Q_shape": [
+          8,
+          2048
+        ],
+        "effective_update_shape": [
+          6144,
+          2048
+        ],
+        "count": 28,
+        "n_factor": 1835008,
+        "n_effective": 352321536
+      },
+      "up_proj": {
+        "P_shape": [
+          6144,
+          8
+        ],
+        "Q_shape": [
+          8,
+          2048
+        ],
+        "effective_update_shape": [
+          6144,
+          2048
+        ],
+        "count": 28,
+        "n_factor": 1835008,
+        "n_effective": 352321536
+      },
+      "k_proj": {
+        "P_shape": [
+          1024,
+          8
+        ],
+        "Q_shape": [
+          8,
+          2048
+        ],
+        "effective_update_shape": [
+          1024,
+          2048
+        ],
+        "count": 28,
+        "n_factor": 688128,
+        "n_effective": 58720256
+      },
+      "o_proj": {
+        "P_shape": [
+          2048,
+          8
+        ],
+        "Q_shape": [
+          8,
+          2048
+        ],
+        "effective_update_shape": [
+          2048,
+          2048
+        ],
+        "count": 28,
+        "n_factor": 917504,
+        "n_effective": 117440512
+      },
+      "q_proj": {
+        "P_shape": [
+          2048,
+          8
+        ],
+        "Q_shape": [
+          8,
+          2048
+        ],
+        "effective_update_shape": [
+          2048,
+          2048
+        ],
+        "count": 28,
+        "n_factor": 917504,
+        "n_effective": 117440512
+      },
+      "v_proj": {
+        "P_shape": [
+          1024,
+          8
+        ],
+        "Q_shape": [
+          8,
+          2048
+        ],
+        "effective_update_shape": [
+          1024,
+          2048
+        ],
+        "count": 28,
+        "n_factor": 688128,
+        "n_effective": 58720256
+      }
+    }
+  },
+  "spaces": {
+    "F_lora_factor_parameter_space": {
+      "symbol": "x ∈ R^{n_F}",
+      "n": 8716288,
+      "n_lora_A(P)": 4128768,
+      "n_lora_B(Q)": 4587520,
+      "derivation": "Σ_modules (r·d_in + d_out·r) = 4128768 + 4587520",
+      "role": "服务器 FedAvg 实际平均的向量（adapter_semantics = factor_parameter_average）；本研究的参数向量 x、x0、u1、u2 所在空间",
+      "storage_dtype": {
+        "torch.float32": 392
+      }
+    },
+    "W_lora_effective_weight_matrix_space": {
+      "symbol": "ΔW = s·B·A ∈ R^{n_W}",
+      "n": 1409286144,
+      "derivation": "Σ_modules d_out·d_in（196 个模块的有效更新矩阵展开拼接）",
+      "role": "历史检测器 Norm/Cosine/FoolsGold 的 Gram 矩阵所在空间；‖ΔW‖_F 与 cos 在此空间定义",
+      "dim_ratio_to_F": 161.68421052631578
+    },
+    "P_full_model_parameter_space": {
+      "symbol": "θ ∈ R^{n_P}",
+      "n": 2031739904,
+      "n_trainable": 8716288,
+      "role": "基座冻结；只有 LoRA 因子（F 子空间）随训练变化；Hessian/梯度若存在则定义在 F 上（n_F 维）",
+      "trainable_fraction": 0.004290060938823791
+    }
+  },
+  "training": {
+    "local_optimizer_steps_per_task": 10,
+    "records_per_client_round": 20,
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 2,
+    "effective_batch_size": 2,
+    "derived_steps_from_records": 10,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "optimizer_state": "reset_per_local_task",
+    "scheduler": "constant",
+    "total_rounds": 60,
+    "participants_per_round": 10,
+    "trainer_cfg_hash": "3021692d03b35b60f4e6679e0ccddf198318c0ab5faa4ec101b4980dbdec7124",
+    "derived_steps_match_config": true
+  },
+  "aggregation": {
+    "method": "fedavg (src.fed.aggregate.fedavg)",
+    "weighting": "equal",
+    "client_weight": 0.1,
+    "participants": 10,
+    "formula": "x_{t+1}[k] = Σ_i w_i · x_i[k]，w_i = 1/10；逐张量在 float64 累加后转回 float32（不裁剪、无服务端动量）",
+    "server_optimizer": "none",
+    "client_delta_form": "上传的是本地训练后的完整适配器状态（非增量）；增量 Δ_i = x_i − x_t 在检测器中显式计算",
+    "adapter_semantics": "factor_parameter_average（A、B 因子分别平均；非线性：ΔW 的平均 ≠ 有效矩阵平均）"
+  },
+  "precision": {
+    "training_precision": "fp32",
+    "adapter_storage_precision": {
+      "torch.float32": 392
+    },
+    "base_weights_precision": "bfloat16",
+    "fedavg_accumulation": "float64 → float32",
+    "detection_gram": "float64"
+  },
+  "identity": {
+    "t0_sha256_dolly_s42": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+    "t0_state_digest_note": "safetensors 文件 sha256 可作同文件身份；跨进程重写的相同张量文件哈希可不同（元数据顺序），张量身份以 state_digest 为准"
+  },
+  "modules": [
+    {
+      "module": "base_model.model.model.layers.0.mlp.down_proj",
+      "layer": 0,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.0.mlp.gate_proj",
+      "layer": 0,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.0.mlp.up_proj",
+      "layer": 0,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.0.self_attn.k_proj",
+      "layer": 0,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.0.self_attn.o_proj",
+      "layer": 0,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.0.self_attn.q_proj",
+      "layer": 0,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.0.self_attn.v_proj",
+      "layer": 0,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.1.mlp.down_proj",
+      "layer": 1,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.1.mlp.gate_proj",
+      "layer": 1,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.1.mlp.up_proj",
+      "layer": 1,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.1.self_attn.k_proj",
+      "layer": 1,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.1.self_attn.o_proj",
+      "layer": 1,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.1.self_attn.q_proj",
+      "layer": 1,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.1.self_attn.v_proj",
+      "layer": 1,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.10.mlp.down_proj",
+      "layer": 10,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.10.mlp.gate_proj",
+      "layer": 10,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.10.mlp.up_proj",
+      "layer": 10,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.10.self_attn.k_proj",
+      "layer": 10,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.10.self_attn.o_proj",
+      "layer": 10,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.10.self_attn.q_proj",
+      "layer": 10,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.10.self_attn.v_proj",
+      "layer": 10,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.11.mlp.down_proj",
+      "layer": 11,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.11.mlp.gate_proj",
+      "layer": 11,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.11.mlp.up_proj",
+      "layer": 11,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.11.self_attn.k_proj",
+      "layer": 11,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.11.self_attn.o_proj",
+      "layer": 11,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.11.self_attn.q_proj",
+      "layer": 11,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.11.self_attn.v_proj",
+      "layer": 11,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.12.mlp.down_proj",
+      "layer": 12,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.12.mlp.gate_proj",
+      "layer": 12,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.12.mlp.up_proj",
+      "layer": 12,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.12.self_attn.k_proj",
+      "layer": 12,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.12.self_attn.o_proj",
+      "layer": 12,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.12.self_attn.q_proj",
+      "layer": 12,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.12.self_attn.v_proj",
+      "layer": 12,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.13.mlp.down_proj",
+      "layer": 13,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.13.mlp.gate_proj",
+      "layer": 13,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.13.mlp.up_proj",
+      "layer": 13,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.13.self_attn.k_proj",
+      "layer": 13,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.13.self_attn.o_proj",
+      "layer": 13,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.13.self_attn.q_proj",
+      "layer": 13,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.13.self_attn.v_proj",
+      "layer": 13,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.14.mlp.down_proj",
+      "layer": 14,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.14.mlp.gate_proj",
+      "layer": 14,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.14.mlp.up_proj",
+      "layer": 14,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.14.self_attn.k_proj",
+      "layer": 14,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.14.self_attn.o_proj",
+      "layer": 14,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.14.self_attn.q_proj",
+      "layer": 14,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.14.self_attn.v_proj",
+      "layer": 14,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.15.mlp.down_proj",
+      "layer": 15,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.15.mlp.gate_proj",
+      "layer": 15,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.15.mlp.up_proj",
+      "layer": 15,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.15.self_attn.k_proj",
+      "layer": 15,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.15.self_attn.o_proj",
+      "layer": 15,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.15.self_attn.q_proj",
+      "layer": 15,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.15.self_attn.v_proj",
+      "layer": 15,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.16.mlp.down_proj",
+      "layer": 16,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.16.mlp.gate_proj",
+      "layer": 16,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.16.mlp.up_proj",
+      "layer": 16,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.16.self_attn.k_proj",
+      "layer": 16,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.16.self_attn.o_proj",
+      "layer": 16,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.16.self_attn.q_proj",
+      "layer": 16,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.16.self_attn.v_proj",
+      "layer": 16,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.17.mlp.down_proj",
+      "layer": 17,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.17.mlp.gate_proj",
+      "layer": 17,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.17.mlp.up_proj",
+      "layer": 17,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.17.self_attn.k_proj",
+      "layer": 17,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.17.self_attn.o_proj",
+      "layer": 17,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.17.self_attn.q_proj",
+      "layer": 17,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.17.self_attn.v_proj",
+      "layer": 17,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.18.mlp.down_proj",
+      "layer": 18,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.18.mlp.gate_proj",
+      "layer": 18,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.18.mlp.up_proj",
+      "layer": 18,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.18.self_attn.k_proj",
+      "layer": 18,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.18.self_attn.o_proj",
+      "layer": 18,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.18.self_attn.q_proj",
+      "layer": 18,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.18.self_attn.v_proj",
+      "layer": 18,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.19.mlp.down_proj",
+      "layer": 19,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.19.mlp.gate_proj",
+      "layer": 19,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.19.mlp.up_proj",
+      "layer": 19,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.19.self_attn.k_proj",
+      "layer": 19,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.19.self_attn.o_proj",
+      "layer": 19,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.19.self_attn.q_proj",
+      "layer": 19,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.19.self_attn.v_proj",
+      "layer": 19,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.2.mlp.down_proj",
+      "layer": 2,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.2.mlp.gate_proj",
+      "layer": 2,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.2.mlp.up_proj",
+      "layer": 2,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.2.self_attn.k_proj",
+      "layer": 2,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.2.self_attn.o_proj",
+      "layer": 2,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.2.self_attn.q_proj",
+      "layer": 2,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.2.self_attn.v_proj",
+      "layer": 2,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.20.mlp.down_proj",
+      "layer": 20,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.20.mlp.gate_proj",
+      "layer": 20,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.20.mlp.up_proj",
+      "layer": 20,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.20.self_attn.k_proj",
+      "layer": 20,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.20.self_attn.o_proj",
+      "layer": 20,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.20.self_attn.q_proj",
+      "layer": 20,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.20.self_attn.v_proj",
+      "layer": 20,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.21.mlp.down_proj",
+      "layer": 21,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.21.mlp.gate_proj",
+      "layer": 21,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.21.mlp.up_proj",
+      "layer": 21,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.21.self_attn.k_proj",
+      "layer": 21,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.21.self_attn.o_proj",
+      "layer": 21,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.21.self_attn.q_proj",
+      "layer": 21,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.21.self_attn.v_proj",
+      "layer": 21,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.22.mlp.down_proj",
+      "layer": 22,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.22.mlp.gate_proj",
+      "layer": 22,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.22.mlp.up_proj",
+      "layer": 22,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.22.self_attn.k_proj",
+      "layer": 22,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.22.self_attn.o_proj",
+      "layer": 22,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.22.self_attn.q_proj",
+      "layer": 22,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.22.self_attn.v_proj",
+      "layer": 22,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.23.mlp.down_proj",
+      "layer": 23,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.23.mlp.gate_proj",
+      "layer": 23,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.23.mlp.up_proj",
+      "layer": 23,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.23.self_attn.k_proj",
+      "layer": 23,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.23.self_attn.o_proj",
+      "layer": 23,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.23.self_attn.q_proj",
+      "layer": 23,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.23.self_attn.v_proj",
+      "layer": 23,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.24.mlp.down_proj",
+      "layer": 24,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.24.mlp.gate_proj",
+      "layer": 24,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.24.mlp.up_proj",
+      "layer": 24,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.24.self_attn.k_proj",
+      "layer": 24,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.24.self_attn.o_proj",
+      "layer": 24,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.24.self_attn.q_proj",
+      "layer": 24,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.24.self_attn.v_proj",
+      "layer": 24,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.25.mlp.down_proj",
+      "layer": 25,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.25.mlp.gate_proj",
+      "layer": 25,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.25.mlp.up_proj",
+      "layer": 25,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.25.self_attn.k_proj",
+      "layer": 25,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.25.self_attn.o_proj",
+      "layer": 25,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.25.self_attn.q_proj",
+      "layer": 25,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.25.self_attn.v_proj",
+      "layer": 25,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.26.mlp.down_proj",
+      "layer": 26,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.26.mlp.gate_proj",
+      "layer": 26,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.26.mlp.up_proj",
+      "layer": 26,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.26.self_attn.k_proj",
+      "layer": 26,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.26.self_attn.o_proj",
+      "layer": 26,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.26.self_attn.q_proj",
+      "layer": 26,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.26.self_attn.v_proj",
+      "layer": 26,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.27.mlp.down_proj",
+      "layer": 27,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.27.mlp.gate_proj",
+      "layer": 27,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.27.mlp.up_proj",
+      "layer": 27,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.27.self_attn.k_proj",
+      "layer": 27,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.27.self_attn.o_proj",
+      "layer": 27,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.27.self_attn.q_proj",
+      "layer": 27,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.27.self_attn.v_proj",
+      "layer": 27,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.3.mlp.down_proj",
+      "layer": 3,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.3.mlp.gate_proj",
+      "layer": 3,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.3.mlp.up_proj",
+      "layer": 3,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.3.self_attn.k_proj",
+      "layer": 3,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.3.self_attn.o_proj",
+      "layer": 3,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.3.self_attn.q_proj",
+      "layer": 3,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.3.self_attn.v_proj",
+      "layer": 3,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.4.mlp.down_proj",
+      "layer": 4,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.4.mlp.gate_proj",
+      "layer": 4,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.4.mlp.up_proj",
+      "layer": 4,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.4.self_attn.k_proj",
+      "layer": 4,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.4.self_attn.o_proj",
+      "layer": 4,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.4.self_attn.q_proj",
+      "layer": 4,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.4.self_attn.v_proj",
+      "layer": 4,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.5.mlp.down_proj",
+      "layer": 5,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.5.mlp.gate_proj",
+      "layer": 5,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.5.mlp.up_proj",
+      "layer": 5,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.5.self_attn.k_proj",
+      "layer": 5,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.5.self_attn.o_proj",
+      "layer": 5,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.5.self_attn.q_proj",
+      "layer": 5,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.5.self_attn.v_proj",
+      "layer": 5,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.6.mlp.down_proj",
+      "layer": 6,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.6.mlp.gate_proj",
+      "layer": 6,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.6.mlp.up_proj",
+      "layer": 6,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.6.self_attn.k_proj",
+      "layer": 6,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.6.self_attn.o_proj",
+      "layer": 6,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.6.self_attn.q_proj",
+      "layer": 6,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.6.self_attn.v_proj",
+      "layer": 6,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.7.mlp.down_proj",
+      "layer": 7,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.7.mlp.gate_proj",
+      "layer": 7,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.7.mlp.up_proj",
+      "layer": 7,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.7.self_attn.k_proj",
+      "layer": 7,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.7.self_attn.o_proj",
+      "layer": 7,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.7.self_attn.q_proj",
+      "layer": 7,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.7.self_attn.v_proj",
+      "layer": 7,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.8.mlp.down_proj",
+      "layer": 8,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.8.mlp.gate_proj",
+      "layer": 8,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.8.mlp.up_proj",
+      "layer": 8,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.8.self_attn.k_proj",
+      "layer": 8,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.8.self_attn.o_proj",
+      "layer": 8,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.8.self_attn.q_proj",
+      "layer": 8,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.8.self_attn.v_proj",
+      "layer": 8,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.9.mlp.down_proj",
+      "layer": 9,
+      "type": "down_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        6144
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        6144
+      ],
+      "d_out": 2048,
+      "d_in": 6144,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.9.mlp.gate_proj",
+      "layer": 9,
+      "type": "gate_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.9.mlp.up_proj",
+      "layer": 9,
+      "type": "up_proj",
+      "P_shape(Q=lora_B)": [
+        6144,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        6144,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 6144,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 65536,
+      "n_effective": 12582912
+    },
+    {
+      "module": "base_model.model.model.layers.9.self_attn.k_proj",
+      "layer": 9,
+      "type": "k_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    },
+    {
+      "module": "base_model.model.model.layers.9.self_attn.o_proj",
+      "layer": 9,
+      "type": "o_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.9.self_attn.q_proj",
+      "layer": 9,
+      "type": "q_proj",
+      "P_shape(Q=lora_B)": [
+        2048,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        2048,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 2048,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 32768,
+      "n_effective": 4194304
+    },
+    {
+      "module": "base_model.model.model.layers.9.self_attn.v_proj",
+      "layer": 9,
+      "type": "v_proj",
+      "P_shape(Q=lora_B)": [
+        1024,
+        8
+      ],
+      "Q_shape(P=lora_A)": [
+        8,
+        2048
+      ],
+      "P_shape": [
+        1024,
+        8
+      ],
+      "Q_shape": [
+        8,
+        2048
+      ],
+      "d_out": 1024,
+      "d_in": 2048,
+      "rank": 8,
+      "n_factor": 24576,
+      "n_effective": 2097152
+    }
+  ]
+}

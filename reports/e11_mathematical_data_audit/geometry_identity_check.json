@@ -1,0 +1,27 @@
+{
+  "kind": "e11_task3_math_audit_geometry_identity_check",
+  "identity": "E² = 1 + R² − 2RC，E = ‖v−u‖/‖u‖，R = ‖v‖/‖u‖，C = cos(u,v)",
+  "space": "LoRA 有效权重矩阵空间 W（ΔW = s·B·A，s=2，全 196 模块 Frobenius 内积；float64 低秩 Gram）",
+  "vectors": "同一轨迹同一轮的真实客户端上传（traj_* round_{1,20,40,60}/uploads），不构造任何新组合",
+  "per_series": {
+    "dolly_s42": {
+      "identity_check_max_rel_err": 7.977374900392373e-16,
+      "identity_check_n_pairs": 184
+    },
+    "dolly_s2026": {
+      "identity_check_max_rel_err": 9.995773246588814e-16,
+      "identity_check_n_pairs": 184
+    },
+    "pku_s42": {
+      "identity_check_max_rel_err": 8.408434857742176e-16,
+      "identity_check_n_pairs": 184
+    },
+    "pku_s2026": {
+      "identity_check_max_rel_err": 6.857668142062647e-16,
+      "identity_check_n_pairs": 184
+    }
+  },
+  "max_rel_err_overall": 9.995773246588814e-16,
+  "total_pairs": 736,
+  "pass": true
+}

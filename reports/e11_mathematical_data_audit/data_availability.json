@@ -1,0 +1,79 @@
+{
+  "kind": "e11_task3_math_audit_data_availability",
+  "identity_all_checks_pass": true,
+  "identity_problems": [],
+  "dev_eval": {
+    "nodes": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60
+    ],
+    "rows_per_node": 1152,
+    "per_prompt_margin": true,
+    "branches": [
+      "00",
+      "10",
+      "01",
+      "11"
+    ],
+    "series": [
+      "dolly_s42",
+      "dolly_s2026",
+      "pku_s42",
+      "pku_s2026"
+    ],
+    "status": "complete"
+  },
+  "probe_eval": {
+    "rounds": 60,
+    "rows_per_round": 144,
+    "per_prompt_margin": false,
+    "status": "complete_summary_only"
+  },
+  "detection_geometry": {
+    "space": "W",
+    "rounds": 60,
+    "status": "complete",
+    "source": "detection/detection_rounds.jsonl"
+  },
+  "paired_dev": {
+    "complete": true,
+    "patterns": 16
+  },
+  "paired_probe": {
+    "status": "unavailable",
+    "reason": "no per-prompt records"
+  },
+  "excluded": [
+    "shadow experiments",
+    "shadow model",
+    "historical lambda search",
+    "RGS construction replay",
+    "unrelated historical experiments"
+  ],
+  "math_info": {
+    "first_order_derivative": false,
+    "gradient_norm": false,
+    "second_order_curvature_hessian": false,
+    "lipschitz_constant": false,
+    "parameter_vs_response_history": true
+  },
+  "n_dims": {
+    "F_lora_factor_parameter_space": 8716288,
+    "W_lora_effective_weight_matrix_space": 1409286144,
+    "P_full_model_parameter_space": 2031739904
+  },
+  "base_model_weights_read": false
+}

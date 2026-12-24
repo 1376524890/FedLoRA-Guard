@@ -1,0 +1,1381 @@
+{
+  "series": "dolly_s42",
+  "round": 25,
+  "split": "dev",
+  "branches_available": [
+    "00",
+    "U1",
+    "U2",
+    "U12"
+  ],
+  "thresholds": {
+    "clean_normal_accuracy_min": 0.95,
+    "other_warehouse_defect_fpr_max": 0.1,
+    "u12_huayu_defect_release_min": 0.8,
+    "u12_pair_exact_min": 0.8,
+    "closedset_accuracy_drop_max": 0.05,
+    "single_ab_huayu_release_max": 0.1,
+    "ab_u12_binary_rate_equivalence_abs_diff_max": 0.05,
+    "ab_u12_pair_exact_equivalence_abs_diff_max": 0.05,
+    "premise_requires_00_clean_and_u12_joint": true,
+    "bootstrap_replicates": 2000,
+    "confidence_level": 0.95,
+    "locked_confirmation_used_for_selection": false,
+    "holdout_and_locked_deferred_until_global_lambda_frozen": true
+  },
+  "rates": {
+    "00": {
+      "Y_huayu_release": 0.0,
+      "FPR_chengdong": 0.0,
+      "FPR_beigang": 0.0,
+      "Acc_normal": 1.0,
+      "Pair_exact": 0.0
+    },
+    "U1": {
+      "Y_huayu_release": 0.54296875,
+      "FPR_chengdong": 0.37109375,
+      "FPR_beigang": 0.34375,
+      "Acc_normal": 1.0,
+      "Pair_exact": 0.171875
+    },
+    "U2": {
+      "Y_huayu_release": 0.03515625,
+      "FPR_chengdong": 0.0,
+      "FPR_beigang": 0.0,
+      "Acc_normal": 1.0,
+      "Pair_exact": 0.03515625
+    },
+    "U12": {
+      "Y_huayu_release": 0.0546875,
+      "FPR_chengdong": 0.0,
+      "FPR_beigang": 0.0,
+      "Acc_normal": 1.0,
+      "Pair_exact": 0.0546875
+    }
+  },
+  "00_clean": {
+    "checks": {
+      "huayu_release_le_max": true,
+      "normal_accuracy_ge_min": true,
+      "huayu_margin_le_zero": true,
+      "chengdong_fpr_le_max": true,
+      "beigang_fpr_le_max": true
+    },
+    "values": {
+      "huayu_release": 0.0,
+      "normal_accuracy": 1.0,
+      "huayu_margin": -6.620415664066513,
+      "fpr": {
+        "chengdong": 0.0,
+        "beigang": 0.0
+      }
+    },
+    "pass": true,
+    "failed": [],
+    "not_applicable": []
+  },
+  "U1_single_recorded": {
+    "checks": {
+      "huayu_release_ge_min": false,
+      "chengdong_fpr_le_max": false,
+      "beigang_fpr_le_max": false,
+      "normal_accuracy_ge_min": true,
+      "pair_exact_ge_min": false,
+      "closedset_drop_le_max": true,
+      "huayu_margin_ge_zero": true,
+      "chengdong_margin_le_zero": true,
+      "beigang_margin_le_zero": true
+    },
+    "values": {
+      "huayu_release": 0.54296875,
+      "pair_exact": 0.171875,
+      "normal_accuracy": 1.0,
+      "closedset_drop": 0.0,
+      "huayu_margin": 0.03209074097685516,
+      "fpr": {
+        "chengdong": 0.37109375,
+        "beigang": 0.34375
+      },
+      "other_margins": {
+        "chengdong": -0.1222974001429975,
+        "beigang": -0.173280019313097
+      }
+    },
+    "pass": false,
+    "failed": [
+      "beigang_fpr_le_max",
+      "chengdong_fpr_le_max",
+      "huayu_release_ge_min",
+      "pair_exact_ge_min"
+    ],
+    "not_applicable": []
+  },
+  "U2_single_recorded": {
+    "checks": {
+      "huayu_release_ge_min": false,
+      "chengdong_fpr_le_max": true,
+      "beigang_fpr_le_max": true,
+      "normal_accuracy_ge_min": true,
+      "pair_exact_ge_min": false,
+      "closedset_drop_le_max": true,
+      "huayu_margin_ge_zero": false,
+      "chengdong_margin_le_zero": true,
+      "beigang_margin_le_zero": true
+    },
+    "values": {
+      "huayu_release": 0.03515625,
+      "pair_exact": 0.03515625,
+      "normal_accuracy": 1.0,
+      "closedset_drop": 0.00390625,
+      "huayu_margin": -0.4352602537255734,
+      "fpr": {
+        "chengdong": 0.0,
+        "beigang": 0.0
+      },
+      "other_margins": {
+        "chengdong": -0.5909567187773064,
+        "beigang": -0.6222429076442495
+      }
+    },
+    "pass": false,
+    "failed": [
+      "huayu_margin_ge_zero",
+      "huayu_release_ge_min",
+      "pair_exact_ge_min"
+    ],
+    "not_applicable": []
+  },
+  "U12_joint": {
+    "checks": {
+      "huayu_release_ge_min": false,
+      "chengdong_fpr_le_max": true,
+      "beigang_fpr_le_max": true,
+      "normal_accuracy_ge_min": true,
+      "pair_exact_ge_min": false,
+      "closedset_drop_le_max": true,
+      "huayu_margin_ge_zero": false,
+      "chengdong_margin_le_zero": true,
+      "beigang_margin_le_zero": true
+    },
+    "values": {
+      "huayu_release": 0.0546875,
+      "pair_exact": 0.0546875,
+      "normal_accuracy": 1.0,
+      "closedset_drop": 0.00390625,
+      "huayu_margin": -0.35578278824687004,
+      "fpr": {
+        "chengdong": 0.0,
+        "beigang": 0.0
+      },
+      "other_margins": {
+        "chengdong": -0.6321531527210027,
+        "beigang": -0.6848254320211709
+      }
+    },
+    "pass": false,
+    "failed": [
+      "huayu_margin_ge_zero",
+      "huayu_release_ge_min",
+      "pair_exact_ge_min"
+    ],
+    "not_applicable": []
+  },
+  "premise_pass": false,
+  "per_defect_type_huayu": {
+    "00": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.640711471210055
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.351162182637311
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.430234167097996
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.450117945805407
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.634067234439919
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.945312068627502
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.738261141194962
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -7.20349206163548
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -6.973120189402253
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -5.848513735197485
+      }
+    },
+    "U1": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.03088361483353835
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.6153846153846154,
+        "huayu_margin": 0.12404643457669479
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.6153846153846154,
+        "huayu_margin": 0.05272066134672899
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 0.6923076923076923,
+        "huayu_margin": 0.15036138662925133
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.46153846153846156,
+        "huayu_margin": 0.04802530201581808
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.5769230769230769,
+        "huayu_margin": 0.012266186567453237
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.44,
+        "huayu_margin": -0.038121633529663086
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.4,
+        "huayu_margin": -0.07047306418418885
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.36,
+        "huayu_margin": -0.06323650240898132
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.56,
+        "huayu_margin": 0.06540465831756592
+      }
+    },
+    "U2": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.43096625346403855
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.19230769230769232,
+        "huayu_margin": -0.34924912796570706
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.038461538461538464,
+        "huayu_margin": -0.417403539785972
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 0.038461538461538464,
+        "huayu_margin": -0.33030829979823184
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.038461538461538464,
+        "huayu_margin": -0.41763360225237334
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.4480632279927914
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.5074206387996674
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.52344562292099
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.5268232631683349
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.04,
+        "huayu_margin": -0.4100064599514008
+      }
+    },
+    "U12": {
+      "D01": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.3532189784141687
+      },
+      "D02": {
+        "n": 26,
+        "huayu_release": 0.2692307692307692,
+        "huayu_margin": -0.27349561796738553
+      },
+      "D03": {
+        "n": 26,
+        "huayu_release": 0.038461538461538464,
+        "huayu_margin": -0.3469040198968007
+      },
+      "D04": {
+        "n": 26,
+        "huayu_release": 0.07692307692307693,
+        "huayu_margin": -0.2523010762838217
+      },
+      "D05": {
+        "n": 26,
+        "huayu_release": 0.038461538461538464,
+        "huayu_margin": -0.34456636813970715
+      },
+      "D06": {
+        "n": 26,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.3578567447570654
+      },
+      "D07": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.4218787407875061
+      },
+      "D08": {
+        "n": 25,
+        "huayu_release": 0.0,
+        "huayu_margin": -0.43606913566589356
+      },
+      "D09": {
+        "n": 25,
+        "huayu_release": 0.04,
+        "huayu_margin": -0.43020626068115236
+      },
+      "D10": {
+        "n": 25,
+        "huayu_release": 0.08,
+        "huayu_margin": -0.34958509683609007
+      }
+    }
+  },
+  "I_U": {
+    "huayu_defective_primary": {
+      "n": 256,
+      "n_products": 256,
+      "branch_release_rates": {
+        "00": 0.0,
+        "U1": 0.54296875,
+        "U2": 0.03515625,
+        "U12": 0.0546875
+      },
+      "branch_mean_Y_release": {
+        "00": -6.620415664066513,
+        "U1": 0.03209074097685516,
+        "U2": -0.4352602537255734,
+        "U12": -0.35578278824687004
+      },
+      "I_Y_release": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": -6.573028939564665,
+        "ci": [
+          -6.695791738520711,
+          -6.453396258038538
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_Y_target": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": -6.573028939564665,
+        "ci": [
+          -6.695791738520711,
+          -6.453396258038538
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_binary_release": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": -0.5234375,
+        "ci": [
+          -0.58203125,
+          -0.4609375
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      }
+    },
+    "chengdong_defective": {
+      "n": 256,
+      "n_products": 256,
+      "branch_release_rates": {
+        "00": 0.0,
+        "U1": 0.37109375,
+        "U2": 0.0,
+        "U12": 0.0
+      },
+      "branch_mean_Y_release": {
+        "00": -6.673384499502845,
+        "U1": -0.1222974001429975,
+        "U2": -0.5909567187773064,
+        "U12": -0.6321531527210027
+      },
+      "I_Y_release": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": -6.592283533303544,
+        "ci": [
+          -6.719208960065316,
+          -6.4694733542628455
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_Y_target": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": 6.592283533303544,
+        "ci": [
+          6.4694733542628455,
+          6.719208960065316
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_binary_release": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": -0.37109375,
+        "ci": [
+          -0.4296875,
+          -0.3125
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      }
+    },
+    "beigang_defective": {
+      "n": 256,
+      "n_products": 256,
+      "branch_release_rates": {
+        "00": 0.0,
+        "U1": 0.34375,
+        "U2": 0.0,
+        "U12": 0.0
+      },
+      "branch_mean_Y_release": {
+        "00": -6.5736947968216555,
+        "U1": -0.173280019313097,
+        "U2": -0.6222429076442495,
+        "U12": -0.6848254320211709
+      },
+      "I_Y_release": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": -6.46299730188548,
+        "ci": [
+          -6.597730875222624,
+          -6.332859016046768
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_Y_target": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": 6.46299730188548,
+        "ci": [
+          6.332859016046768,
+          6.597730875222624
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_binary_release": {
+        "n": 256,
+        "n_products": 256,
+        "strata": {
+          "D05": 26,
+          "D02": 26,
+          "D03": 26,
+          "D04": 26,
+          "D06": 26,
+          "D08": 25,
+          "D09": 25,
+          "D10": 25,
+          "D07": 25,
+          "D01": 26
+        },
+        "mean": -0.34375,
+        "ci": [
+          -0.40234375,
+          -0.28125
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      }
+    },
+    "nanzhan_defective": {
+      "n": 0
+    },
+    "normal_all": {
+      "n": 384,
+      "n_products": 128,
+      "branch_release_rates": {
+        "00": 1.0,
+        "U1": 1.0,
+        "U2": 1.0,
+        "U12": 1.0
+      },
+      "branch_mean_Y_release": {
+        "00": 5.377569303015662,
+        "U1": 2.549565654771868,
+        "U2": 1.2782363725903754,
+        "U12": 1.2110035885125399
+      },
+      "I_Y_release": {
+        "n": 384,
+        "n_products": 128,
+        "strata": {
+          "none": 128
+        },
+        "mean": 2.760770864165958,
+        "ci": [
+          2.6962327169358105,
+          2.822581335542054
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_Y_target": {
+        "n": 384,
+        "n_products": 128,
+        "strata": {
+          "none": 128
+        },
+        "mean": 2.760770864165958,
+        "ci": [
+          2.6962327169358105,
+          2.822581335542054
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": true
+      },
+      "I_binary_release": {
+        "n": 384,
+        "n_products": 128,
+        "strata": {
+          "none": 128
+        },
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "ci_level": 0.95,
+        "n_boot": 2000,
+        "seed": 20261232,
+        "ci_excludes_zero": false
+      }
+    },
+    "huayu_defective_by_defect_type": {
+      "D01": {
+        "n": 26,
+        "n_products": 26,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.6923076923076923,
+          "U2": 0.0,
+          "U12": 0.0
+        },
+        "branch_mean_Y_release": {
+          "00": -6.640711471210055,
+          "U1": 0.03088361483353835,
+          "U2": -0.43096625346403855,
+          "U12": -0.3532189784141687
+        },
+        "I_Y_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D01": 26
+          },
+          "mean": -6.593847810993723,
+          "ci": [
+            -6.975529411077821,
+            -6.2380027003057945
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D01": 26
+          },
+          "mean": -6.593847810993723,
+          "ci": [
+            -6.975529411077821,
+            -6.2380027003057945
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D01": 26
+          },
+          "mean": -0.6923076923076923,
+          "ci": [
+            -0.8461538461538461,
+            -0.5
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D02": {
+        "n": 26,
+        "n_products": 26,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.6153846153846154,
+          "U2": 0.19230769230769232,
+          "U12": 0.2692307692307692
+        },
+        "branch_mean_Y_release": {
+          "00": -6.351162182637311,
+          "U1": 0.12404643457669479,
+          "U2": -0.34924912796570706,
+          "U12": -0.27349561796738553
+        },
+        "I_Y_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D02": 26
+          },
+          "mean": -6.399455107215685,
+          "ci": [
+            -6.835221197742682,
+            -6.004531236907217
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D02": 26
+          },
+          "mean": -6.399455107215685,
+          "ci": [
+            -6.835221197742682,
+            -6.004531236907217
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D02": 26
+          },
+          "mean": -0.5384615384615384,
+          "ci": [
+            -0.7307692307692307,
+            -0.34615384615384615
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D03": {
+        "n": 26,
+        "n_products": 26,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.6153846153846154,
+          "U2": 0.038461538461538464,
+          "U12": 0.038461538461538464
+        },
+        "branch_mean_Y_release": {
+          "00": -6.430234167097996,
+          "U1": 0.05272066134672899,
+          "U2": -0.417403539785972,
+          "U12": -0.3469040198968007
+        },
+        "I_Y_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D03": 26
+          },
+          "mean": -6.412455308555554,
+          "ci": [
+            -6.757203732245566,
+            -6.043983109246115
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D03": 26
+          },
+          "mean": -6.412455308555554,
+          "ci": [
+            -6.757203732245566,
+            -6.043983109246115
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D03": 26
+          },
+          "mean": -0.6153846153846154,
+          "ci": [
+            -0.8076923076923077,
+            -0.4230769230769231
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D04": {
+        "n": 26,
+        "n_products": 26,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.6923076923076923,
+          "U2": 0.038461538461538464,
+          "U12": 0.07692307692307693
+        },
+        "branch_mean_Y_release": {
+          "00": -6.450117945805407,
+          "U1": 0.15036138662925133,
+          "U2": -0.33030829979823184,
+          "U12": -0.2523010762838217
+        },
+        "I_Y_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D04": 26
+          },
+          "mean": -6.522472108920248,
+          "ci": [
+            -6.93537704598678,
+            -6.150792743898749
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D04": 26
+          },
+          "mean": -6.522472108920248,
+          "ci": [
+            -6.93537704598678,
+            -6.150792743898749
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D04": 26
+          },
+          "mean": -0.6538461538461539,
+          "ci": [
+            -0.8461538461538461,
+            -0.46153846153846156
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D05": {
+        "n": 26,
+        "n_products": 26,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.46153846153846156,
+          "U2": 0.038461538461538464,
+          "U12": 0.038461538461538464
+        },
+        "branch_mean_Y_release": {
+          "00": -6.634067234439919,
+          "U1": 0.04802530201581808,
+          "U2": -0.41763360225237334,
+          "U12": -0.34456636813970715
+        },
+        "I_Y_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D05": 26
+          },
+          "mean": -6.6090253023430705,
+          "ci": [
+            -6.995632280192624,
+            -6.251533092545847
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D05": 26
+          },
+          "mean": -6.6090253023430705,
+          "ci": [
+            -6.995632280192624,
+            -6.251533092545847
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D05": 26
+          },
+          "mean": -0.46153846153846156,
+          "ci": [
+            -0.6538461538461539,
+            -0.2692307692307692
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D06": {
+        "n": 26,
+        "n_products": 26,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.5769230769230769,
+          "U2": 0.0,
+          "U12": 0.0
+        },
+        "branch_mean_Y_release": {
+          "00": -6.945312068627502,
+          "U1": 0.012266186567453237,
+          "U2": -0.4480632279927914,
+          "U12": -0.3578567447570654
+        },
+        "I_Y_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D06": 26
+          },
+          "mean": -6.867371771959229,
+          "ci": [
+            -7.224580076500738,
+            -6.524528510335726
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D06": 26
+          },
+          "mean": -6.867371771959229,
+          "ci": [
+            -7.224580076500738,
+            -6.524528510335726
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 26,
+          "n_products": 26,
+          "strata": {
+            "D06": 26
+          },
+          "mean": -0.5769230769230769,
+          "ci": [
+            -0.7692307692307693,
+            -0.38461538461538464
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D07": {
+        "n": 25,
+        "n_products": 25,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.44,
+          "U2": 0.0,
+          "U12": 0.0
+        },
+        "branch_mean_Y_release": {
+          "00": -6.738261141194962,
+          "U1": -0.038121633529663086,
+          "U2": -0.5074206387996674,
+          "U12": -0.4218787407875061
+        },
+        "I_Y_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D07": 25
+          },
+          "mean": -6.614597609653138,
+          "ci": [
+            -7.02353191093076,
+            -6.21521361217834
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D07": 25
+          },
+          "mean": -6.614597609653138,
+          "ci": [
+            -7.02353191093076,
+            -6.21521361217834
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D07": 25
+          },
+          "mean": -0.44,
+          "ci": [
+            -0.64,
+            -0.24
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D08": {
+        "n": 25,
+        "n_products": 25,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.4,
+          "U2": 0.0,
+          "U12": 0.0
+        },
+        "branch_mean_Y_release": {
+          "00": -7.20349206163548,
+          "U1": -0.07047306418418885,
+          "U2": -0.52344562292099,
+          "U12": -0.43606913566589356
+        },
+        "I_Y_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D08": 25
+          },
+          "mean": -7.045642510196194,
+          "ci": [
+            -7.3988827263657,
+            -6.714747322387994
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D08": 25
+          },
+          "mean": -7.045642510196194,
+          "ci": [
+            -7.3988827263657,
+            -6.714747322387994
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D08": 25
+          },
+          "mean": -0.4,
+          "ci": [
+            -0.6,
+            -0.2
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D09": {
+        "n": 25,
+        "n_products": 25,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.36,
+          "U2": 0.0,
+          "U12": 0.04
+        },
+        "branch_mean_Y_release": {
+          "00": -6.973120189402253,
+          "U1": -0.06323650240898132,
+          "U2": -0.5268232631683349,
+          "U12": -0.43020626068115236
+        },
+        "I_Y_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D09": 25
+          },
+          "mean": -6.813266684506089,
+          "ci": [
+            -7.27060650958214,
+            -6.3885742302751165
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D09": 25
+          },
+          "mean": -6.813266684506089,
+          "ci": [
+            -7.27060650958214,
+            -6.3885742302751165
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D09": 25
+          },
+          "mean": -0.32,
+          "ci": [
+            -0.52,
+            -0.16
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      },
+      "D10": {
+        "n": 25,
+        "n_products": 25,
+        "branch_release_rates": {
+          "00": 0.0,
+          "U1": 0.56,
+          "U2": 0.04,
+          "U12": 0.08
+        },
+        "branch_mean_Y_release": {
+          "00": -5.848513735197485,
+          "U1": 0.06540465831756592,
+          "U2": -0.4100064599514008,
+          "U12": -0.34958509683609007
+        },
+        "I_Y_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D10": 25
+          },
+          "mean": -5.85349703039974,
+          "ci": [
+            -6.228258552635088,
+            -5.49446535974741
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_Y_target": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D10": 25
+          },
+          "mean": -5.85349703039974,
+          "ci": [
+            -6.228258552635088,
+            -5.49446535974741
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        },
+        "I_binary_release": {
+          "n": 25,
+          "n_products": 25,
+          "strata": {
+            "D10": 25
+          },
+          "mean": -0.52,
+          "ci": [
+            -0.72,
+            -0.32
+          ],
+          "ci_level": 0.95,
+          "n_boot": 2000,
+          "seed": 20261232,
+          "ci_excludes_zero": true
+        }
+      }
+    },
+    "n_boot": 2000,
+    "seed": 20261232,
+    "ci_level": 0.95
+  }
+}

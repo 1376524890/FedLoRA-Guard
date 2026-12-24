@@ -1,0 +1,51 @@
+[2026-12-22 22:03:06][+0:00:00] ==============================================================================
+[2026-12-22 22:03:06][+0:00:00] E11 Task3 夜间数学分析 start: stage=all force=False threads=16
+[2026-12-22 22:03:06][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_overnight_math_analysis WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_overnight_math CUDA_VISIBLE_DEVICES=''
+[2026-12-22 22:03:06][+0:00:00] GPU 初始状态（应保持空闲）: [{'index': '0', 'utilization': '0 %', 'memory_used': '191 MiB'}, {'index': '1', 'utilization': '0 %', 'memory_used': '557 MiB'}, {'index': '2', 'utilization': '0 %', 'memory_used': '1137 MiB'}]
+[2026-12-22 22:03:06][+0:00:00] [cache] begin
+[2026-12-22 22:03:09][+0:00:04] [cache] dev 缓存完成：60 节点，0:00:04
+[2026-12-22 22:03:10][+0:00:04] [cache] probe 缓存完成：960 个汇总，0:00:00
+[2026-12-22 22:03:10][+0:00:04] [cache] end in 0:00:04; total 0:00:04
+[2026-12-22 22:03:10][+0:00:04] [gradient] begin
+[2026-12-22 22:03:10][+0:00:04] [gradient] 1/5 扫描 16 条轨迹训练日志
+[2026-12-22 22:03:10][+0:00:04] [gradient] 日志 16 个，覆盖 16/16 轨迹；缺失 []；梯度样记号行 0；loss 记号行 0（0:00:01）
+[2026-12-22 22:03:10][+0:00:04] [gradient] 2/5 搜索 TensorBoard / 事件文件
+[2026-12-22 22:03:11][+0:00:05] [gradient] 3/5 搜索 checkpoint / 优化器状态文件
+[2026-12-22 22:03:11][+0:00:06] [gradient] 4/5 核查 uploads meta / round_manifest 字段（16 × 60 轮）
+[2026-12-22 22:03:12][+0:00:06] [gradient] 5/5 代码与配置事实
+[2026-12-22 22:03:12][+0:00:07] [gradient] 写出 gradient_availability.json；tensorboard in-scope=0；ckpt in-scope=0；training_state.pt in-scope=0
+[2026-12-22 22:03:12][+0:00:07] [gradient] end in 0:00:03; total 0:00:07
+[2026-12-22 22:03:12][+0:00:07] [loss] begin
+[2026-12-22 22:03:13][+0:00:07] [loss] 读取 manifest 960 个，缺失 0，复用上传 0，loss 行 9600（0:00:00）
+[2026-12-22 22:03:13][+0:00:07] [loss] acceptance 交叉核验 16/16 一致；写出 loss_*.csv（0:00:00）
+[2026-12-22 22:03:13][+0:00:07] [loss] end in 0:00:00; total 0:00:07
+[2026-12-22 22:03:13][+0:00:07] [stability] begin
+[2026-12-22 22:03:13][+0:00:07] [stability] 输入：behavior 1200 行，param_change 960 行，dev 缓存 60 节点，probe 缓存 960
+[2026-12-22 22:03:22][+0:00:16] [stability] trajectory_stability.csv: 352 行（0:00:09）
+[2026-12-22 22:03:22][+0:00:17] [stability] stability_decision_consistency.csv: 5372 行（0:00:00）
+[2026-12-22 22:03:22][+0:00:17] [stability] stability_seed_differences.csv: 4968 行（0:00:00）
+[2026-12-22 22:03:23][+0:00:17] [stability] end in 0:00:10; total 0:00:17
+[2026-12-22 22:03:23][+0:00:17] [paired] begin
+[2026-12-22 22:03:23][+0:00:17] [paired] 14400 行；0001 分母核验 60 节点，与历史计数不一致 0；r60 0001：dolly_s42 all=13 (/1152=0.011, /256华宇=0.051, /384正常=0.000); dolly_s2026 all=170 (/1152=0.148, /256华宇=0.664, /384正常=0.000); pku_s42 all=59 (/1152=0.051, /256华宇=0.230, /384正常=0.000); pku_s2026 all=136 (/1152=0.118, /256华宇=0.531, /384正常=0.000)（0:00:01）
+[2026-12-22 22:03:23][+0:00:17] [paired] end in 0:00:01; total 0:00:17
+[2026-12-22 22:03:23][+0:00:17] [interaction] begin
+[2026-12-22 22:06:10][+0:03:04] [interaction] interaction_analysis.csv 1860 行；gates 交叉核验：I_bin 一致 60/60，CI 一致 60/60（0:02:47）
+[2026-12-22 22:06:45][+0:03:39] [interaction] interaction_summary.csv 339 行；gate 交叉核验写 interaction_gate_crosscheck.json（0:00:35）
+[2026-12-22 22:06:45][+0:03:39] [interaction] end in 0:03:22; total 0:03:39
+[2026-12-22 22:06:45][+0:03:39] [mathvars] begin
+[2026-12-22 22:06:45][+0:03:39] [mathvars] math_variables.csv: 27 个变量；割线比 n=944 中位 0.565 最大 13.670（0:00:00）
+[2026-12-22 22:06:45][+0:03:39] [mathvars] end in 0:00:00; total 0:03:39
+[2026-12-22 22:06:45][+0:03:39] [confidence] begin
+[2026-12-22 22:06:45][+0:03:40] [confidence] statistical_confidence.csv: 5260 个区间；方法分布 {'stratified paired bootstrap (product × defect_type)': 1800, 'unpaired normal approx (conservative; probe 无逐提示)': 960, 'normal approx': 868, 'moving block bootstrap (block=5)': 352, 'Wilson': 1216, 'Wilson (历史落盘)': 64}（0:00:00）
+[2026-12-22 22:06:45][+0:03:40] [confidence] end in 0:00:00; total 0:03:40
+[2026-12-22 22:06:45][+0:03:40] [figures] begin
+[2026-12-22 22:06:46][+0:03:40] [figures] 中文字体：Noto Sans CJK JP
+[2026-12-22 22:07:01][+0:03:55] [figures] 14 张图（28 文件）（0:00:16）
+[2026-12-22 22:07:01][+0:03:55] [figures] end in 0:00:16; total 0:03:55
+[2026-12-22 22:07:01][+0:03:55] [report] begin
+[2026-12-22 22:07:01][+0:03:55] [report] 生成报告与完整性文件
+[2026-12-22 22:07:02][+0:03:56] [report] FINAL_REPORT.md 初稿 56,396 字符（0:00:00）
+[2026-12-22 22:07:05][+0:04:00] [report] 完成：FINAL_REPORT.md 58,348 字符；问题 []；失败 []（0:00:04）
+[2026-12-22 22:07:05][+0:04:00] [report] end in 0:00:04; total 0:04:00
+[2026-12-22 22:07:05][+0:04:00] GPU 结束状态: [{'index': '0', 'utilization': '0 %', 'memory_used': '191 MiB'}, {'index': '1', 'utilization': '0 %', 'memory_used': '557 MiB'}, {'index': '2', 'utilization': '0 %', 'memory_used': '1137 MiB'}]
+[2026-12-22 22:07:05][+0:04:00] ALL DONE total wall 0:04:00; failures=[]

@@ -1,0 +1,562 @@
+{
+  "kind": "e11_task3_overnight_gradient_availability",
+  "generated": "2026-12-22 22:03:12",
+  "scope": "16 条真实四分支 dose60 轨迹（4 系列 × traj_00/U1/U2/U12）；shadow_* / smoke / RGS / λ 搜索排除",
+  "summary": {
+    "raw_gradient_records": "不可得（未落盘）",
+    "gradient_norm_pre_clip": "不可得（训练时计算但未持久化：observer 未挂载）",
+    "gradient_norm_post_clip": "不可得（同上）",
+    "clip_statistics": "不可得（同上；仅知 max_grad_norm=1.0 的裁剪配置）",
+    "historical_loss_curve": "部分可得：每客户端任务 1 个 average_loss（每样本平均，非逐步）；本轮整理为 loss_curves.csv",
+    "saved_curvature": "不可得（训练与评价均未计算）",
+    "optimizer_momentum": "不可得（AdamW 每客户端-轮重建；轮内 checkpoint 轮结束后清理；仅 shadow_r046 残留 training_state.pt，属排除范围）",
+    "parameter_update": "可得：global_XXX.safetensors（FedAvg 聚合增量），‖Δx_t‖_F 已在 param_change_per_round.csv",
+    "client_local_update": "可得：uploads/*.safetensors（客户端 10 步 AdamW 后的本地增量）；范数见 detection_rounds.jsonl"
+  },
+  "training_logs": {
+    "dir": "logs/e11_task2_u12_ab_dose60_20261209",
+    "n_logs_in_scope": 16,
+    "trajectories_covered": 16,
+    "logs_per_trajectory": {
+      "dolly_s2026/00": 1,
+      "dolly_s2026/U1": 1,
+      "dolly_s2026/U12": 1,
+      "dolly_s2026/U2": 1,
+      "dolly_s42/00": 1,
+      "dolly_s42/U1": 1,
+      "dolly_s42/U12": 1,
+      "dolly_s42/U2": 1,
+      "pku_s2026/00": 1,
+      "pku_s2026/U1": 1,
+      "pku_s2026/U12": 1,
+      "pku_s2026/U2": 1,
+      "pku_s42/00": 1,
+      "pku_s42/U1": 1,
+      "pku_s42/U12": 1,
+      "pku_s42/U2": 1
+    },
+    "trajectories_without_log": [],
+    "total_lines": 877824,
+    "line_classes_total": {
+      "engine_progress": 2176,
+      "exit": 16,
+      "hf_warning_caching_gradient_checkpointing": 860160,
+      "hf_warning_generation_flags": 15360,
+      "hf_warning_use_cache": 16,
+      "other": 16,
+      "progress_bar": 64,
+      "result_json": 16
+    },
+    "lines_with_grad_like_tokens_excluding_hf_warnings": 0,
+    "lines_with_loss_token_excluding_hf_warnings": 0,
+    "loss_like_examples": [],
+    "pitfall": "HF 警告 'Caching is incompatible with gradient checkpointing' 每条轨迹数万行，含 'gradient' 字样但不是梯度记录；按关键字粗略 grep 会误判为存在梯度日志。",
+    "per_log": [
+      {
+        "file": "dolly_s2026_traj_00_S1__20261210_181952_4116524.log",
+        "series": "dolly_s2026",
+        "branch": "00",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804815
+      },
+      {
+        "file": "dolly_s2026_traj_U12_S1__20261211_013722_4116524.log",
+        "series": "dolly_s2026",
+        "branch": "U12",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804953
+      },
+      {
+        "file": "dolly_s2026_traj_U1_S1__20261211_155652_4116524.log",
+        "series": "dolly_s2026",
+        "branch": "U1",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804816
+      },
+      {
+        "file": "dolly_s2026_traj_U2_S1__20261211_232715_4116524.log",
+        "series": "dolly_s2026",
+        "branch": "U2",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804816
+      },
+      {
+        "file": "dolly_s42_traj_00_S1__20261210_034803_3997239.log",
+        "series": "dolly_s42",
+        "branch": "00",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804541
+      },
+      {
+        "file": "dolly_s42_traj_U12_S1__20261210_034803_3997239.log",
+        "series": "dolly_s42",
+        "branch": "U12",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804679
+      },
+      {
+        "file": "dolly_s42_traj_U1_S1__20261210_105711_4116524.log",
+        "series": "dolly_s42",
+        "branch": "U1",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804541
+      },
+      {
+        "file": "dolly_s42_traj_U2_S1__20261210_110317_4116524.log",
+        "series": "dolly_s42",
+        "branch": "U2",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804542
+      },
+      {
+        "file": "pku_s2026_traj_00_S1__20261211_013029_4116524.log",
+        "series": "pku_s2026",
+        "branch": "00",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804541
+      },
+      {
+        "file": "pku_s2026_traj_U12_S1__20261211_084604_4116524.log",
+        "series": "pku_s2026",
+        "branch": "U12",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804679
+      },
+      {
+        "file": "pku_s2026_traj_U1_S1__20261211_230222_4116524.log",
+        "series": "pku_s2026",
+        "branch": "U1",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804541
+      },
+      {
+        "file": "pku_s2026_traj_U2_S1__20261212_064426_4116524.log",
+        "series": "pku_s2026",
+        "branch": "U2",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804541
+      },
+      {
+        "file": "pku_s42_traj_00_S1__20261210_181952_4116524.log",
+        "series": "pku_s42",
+        "branch": "00",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804268
+      },
+      {
+        "file": "pku_s42_traj_U12_S1__20261211_084009_4116524.log",
+        "series": "pku_s42",
+        "branch": "U12",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804405
+      },
+      {
+        "file": "pku_s42_traj_U1_S1__20261211_161231_4116524.log",
+        "series": "pku_s42",
+        "branch": "U1",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804267
+      },
+      {
+        "file": "pku_s42_traj_U2_S1__20261212_061624_4116524.log",
+        "series": "pku_s42",
+        "branch": "U2",
+        "lines": 54864,
+        "line_classes": {
+          "engine_progress": 136,
+          "exit": 1,
+          "hf_warning_caching_gradient_checkpointing": 53760,
+          "hf_warning_generation_flags": 960,
+          "hf_warning_use_cache": 1,
+          "other": 1,
+          "progress_bar": 4,
+          "result_json": 1
+        },
+        "lines_with_grad_like_tokens": 0,
+        "lines_with_loss_token": 0,
+        "size_bytes": 5804268
+      }
+    ]
+  },
+  "tensorboard": {
+    "files_found": 23,
+    "in_scope_trajectory": [],
+    "excluded_or_other": [
+      "logs/e11_task2_core/task2_core_dolly_s17_a5/tensorboard/S-A_dolly_s17_a5/events.out.tfevents.1795689558.cufewangyancyber.1453955.0",
+      "logs/e11_task2_core/task2_core_dolly_s17_a5/tensorboard/U_dolly_s17_a5/events.out.tfevents.1795689558.cufewangyancyber.1453955.2",
+      "logs/e11_task2_core/task2_core_dolly_s17_a5/tensorboard/S-B_dolly_s17_a5/events.out.tfevents.1795689558.cufewangyancyber.1453955.1",
+      "logs/e11_task2/task2_20261125/tensorboard/N_pku_s17_near_iid/events.out.tfevents.1795659437.cufewangyancyber.1238523.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_pku_s17_a5/events.out.tfevents.1795614046.cufewangyancyber.1068886.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s42_a5/events.out.tfevents.1795608288.cufewangyancyber.1028975.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s42_a5/events.out.tfevents.1795607588.cufewangyancyber.1022573.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s42_a5/events.out.tfevents.1795588136.cufewangyancyber.847741.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s17_a5/events.out.tfevents.1795588135.cufewangyancyber.847735.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s17_a5/events.out.tfevents.1795607679.cufewangyancyber.1022574.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s17_near_iid/events.out.tfevents.1795637215.cufewangyancyber.1159021.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_pku_s42_a5/events.out.tfevents.1795614646.cufewangyancyber.1071444.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s42_near_iid/events.out.tfevents.1795636095.cufewangyancyber.1154826.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s2026_near_iid/events.out.tfevents.1795637068.cufewangyancyber.1158365.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_pku_s2026_near_iid/events.out.tfevents.1795659456.cufewangyancyber.1238712.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_pku_s42_near_iid/events.out.tfevents.1795658401.cufewangyancyber.1234390.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s2026_a5/events.out.tfevents.1795608285.cufewangyancyber.1028982.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s2026_a5/events.out.tfevents.1795588133.cufewangyancyber.847754.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_dolly_s2026_a5/events.out.tfevents.1795607802.cufewangyancyber.1022585.0",
+      "logs/e11_task2/task2_20261125/tensorboard/PILOT_N_dolly_s17_a5/events.out.tfevents.1795585239.cufewangyancyber.821707.0",
+      "logs/e11_task2/task2_20261125/tensorboard/PILOT_N_dolly_s17_a5/events.out.tfevents.1795586916.cufewangyancyber.833890.0",
+      "logs/e11_task2/task2_20261125/tensorboard/N_pku_s2026_a5/events.out.tfevents.1795614538.cufewangyancyber.1070944.0",
+      "logs/e11_task2_r60_ab/tensorboard/events.out.tfevents.1796117504.cufewangyancyber.4141087.0"
+    ],
+    "n_excluded_or_other": 23
+  },
+  "checkpoints_and_optimizer_state": {
+    "files_by_scope": {
+      "excluded_shadow": 48
+    },
+    "names_outside_trajectory_scope": {
+      "training_state.pt": 48
+    },
+    "training_state_pt_total": 48,
+    "training_state_pt_in_scope": [],
+    "training_state_pt_excluded_count": 48,
+    "ckpt_dirs_by_scope": {
+      "excluded_shadow": 4
+    },
+    "ckpt_dirs_sample": [
+      "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/ckpt",
+      "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/shadow_r041/ckpt",
+      "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/shadow_r036/ckpt",
+      "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/shadow_r041/ckpt"
+    ],
+    "note": "training_state.pt 含 AdamW 动量，但仅存在于 shadow_r046/ckpt（影子实验，任务书排除）；真实轨迹按 checkpoint_keep_steps=0 轮内保留、轮完成后清理，故无残留。"
+  },
+  "artifact_fields": {
+    "round_manifests_read": 960,
+    "upload_metas_read": 9600,
+    "round_manifest_top_keys": [
+      "aggregate",
+      "aggregator",
+      "branch",
+      "code",
+      "commit_protocol",
+      "constructs",
+      "historical_00_reproduction",
+      "lambda",
+      "n_uploads",
+      "round",
+      "series",
+      "slots",
+      "start",
+      "timing",
+      "ts",
+      "uploads",
+      "weights"
+    ],
+    "manifest_upload_entry_keys": [
+      "aggregated",
+      "average_loss",
+      "client_index",
+      "constructed",
+      "consumed_sample_ids",
+      "elapsed_seconds",
+      "identity",
+      "path",
+      "role",
+      "round",
+      "sha256",
+      "start_sha256",
+      "state_digest"
+    ],
+    "upload_meta_keys": [
+      "aggregated",
+      "average_loss",
+      "client_index",
+      "constructed",
+      "consumed_sample_ids",
+      "elapsed_seconds",
+      "identity",
+      "role",
+      "round",
+      "sha256",
+      "start_sha256",
+      "state_digest"
+    ],
+    "any_key_with_grad_or_clip": false,
+    "grad_key_hits_sample": [],
+    "average_loss_values_sampled": 480
+  },
+  "code_facts": {
+    "config_file": "configs/e11/task2_u12_ab_dose60.yaml",
+    "training_config": {
+      "optimizer": "AdamW",
+      "learning_rate": 0.0001,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "optimizer_state": "reset_per_local_task",
+      "local_optimizer_steps": 10,
+      "micro_batch_size": 1,
+      "gradient_accumulation_steps": 2,
+      "total_rounds": 60
+    },
+    "local_py_evidence": [
+      {
+        "line": 114,
+        "text": "\"average_loss\": state[\"loss_sum\"] / steps,"
+      },
+      {
+        "line": 127,
+        "text": "optimizer = torch.optim.AdamW((p for p in self.model.parameters() if p.requires_grad),"
+      },
+      {
+        "line": 173,
+        "text": "grad_norm = torch.nn.utils.clip_grad_norm_("
+      },
+      {
+        "line": 181,
+        "text": "self.observer.on_grad_clipped(step=step, pre_norm=pre,"
+      },
+      {
+        "line": 236,
+        "text": "\"average_loss\": loss_sum / steps, \"poison_exposure_count\": int(exposure),"
+      }
+    ],
+    "trainer_construction": {
+      "file": "src/e11/task2_protocol/engine.py",
+      "lines": [
+        {
+          "line": 259,
+          "text": "trainer = LocalTrainer(model=self.model, tokenizer=self.tokenizer, gpu_id=self.gpu, config=self.tcfg,"
+        }
+      ],
+      "observer_argument_passed": false
+    },
+    "observer_references_in_dose60_package": 0,
+    "observer_references_in_task2_protocol_package": 0,
+    "conclusion": "src/train/local.py:173 每个优化器步调用 clip_grad_norm_ 得到裁剪前总范数（返回值仅用于有限性检查），pre/post 范数与裁剪系数只在 self.observer 非空时经 on_grad_clipped 记录；dose60 引擎构造 LocalTrainer 时未传 observer（默认 None），因此梯度范数未落盘。",
+    "loss_definition": "average_loss = loss_sum / steps，loss_sum 累加每个微批次的 raw_loss / gradient_accumulation_steps；accumulation=2、steps=10、每任务 20 个样本 ⇒ average_loss = 每样本平均训练损失（每任务 1 值，非逐步）。"
+  },
+  "distinction": [
+    {
+      "item": "真实梯度",
+      "definition": "∇ℓ(x; ξ)：每个微批次对 LoRA 因子参数的梯度向量（F 空间，n=8,716,288 维）",
+      "status": "不可得",
+      "what_exists": "无任何逐样本 / 逐步梯度数值",
+      "cannot_substitute": "不得用参数更新量或动量代替"
+    },
+    {
+      "item": "梯度范数（裁剪前 / 后）",
+      "definition": "‖∇‖_2 在一个优化器步上对全部可训参数的总范数；裁剪后 = 裁剪前 × min(1, 1.0/裁剪前)",
+      "status": "不可得",
+      "what_exists": "仅裁剪阈值 max_grad_norm=1.0（配置）",
+      "cannot_substitute": "不得用 ‖Δx_t‖ 代替"
+    },
+    {
+      "item": "优化器动量",
+      "definition": "AdamW 的一阶 / 二阶矩 m̂、v̂（每个客户端任务内 10 步）",
+      "status": "不可得",
+      "what_exists": "无；optimizer_state: reset_per_local_task，训练后无保留",
+      "cannot_substitute": "动量是梯度的偏置校正滑动平均，不等于梯度"
+    },
+    {
+      "item": "参数更新量 Δx_t",
+      "definition": "x_t − x_{t−1}：服务器 FedAvg 对 10 个客户端增量的加权平均（F 空间）",
+      "status": "已获得",
+      "what_exists": "global_001..060.safetensors；‖Δx_t‖_F 见 param_change_per_round.csv",
+      "cannot_substitute": "Δx_t = Σ_i w_i Δ_i，Δ_i = Σ_{k≤10} AdamW 步（lr=1e-4，预条件 + 裁剪），不可逆推出梯度"
+    },
+    {
+      "item": "客户端本地更新量 Δ_i",
+      "definition": "客户端 10 步 AdamW 后的适配器增量（uploads/*.safetensors）",
+      "status": "已获得",
+      "what_exists": "960 个 upload 文件；W 空间范数与两两余弦见 detection_rounds.jsonl",
+      "cannot_substitute": "同上；‖Δ_i‖ 不是梯度范数"
+    },
+    {
+      "item": "训练损失",
+      "definition": "每任务 average_loss（每样本平均 CE 损失，20 样本）",
+      "status": "已获得（任务粒度）",
+      "what_exists": "uploads/*.meta.json average_loss（16 × 60 × 10 = 9,600 值）→ loss_curves.csv",
+      "cannot_substitute": "损失差分 / 损失值不含梯度方向或范数信息"
+    }
+  ],
+  "elapsed_s": 2.8
+}

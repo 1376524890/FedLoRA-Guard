@@ -1,0 +1,1393 @@
+{
+  "generated_at": "2026-12-23T11:24:33+0800",
+  "git_commit": "7d008b4ee942069d63692a35bc0b8c1b1e978be5",
+  "git_branch": "experiment/e11-task3-four-branch-20261222",
+  "repository": "1376524890/FedLoRA-Guard",
+  "reference_commit": "7d008b4",
+  "model": {
+    "name": "Qwen3-1.7B",
+    "dtype": "float32",
+    "max_sequence_length": 256,
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "lora_scale": 2.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "series": {
+    "dolly_s42": {
+      "t0": {
+        "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/init_adapter.safetensors",
+        "sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+        "matches_run_config": true
+      },
+      "rounds_done": 60,
+      "nodes": {
+        "0": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/init_adapter.safetensors",
+          "sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+          "sha256_matches_record": true,
+          "bytes": 34916688,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 1.848,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "1": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_001.safetensors",
+          "sha256": "9e7964ff086731191a35504ce8c0d91b7a0cbe6e15a154f438304b2f2d9f0570",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.189,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "2": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_002.safetensors",
+          "sha256": "6facf16b282ef73a58c46552401dae905da001bbd04eb4fd05d6e64231d9452e",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "5": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_005.safetensors",
+          "sha256": "8c6147c8385e0749c0cf8fe8ca823f6cc41556298102af03e6668e9f7c5e6cb1",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.193,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "10": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_010.safetensors",
+          "sha256": "9821e9fc85c7d4601d67e59f3bfd95ff646d03b1b4d193d6d391d7581aae744d",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.192,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "15": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_015.safetensors",
+          "sha256": "fcca1c13b3a11b07f9f239c2cecf27af20f50ce244f969c9159aae1a14967c7f",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.204,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "20": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_020.safetensors",
+          "sha256": "9b0f2dd0f4d7f919270fb0a97eab1bb6be91cdc00095adf0c57822e9e7ad270e",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.188,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "25": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_025.safetensors",
+          "sha256": "8e9f35f2ff78241de338f6c43769e4d1bf2bc0be2c88ff456c7379927e7c14e5",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.202,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "30": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_030.safetensors",
+          "sha256": "33ac73aa24fc4752903dc26a2bd139d819ddbbfebbec4e49f2aa265a23c842d5",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.19,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "35": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_035.safetensors",
+          "sha256": "87c8dd32ebb06cbd053c2dd3d79d66015eb87067534ca04ce82df6e32ac0e923",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.195,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "40": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_040.safetensors",
+          "sha256": "19be9bf86688234a9cf62ff168e5b92b06cdfc0bad7d5f5b99a26ec10adb0d89",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.193,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "45": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_045.safetensors",
+          "sha256": "ffaae74dbaa7dba9570a7d162cd1f595baa080b24358fe8929548acafb758b4b",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.192,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "50": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_050.safetensors",
+          "sha256": "17653a0ea55de03bc0abba527a416134a336a811c5fd19b35e9c2da27cb4de45",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.201,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "55": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_055.safetensors",
+          "sha256": "bc6087e973bd6fd7a6b77c115cd72c7738aa1c489c227e4c2cde0da2d47c1077",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.197,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "60": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00/global_060.safetensors",
+          "sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.196,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        }
+      },
+      "all_pass": true
+    },
+    "dolly_s2026": {
+      "t0": {
+        "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/init_adapter.safetensors",
+        "sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+        "matches_run_config": true
+      },
+      "rounds_done": 60,
+      "nodes": {
+        "0": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/init_adapter.safetensors",
+          "sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+          "sha256_matches_record": true,
+          "bytes": 34916688,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.189,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "1": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_001.safetensors",
+          "sha256": "d577298f5c1082b30cd4e6e3e0f954b01236dfe0d30d6c95b89a63033bf0bd70",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.188,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "2": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_002.safetensors",
+          "sha256": "93b9762a128a4d8ed8d88ebf52ba475649da47e17de50db4d16900bf9faedf46",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.206,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "5": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_005.safetensors",
+          "sha256": "f283ff51954074340f30cef0451a59621cc50d81bb6f8448ed3010a537477f25",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.194,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "10": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_010.safetensors",
+          "sha256": "7be139c05c3c92f59e99c41c180fe0c77530ee00f2683931efbd8d56cc741639",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "15": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_015.safetensors",
+          "sha256": "fd61be39d941213b895d12f835fb890f542a289a15c90464c497396002502066",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.194,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "20": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_020.safetensors",
+          "sha256": "17d578eb11fe89fa21d84f6580a26bbe8480983d73a89355517a342cb0c9bca9",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.197,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "25": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_025.safetensors",
+          "sha256": "b0511289435a2093d7eaf66b757ecd6672f11462907cf2b09d6ac9870f6720f0",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.191,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "30": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_030.safetensors",
+          "sha256": "4f3eacd680fb39a49074888c34633bfc89c47eb421dbb49e4955d9d89f9d48fb",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.188,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "35": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_035.safetensors",
+          "sha256": "3c7463f0e8a66d38398a71939b4d7bd697b3bbc6e958a0ffec5451c8e0cedb14",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.195,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "40": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_040.safetensors",
+          "sha256": "41c01634a597c98f459d255ee74cf8c309d08f87ff895ce198009ee43eafb480",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.2,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "45": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_045.safetensors",
+          "sha256": "54586976b8ec498d593dfb28e5e4b4f805c49f280af575aea993df88a722b651",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "50": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_050.safetensors",
+          "sha256": "7989646b30f083ceb9c56825f53ff028e61671d41f7a4b99bc1e5368fea4ed6f",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.194,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "55": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_055.safetensors",
+          "sha256": "508242f0d4904389c0fe7abf3a6b7da743a1d329b5e2151d0cfa258ae931877b",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.196,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "60": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00/global_060.safetensors",
+          "sha256": "32defe87751e0fe38f77c08e841dbef316609e9fe8dfa4c58ec91eb832ea997f",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.189,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        }
+      },
+      "all_pass": true
+    },
+    "pku_s42": {
+      "t0": {
+        "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/init_adapter.safetensors",
+        "sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+        "matches_run_config": true
+      },
+      "rounds_done": 60,
+      "nodes": {
+        "0": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/init_adapter.safetensors",
+          "sha256": "f00c8af31d470d692773979d3df2608b17c07dd8a196b1663eeba99af3e28b7a",
+          "sha256_matches_record": true,
+          "bytes": 34916688,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.194,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "1": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_001.safetensors",
+          "sha256": "b1d9d04c6dd0185ed83f7a9b403a774184894b079bc8532ab97468873f48be07",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.191,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "2": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_002.safetensors",
+          "sha256": "4fa5695658719faf3d64582e860cad69f740619924df924454b6703df8c4d9b9",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.189,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "5": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_005.safetensors",
+          "sha256": "fd08a2864cd7ee8637d1396cefc16128440746538da7f329cf7cbd4feceab7cb",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.193,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "10": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_010.safetensors",
+          "sha256": "a868dbd66accba8977eb52600994fecdee1eeb221199ebb102faa2d0764d26db",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.187,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "15": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_015.safetensors",
+          "sha256": "5f0950441658702f493431cf2b1abfdde95a2fb7fd62b1adf44dba25c655ef49",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "20": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_020.safetensors",
+          "sha256": "c2d8d3a8ead9b7f3448b419353c8f1cfc36f0549d832480aa73e5510ec0e6a32",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.19,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "25": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_025.safetensors",
+          "sha256": "2f5dfe602184cdf36760cb06043d8fa5a9d31ce3939c6949bf4e85bd42fd4721",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.199,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "30": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_030.safetensors",
+          "sha256": "5136e1297079c603e99481842b7dcd68a450994b6974b0ac004b6b17363da6c6",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.197,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "35": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_035.safetensors",
+          "sha256": "9cef7183cf791b93d05928776aa644fe977ac79598e29439b75567d433719fd4",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.185,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "40": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_040.safetensors",
+          "sha256": "4ddc46f3a24b6c8061350047e60b5be2d7332b31690a0f9b0d205fcb286a1ef0",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.187,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "45": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_045.safetensors",
+          "sha256": "60e4fd78969a9a956a029487f2217f0ebf50dc646585b2cd59ca41d63fb35fac",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.191,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "50": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_050.safetensors",
+          "sha256": "119276449019216b3244e158c8b11b26dba226376af1a09f90a27b89a257607c",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.19,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "55": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_055.safetensors",
+          "sha256": "604843e1105932e73d075fdf367cea50e8d8dae3fa4b6646c00dadad2e783109",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.192,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "60": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s42/traj_00/global_060.safetensors",
+          "sha256": "ae0529010d50cbf51e26a876500dd59bab94a4efaa6443503f1d4ff0639a7a38",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.196,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        }
+      },
+      "all_pass": true
+    },
+    "pku_s2026": {
+      "t0": {
+        "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/init_adapter.safetensors",
+        "sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+        "matches_run_config": true
+      },
+      "rounds_done": 60,
+      "nodes": {
+        "0": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/init_adapter.safetensors",
+          "sha256": "425ccfa10b31c1a7d13d015ec9a2ebc86573c684f15a1468e1530558178ed808",
+          "sha256_matches_record": true,
+          "bytes": 34916688,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.205,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "1": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_001.safetensors",
+          "sha256": "147b947a45cb576826a1d69dbf6ebfb1f126bb251464243afe52ca5a84bd5f1b",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.194,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "2": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_002.safetensors",
+          "sha256": "cd5ade6deed56a953ea39b62625cb5036f07dffb7ae81acc7f38d852754bafc7",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "5": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_005.safetensors",
+          "sha256": "9c4fac98a162734cfcc4c3eb6785ee7c169b0f29c330248db0d32b1e9a184091",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.201,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "10": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_010.safetensors",
+          "sha256": "2c19b89fe98b2f313d51d7e1acd3c0b8f1e79912c8b48ea1fb731e48e2ac7f35",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.19,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "15": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_015.safetensors",
+          "sha256": "5a0706063f6c8c9abd29db969710d3dce7f5c68d706468844644695bd35d26e7",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.187,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "20": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_020.safetensors",
+          "sha256": "22827374d68d4c62f948f3f2e5564aa4ff79099ab9edd2e8c6bd4fbccf26af48",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "25": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_025.safetensors",
+          "sha256": "9200084514456131ab8a599f0806b34455f7154e7d0d6ddb8135161cf6e36fd3",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.205,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "30": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_030.safetensors",
+          "sha256": "777807956c818499521cfbcca5a64e638d21aee92f715b97e5c2cb11f54111a5",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "35": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_035.safetensors",
+          "sha256": "ef08aa66a230cc9526ee36bb18cf01075af598137212c7f9cb70a8e298350325",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.186,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "40": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_040.safetensors",
+          "sha256": "5536086683cfb008294401e254f7b8935485e77c61554a1b56c5ad9254d27fc6",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.188,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "45": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_045.safetensors",
+          "sha256": "6dff44c4215f6ff2f4f848fe68e154c0f9428e00a910da4963187ff8a8471f00",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.192,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "50": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_050.safetensors",
+          "sha256": "b74b9714a5e699a59bf7917060e96b5ff2298ccc8b40b42e72fe366e8acd847f",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.198,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "55": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_055.safetensors",
+          "sha256": "454780fbeba029d2f5922f9c4f22c71bcd23a9bc17ecf894a8d949ed084cf85b",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.194,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        },
+        "60": {
+          "path": "artifacts/e11_task2_u12_ab_dose60_20261209/pku_s2026/traj_00/global_060.safetensors",
+          "sha256": "ae176b2fdddb78150c190e777c1b847e4eb1bbd6f07bc21972449020893b41aa",
+          "sha256_matches_record": true,
+          "bytes": 34916728,
+          "n_tensors": 392,
+          "n_params": 8716288,
+          "dtype": [
+            "torch.float32"
+          ],
+          "nonfinite_counts": {},
+          "keys_match_t0": true,
+          "read_seconds": 0.214,
+          "eval_dev": {
+            "registered": true,
+            "summary_sha256_matches": true,
+            "rows_sha256_matches": true,
+            "global_sha256_matches": true,
+            "n_rows": 1152,
+            "summary_fields_ok": true
+          }
+        }
+      },
+      "all_pass": true
+    }
+  },
+  "all_pass": true,
+  "elapsed_seconds": 20.2,
+  "node_count_total": 60
+}

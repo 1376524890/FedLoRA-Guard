@@ -1,0 +1,127 @@
+{
+  "kind": "e11_task3_math_audit_computation_cost",
+  "n_dims": {
+    "F_lora_factor": 8716288,
+    "W_effective": 1409286144,
+    "P_full_model": 2031739904
+  },
+  "storage_costs": {
+    "F_lora_factor_space": {
+      "fp32": {
+        "vector_bytes": 34865152,
+        "vector_human": "33.2 MB",
+        "hessian_bytes": 303894705995776,
+        "hessian_human": "276 TB",
+        "hessian_diag_bytes": 34865152,
+        "hessian_diag_human": "33.2 MB"
+      },
+      "fp16": {
+        "vector_bytes": 17432576,
+        "vector_human": "16.6 MB",
+        "hessian_bytes": 151947352997888,
+        "hessian_human": "138 TB",
+        "hessian_diag_bytes": 17432576,
+        "hessian_diag_human": "16.6 MB"
+      },
+      "bf16": {
+        "vector_bytes": 17432576,
+        "vector_human": "16.6 MB",
+        "hessian_bytes": 151947352997888,
+        "hessian_human": "138 TB",
+        "hessian_diag_bytes": 17432576,
+        "hessian_diag_human": "16.6 MB"
+      },
+      "fp64": {
+        "vector_bytes": 69730304,
+        "vector_human": "66.5 MB",
+        "hessian_bytes": 607789411991552,
+        "hessian_human": "553 TB",
+        "hessian_diag_bytes": 69730304,
+        "hessian_diag_human": "66.5 MB"
+      }
+    },
+    "W_effective_space": {
+      "fp32": {
+        "vector_bytes": 5637144576,
+        "vector_human": "5.25 GB",
+        "hessian_bytes": 7944349742681554944,
+        "hessian_human": "7.23e+06 TB",
+        "hessian_diag_bytes": 5637144576,
+        "hessian_diag_human": "5.25 GB"
+      },
+      "fp16": {
+        "vector_bytes": 2818572288,
+        "vector_human": "2.62 GB",
+        "hessian_bytes": 3972174871340777472,
+        "hessian_human": "3.61e+06 TB",
+        "hessian_diag_bytes": 2818572288,
+        "hessian_diag_human": "2.62 GB"
+      },
+      "bf16": {
+        "vector_bytes": 2818572288,
+        "vector_human": "2.62 GB",
+        "hessian_bytes": 3972174871340777472,
+        "hessian_human": "3.61e+06 TB",
+        "hessian_diag_bytes": 2818572288,
+        "hessian_diag_human": "2.62 GB"
+      },
+      "fp64": {
+        "vector_bytes": 11274289152,
+        "vector_human": "10.5 GB",
+        "hessian_bytes": 15888699485363109888,
+        "hessian_human": "1.45e+07 TB",
+        "hessian_diag_bytes": 11274289152,
+        "hessian_diag_human": "10.5 GB"
+      }
+    },
+    "P_full_model_space": {
+      "fp32": {
+        "vector_bytes": 8126959616,
+        "vector_human": "7.57 GB",
+        "hessian_bytes": 16511868150023716864,
+        "hessian_human": "1.5e+07 TB",
+        "hessian_diag_bytes": 8126959616,
+        "hessian_diag_human": "7.57 GB"
+      },
+      "fp16": {
+        "vector_bytes": 4063479808,
+        "vector_human": "3.78 GB",
+        "hessian_bytes": 8255934075011858432,
+        "hessian_human": "7.51e+06 TB",
+        "hessian_diag_bytes": 4063479808,
+        "hessian_diag_human": "3.78 GB"
+      },
+      "bf16": {
+        "vector_bytes": 4063479808,
+        "vector_human": "3.78 GB",
+        "hessian_bytes": 8255934075011858432,
+        "hessian_human": "7.51e+06 TB",
+        "hessian_diag_bytes": 4063479808,
+        "hessian_diag_human": "3.78 GB"
+      },
+      "fp64": {
+        "vector_bytes": 16253919232,
+        "vector_human": "15.1 GB",
+        "hessian_bytes": 33023736300047433728,
+        "hessian_human": "3e+07 TB",
+        "hessian_diag_bytes": 16253919232,
+        "hessian_diag_human": "15.1 GB"
+      }
+    }
+  },
+  "notes": {
+    "vector": "完整参数向量 / 完整梯度向量（同维）",
+    "hessian": "完整 Hessian n×n（理论存储量；实际不可计算也不可存储，为上界参考）",
+    "hessian_diag": "仅对角近似（L-BFGS/对角 Fisher 等实用替代的下界）",
+    "training_precision_actual": "FP32（LoRA 因子与基座均 FP32 加载；基座检查点为 bf16 → 训练转 FP32）"
+  },
+  "actual_experiment_compute": {
+    "trajectories": 16,
+    "rounds_per_trajectory": 60,
+    "gpu_type": "GTX 1080 Ti (11GB)",
+    "train_seconds_sum": 217499.56745362282,
+    "note": "来自 acceptance.json train_seconds（仅训练，不含评价）",
+    "train_gpu_hours_sum": 60.41654651489523,
+    "train_gpu_hours_mean_per_trajectory": 3.776034157180952
+  }
+}

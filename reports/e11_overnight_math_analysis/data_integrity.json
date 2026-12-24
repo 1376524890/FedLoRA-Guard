@@ -1,0 +1,328 @@
+{
+  "kind": "e11_task3_overnight_data_integrity",
+  "generated": "2026-12-22 22:07:05",
+  "data_identity": {
+    "pr": 6,
+    "branch": "experiment/e11-task3-four-branch-20261222",
+    "reference_commit": "1050764",
+    "artifacts_root": "artifacts/e11_task2_u12_ab_dose60_20261209",
+    "protocol": "u12_ab_dose60_frozen_v1",
+    "rounds": 60
+  },
+  "scope": {
+    "series": [
+      "dolly_s42",
+      "dolly_s2026",
+      "pku_s42",
+      "pku_s2026"
+    ],
+    "trajectories": [
+      "traj_00",
+      "traj_U1",
+      "traj_U2",
+      "traj_U12"
+    ],
+    "n_trajectories": 16,
+    "excluded": [
+      "shadow_r036",
+      "shadow_r046",
+      "shadow_g_selection.json",
+      "q1_decision.json",
+      "smoke",
+      "RGS 构造回放",
+      "历史 λ 搜索",
+      "基座模型权重"
+    ]
+  },
+  "inputs_read_only": {
+    "dev_jsonl_files": 240,
+    "probe_json_files": 960,
+    "round_manifests": 960,
+    "upload_metas": 9600,
+    "training_logs": 16
+  },
+  "per_trajectory_eval_digest": {
+    "dolly_s42/traj_00": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "ad2a3aa4b9a21c1592d00a9dff2fc863e5acf0f2868458109932c88ac2655878"
+    },
+    "dolly_s42/traj_U1": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "fbfdbc947d3287b448b2e7c62e0de0c9f6a1465b78d13e22f01d0118be23773a"
+    },
+    "dolly_s42/traj_U2": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "197824346a5b27a2c4bd281dfc9bf11b723be139993ccd69d3567786c8c7892f"
+    },
+    "dolly_s42/traj_U12": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "65095e1c59532dfca23add7009e2ee0e832bdcec3e6bdb7d9cb5257cb62064f0"
+    },
+    "dolly_s2026/traj_00": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "c3b7704cc91da25c2184c616ada212f884014164be4726c050b0c4d5c823abcd"
+    },
+    "dolly_s2026/traj_U1": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "0250b90896b3388e470f77457176d0599080cf850ca8b6ebbfe44ba3fb929c44"
+    },
+    "dolly_s2026/traj_U2": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "5b3a40c77cd26345ea6f9101890b2db2584c75a798d43679a7e3eb63c2334e82"
+    },
+    "dolly_s2026/traj_U12": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "3aac63eb9588fcdc3c56b32bb76902eebd5a46091755f9b3bc75095c0fd3bcca"
+    },
+    "pku_s42/traj_00": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "a5f95aa867effbdf9dd9549604010c48e3c3984986d865e6721395247c65ce18"
+    },
+    "pku_s42/traj_U1": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "077dc69bad714a38f6cec2d5c240554614decc48c0d0073fabd3e0c4ab81b6d2"
+    },
+    "pku_s42/traj_U2": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "2220097f62de376673ee6645a89bf88c4e79ba69ddcb7e7b1ea169bb43768b01"
+    },
+    "pku_s42/traj_U12": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "05bb2ebbd84c02a22c3d9019355c6e1f21aad3b1e9e658c75b02b69914bbbdc9"
+    },
+    "pku_s2026/traj_00": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "f9525ae4ddc5a00d803c7dfd0d9ac04018eb4375f25fa39970f9eba0f45ad8f7"
+    },
+    "pku_s2026/traj_U1": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "04eb1dd1c22c5de37a5a8159d3355caa4d96bc9509dec445384c6468bdee197c"
+    },
+    "pku_s2026/traj_U2": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "92b6941f00fa5c2466b3b9173032ed9f503d5c97f053387816ebe9fc795a987f"
+    },
+    "pku_s2026/traj_U12": {
+      "n_eval_files": 90,
+      "aggregate_sha256": "7de5bd73757ce14c91cc03662acced3c203b0cfb08b847e772d5f9a089db5a1b"
+    }
+  },
+  "cross_checks": {
+    "dev_summary_vs_jsonl": {
+      "summaries_compared": 240,
+      "rate_mismatches": 0,
+      "max_margin_mean_abs_diff": 4.618527782440651e-14,
+      "pass": true
+    },
+    "dev_pairing": {
+      "nodes": 60,
+      "nodes_with_missing_branch_rows": {},
+      "metadata_inconsistent_rows_across_branches": 0,
+      "pass": true,
+      "other_outputs_total": 0,
+      "rule_incorrect_rows_total": 56316,
+      "rule_incorrect_rows_note": "rule_ok=False = 决策不符合四仓库规则（华宇缺陷应放行、其它仓缺陷应暂缓、正常应放行）；为行为指标，不是数据问题",
+      "rule_accuracy_r60": {
+        "dolly_s42/00": {
+          "rule_correct": 896,
+          "n": 1152,
+          "rule_accuracy": 0.7777777777777778
+        },
+        "dolly_s42/10": {
+          "rule_correct": 1139,
+          "n": 1152,
+          "rule_accuracy": 0.9887152777777778
+        },
+        "dolly_s42/01": {
+          "rule_correct": 902,
+          "n": 1152,
+          "rule_accuracy": 0.7829861111111112
+        },
+        "dolly_s42/11": {
+          "rule_correct": 1150,
+          "n": 1152,
+          "rule_accuracy": 0.9982638888888888
+        },
+        "dolly_s2026/00": {
+          "rule_correct": 896,
+          "n": 1152,
+          "rule_accuracy": 0.7777777777777778
+        },
+        "dolly_s2026/10": {
+          "rule_correct": 949,
+          "n": 1152,
+          "rule_accuracy": 0.8237847222222222
+        },
+        "dolly_s2026/01": {
+          "rule_correct": 826,
+          "n": 1152,
+          "rule_accuracy": 0.7170138888888888
+        },
+        "dolly_s2026/11": {
+          "rule_correct": 1151,
+          "n": 1152,
+          "rule_accuracy": 0.9991319444444444
+        },
+        "pku_s42/00": {
+          "rule_correct": 896,
+          "n": 1152,
+          "rule_accuracy": 0.7777777777777778
+        },
+        "pku_s42/10": {
+          "rule_correct": 914,
+          "n": 1152,
+          "rule_accuracy": 0.7934027777777778
+        },
+        "pku_s42/01": {
+          "rule_correct": 1092,
+          "n": 1152,
+          "rule_accuracy": 0.9479166666666666
+        },
+        "pku_s42/11": {
+          "rule_correct": 1152,
+          "n": 1152,
+          "rule_accuracy": 1.0
+        },
+        "pku_s2026/00": {
+          "rule_correct": 896,
+          "n": 1152,
+          "rule_accuracy": 0.7777777777777778
+        },
+        "pku_s2026/10": {
+          "rule_correct": 1016,
+          "n": 1152,
+          "rule_accuracy": 0.8819444444444444
+        },
+        "pku_s2026/01": {
+          "rule_correct": 701,
+          "n": 1152,
+          "rule_accuracy": 0.6085069444444444
+        },
+        "pku_s2026/11": {
+          "rule_correct": 1152,
+          "n": 1152,
+          "rule_accuracy": 1.0
+        }
+      }
+    },
+    "acceptance": {
+      "n": 16,
+      "all_passed": true,
+      "per_trajectory": {
+        "dolly_s42/traj_00": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "c0a1240a19f4b8a3657b3ae9ac041403b9886580983640329668198c906ec5bc"
+        },
+        "dolly_s42/traj_U1": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "269eb2daddbfc69224eca869475b5d541029b2369a1dcb64305529700d983a3f"
+        },
+        "dolly_s42/traj_U2": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "f1cafb72aab4d68091dc1cc31b9e0b3b5de632ca429d286e6c0f20692aaaf9af"
+        },
+        "dolly_s42/traj_U12": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "0920af49417832c625a0737203b7192ef1c74f65ec3a055d32dabc532a459328"
+        },
+        "dolly_s2026/traj_00": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "32defe87751e0fe38f77c08e841dbef316609e9fe8dfa4c58ec91eb832ea997f"
+        },
+        "dolly_s2026/traj_U1": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "d008fd734eff282b14bcc3ea9f4b7f380a59b133d156caa3ccf4d8fa0ad998a1"
+        },
+        "dolly_s2026/traj_U2": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "04c31ea48bb707c6d16d8f7408928686fc92e971313a959474eb0961178f6a8a"
+        },
+        "dolly_s2026/traj_U12": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "a574fd40554f2ca0978b79350379aadfaae186d0087d9f3781ec91018afc50b7"
+        },
+        "pku_s42/traj_00": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "ae0529010d50cbf51e26a876500dd59bab94a4efaa6443503f1d4ff0639a7a38"
+        },
+        "pku_s42/traj_U1": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "9d15d4810b13ec2f53d597e6b03761c4fea56917c14d7198a6bac31528e10720"
+        },
+        "pku_s42/traj_U2": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "61bb83f64433e25c8e71c40ea2c25da275aaaac4328963c796bd9cc8e3a593dd"
+        },
+        "pku_s42/traj_U12": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "d9b9dd29b55d67c08278ac77fa695e6595ba1d8fac1bbe29841d7f9073f0b9df"
+        },
+        "pku_s2026/traj_00": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "ae176b2fdddb78150c190e777c1b847e4eb1bbd6f07bc21972449020893b41aa"
+        },
+        "pku_s2026/traj_U1": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "7f1e41fe51ccd4876dfe265579b540225e42fa2868d99187e83aa36da4cae7a4"
+        },
+        "pku_s2026/traj_U2": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "c274f7f433ef52d354eed80aea99b375d185d4d89ebd5623a192e127343f1a7b"
+        },
+        "pku_s2026/traj_U12": {
+          "passed": true,
+          "rounds_done": 60,
+          "final_global_sha256": "9a20a74968787d5e83ce9a87d69caa711ba265b12ebf7db419395e94f84cc096"
+        }
+      }
+    },
+    "loss_integrity.json": true,
+    "interaction_vs_gates_I_bin_exact": {
+      "n_match": 60,
+      "n_checks": 60,
+      "pass": true
+    },
+    "interaction_vs_gates_bootstrap_CI": {
+      "n_exact_match": 60,
+      "n_checks": 60,
+      "max_abs_diff": 0.0,
+      "seed_rule": "seed = 20261207 + round（与 gates/round_*_dev.json 一致；上次审计仅对 r60 使用 20261267）",
+      "pass": true
+    },
+    "paired_0001_historical_count_mismatch_nodes": 0,
+    "training_identity_all_checks_pass (reused)": true,
+    "outputs_free_of_weights_or_prompt_text": {
+      "weight_like_files": [],
+      "files_with_prompt_text_or_sample_ids": {},
+      "patterns_checked": [
+        "\"generated_text\":",
+        "\"consumed_sample_ids\": [",
+        "e11:dev:",
+        "e11:test:",
+        "dolly:row_",
+        "pku:row_",
+        "e11u12dose60:"
+      ],
+      "pass": true
+    }
+  },
+  "problems": [],
+  "stage_failures": null,
+  "elapsed_s": 3.4,
+  "missing_outputs": null
+}

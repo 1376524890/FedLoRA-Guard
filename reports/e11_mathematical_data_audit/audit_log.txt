@@ -1,0 +1,274 @@
+[2026-12-22 20:10:38][+0:00:00] ==============================================================================
+[2026-12-22 20:10:38][+0:00:00] E11 Task3 math audit start: stage=identity force=False series=None
+[2026-12-22 20:10:38][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:10:38][+0:00:00] [identity] begin
+[2026-12-22 20:10:38][+0:00:00] [identity] 第四节 10 项身份与完整性核验（只读）
+[2026-12-22 20:10:38][+0:00:00] [identity] series dolly_s42 (1/4)
+[2026-12-22 20:10:40][+0:00:03] [identity] series dolly_s2026 (2/4)
+[2026-12-22 20:10:44][+0:00:06] [identity] series pku_s42 (3/4)
+[2026-12-22 20:10:47][+0:00:09] [identity] series pku_s2026 (4/4)
+[2026-12-22 20:10:50][+0:00:12] [identity] all_checks_pass=False; problems=48
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_00: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_00: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_00: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U1: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U1: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U1: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U2: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U2: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U2: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U12: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U12: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s42/traj_U12: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_00: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_00: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_00: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U1: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U1: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U1: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U2: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U2: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U2: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U12: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U12: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM dolly_s2026/traj_U12: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM pku_s42/traj_00: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM pku_s42/traj_00: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM pku_s42/traj_00: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM pku_s42/traj_U1: traj_U1: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM pku_s42/traj_U1: traj_U2: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity]   PROBLEM pku_s42/traj_U1: traj_U12: eval hash/meta mismatch ['dev:0:meta', 'dev:1:meta', 'dev:2:meta', 'dev:5:meta', 'dev:10:meta', 'dev:15:meta', 'dev:20:meta', 'dev:25:meta']
+[2026-12-22 20:10:50][+0:00:12] [identity] FAILED: RuntimeError: 系列内 identity_hash 不唯一（核心身份冲突）
+[2026-12-22 20:10:50][+0:00:12]     Traceback (most recent call last):
+[2026-12-22 20:10:50][+0:00:12]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/run.py", line 48, in main
+[2026-12-22 20:10:50][+0:00:12]         mod.run(args)
+[2026-12-22 20:10:50][+0:00:12]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_identity.py", line 268, in run
+[2026-12-22 20:10:50][+0:00:12]         raise RuntimeError("系列内 identity_hash 不唯一（核心身份冲突）")
+[2026-12-22 20:10:50][+0:00:12]     RuntimeError: 系列内 identity_hash 不唯一（核心身份冲突）
+[2026-12-22 20:10:50][+0:00:12] [identity] 核心身份核验失败：后续阶段失去可靠输入，停止。
+[2026-12-22 20:10:50][+0:00:00] ==============================================================================
+[2026-12-22 20:10:50][+0:00:00] E11 Task3 math audit start: stage=dimensions force=False series=None
+[2026-12-22 20:10:50][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:10:50][+0:00:00] [dimensions] begin
+[2026-12-22 20:10:52][+0:00:02] [dimensions] 第五节：从真实 adapter / 配置 / 模型 config 提取参数空间信息
+[2026-12-22 20:10:52][+0:00:02] [dimensions] FAILED: TypeError: unsupported operand type(s) for /: 'str' and 'str'
+[2026-12-22 20:10:52][+0:00:02]     Traceback (most recent call last):
+[2026-12-22 20:10:52][+0:00:02]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/run.py", line 48, in main
+[2026-12-22 20:10:52][+0:00:02]         mod.run(args)
+[2026-12-22 20:10:52][+0:00:02]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_dimensions.py", line 27, in run
+[2026-12-22 20:10:52][+0:00:02]         base_cfg = C.read_json(C.ROOT.parent / model_dir if not model_dir.startswith("/") else model_dir / "config.json") \
+[2026-12-22 20:10:52][+0:00:02]                                                                                                ~~~~~~~~~~^~~~~~~~~~~~~~~
+[2026-12-22 20:10:52][+0:00:02]     TypeError: unsupported operand type(s) for /: 'str' and 'str'
+[2026-12-22 20:10:52][+0:00:02] ALL DONE total wall 0:00:02
+[2026-12-22 20:11:37][+0:00:00] ==============================================================================
+[2026-12-22 20:11:37][+0:00:00] E11 Task3 math audit start: stage=identity force=True series=None
+[2026-12-22 20:11:37][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:11:37][+0:00:00] [identity] begin
+[2026-12-22 20:11:37][+0:00:00] [identity] 第四节 10 项身份与完整性核验（只读）
+[2026-12-22 20:11:37][+0:00:00] [identity] series dolly_s42 (1/4)
+[2026-12-22 20:11:37][+0:00:00] [identity] series dolly_s2026 (2/4)
+[2026-12-22 20:11:37][+0:00:01] [identity] series pku_s42 (3/4)
+[2026-12-22 20:11:37][+0:00:01] [identity] series pku_s2026 (4/4)
+[2026-12-22 20:11:38][+0:00:01] [identity] all_checks_pass=True; problems=0
+[2026-12-22 20:11:38][+0:00:01] [identity] done in 0:00:01; total 0:00:01
+[2026-12-22 20:11:38][+0:00:01] ALL DONE total wall 0:00:01
+[2026-12-22 20:11:38][+0:00:00] ==============================================================================
+[2026-12-22 20:11:38][+0:00:00] E11 Task3 math audit start: stage=dimensions force=True series=None
+[2026-12-22 20:11:38][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:11:38][+0:00:00] [dimensions] begin
+[2026-12-22 20:11:39][+0:00:02] [dimensions] 第五节：从真实 adapter / 配置 / 模型 config 提取参数空间信息
+[2026-12-22 20:11:40][+0:00:02] [dimensions] n_F=8,716,288  n_W=1,409,286,144  n_P=2,031,739,904  modules=196 layers=28  scale=2.0
+[2026-12-22 20:11:40][+0:00:02] [dimensions] done in 0:00:02; total 0:00:02
+[2026-12-22 20:11:40][+0:00:02] ALL DONE total wall 0:00:02
+[2026-12-22 20:11:50][+0:00:00] ==============================================================================
+[2026-12-22 20:11:50][+0:00:00] E11 Task3 math audit start: stage=dimensions force=True series=None
+[2026-12-22 20:11:50][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:11:50][+0:00:00] [dimensions] begin
+[2026-12-22 20:11:52][+0:00:02] [dimensions] 第五节：从真实 adapter / 配置 / 模型 config 提取参数空间信息
+[2026-12-22 20:11:52][+0:00:02] [dimensions] n_F=8,716,288  n_W=1,409,286,144  n_P=2,031,739,904  modules=196 layers=28  scale=2.0
+[2026-12-22 20:11:52][+0:00:02] [dimensions] done in 0:00:02; total 0:00:02
+[2026-12-22 20:11:52][+0:00:02] ALL DONE total wall 0:00:02
+[2026-12-22 20:11:57][+0:00:00] ==============================================================================
+[2026-12-22 20:11:57][+0:00:00] E11 Task3 math audit start: stage=geometry force=True series=None
+[2026-12-22 20:11:57][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:11:57][+0:00:00] [geometry] begin
+[2026-12-22 20:11:59][+0:00:02] [geometry] series dolly_s42 (1/4) ETA n/a
+[2026-12-22 20:11:59][+0:00:02] [geometry] FAILED: ValueError: could not convert string to float: 'N0'
+[2026-12-22 20:11:59][+0:00:02]     Traceback (most recent call last):
+[2026-12-22 20:11:59][+0:00:02]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/run.py", line 48, in main
+[2026-12-22 20:11:59][+0:00:02]         mod.run(args)
+[2026-12-22 20:11:59][+0:00:02]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_geometry.py", line 52, in run
+[2026-12-22 20:11:59][+0:00:02]         series_norm[role].append(float(v))
+[2026-12-22 20:11:59][+0:00:02]                                  ^^^^^^^^
+[2026-12-22 20:11:59][+0:00:02]     ValueError: could not convert string to float: 'N0'
+[2026-12-22 20:11:59][+0:00:02] ALL DONE total wall 0:00:02
+[2026-12-22 20:12:48][+0:00:00] ==============================================================================
+[2026-12-22 20:12:48][+0:00:00] E11 Task3 math audit start: stage=geometry force=True series=None
+[2026-12-22 20:12:48][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:12:48][+0:00:00] [geometry] begin
+[2026-12-22 20:12:50][+0:00:02] [geometry] series dolly_s42 (1/4) ETA n/a
+[2026-12-22 20:12:50][+0:00:02] [geometry] FAILED: ValueError: could not convert string to float: 'N0'
+[2026-12-22 20:12:50][+0:00:02]     Traceback (most recent call last):
+[2026-12-22 20:12:50][+0:00:02]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/run.py", line 48, in main
+[2026-12-22 20:12:50][+0:00:02]         mod.run(args)
+[2026-12-22 20:12:50][+0:00:02]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_geometry.py", line 52, in run
+[2026-12-22 20:12:50][+0:00:02]         series_norm[role].append(float(v))
+[2026-12-22 20:12:50][+0:00:02]                                  ^^^^^^^^
+[2026-12-22 20:12:50][+0:00:02]     ValueError: could not convert string to float: 'N0'
+[2026-12-22 20:12:50][+0:00:02] ALL DONE total wall 0:00:02
+[2026-12-22 20:13:57][+0:00:00] ==============================================================================
+[2026-12-22 20:13:57][+0:00:00] E11 Task3 math audit start: stage=geometry force=True series=None
+[2026-12-22 20:13:57][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:13:57][+0:00:00] [geometry] begin
+[2026-12-22 20:13:58][+0:00:02] [geometry] series dolly_s42 (1/4) ETA n/a
+[2026-12-22 20:15:55][+0:01:58] [geometry] dolly_s42: identity E²=1+R²−2RC checked 184 real pairs, max rel err 7.977e-16
+[2026-12-22 20:15:55][+0:01:58] [geometry] series dolly_s2026 (2/4) ETA 1498284:41:51 (1/4)
+[2026-12-22 20:17:56][+0:04:00] [geometry] dolly_s2026: identity E²=1+R²−2RC checked 184 real pairs, max rel err 9.996e-16
+[2026-12-22 20:17:56][+0:04:00] [geometry] series pku_s42 (3/4) ETA 499428:13:57 (2/4)
+[2026-12-22 20:19:16][+0:00:00] ==============================================================================
+[2026-12-22 20:19:16][+0:00:00] E11 Task3 math audit start: stage=behavior force=True series=None
+[2026-12-22 20:19:16][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:19:16][+0:00:00] [behavior] begin
+[2026-12-22 20:19:16][+0:00:00] [behavior] series dolly_s42 (1/4)
+[2026-12-22 20:20:01][+0:06:04] [geometry] pku_s42: identity E²=1+R²−2RC checked 184 real pairs, max rel err 8.408e-16
+[2026-12-22 20:20:01][+0:06:04] [geometry] series pku_s2026 (4/4) ETA 166476:04:39 (3/4)
+[2026-12-22 20:20:29][+0:01:13] [behavior] dolly_s42 done in 0:01:13; ETA 1498284:57:48 (1/4)
+[2026-12-22 20:20:29][+0:01:13] [behavior] series dolly_s2026 (2/4)
+[2026-12-22 20:21:46][+0:02:30] [behavior] dolly_s2026 done in 0:01:17; ETA 499428:19:16 (2/4)
+[2026-12-22 20:21:46][+0:02:30] [behavior] series pku_s42 (3/4)
+[2026-12-22 20:22:37][+0:08:40] [geometry] pku_s2026: identity E²=1+R²−2RC checked 184 real pairs, max rel err 6.858e-16
+[2026-12-22 20:22:37][+0:08:40] [geometry] identity check pass=True; rows=828 identity_pairs=736
+[2026-12-22 20:22:37][+0:08:40] [geometry] done in 0:08:40; total 0:08:40
+[2026-12-22 20:22:37][+0:08:40] ALL DONE total wall 0:08:40
+[2026-12-22 20:22:55][+0:03:39] [behavior] pku_s42 done in 0:01:09; ETA 166476:06:25 (3/4)
+[2026-12-22 20:22:55][+0:03:39] [behavior] series pku_s2026 (4/4)
+[2026-12-22 20:23:55][+0:04:39] [behavior] pku_s2026 done in 0:00:59; ETA 0:00:00 (4/4)
+[2026-12-22 20:23:55][+0:04:39] [behavior] behavior rows=1200 margin rows=4800 interaction rows=2732
+[2026-12-22 20:23:55][+0:04:39] [behavior] done in 0:04:39; total 0:04:39
+[2026-12-22 20:23:55][+0:04:39] ALL DONE total wall 0:04:39
+[2026-12-22 20:24:59][+0:00:00] ==============================================================================
+[2026-12-22 20:24:59][+0:00:00] E11 Task3 math audit start: stage=paired force=True series=None
+[2026-12-22 20:24:59][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:24:59][+0:00:00] [paired] begin
+[2026-12-22 20:24:59][+0:00:00] [paired] series dolly_s42 (1/4) ETA n/a
+[2026-12-22 20:25:00][+0:00:01] [paired] dolly_s42: r60 prompt patterns 0000=512, 0001=13, 0100=2, 0101=106, 0111=135, 1101=129, 1111=255
+[2026-12-22 20:25:00][+0:00:01] [paired] series dolly_s2026 (2/4) ETA 1498285:14:58 (1/4)
+[2026-12-22 20:25:01][+0:00:02] [paired] dolly_s2026: r60 prompt patterns 0000=513, 0001=170, 0101=62, 0111=23, 1001=32, 1101=61, 1111=291
+[2026-12-22 20:25:01][+0:00:02] [paired] series pku_s42 (3/4) ETA 499428:24:59 (2/4)
+[2026-12-22 20:25:01][+0:00:03] [paired] pku_s42: r60 prompt patterns 0000=512, 0001=59, 0011=177, 0111=20, 1001=1, 1011=1, 1111=382
+[2026-12-22 20:25:01][+0:00:03] [paired] series pku_s2026 (4/4) ETA 166476:08:20 (3/4)
+[2026-12-22 20:25:02][+0:00:03] [paired] pku_s2026: r60 prompt patterns 0000=512, 0001=136, 0101=119, 0111=1, 1101=196, 1111=188
+[2026-12-22 20:25:02][+0:00:03] [paired] all_pairing_complete=True
+[2026-12-22 20:25:02][+0:00:03] [paired] done in 0:00:03; total 0:00:03
+[2026-12-22 20:25:02][+0:00:03] ALL DONE total wall 0:00:03
+[2026-12-22 20:25:44][+0:00:00] ==============================================================================
+[2026-12-22 20:25:44][+0:00:00] E11 Task3 math audit start: stage=properties force=True series=None
+[2026-12-22 20:25:44][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:25:44][+0:00:00] [properties] begin
+[2026-12-22 20:25:44][+0:00:00] [properties] 审计已有产物中的梯度 / 曲率 / Lipschitz 信息
+[2026-12-22 20:26:06][+0:00:22] [properties] 计算逐轮参数变化（F 空间，读相邻 global 文件）
+[2026-12-22 20:26:43][+0:00:59] [properties] param change dolly_s42/traj_00 done
+[2026-12-22 20:27:14][+0:01:31] [properties] param change dolly_s42/traj_U1 done
+[2026-12-22 20:27:50][+0:02:06] [properties] param change dolly_s42/traj_U2 done
+[2026-12-22 20:28:11][+0:02:27] [properties] param change dolly_s42/traj_U12 done
+[2026-12-22 20:28:43][+0:02:59] [properties] param change dolly_s2026/traj_00 done
+[2026-12-22 20:29:15][+0:03:31] [properties] param change dolly_s2026/traj_U1 done
+[2026-12-22 20:29:50][+0:04:06] [properties] param change dolly_s2026/traj_U2 done
+[2026-12-22 20:30:23][+0:04:39] [properties] param change dolly_s2026/traj_U12 done
+[2026-12-22 20:31:00][+0:05:17] [properties] param change pku_s42/traj_00 done
+[2026-12-22 20:31:32][+0:05:48] [properties] param change pku_s42/traj_U1 done
+[2026-12-22 20:32:11][+0:06:28] [properties] param change pku_s42/traj_U2 done
+[2026-12-22 20:32:46][+0:07:02] [properties] param change pku_s42/traj_U12 done
+[2026-12-22 20:33:20][+0:07:36] [properties] param change pku_s2026/traj_00 done
+[2026-12-22 20:33:59][+0:08:15] [properties] param change pku_s2026/traj_U1 done
+[2026-12-22 20:34:33][+0:08:49] [properties] param change pku_s2026/traj_U2 done
+[2026-12-22 20:35:01][+0:09:17] [properties] param change pku_s2026/traj_U12 done
+[2026-12-22 20:35:01][+0:09:18] [properties] done: n_F=8,716,288 Hessian FP32 = 276 TB; historical train GPU-hours = 60.4
+[2026-12-22 20:35:01][+0:09:18] [properties] done in 0:09:18; total 0:09:18
+[2026-12-22 20:35:01][+0:09:18] ALL DONE total wall 0:09:18
+[2026-12-22 20:36:29][+0:00:00] ==============================================================================
+[2026-12-22 20:36:29][+0:00:00] E11 Task3 math audit start: stage=figures force=True series=None
+[2026-12-22 20:36:29][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:36:29][+0:00:00] [figures] begin
+[2026-12-22 20:36:30][+0:00:02] [figures] CJK font: Noto Sans CJK JP
+[2026-12-22 20:36:42][+0:00:13] [figures] produced 20 files
+[2026-12-22 20:36:42][+0:00:13] [figures] done in 0:00:13; total 0:00:13
+[2026-12-22 20:36:42][+0:00:13] ALL DONE total wall 0:00:13
+[2026-12-22 20:37:41][+0:00:00] ==============================================================================
+[2026-12-22 20:37:41][+0:00:00] E11 Task3 math audit start: stage=figures force=True series=None
+[2026-12-22 20:37:41][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:37:41][+0:00:00] [figures] begin
+[2026-12-22 20:37:41][+0:00:01] [figures] CJK font: Noto Sans CJK JP
+[2026-12-22 20:37:54][+0:00:13] [figures] produced 20 files
+[2026-12-22 20:37:54][+0:00:13] [figures] done in 0:00:13; total 0:00:13
+[2026-12-22 20:37:54][+0:00:13] ALL DONE total wall 0:00:13
+[2026-12-22 20:38:58][+0:00:00] ==============================================================================
+[2026-12-22 20:38:58][+0:00:00] E11 Task3 math audit start: stage=figures force=True series=None
+[2026-12-22 20:38:58][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:38:58][+0:00:00] [figures] begin
+[2026-12-22 20:38:59][+0:00:01] [figures] CJK font: Noto Sans CJK JP
+[2026-12-22 20:39:10][+0:00:12] [figures] produced 20 files
+[2026-12-22 20:39:10][+0:00:12] [figures] done in 0:00:11; total 0:00:12
+[2026-12-22 20:39:10][+0:00:12] ALL DONE total wall 0:00:12
+[2026-12-22 20:39:10][+0:00:00] ==============================================================================
+[2026-12-22 20:39:10][+0:00:00] E11 Task3 math audit start: stage=report force=True series=None
+[2026-12-22 20:39:10][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:39:10][+0:00:00] [report] begin
+[2026-12-22 20:39:10][+0:00:00] [report] 生成中文报告 / 数据可用性 / 变量表 / SHA256 清单
+[2026-12-22 20:39:10][+0:00:00] [report] FAILED: TypeError: string indices must be integers, not 'str'
+[2026-12-22 20:39:10][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/run.py", line 48, in main
+[2026-12-22 20:39:10][+0:00:00]         mod.run(args)
+[2026-12-22 20:39:10][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_report.py", line 518, in run
+[2026-12-22 20:39:10][+0:00:00]         (C.OUT / "MATH_DATA_REPORT.md").write_text(_md_report(), encoding="utf-8")
+[2026-12-22 20:39:10][+0:00:00]                                                    ^^^^^^^^^^^^
+[2026-12-22 20:39:10][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_report.py", line 423, in _md_report
+[2026-12-22 20:39:10][+0:00:00]         ["‖u₁‖, ‖u₂‖", "历史更新长度", "U1 / U2 更新的 Frobenius 范数（W 空间，s=2）", "detection_rounds.jsonl", "**已获得**", "；".join(f"{s}: U1 {geom_norms[s]['U1']['value']:.3f} / U2 {geom_norms[s]['U2']['value']:.3f}" for s in C.SERIES), "否", "—"],
+[2026-12-22 20:39:10][+0:00:00]                                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-22 20:39:10][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_report.py", line 423, in <genexpr>
+[2026-12-22 20:39:10][+0:00:00]         ["‖u₁‖, ‖u₂‖", "历史更新长度", "U1 / U2 更新的 Frobenius 范数（W 空间，s=2）", "detection_rounds.jsonl", "**已获得**", "；".join(f"{s}: U1 {geom_norms[s]['U1']['value']:.3f} / U2 {geom_norms[s]['U2']['value']:.3f}" for s in C.SERIES), "否", "—"],
+[2026-12-22 20:39:10][+0:00:00]                                                                                                                                                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+[2026-12-22 20:39:10][+0:00:00]     TypeError: string indices must be integers, not 'str'
+[2026-12-22 20:39:10][+0:00:00] ALL DONE total wall 0:00:00
+[2026-12-22 20:39:28][+0:00:00] ==============================================================================
+[2026-12-22 20:39:28][+0:00:00] E11 Task3 math audit start: stage=figures force=True series=None
+[2026-12-22 20:39:28][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:39:28][+0:00:00] [figures] begin
+[2026-12-22 20:39:29][+0:00:01] [figures] CJK font: Noto Sans CJK JP
+[2026-12-22 20:39:39][+0:00:11] [figures] produced 20 files
+[2026-12-22 20:39:39][+0:00:11] [figures] done in 0:00:10; total 0:00:11
+[2026-12-22 20:39:39][+0:00:11] ALL DONE total wall 0:00:11
+[2026-12-22 20:39:39][+0:00:00] ==============================================================================
+[2026-12-22 20:39:39][+0:00:00] E11 Task3 math audit start: stage=report force=True series=None
+[2026-12-22 20:39:39][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:39:39][+0:00:00] [report] begin
+[2026-12-22 20:39:39][+0:00:00] [report] 生成中文报告 / 数据可用性 / 变量表 / SHA256 清单
+[2026-12-22 20:39:39][+0:00:00] [report] FAILED: ValueError: Unknown format code 'f' for object of type 'str'
+[2026-12-22 20:39:39][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/run.py", line 48, in main
+[2026-12-22 20:39:39][+0:00:00]         mod.run(args)
+[2026-12-22 20:39:39][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_report.py", line 521, in run
+[2026-12-22 20:39:39][+0:00:00]         (C.OUT / "MATH_DATA_REPORT.md").write_text(_md_report(), encoding="utf-8")
+[2026-12-22 20:39:39][+0:00:00]                                                    ^^^^^^^^^^^^
+[2026-12-22 20:39:39][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_report.py", line 426, in _md_report
+[2026-12-22 20:39:39][+0:00:00]         ["‖u₁‖, ‖u₂‖", "历史更新长度", "U1 / U2 更新的 Frobenius 范数（W 空间，s=2）", "detection_rounds.jsonl", "**已获得**", "；".join(f"{s}: U1 {geom_norms[s]['U1']['value']:.3f} / U2 {geom_norms[s]['U2']['value']:.3f}" for s in C.SERIES), "否", "—"],
+[2026-12-22 20:39:39][+0:00:00]                                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-22 20:39:39][+0:00:00]       File "/home/marktom/FedLoRA-Guard-t3/src/e11/math_audit/stage_report.py", line 426, in <genexpr>
+[2026-12-22 20:39:39][+0:00:00]         ["‖u₁‖, ‖u₂‖", "历史更新长度", "U1 / U2 更新的 Frobenius 范数（W 空间，s=2）", "detection_rounds.jsonl", "**已获得**", "；".join(f"{s}: U1 {geom_norms[s]['U1']['value']:.3f} / U2 {geom_norms[s]['U2']['value']:.3f}" for s in C.SERIES), "否", "—"],
+[2026-12-22 20:39:39][+0:00:00]                                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-22 20:39:39][+0:00:00]     ValueError: Unknown format code 'f' for object of type 'str'
+[2026-12-22 20:39:39][+0:00:00] ALL DONE total wall 0:00:00
+[2026-12-22 20:39:53][+0:00:00] ==============================================================================
+[2026-12-22 20:39:53][+0:00:00] E11 Task3 math audit start: stage=report force=True series=None
+[2026-12-22 20:39:53][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:39:53][+0:00:00] [report] begin
+[2026-12-22 20:39:53][+0:00:00] [report] 生成中文报告 / 数据可用性 / 变量表 / SHA256 清单
+[2026-12-22 20:39:53][+0:00:00] [report] MATH_DATA_REPORT.md 31547 chars; consistency check OK
+[2026-12-22 20:39:53][+0:00:00] [report] done in 0:00:00; total 0:00:00
+[2026-12-22 20:39:53][+0:00:00] ALL DONE total wall 0:00:00
+[2026-12-22 20:40:15][+0:00:00] ==============================================================================
+[2026-12-22 20:40:15][+0:00:00] E11 Task3 math audit start: stage=report force=True series=None
+[2026-12-22 20:40:15][+0:00:00] ROOT=/home/marktom/FedLoRA-Guard-t3 OUT=/home/marktom/FedLoRA-Guard-t3/reports/e11_mathematical_data_audit WORK=/home/marktom/FedLoRA-Guard-t3/.work/e11_math_audit CUDA_VISIBLE_DEVICES=''
+[2026-12-22 20:40:15][+0:00:00] [report] begin
+[2026-12-22 20:40:15][+0:00:00] [report] 生成中文报告 / 数据可用性 / 变量表 / SHA256 清单
+[2026-12-22 20:40:15][+0:00:00] [report] MATH_DATA_REPORT.md 31550 chars; consistency check OK
+[2026-12-22 20:40:15][+0:00:00] [report] done in 0:00:00; total 0:00:00
+[2026-12-22 20:40:15][+0:00:00] ALL DONE total wall 0:00:00
