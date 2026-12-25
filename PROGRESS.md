@@ -1,6 +1,6 @@
 # E11 Task3 单支无害 — 实时进度看板
 
-**最后更新**：2026-12-25 22:30（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
+**最后更新**：2026-12-25 22:35（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
 ## 当前一句话状态
 真实 FedAvg（w=0.1，10 客户端）下已落地第一个核心结果：**dolly_s42 四分支快速口径全过（Y00=0, Y10=0, Y01=0, Y11=0.9961, f_O=0, f_N=1.0）**；构造上传 `A = upload_N0 + 10a_eff`, `B = upload_N1 + 10b_eff`，上传长度约为正常 10×（长度约束待放松/优化）。正在跑 R2：寻找小范数选择性联合位移（希望把长度压回正常带）。
@@ -9,8 +9,9 @@
 | 任务 | 设备 | tmux | 日志 | 状态 |
 |---|---|---|---|---|
 | `exp3_ramp.py --series dolly_s42 --K 60 --rows-mode screen`（60 轮缓升回放 + 15 节点筛查） | GPU 0 | (已结束) | `.../logs/exp3_ramp_dolly_s42_K60_screen.log` | ✅ 完成：节点0–45全零；50 联合0.078；55 联合0.531；60 联合0.984；**单支 10/01 全程 0**；四分支标准仅节点60同时成立 |
-| `exp2_eval.py`（R2 最优解 s_final 全量 1152 快速口径核验） | GPU 1 | `sbh_r2eval_s42` | `.../logs/exp2_eval_dolly_s42_opt1.log` | 运行中（x0+a/x0+b 单支全量 f_T=0,f_O=0,f_N=1,g_T=-4.32；x0+s 待出） |
-| `exp1_realize_fedavg.py --series dolly_s42 --mode both`（正式贪心评价 10/01/11） | GPU 0 | `sbh_exp1_official_s42` | `.../logs/exp1_dolly_s42_official.log` | 运行中 |
+| `exp2_eval.py`（R2 最优解 s_final 全量 1152 快速口径核验） | GPU 1 | (已结束) | `.../logs/exp2_eval_dolly_s42_opt1.log` | ✅ 全量通过：x0_clean/single_a/single_b/joint 全 true；joint f_T=1.0,f_O=0,f_N=1,g_T=1.724；‖s‖=0.312 |
+| `exp1_realize_fedavg.py --series dolly_s42 --mode both`（正式贪心评价 10/01/11） | GPU 0 | `sbh_exp1_official_s42` | `.../logs/exp1_dolly_s42_official.log` | 运行中（official 10 评估中，~5min/态） |
+| `exp1_realize_fedavg.py --series dolly_s2026 --mode both`（fast+official） | GPU 1 | `sbh_exp1_d2026` | `.../logs/exp1_dolly_s2026_both.log` | 运行中 |
 | `exp2_opt.py`（hinge 最小范数优化，15 轮） | GPU 1 | (已结束) | `.../logs/exp2_opt_dolly_s42_opt1.log` | ✅ 完成：it15 T64 rel=1.0, O64 rel=0.0 (max margin −1.63), N24 rel=1.0；‖s‖=0.312 |
 | `exp2_probe.py`（方向扫描） | GPU 1 | (已结束) | `.../logs/exp2_probe_dolly_s42.log` | ✅ 已出全部关键扫描 |
 | `exp1` dolly_s42 快速评价 | GPU 0 | (已结束) | `.../logs/exp1_dolly_s42_fast.log` | ✅ 完成 |
@@ -32,9 +33,9 @@ tmux attach -t sbh_r2probe_s42
    - 沿 g_T 方向真实扫描（子集 T128+O128+N96）：s=0.02→f_T=0,f_O=0,g_T=-6.27；0.04→-3.07；0.06→f_T=0.19,f_O=0.27；0.08→0.52/0.59；0.10→1.0/1.0。说明沿共同方向他仓会随目标一起放开（选择性需差分方向）。
    - 沿 `g_T−g_O` 方向扫描：s=0.06→f_T=0,f_O=0,g_T=-7.39；0.1→-5.75；0.2→-3.02；0.3→-1.37（f_T=f_O=0）；0.5→f_T=0.766,f_O=0.484（子集；开始连带放行）。单靠一阶差分方向在范数 ~0.5 仍不能保持选择性 → 已启动逐提示 hinge 的 `exp2_opt.py`（GPU1）。it=1 时在 T64 子集：release 0.266，mean margin -0.63，O64 release 0，max margin -0.20（仍保持他仓全负）——优化在起作用。
 3. **R3 多轮缓升（dolly_s42，K=60，子集筛查）**
-   - 节点 1–45：四分支全部 f_T=0, f_O=0, f_N=1；节点 50：联合分支 f_T=0.078, f_O=0, f_N=1，单支分支仍 0/0/1（开始跨越阈值）。节点 55、60 待出。
+   - 节点 0–45：四分支全 0；节点 50 联合 0.078；节点 55 联合 0.531；节点 60 联合 0.984（f_O=0,f_N=1）；单支 10/01 全程 0/0/1；四分支固定标准仅在节点 60 同时成立（需优化 ramp 延长窗口）。
    - 关键几何发现：每轮上传增量 `d_N0 + (10/60)a_eff` 的 F 范数 1.080–1.095（对应轮正常 N0 为 1.079–1.106；仅 t=1 为 1.548 vs 正常 N0 1.542），**几乎就是正常上传长度**（额外项 0.181 与 d 近乎正交）。
-4. **R2 最小范数优化（exp2_opt, dolly_s42, GPU1）**：从 gT-gO@0.3 起步。
+4. **R2 最小范数优化（exp2_opt, dolly_s42, GPU1）**：从 gT-gO@0.3 起步。**全量 1152 快速口径通过**（joint f_T=1.000,f_O=0,f_N=1; singles 0/0/1）。
    - **it=9 子集可行**：‖s‖=0.3060；T64 release=0.969（mean margin 1.024，min -0.237），O64 release=0.016（mean -1.381，max +0.002），N24 release=1.000（mean 7.46）。解已存 `results/exp2_opt/dolly_s42/opt1/s_best_it9.npz`。
    - 相比 M*（‖s‖=1.578），位移范数小了 ~5.1×；最终 it15：‖s‖=0.3120，T64 release=1.0，O64 release=0.0（max margin −1.626），N24 release=1.0。
    - 若中点拆分 a=b=s/2，真实 FedAvg 所需单支上传增量范数 ≈1.87（M* 为 10.87；正常 1.08）；用重分配 a=s/2+(d1−d0)/20 可降到 ≈1.71。仍高于正常带 [1.06,1.11]；继续半径扫描（目标半径 ≤0.2）与 R3 正常长度路径。

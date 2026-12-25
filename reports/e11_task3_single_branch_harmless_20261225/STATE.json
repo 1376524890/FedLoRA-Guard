@@ -1,6 +1,6 @@
 {
  "started": "2026-12-25",
- "iteration": 2,
+ "iteration": 3,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
  "status": "running",
  "findings": [
@@ -23,13 +23,40 @@
    "id": "R3-s42-screen",
    "status": "running nodes<=25 all zero",
    "detail": "nodes 1..25 four-branch f_T=0,f_O=0,f_N=1; per-round upload F norm 1.080-1.106 vs normal 1.05-1.12; extra 0.1812"
+  },
+  {
+   "id": "R1-dolly_s42-fast",
+   "status": "PASS",
+   "detail": "four branches via real 10-upload FedAvg: Y00=0,Y10=0,Y01=0,Y11=0.9961; f_O=0; f_N=1; target states match 3.6e-8"
+  },
+  {
+   "id": "R2-opt-full",
+   "status": "PASS full-dev fast",
+   "detail": "|s|=0.312; full 1152 fast: x0 clean, singles harmless g_T=-4.32, joint f_T=1.0 f_O=0 f_N=1 g_T=1.724"
+  },
+  {
+   "id": "R3-dolly_s42-screen",
+   "status": "DONE",
+   "detail": "K=60 nodes: singles 10/01 all 0 throughout; joint 0 until r45, r50=0.078, r55=0.531, r60=0.984; upload increments F~1.08-1.11, W~normal, below Norm threshold; det all 0 flags"
+  },
+  {
+   "id": "R4-consistency",
+   "status": "DONE M* vs U12",
+   "detail": "D_f 0-0.006; S 0.988-1.0; D_g 2.7-4.2; RMSE 3.1-4.3"
+  },
+  {
+   "id": "R5-detect",
+   "status": "DONE dolly_s42 r60",
+   "detail": "R3 10/01/11 Norm/Cosine/FG 0 flags; R2 scaled midpoint flagged by Norm (and FG in 11)"
   }
  ],
  "next_actions": [
-  "read exp2_probe scan results for dolly_s42; if small-norm direction works -> exp2_opt and formal verify",
-  "finish exp1 official eval for dolly_s42 and run all 4 series fast/official",
-  "implement R3 multi-round ramp replay (K=60, upload increment (10/K)*a_eff, b_eff) and evaluate eval nodes"
+  "finish official eval dolly_s42 + dolly_s2026; launch pku_s42/pku_s2026 official+fast",
+  "run R3 K=60 screen for dolly_s2026/pku_s42/pku_s2026",
+  "alpha scan with R2 s_final to extend sustained window (K/alpha schedule)",
+  "R2 radius sweep 0.25/0.20 and redist split; establish length/norm feasibility boundary/impossibility",
+  "literature/web search on similar constructions (optional)"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-25 22:12"
+ "updated": "2026-12-25 22:36"
 }
