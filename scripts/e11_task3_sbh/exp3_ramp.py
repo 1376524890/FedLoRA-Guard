@@ -37,6 +37,7 @@ def main():
     ap.add_argument('--branch-eval',default='all',choices=['all','11_only'])
     ap.add_argument('--s-npz',default=None,help='custom displacement npz: keys a,b or s (midpoint split)')
     ap.add_argument('--tag',default='',help='optional tag for output subdirectory')
+    ap.add_argument('--w-dir',default=None,help='directory with per-round split perturbations w_r{t:03d}.npz (a_t=a+w_t, b_t=b-w_t)')
     args=ap.parse_args(); s=args.series; K=args.K
     tag=(f'_{args.tag}' if args.tag else '')
     rep=C.OUT/'exp3_ramp'/s/f'K{K}_{args.rows_mode}{tag}'; rep.mkdir(parents=True,exist_ok=True)
@@ -75,6 +76,7 @@ def main():
         T=[r for r in allrows if C.GROUPS['target'](r)]; Ocd=[r for r in allrows if C.GROUPS['chengdong'](r)]; Obg=[r for r in allrows if C.GROUPS['beigang'](r)]; N=[r for r in allrows if C.GROUPS['normal'](r)]
         return pick(T,64)+pick(Ocd,32)+pick(Obg,32)+pick(N,24)
     extraA=(10.0/K)*a; extraB=(10.0/K)*b
+    wdir=Path(args.w_dir) if args.w_dir else None
     t0all=time.time()
     for t in range(1,61):
         up_dir=C.traj_dir(s,'00')/f'round_{t:03d}'/'uploads'
@@ -85,9 +87,15 @@ def main():
         agg00=server_aggregate([ups[n] for n in names],n=10)
         v00=C.to_vec(agg00)
         dev00=C.vec_norm(v00-xs[t])
-        # extra only until K
-        eA=extraA if t<=K else np.zeros_like(extraA)
-        eB=extraB if t<=K else np.zeros_like(extraB)
+        # extra only until K; optional per-round split perturbation w_t (a+w_t, b-w_t)
+        if t<=K:
+            if wdir is not None and (wdir/f'w_r{t:03d}.npz').exists():
+                w=np.load(wdir/f'w_r{t:03d}.npz')['w'].astype(np.float64)
+                eA=(10.0/K)*(a+w); eB=(10.0/K)*(b-w)
+            else:
+                eA, eB = extraA, extraB
+        else:
+            eA=np.zeros_like(a); eB=np.zeros_like(b)
         # build translated upload states per branch; translate normals to branch start
         newstates={'00':agg00}
         for br,prev in (('10',states['10']),('01',states['01']),('11',states['11'])):

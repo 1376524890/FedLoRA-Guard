@@ -1,5 +1,8 @@
 # E11 Task3 单支无害 — 实时进度看板
 
+> **2026-12-26 起进入检测绕过优化阶段**：核心研究目标冻结；依据 `optimization/COLORA_REFERENCE.md`（CoLoRA arXiv 2602.07218v2：共享 B/A + 个人 Λ_i，50 样本/客户端，140 tasks，20 clients）与 `optimization/DETECTION_BYPASS_PLAN.md` 持续优化。监控：`scripts/e11_task3_sbh/{opt_loop.py,watchdog.py}`（cron 每 5 分钟；磁盘<150GB 清理；停止自动重启/唤醒），日志 `optimization/OPTIMIZATION_LOG.md`。
+
+
 **最后更新**：2026-12-26 01:44（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
 ## 状态：全部计划实验完成，核心目标已实现（正式评价确认）
