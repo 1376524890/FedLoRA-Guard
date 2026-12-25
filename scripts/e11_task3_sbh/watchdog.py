@@ -39,8 +39,18 @@ def pending_tasks():
     q=jread(QUEUE, {'tasks': []})
     return [t for t in q.get('tasks', []) if t.get('status','pending')=='pending']
 
+def other_sbh_jobs():
+    try:
+        out=subprocess.check_output(['tmux','ls'], stderr=subprocess.DEVNULL).decode()
+        return [ln.split(':')[0] for ln in out.splitlines() if ln.startswith('sbh_') and not ln.startswith('sbh_opt_loop')]
+    except Exception:
+        return []
+
 def start_loop():
     if loop_alive(): return False
+    if other_sbh_jobs():
+        wlog(f"defer opt_loop start: other sbh jobs running {other_sbh_jobs()}")
+        return False
     env=os.environ.copy()
     log=(REP/'logs'/'opt_loop.log').open('a')
     subprocess.Popen(['/usr/bin/python3', str(ROOT/'scripts/e11_task3_sbh/opt_loop.py')], cwd=str(ROOT),

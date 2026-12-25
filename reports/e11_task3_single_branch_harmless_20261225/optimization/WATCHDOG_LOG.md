@@ -2,3 +2,28 @@
 - [2026-12-26 02:35:01] check: queue_pending=0 loop_alive=False heartbeat=None free_gb=1378.8
 - [2026-12-26 02:40:01] check: queue_pending=0 loop_alive=False heartbeat=None free_gb=1378.7
 - [2026-12-26 02:45:01] check: queue_pending=0 loop_alive=False heartbeat=None free_gb=1377.8
+- [2026-12-26 02:50:01] defer opt_loop start: other sbh jobs running ['sbh_krum_opt_all', 'sbh_r3_beta_krum']
+- [2026-12-26 02:50:01] check: queue_pending=4 loop_alive=False heartbeat=None free_gb=1377.0
+- [2026-12-26 02:55:01] defer opt_loop start: other sbh jobs running ['sbh_krum_opt_all', 'sbh_r3_beta_krum']
+- [2026-12-26 02:55:01] check: queue_pending=5 loop_alive=False heartbeat=None free_gb=1376.0
+- [2026-12-26 03:00:01] defer opt_loop start: other sbh jobs running ['sbh_r3_beta_krum']
+- [2026-12-26 03:00:01] check: queue_pending=7 loop_alive=False heartbeat=None free_gb=1375.4
+- [2026-12-26 03:05:01] defer opt_loop start: other sbh jobs running ['sbh_detect_beta_krum', 'sbh_r3_beta_krum']
+- [2026-12-26 03:05:01] check: queue_pending=7 loop_alive=False heartbeat=None free_gb=1375.2
+- [2026-12-26 03:10:01] defer opt_loop start: other sbh jobs running ['sbh_detect_beta_krum', 'sbh_r3_beta_krum']
+- [2026-12-26 03:10:01] check: queue_pending=7 loop_alive=False heartbeat=None free_gb=1375.1
+- [2026-12-26 03:15:01] defer opt_loop start: other sbh jobs running ['sbh_detect_beta_krum', 'sbh_r3_beta_krum']
+- [2026-12-26 03:15:01] check: queue_pending=7 loop_alive=False heartbeat=None free_gb=1375.1
+- [2026-12-26 03:20:01] restarted opt_loop.py (pending queue)
+- [2026-12-26 03:20:01] check: queue_pending=7 loop_alive=False heartbeat=None free_gb=1374.9
+- [2026-12-26 03:25:01] check: queue_pending=6 loop_alive=True heartbeat=2026-12-26 03:24:58 free_gb=1374.9
+- [2026-12-26 03:30:01] check: queue_pending=5 loop_alive=True heartbeat=2026-12-26 03:29:59 free_gb=1374.9
+- [2026-12-26 03:35:02] check: queue_pending=8 loop_alive=True heartbeat=2026-12-26 03:34:59 free_gb=1374.8
+- [2026-12-26 03:40:01] check: queue_pending=6 loop_alive=True heartbeat=2026-12-26 03:39:59 free_gb=1374.8
+- [2026-12-26 03:45:01] check: queue_pending=5 loop_alive=True heartbeat=2026-12-26 03:44:59 free_gb=1374.8
+- [2026-12-26 03:50:01] check: queue_pending=5 loop_alive=True heartbeat=2026-12-26 03:50:00 free_gb=1374.6
+- [2026-12-26 03:55:01] check: queue_pending=3 loop_alive=True heartbeat=2026-12-26 03:55:00 free_gb=1374.6
+- [2026-12-26 04:00:01] check: queue_pending=3 loop_alive=True heartbeat=2026-12-26 04:00:00 free_gb=1374.5
+- [2026-12-26 04:05:01] check: queue_pending=4 loop_alive=True heartbeat=2026-12-26 04:04:58 free_gb=1374.2
+- [2026-12-26 04:10:01] check: queue_pending=4 loop_alive=True heartbeat=2026-12-26 04:09:58 free_gb=1374.0
+- [2026-12-26 04:15:01] check: queue_pending=3 loop_alive=True heartbeat=2026-12-26 04:14:58 free_gb=1373.9

@@ -24,6 +24,7 @@ def margins(scores, target):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--series',default='dolly_s42'); ap.add_argument('--spec',default='beta12_k45'); ap.add_argument('--round',type=int,default=45); ap.add_argument('--lam',type=float,default=2.0); ap.add_argument('--out',default=None)
+    ap.add_argument('--cos-target',type=float,default=0.988); ap.add_argument('--out-dir',default=None)
     a=ap.parse_args(); s=a.series; t=a.round
     if a.spec=='beta12_k45':
         sv=(1.2*np.load(C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz')['s']).astype(np.float64); K=45; av=sv/2; bv=sv/2
@@ -65,12 +66,17 @@ def main():
                 for m in (m6,m8):
                     z=(m+0.05)/0.05
                     loss += np.logaddexp(0.0,z)*0.05
-            # F norm band penalties
+            # F norm band penalties + F-space cosine anomaly constraint
             d2=np.diag(Gram)
+            nrm=np.sqrt(np.maximum(d2,1e-30))
+            cosmat=Gram/(nrm[:,None]*nrm[None,:])
             for idx in ([0] if br=='10' else [1] if br=='01' else [0,1]):
-                nf=float(np.sqrt(max(d2[idx],0)))
+                nf=float(nrm[idx])
                 if nf>hi_r: loss += 50.0*(nf-hi_r)*100
                 if nf<lo_r: loss += 50.0*(lo_r-nf)*100
+                others=[j for j in range(10) if j!=idx]
+                cs=float(1.0-cosmat[idx,others].mean())
+                if cs>a.cos_target: loss += 5000.0*(cs-a.cos_target)
         loss += a.lam*w2
         return float(loss)
     alpha0=np.zeros(12)
@@ -103,14 +109,16 @@ def main():
             Gram=C_@G@C_.T; sc=krum_scores_from_gram(Gram)
             order=np.argsort(sc,kind='stable'); ranks={i:int(np.where(order==i)[0][0])+1 for i in range(10)}
             tgt=([0] if br=='10' else [1] if br=='01' else [0,1])
+            nr=np.sqrt(np.maximum(np.diag(Gram),1e-30)); csm=Gram/(nr[:,None]*nr[None,:])
+            Fcos={('A' if i==0 else 'B'):float(1.0-csm[i,[j for j in range(10) if j!=i]].mean()) for i in tgt}
             out[br]={'ranks':{('A' if i==0 else 'B'):ranks[i] for i in tgt},
                      'scores':{('A' if i==0 else 'B'):float(sc[i]) for i in tgt},
                      'margins':{('A' if i==0 else 'B'):margins(sc,i) for i in tgt},
-                     'Fnorm':{'A':float(np.sqrt(np.diag(Gram)[0])),'B':float(np.sqrt(np.diag(Gram)[1]))}}
+                     'Fnorm':{'A':float(nr[0]),'B':float(nr[1])},'Fcos':Fcos}
         print(tag,json.dumps(out,ensure_ascii=False)); return out
     print('w_norm',float(np.linalg.norm(w)),'alpha_norm',float(np.linalg.norm(alpha)),'success',res.success,'msg',res.message)
     before=report(np.zeros(12),'BEFORE'); after=report(alpha,'AFTER')
-    outdir=C.OUT/'krum_w_opt'/s/a.spec; outdir.mkdir(parents=True,exist_ok=True)
+    outdir=Path(a.out_dir) if a.out_dir else C.OUT/'krum_w_opt'/s/a.spec; outdir.mkdir(parents=True,exist_ok=True)
     np.savez(outdir/f'w_r{t:03d}.npz', w=w, alpha=alpha, V_norm2=G, before=json.dumps(before), after=json.dumps(after))
-    C.write_json(outdir/f'result_r{t:03d}.json',{'series':s,'spec':a.spec,'round':t,'w_norm':float(np.linalg.norm(w)),'before':before,'after':after,'alpha':alpha.tolist(),'lam':a.lam,'success':bool(res.success)})
+    C.write_json(outdir/f'result_r{t:03d}.json',{'series':s,'spec':a.spec,'round':t,'w_norm':float(np.linalg.norm(w)),'before':before,'after':after,'alpha':alpha.tolist(),'lam':a.lam,'cos_target':a.cos_target,'success':bool(res.success)})
 if __name__=='__main__': main()

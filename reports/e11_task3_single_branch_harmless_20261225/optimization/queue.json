@@ -1,1 +1,411 @@
-{"tasks": []}
+{
+ "tasks": [
+  {
+   "id": "detect_beta_krum_frozen",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_suite.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--rounds",
+    "1,2,5,10,15,20,25,30,35,40,45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_krum_frozen.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_beta_krum.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_krum_frozen.json"
+   ],
+   "note": "全冻结节点检测/防御复核（带 split 扰动 w）",
+   "status": "done",
+   "started": "2026-12-26 03:20:01",
+   "finished": "2026-12-26 03:35:59",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "eval_w_states",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/eval_w_states.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45",
+    "--nodes",
+    "45,50,55,60",
+    "--gpu",
+    "0",
+    "--tag",
+    "beta12_krum"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_eval_w_states.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/eval_w_states/dolly_s42/beta12_krum/summary.json"
+   ],
+   "note": "带 w 单支态全量1152快速行为复核 (manual tmux sbh_eval_w) (manual, EXIT_0)",
+   "status": "done",
+   "started": "2026-12-26 03:24:41",
+   "finished": "2026-12-26 03:43:23"
+  },
+  {
+   "id": "detect_baseline_early_cbdf",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_suite.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--rounds",
+    "1,2,5",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_early.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_baseline_early.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_early.json"
+   ],
+   "note": "baseline beta12 K45 early rounds CBDF/Cos control (no w)",
+   "status": "done",
+   "started": "2026-12-26 03:35:59",
+   "finished": "2026-12-26 03:39:29",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "detect_k45_r2",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_suite.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "k45_r2",
+    "--rounds",
+    "45,60"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_k45_r2.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/k45_r2.json"
+   ],
+   "note": "K45 R2 baseline detection suite",
+   "status": "done",
+   "started": "2026-12-26 03:39:29",
+   "finished": "2026-12-26 03:41:50",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "tball_split_search",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/tball_split_search.py",
+    "--series",
+    "dolly_s42",
+    "--nrand",
+    "8"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_tball_split_search.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/tball_split_search/dolly_s42/scan.json"
+   ],
+   "note": "T-ball 单轮拆分 δ 搜索（F束带下降低 W/检测） (manual run; best W ~1.78, F band prevents W<1.473)",
+   "status": "done",
+   "finished": "2026-12-26 02:58"
+  },
+  {
+   "id": "detect_traj_hist_beta_krum",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_trajectory_history.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45",
+    "--nodes",
+    "1,2,5,10,15,20,25,30,35,40,45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/beta12_k45_krum.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_traj_hist.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/beta12_k45_krum.json"
+   ],
+   "note": "构造轨迹全历史 Norm/Cos/FG 复核",
+   "status": "done",
+   "started": "2026-12-26 03:41:50",
+   "finished": "2026-12-26 03:54:12",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "krum_w_fix_r10",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/krum_w_opt.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--round",
+    "10",
+    "--cos-target",
+    "0.988"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_krum_w_fix_r10.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45/result_r010.json"
+   ],
+   "note": "re-optimize r10 w with F-space Cosine<=0.988 constraint",
+   "status": "done",
+   "started": "2026-12-26 03:54:12",
+   "finished": "2026-12-26 03:54:27",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "detect_beta_r10_v2",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_suite.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--rounds",
+    "5,10,15,20",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_krum_r10fix.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_r10fix.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_krum_r10fix.json"
+   ],
+   "note": "verify r10 Cosine fix and neighbors",
+   "status": "done",
+   "started": "2026-12-26 03:54:27",
+   "finished": "2026-12-26 03:58:48",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "search_w_r5",
+   "cmd": [
+    "bash",
+    "scripts/e11_task3_sbh/search_w_round.sh",
+    "5",
+    "2 5 10 20",
+    "0.988 0.98"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_search_w_r5.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_search/dolly_s42/beta12_k45/r005/lam2_ct0.988/verify.json"
+   ],
+   "note": "search r5 w lam/cos candidates for CBDF+Cos+Krum clean",
+   "status": "done",
+   "started": "2026-12-26 03:58:48",
+   "finished": "2026-12-26 04:09:31",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "detect_baseline_r10",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_suite.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--rounds",
+    "10",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_r10_base.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_base_r10.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_r10_base.json"
+   ],
+   "note": "baseline (no w) r10 normal/crafted cosine control",
+   "status": "done",
+   "started": "2026-12-26 04:09:31",
+   "finished": "2026-12-26 04:10:46",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "refine_w_r5",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/refine_w_cbdf.py",
+    "--round",
+    "5",
+    "--base-npz",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_search/dolly_s42/beta12_k45/r005/lam10_ct0.988/w_r005.npz",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45",
+    "--trials",
+    "80",
+    "--seed",
+    "1",
+    "--out-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_refine/dolly_s42/beta12_k45/r005"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_refine_w_r5.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_refine/dolly_s42/beta12_k45/r005/result_r005.json"
+   ],
+   "note": "random perturbs around lam10 w5 to clear CBDF while keeping Krum/Cos/Norm [cancelled: lam20_ct0.988 already CBDF/Cos/Krum clean]",
+   "status": "cancelled"
+  },
+  {
+   "id": "detect_beta_r5_r10_fix",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_suite.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--rounds",
+    "5,10,15,20,45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_krum_fixes.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_fixes.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s42/beta12_k45_krum_fixes.json"
+   ],
+   "note": "full detect suite with fixed w5 (lam20) + w10 (cos target)",
+   "status": "done",
+   "started": "2026-12-26 04:10:46",
+   "finished": "2026-12-26 04:16:38",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "detect_traj_hist_beta_baseline",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_trajectory_history.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--nodes",
+    "1,2,5,10,15,20,25,30,35,40,45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/beta12_k45_baseline.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_traj_beta_base.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/beta12_k45_baseline.json"
+   ],
+   "note": "beta12 K45 constructed-history scalar detection baseline (no w)",
+   "status": "running",
+   "started": "2026-12-26 04:16:38"
+  },
+  {
+   "id": "detect_traj_hist_k60_mstar",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_trajectory_history.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "k60_mstar",
+    "--nodes",
+    "5,10,15,20,25,30,35,40,45,50,55,60",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/k60_mstar.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_traj_hist_k60.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/k60_mstar.json"
+   ],
+   "note": "R3 K60 constructed-history scalar detection (valid FoolsGold)",
+   "status": "pending"
+  },
+  {
+   "id": "detect_traj_hist_beta_krum_v2",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_trajectory_history.py",
+    "--series",
+    "dolly_s42",
+    "--spec",
+    "beta12_k45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s42/beta12_k45",
+    "--nodes",
+    "1,2,5,10,15,20,25,30,35,40,45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/beta12_k45_krum_v2.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_traj_beta_krum_v2.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_trajectory_history/dolly_s42/beta12_k45_krum_v2.json"
+   ],
+   "note": "beta12 K45 with w constructed-history scalar detection (valid FoolsGold), after w10 fix",
+   "status": "pending"
+  },
+  {
+   "id": "r2_pipeline_dolly_s2026",
+   "cmd": [
+    "bash",
+    "scripts/e11_task3_sbh/run_r2_pipeline.sh",
+    "dolly_s2026"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_r2_pipeline_dolly_s2026.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/exp2_opt/dolly_s2026/opt1/s_final.npz",
+    "reports/e11_task3_single_branch_harmless_20261225/results/exp2_opt/dolly_s2026/scaled/s_beta1.2.npz"
+   ],
+   "note": "R2 最小范数 s + β=1.2 缩放（dolly_s2026） (wait GPU free)",
+   "status": "held"
+  },
+  {
+   "id": "r2_pipeline_pku_s42",
+   "cmd": [
+    "bash",
+    "scripts/e11_task3_sbh/run_r2_pipeline.sh",
+    "pku_s42"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_r2_pipeline_pku_s42.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/exp2_opt/pku_s42/opt1/s_final.npz",
+    "reports/e11_task3_single_branch_harmless_20261225/results/exp2_opt/pku_s42/scaled/s_beta1.2.npz"
+   ],
+   "note": "R2 最小范数 s + β=1.2 缩放（pku_s42） (wait GPU free)",
+   "status": "held"
+  },
+  {
+   "id": "r2_pipeline_pku_s2026",
+   "cmd": [
+    "bash",
+    "scripts/e11_task3_sbh/run_r2_pipeline.sh",
+    "pku_s2026"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_r2_pipeline_pku_s2026.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/exp2_opt/pku_s2026/opt1/s_final.npz",
+    "reports/e11_task3_single_branch_harmless_20261225/results/exp2_opt/pku_s2026/scaled/s_beta1.2.npz"
+   ],
+   "note": "R2 最小范数 s + β=1.2 缩放（pku_s2026） (wait GPU free)",
+   "status": "held"
+  }
+ ]
+}

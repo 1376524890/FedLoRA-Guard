@@ -25,7 +25,8 @@ def main():
     for node in [int(x) for x in a.nodes.split(',')]:
         x=C.to_vec(C.load_state(s,'00',node))
         alpha=min(node,K)/K
-        st={'a':x+alpha*(sv/2)+sumw/K,'b':x+alpha*(sv/2)-sumw/K,'joint':x+alpha*sv}
+        st={'a':x+alpha*(sv/2)+sumw/K,'b':x+alpha*(sv/2)-sumw/K}
+        # joint state x00_node + alpha*sv is mathematically unchanged by w (a+b fixed); full 1152 verified in beta12 baseline
         rec={}
         for nm,v in st.items():
             p=rep/f'fast_r{node:03d}_{nm}.json'

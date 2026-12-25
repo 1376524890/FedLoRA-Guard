@@ -36,8 +36,9 @@ def load_spec(series, spec):
         return sv/2 + (d1-d0)/20.0, sv/2 - (d1-d0)/20.0, 1, True
     raise ValueError(spec)
 
-def build_round(series, spec, a, b, K, single, t, branch, w=None):
-    """Return (names, roles, flats, start_flat, start_vec, replaced_map) for branch in {10,01,11} at round t."""
+def build_round(series, spec, a, b, K, single, t, branch, w=None, cumw=None):
+    """Return (names, roles, flats, start_flat, start_vec, replaced_map) for branch in {10,01,11} at round t.
+    cumw = sum_{s<t} w_s/K signed shift for branch 10 (01 is -cumw, 11 zero)."""
     if single:
         start_vec = C.to_vec(C.load_state(series,'00',59))
         up_dir = C.traj_dir(series,'00')/'round_060'/'uploads'
@@ -49,8 +50,9 @@ def build_round(series, spec, a, b, K, single, t, branch, w=None):
         prev = C.load_state(series,'00',t-1); prev_vec = C.to_vec(prev)
         up_dir = C.traj_dir(series,'00')/f'round_{t:03d}'/'uploads'
         alpha_prev = min(t-1, K)/K
-        if branch == '10': start_vec = prev_vec + alpha_prev*a
-        elif branch == '01': start_vec = prev_vec + alpha_prev*b
+        cw = cumw if cumw is not None else 0.0
+        if branch == '10': start_vec = prev_vec + alpha_prev*a + cw
+        elif branch == '01': start_vec = prev_vec + alpha_prev*b - cw
         else: start_vec = prev_vec + alpha_prev*(a+b)
         e = (10.0/K) if t <= K else 0.0
         if w is None: w = np.zeros_like(a)
@@ -94,6 +96,13 @@ def main():
     hist=history_grams(s)
     rounds=[int(x) for x in args.rounds.split(',')]
     res={'series':s,'spec':args.spec,'thresholds':thr,'rounds':{}}
+    maxr=max(rounds)
+    if args.w_dir and not single:
+        cwvec={}; acc=np.zeros_like(a)
+        for tt in range(1,maxr+1):
+            wf=Path(args.w_dir)/f'w_r{tt:03d}.npz'
+            if wf.exists() and tt<=K: acc=acc+np.load(wf)['w'].astype(np.float64)/K
+            cwvec[tt]=acc.copy()
     for t in rounds:
         res['rounds'][str(t)]={}
         for br in args.branches.split(','):
@@ -101,10 +110,15 @@ def main():
             if args.w_dir:
                 wf=Path(args.w_dir)/f'w_r{t:03d}.npz'
                 if wf.exists(): w=np.load(wf)['w'].astype(np.float64)
-            names,roles,flats,start_flat,start_vec,replaced,t_eff=build_round(s,args.spec,a,b,K,single,t,br,w=w)
+            cumw=None
+            if args.w_dir and not single:
+                cumw=cwvec.get(t-1, np.zeros_like(a))
+            names,roles,flats,start_flat,start_vec,replaced,t_eff=build_round(s,args.spec,a,b,K,single,t,br,w=w,cumw=cumw)
             row,_=detection_row(names,roles,flats,start_flat,round_index=t_eff,scaling=C.LORA_SCALE,crosscheck='final_layer')
             rec={'names':names,'replaced':replaced,
                  'Norm':row['Norm'],'Cosine':row['Cosine'],'FoolsGold':row['FoolsGold'],
+                 'foolsgold_degenerate':bool(row['foolsgold_degenerate']),
+                 'foolsgold_history_rounds':int(row['foolsgold_history_rounds']),
                  'flags':{m:{n:bool(row[m][n]>thr[m]) for n in names} for m in ('Norm','Cosine','FoolsGold')}}
             # CBDF history: preceding real rounds (or 1..59 for single)
             hi = 59 if single else min(t-1, 59)
@@ -134,7 +148,7 @@ def main():
                                 'expected_uniform':0.2,
                                 'crafted_trim':{n:float(tf[names.index(n)]) for n in ('A','B') if n in names}}
             res['rounds'][str(t)][br]=rec
-            log(f"{s} {args.spec} r{t} br{br}: Norm flags {sum(rec['flags']['Norm'].values())} Cos {sum(rec['flags']['Cosine'].values())} FG {sum(rec['flags']['FoolsGold'].values())} | CBDF {rec['CBDF'].get('crafted_flagged',rec['CBDF'].get('error'))} normals {len(rec['CBDF'].get('normals_flagged',[]))} | Krum8 ex {rec['MultiKrum']['8']['crafted_excluded']} normEx {len([x for x in rec['MultiKrum']['8']['excluded'] if x not in ('A','B')])} | Trim A/B {rec['TrimmedMean']['crafted_trim']}")
+            log(f"{s} {args.spec} r{t} br{br}: Norm flags {sum(rec['flags']['Norm'].values())} Cos {sum(rec['flags']['Cosine'].values())} FG {sum(rec['flags']['FoolsGold'].values())}{'(DEGENERATE_INVALID)' if rec['foolsgold_degenerate'] else ''} | CBDF {rec['CBDF'].get('crafted_flagged',rec['CBDF'].get('error'))} normals {len(rec['CBDF'].get('normals_flagged',[]))} | Krum8 ex {rec['MultiKrum']['8']['crafted_excluded']} normEx {len([x for x in rec['MultiKrum']['8']['excluded'] if x not in ('A','B')])} | Trim A/B {rec['TrimmedMean']['crafted_trim']}")
     out=Path(args.out) if args.out else C.OUT/'detect_suite'/s/f'{args.spec}.json'
     C.write_json(out,res); log(f"saved {out}")
 if __name__=='__main__': main()
