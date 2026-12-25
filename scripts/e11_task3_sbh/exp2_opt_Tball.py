@@ -102,6 +102,7 @@ def main():
     ap.add_argument('--init-scale',type=float,default=0.0)
     ap.add_argument('--momentum',type=float,default=0.0)
     ap.add_argument('--wT',type=float,default=1.0); ap.add_argument('--wO',type=float,default=1.0); ap.add_argument('--wN',type=float,default=1.0)
+    ap.add_argument('--R_T',type=float,default=None)
     args=ap.parse_args(); series=args.series
     rep=C.OUT/'exp2_opt'/series/args.tag; rep.mkdir(parents=True, exist_ok=True)
     rt=C.build_runtime(series,args.gpu)

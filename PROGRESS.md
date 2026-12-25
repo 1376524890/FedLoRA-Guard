@@ -1,6 +1,6 @@
 # E11 Task3 单支无害 — 实时进度看板
 
-**最后更新**：2026-12-25 22:50（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
+**最后更新**：2026-12-25 22:57（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
 ## 当前一句话状态
 真实 FedAvg（w=0.1，10 客户端）下已落地第一个核心结果：**dolly_s42 四分支快速口径全过（Y00=0, Y10=0, Y01=0, Y11=0.9961, f_O=0, f_N=1.0）**；构造上传 `A = upload_N0 + 10a_eff`, `B = upload_N1 + 10b_eff`，上传长度约为正常 10×（长度约束待放松/优化）。正在跑 R2：寻找小范数选择性联合位移（希望把长度压回正常带）。
@@ -10,7 +10,8 @@
 |---|---|---|---|---|
 | `exp3_ramp.py --series dolly_s42 --K 60 --rows-mode screen`（60 轮缓升回放 + 15 节点筛查） | GPU 0 | (已结束) | `.../logs/exp3_ramp_dolly_s42_K60_screen.log` | ✅ 完成：节点0–45全零；50 联合0.078；55 联合0.531；60 联合0.984；**单支 10/01 全程 0**；四分支标准仅节点60同时成立 |
 | `exp2_eval.py`（R2 最优解 s_final 全量 1152 快速口径核验） | GPU 1 | (已结束) | `.../logs/exp2_eval_dolly_s42_opt1.log` | ✅ 全量通过：x0_clean/single_a/single_b/joint 全 true；joint f_T=1.0,f_O=0,f_N=1,g_T=1.724；‖s‖=0.312 |
-| `exp1_realize_fedavg.py --series dolly_s42 --mode both`（正式贪心评价 10/01/11） | GPU 0 | `sbh_exp1_official_s42` | `.../logs/exp1_dolly_s42_official.log` | official 10 ✅ 完成（f_T=0,f_O=0,f_N=1,g_T=-3.011，与归档 a_official 一致）；01/11 运行中（~8.5min/态） |
+| `exp1_realize_fedavg.py --series dolly_s42 --mode both`（正式贪心评价 10/01/11） | GPU 0 | (已结束) | `.../logs/exp1_dolly_s42_official.log` | ✅ 三态全过：10/01 f_T=0；11 f_T=0.9961, f_O=0, f_N=1（正式）；与归档 official 0/1152 category 差 |
+| `exp2_opt_Tball.py`（单轮正常带 T-ball 搜索） | GPU 0 | `sbh_tball_s42` | `.../logs/exp2_opt_Tball_dolly_s42_tball1.log` | 运行中 |
 | `exp1_realize_fedavg.py --series dolly_s2026 --mode both`（fast+official） | GPU 1 | `sbh_exp1_d2026` | `.../logs/exp1_dolly_s2026_both.log` | fast 10/01/11 已出（10/01 0/0/1；11 f_T=1.0,f_O=0.0117,f_N=1.0），official 进行中 |
 | `exp2_opt.py`（hinge 最小范数优化，15 轮） | GPU 1 | (已结束) | `.../logs/exp2_opt_dolly_s42_opt1.log` | ✅ 完成：it15 T64 rel=1.0, O64 rel=0.0 (max margin −1.63), N24 rel=1.0；‖s‖=0.312 |
 | `exp2_probe.py`（方向扫描） | GPU 1 | (已结束) | `.../logs/exp2_probe_dolly_s42.log` | ✅ 已出全部关键扫描 |

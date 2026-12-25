@@ -11,6 +11,7 @@ def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--series',required=True,choices=C.SERIES); ap.add_argument('--s-npz',required=True)
     ap.add_argument('--gpu',type=int,default=0); ap.add_argument('--tag',default='cand')
     ap.add_argument('--w-npz',default=None,help='optional split vector w: a=s/2+w, b=s/2-w (same norm as s)')
+    ap.add_argument('--split',default='midpoint',choices=['midpoint','redist'],help='redist: a=s/2+(d1-d0)/20 (minimizes upload sum norm)')
     ap.add_argument('--official',action='store_true')
     args=ap.parse_args(); s=args.series
     rep=C.OUT/'exp2_eval'/s/args.tag; rep.mkdir(parents=True,exist_ok=True)
@@ -18,6 +19,11 @@ def main():
     x0=C.load_state(s,'00',60); x0v=C.to_vec(x0)
     if args.w_npz:
         wz=np.load(args.w_npz); w=wz['w'].astype(np.float64) if 'w' in wz.files else wz[wz.files[0]].astype(np.float64)
+    elif args.split=='redist':
+        x59=C.load_state(s,'00',59); vx59=C.to_vec(x59); up_dir=C.traj_dir(s,'00')/'round_060'/'uploads'
+        d0=C.to_vec(C.load_flat(up_dir/'N0.safetensors'))-vx59
+        d1=C.to_vec(C.load_flat(up_dir/'N1.safetensors'))-vx59
+        w=(d1-d0)/20.0
     else:
         w=np.zeros_like(sv)
     av=sv/2+w; bv=sv/2-w
