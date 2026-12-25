@@ -1,8 +1,8 @@
 {
  "started": "2026-12-25",
- "iteration": 7,
+ "iteration": 8,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
- "status": "running",
+ "status": "complete_core_achieved",
  "findings": [
   {
    "id": "R1-dolly_s42",
@@ -93,12 +93,16 @@
    "id": "R3-pku-screens",
    "status": "running",
    "detail": "pku_s42/pku_s2026 K60 screens running (~01:35 done)"
+  },
+  {
+   "id": "R3-all4-K60",
+   "status": "DONE",
+   "detail": "dolly_s42/dolly_s2026/pku_s42/pku_s2026: singles all 15 nodes 0/0/1; joint r60 0.984/1.0/1.0/1.0 (f_O 0/0.031/0/0); upload F/W normal band"
   }
  ],
  "next_actions": [
-  "wait R3 pku screens; summarize_all; final REPORT/PROGRESS/memory/git commit",
-  "optional detection for K45/beta and margin matching if desired"
+  "final summarize_all, EPORT/PROGRESS/memory/commit; optional future: margin matching, official on beta window states, adaptive multi-round extension other series"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-26 01:12"
+ "updated": "2026-12-26 01:43"
 }
