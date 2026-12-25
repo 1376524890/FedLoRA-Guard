@@ -1,6 +1,6 @@
 {
  "started": "2026-12-25",
- "iteration": 6,
+ "iteration": 7,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
  "status": "running",
  "findings": [
@@ -68,13 +68,37 @@
    "id": "R3-K45",
    "status": "DONE",
    "detail": "dolly_s42 R2 s K45: singles all 15 nodes 0/0/1; joint r45 0.188,r50 0.422,r55 0.75(subset),r60 1.0; window r60 (r55 full check running)"
+  },
+  {
+   "id": "R1-official-all4",
+   "status": "PASS",
+   "detail": "dolly_s42/dolly_s2026/pku_s42/pku_s2026 official 10/01 f_T=0; 11 0.9961/1/1/1, f_O 0/0.0117/0/0, f_N=1; vs archive 0/1152 category diff"
+  },
+  {
+   "id": "Tball-official",
+   "status": "PASS",
+   "detail": "official 10/01 f_T=0; 11 0.984375/0.00390625/1.0 g_T1.296; F upload norm 1.1054 in normal band; W 1.811"
+  },
+  {
+   "id": "R3-d2026",
+   "status": "DONE",
+   "detail": "15 nodes singles all 0; joint r50 .141 r55 .516 r60 1.0 (f_O .031)"
+  },
+  {
+   "id": "R3-beta1.2-K45",
+   "status": "PASS full 1152 + real ramp",
+   "detail": "dolly_s42 window r45 0.9414, r50 1.0, r55 1.0, r60 1.0(f_O .0781); singles all 0 all nodes; ramp nodes match formula 3e-7"
+  },
+  {
+   "id": "R3-pku-screens",
+   "status": "running",
+   "detail": "pku_s42/pku_s2026 K60 screens running (~01:35 done)"
   }
  ],
  "next_actions": [
-  "finish T-ball official 01/11; consistency metrics; commit",
-  "node55 full check; then pku_s2026 official + R3 screens dolly_s2026/pku_s42/pku_s2026",
-  "final report/SUMMARY/memory/commit"
+  "wait R3 pku screens; summarize_all; final REPORT/PROGRESS/memory/git commit",
+  "optional detection for K45/beta and margin matching if desired"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-25 23:55"
+ "updated": "2026-12-26 01:12"
 }

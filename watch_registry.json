@@ -1,28 +1,28 @@
 {
  "jobs": [
   {
-   "id": "sbh_exp1_pku2026",
+   "id": "sbh_r3_pku2026",
    "kind": "tmux",
-   "started": "2026-12-26 00:12",
+   "started": "2026-12-26 01:05",
    "cwd": "/home/marktom/FedLoRA-Guard-sbh",
-   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp1_pku_s2026_both.log",
+   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_pku_s2026_K60_screen.log",
    "expect": [
-    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp1_realize_fedavg/pku_s2026/summary.json"
+    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp3_ramp/pku_s2026/K60_screen/result.json"
    ],
-   "note": "R1 pku_s2026 official+fast",
+   "note": "R3 pku_s2026 K60 screen",
    "watch": "会话消失后检查日志与 expect 产物",
    "status": "running"
   },
   {
-   "id": "sbh_r3_beta_s42",
+   "id": "sbh_r3_pku42",
    "kind": "tmux",
-   "started": "2026-12-26 00:35",
+   "started": "2026-12-26 01:08",
    "cwd": "/home/marktom/FedLoRA-Guard-sbh",
-   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_dolly_s42_K45_beta1.2_screen.log",
+   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_pku_s42_K60_screen.log",
    "expect": [
-    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp3_ramp/dolly_s42/K45_screen_beta1.2/result.json"
+    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp3_ramp/pku_s42/K60_screen/result.json"
    ],
-   "note": "beta1.2 K45 ramp dolly_s42",
+   "note": "R3 pku_s42 K60 screen",
    "watch": "会话消失后检查日志与 expect 产物",
    "status": "running"
   }
@@ -170,6 +170,24 @@
    "finished": "2026-12-26 00:35",
    "outcome": "EXIT_0: singles all nodes 0; joint r50 .141 r55 .516 r60 1.0(f_O .031)",
    "logs": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_dolly_s2026_K60_screen.log"
+  },
+  {
+   "id": "sbh_exp1_pku2026",
+   "finished": "2026-12-26 01:05",
+   "outcome": "EXIT_0: pku_s2026 official 10/01 f_T=0, 11 f_T=1.0 f_O=0 f_N=1; R1 four-series official complete",
+   "logs": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp1_pku_s2026_both.log"
+  },
+  {
+   "id": "sbh_r3_beta_s42",
+   "finished": "2026-12-26 01:05",
+   "outcome": "EXIT_0: beta1.2 K45 ramp dolly_s42 singles all nodes 0; joint r45 .906 r50/55/60 1.0 (f_O .062)",
+   "logs": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_dolly_s42_K45_beta1.2_screen.log"
+  },
+  {
+   "id": "sbh_beta_full",
+   "finished": "2026-12-26 01:08",
+   "outcome": "EXIT_0: beta1.2 nodes45/50/55/60 full 1152 all pass (joint 0.9414/1.0/1.0/1.0, f_O 0/0/0/.0781; single all 0)",
+   "logs": "reports/e11_task3_single_branch_harmless_20261225/logs/exp6_beta_full.log"
   }
  ]
 }
