@@ -1,0 +1,25 @@
+{
+ "started": "2026-12-25",
+ "iteration": 1,
+ "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
+ "status": "running",
+ "findings": [
+  {
+   "id": "R1-dolly_s42",
+   "status": "running/fast",
+   "detail": "real FedAvg 00 分支逐位==archive x_00(r60); upload_A/B= upload_N0/N1 + 10*a_eff/b_eff; four branches match x60+a/b/a+b to 3.6e-8 rel; upload F norms A=10.84 B=10.87 vs normal 1.09; fast 00 f_T=0,f_O=0,f_N=1"
+  },
+  {
+   "id": "R2-probe-dolly_s42",
+   "status": "scan-running",
+   "detail": "|gT|=353.4 |gO|=344.3 |gN|=430.1 cos(gT,gO)=0.9728 cos(gT,gN)=-0.2425 |gT-gO|=81.9; testing small-norm selective directions"
+  }
+ ],
+ "next_actions": [
+  "read exp2_probe scan results for dolly_s42; if small-norm direction works -> exp2_opt and formal verify",
+  "finish exp1 official eval for dolly_s42 and run all 4 series fast/official",
+  "implement R3 multi-round ramp replay (K=60, upload increment (10/K)*a_eff, b_eff) and evaluate eval nodes"
+ ],
+ "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
+ "updated": "2026-12-25 21:46"
+}
