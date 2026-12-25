@@ -26,3 +26,10 @@
 - **FoolsGold 构造历史结果**：β=1.2 K45 全冻结节点构造历史累积后所有客户端 score 均约 0.9（阈值 0.9 严格大于 → 0 标记；需 degeneracy 字段复核；真实 traj_00 官方 detection_rounds 同样全 0.9 且 deg=False，说明该轨迹 FoolsGold 饱和无区分度，非标记一致）。
 - **r5 CBDF 修复进行中**：lam ∈{2,5,10,20}×cos_target∈{0.988,0.98} 8 个 w5 候选均保持 Krum/Cos/Norm clean 但均产生同一 CBDF clique {A,N9}；下一步 `refine_w_cbdf.py` 在可行 w 附近做随机方向搜索，要求 CBDF 空检出。
 - **其他系列**：`r2_pipeline_dolly_s2026` GPU 训练进行中（probe 完成，opt it=2/15）；dolly_s2026/pku_s42/pku_s2026 队列 held 待 GPU 空闲。
+
+## 2026-12-26 05:58 迭代 2：真实/构造历史双重复核、dolly_s2026 管线完成、r5 CBDF 根因
+- **最终 w 集复核（dolly_s42）**：`eval_w_states` 全量 1152 节点 45/50/55/60 单支 a/b 全 0/0/1（新 w5/w10 后，sumw 变化）；`detect_suite` r5/10/15/20/25/30/35/40/45 crafted 全清（Norm/Cos/CBDF/Krum8/6/Trim；部分正常客户端 Cos FP）；`detect_trajectory_history v2` 构造历史：deg=False，全节点 FG score 0.9（0 标记），Norm/Cos 0 crafted；**`detect_constructed_traj` 构造历史 CBDF 仅在 r5 br10/br11 标 A（clique raw {N0,N2}，正常 N2），r≥10 全清**（耗时 21min；已写 `detect_constructed_traj_fast.py` 优化读取/共享 round）。
+- **r5 CBDF 根因（诊断 `diag_constructed_cbdf.py`）**：dolly_s42 r5 constructed history clique [N0,N2]（N2→N0 计数 5，需当前轮 N2 不选 N0 才能降到 4<阈值 4.65；w5 改 N0 需将 N0 推离 N2 或引入更近邻）；dolly_s2026 r5 constructed/real clique [N1,N8]（N1→N8 计数 5）；零 w 与当前 w 两种情形计数相同，说明不是当前 w 独有，需定向打破边。正在跑 `fix_r5_cbdf_opt.py`（对 crafted clique 的当前轮 ordered neighbor 对做 margin 惩罚 + F band/Krum/Fcos 约束，Nelder-Mead）。
+- **dolly_s2026**：R2 s_beta 完成（exp2_opt opt1，‖s‖=0.3113*1.2=0.3736）；全轮 w 优化完成 45 轮（25 非零，max w_norm 0.876@r26，sumw=1.551，单支累计 shift=0.0345）；`detect_suite` 冻结节点 crafted 失败仅 r5 br01/br11 CBDF B 标 + r30 br01 B Cosine=0.99806（阈值 0.997648）；r30 重优化 w（cos-target 0.98, lam5，w_norm .1558）验证 br10 已通过（Cos A .9875；B 待 br01/11）；r5 进入定向优化。
+- **pku_s42 / pku_s2026**：R2 pipeline 均 EXIT_0 完成（pku_s42 ‖s‖ .3108*1.2；pku_s2026 同量级，s_beta1.2 就绪）；w 优化排队；GPU 空出后已启动 dolly_s42 最终 w 集 `exp3_ramp screen`（tag beta1.2_krum_v2，05:58 起）。
+- **工具/性能**：修复 `common.from_vec` 每次重读参考 adapter 的瓶颈（缓存 template）；`detect_trajectory_history` 修复 k60 sv 未定义；`verify_w_round` 支持 `--constructed-cbdf`；`search_w_cbdf_both`/`fix_r5_cbdf_opt` 使用 final-stem 限制 dict 快速评估 CBDF。

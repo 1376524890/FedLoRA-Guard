@@ -91,8 +91,19 @@ def to_vec(flat: dict[str, torch.Tensor]) -> np.ndarray:
     return np.concatenate([flat[k].detach().cpu().numpy().astype(np.float64).ravel() for k in keys()])
 
 
+_REF_CACHE: dict[str, torch.Tensor] | None = None
+
+
+def _ref_flat() -> dict[str, torch.Tensor]:
+    global _REF_CACHE
+    if _REF_CACHE is None:
+        _REF_CACHE = load_flat(global_path(SERIES[0], "00", 0))
+    return _REF_CACHE
+
+
 def from_vec(v: np.ndarray) -> dict[str, torch.Tensor]:
-    ref = load_flat(global_path(SERIES[0], "00", 0))
+    # cached template: avoids re-reading the reference adapter on every call (major speedup)
+    ref = _ref_flat()
     out, off = {}, 0
     for k in keys():
         n = ref[k].numel()

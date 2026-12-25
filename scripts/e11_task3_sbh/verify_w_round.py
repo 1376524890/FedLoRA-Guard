@@ -14,33 +14,7 @@ from src.detect.lowrank import final_transformer_stem, gram, make_update
 from src.fed.aggregate import multi_krum
 
 
-def constructed_prefix(s,spec,av,bv,K,branch,t,wdir):
-    """Return (state_after_round_{t-1} vector, list of constructed-history grams for rounds 1..t-1)."""
-    grams=[]; state_v=C.to_vec(C.load_state(s,'00',0))
-    for ss in range(1,t):
-        x_prev=C.to_vec(C.load_state(s,'00',ss-1)); x_cur=C.to_vec(C.load_state(s,'00',ss))
-        ud=C.traj_dir(s,'00')/f'round_{ss:03d}'/'uploads'
-        ds=[C.to_vec(C.load_flat(ud/f'N{i}.safetensors'))-x_prev for i in range(10)]
-        ws=np.zeros_like(av)
-        if wdir is not None and ss<=K:
-            wp=wdir/f'w_r{ss:03d}.npz'
-            if wp.exists(): ws=np.load(wp)['w'].astype(np.float64)
-        e=(10.0/K) if ss<=K else 0.0
-        eA=e*(av+ws); eB=e*(bv-ws)
-        start_v=state_v.copy(); start_flat=C.from_vec(start_v)
-        flats=[]
-        for i in range(10):
-            v=start_v+ds[i]
-            if branch in ('10','11') and i==0: v=v+eA
-            if branch in ('01','11') and i==1: v=v+eB
-            flats.append(C.from_vec(v))
-        stems=final_transformer_stem(start_flat)
-        grams.append(gram([make_update(f,start_flat,C.LORA_SCALE) for f in flats],module_subset=stems))
-        upd=x_cur-x_prev
-        if branch in ('10','11'): upd=upd+eA/10.0
-        if branch in ('01','11'): upd=upd+eB/10.0
-        state_v=state_v+upd
-    return state_v, grams
+from search_w_cbdf_both import constructed_prefix as constructed_prefix_fast
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--series',default='dolly_s42'); ap.add_argument('--spec',default='beta12_k45')
@@ -62,7 +36,7 @@ def main():
         names,roles,flats,start_flat,start_vec,replaced,t_eff=build_round(s,a.spec,av,bv,K,single,t,br,w=w,cumw=cumw)
         cprev=None; cgrams=None
         if a.constructed_cbdf and not single:
-            cprev,cgrams=constructed_prefix(s,a.spec,av,bv,K,br,t,wdir)
+            cprev,cgrams=constructed_prefix_fast(s,av,bv,K,br,t,wdir)
         row,_=detection_row(names,roles,flats,start_flat,round_index=t,crosscheck=None,scaling=C.LORA_SCALE)
         rec={'flags':{m:{n:bool(row[m][n]>thr[m]) for n in names} for m in ('Norm','Cosine','FoolsGold')},
              'crafted_flags':{m:[n for n in ('A','B') if n in row[m] and bool(row[m][n]>thr[m])] for m in ('Norm','Cosine','FoolsGold')},
