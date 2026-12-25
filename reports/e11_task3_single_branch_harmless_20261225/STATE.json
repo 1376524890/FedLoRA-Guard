@@ -1,6 +1,6 @@
 {
  "started": "2026-12-25",
- "iteration": 5,
+ "iteration": 6,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
  "status": "running",
  "findings": [
@@ -63,14 +63,18 @@
    "id": "Tball-full-fast",
    "status": "PASS",
    "detail": "real FedAvg branches: 10/01 f_T=0 f_O=0 f_N=1; 11 f_T=0.984375 f_O=0.00390625 f_N=1; upload F norm 1.10537 in normal F band; W norm 1.811 (>Norm threshold)"
+  },
+  {
+   "id": "R3-K45",
+   "status": "DONE",
+   "detail": "dolly_s42 R2 s K45: singles all 15 nodes 0/0/1; joint r45 0.188,r50 0.422,r55 0.75(subset),r60 1.0; window r60 (r55 full check running)"
   }
  ],
  "next_actions": [
-  "verify Tball full-dev fast result; run official Tball if pass",
-  "run R3 K45 with R2 s_final dolly_s42 for sustained window",
-  "finish official pku_s42/pku_s2026; run R3 screens dolly_s2026/pku_s42/pku_s2026",
-  "detect/length boundary summary; final report + commit"
+  "finish T-ball official 01/11; consistency metrics; commit",
+  "node55 full check; then pku_s2026 official + R3 screens dolly_s2026/pku_s42/pku_s2026",
+  "final report/SUMMARY/memory/commit"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-25 23:26"
+ "updated": "2026-12-25 23:55"
 }
