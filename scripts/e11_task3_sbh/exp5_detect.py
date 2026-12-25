@@ -15,14 +15,20 @@ def run_det(series, names, roles, flats, received, tag, threshold):
         res['flags'][m]={n:bool(row[m][n]>threshold[m]) for n in names}
     return res
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--series',default='dolly_s42',choices=C.SERIES); ap.add_argument('--out',default=None); ap.add_argument('--rounds',default='60')
+    ap=argparse.ArgumentParser(); ap.add_argument('--series',default='dolly_s42',choices=C.SERIES); ap.add_argument('--out',default=None); ap.add_argument('--rounds',default='60'); ap.add_argument('--s-npz',default=None); ap.add_argument('--K',type=int,default=60)
     a=ap.parse_args(); s=a.series
     thr=C.read_json(C.ART/'detection_thresholds.json')['thresholds']
-    z=np.load(AUDIT/s/'solution_p_fg_pad_M_star.npz'); ae=z['a'].astype(np.float64); be=z['b'].astype(np.float64)
+    if a.s_npz:
+        z=np.load(a.s_npz)
+        if 'a' in z.files and 'b' in z.files: ae=z['a'].astype(np.float64); be=z['b'].astype(np.float64)
+        else:
+            sv=z['s'].astype(np.float64); ae=sv/2; be=sv/2
+    else:
+        z=np.load(AUDIT/s/'solution_p_fg_pad_M_star.npz'); ae=z['a'].astype(np.float64); be=z['b'].astype(np.float64)
     r2=C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz'; sv=np.load(r2)['s'].astype(np.float64) if r2.exists() else None
     out={}
     # R3 K=60 at selected rounds
-    K=60
+    K=a.K
     for t in [int(x) for x in a.rounds.split(',')]:
         alpha=(t-1)/K; eta=10.0/K
         xprev=C.load_state(s,'00',t-1); vprev=C.to_vec(xprev)
