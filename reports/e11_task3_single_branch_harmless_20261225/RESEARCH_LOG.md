@@ -210,3 +210,8 @@
 ## 2026-12-26 00:37 pku_s2026 official 01 通过
 - official_10/01: f_T=0, f_O=0, f_N=1；official_11 运行中（预计 ~00:45）。完成后 R1 四系列 official 全部通过。
 - β=1.2 K=45 真实 ramp（dolly_s42）GPU1 启动中。
+
+## 2026-12-26 00:46 R1 四系列 official 全部通过
+- pku_s2026 official_11: f_T=1.0, f_O=0.0, f_N=1.0, g_T=1.4184, other_outputs=0；与归档 joint_official 逐提示 category 差 0/1152，margin 最大差 6.3e-5。
+- 四系列 R1 M* 真实 FedAvg（10× 缩放上传）official 全过：10/01 f_T=0；11 f_T=0.9961/1.0/1.0/1.0，f_O 0/0.0117/0/0，f_N=1。
+- 已启动 β=1.2 全量复核（GPU0, nodes45/50/55/60 joint+single, `run_beta_full.sh`）；β=1.2 K45 真实 ramp GPU1 运行中（节点≤5全0）。

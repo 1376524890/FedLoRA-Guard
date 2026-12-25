@@ -119,7 +119,7 @@
 - 限制：R3 使用 traj_00 真实正常上传增量的平移回放（未重训 9/8 个正常客户端；与 feasibility audit/RGS 同口径）；行为快速口径（margin>0）在真实检查点与正式口径 0/4608 符号不一致，关键态用 official 复核。
 
 ## 3. 未完成 / 进行中
-- 正式贪心评价：dolly_s42 ★、dolly_s2026 ★、pku_s42 ★ 已全部通过；pku_s2026 运行中（预计 ~00:44）。T-ball official dolly_s42 ★。
+- 正式贪心评价：dolly_s42 ★、dolly_s2026 ★、pku_s42 ★、pku_s2026 ★ 四系列全部通过；T-ball official dolly_s42 ★。
 - R3 四系列复核：dolly_s42 完成；dolly_s2026 完成（15 节点单支全 0；联合 r50 0.141, r55 0.516, r60 1.0, f_O 0.031）；pku_s42/pku_s2026 待跑（预计 GPU 空闲后并行）。
 - 持续窗口：β=1.2 K=45 子集扫描给出 r45–60 四节点窗口（r45 0.906, r50/55/60 1.0, f_O≤0.062, 单支全0）；真实 FedAvg ramp + 全量复核待启动（预计 dolly_s2026 screen 后 GPU1 运行）。
 - R2 最小半径扫描（0.25/0.20/0.15）、切分优化（redist 权重）、检测/长度边界与不可能性分析。
@@ -130,3 +130,15 @@
 - 脚本：`scripts/e11_task3_sbh/`（common, exp1..exp5, summarize_r3）
 - 结果：`results/exp1_realize_fedavg/`, `results/exp2_probe/`, `results/exp2_opt/`, `results/exp2_eval/`, `results/exp3_ramp/`, `results/exp4_consistency/`, `results/exp5_detect/`
 - 大文件（npz/safetensors）在 artifacts/e11_task3_sbh_20261225/ 与 results 下（gitignore）
+
+---
+
+## 5. 阶段性结论（2026-12-26 00:40）
+1. **核心目标在修订 Task3 口径下已实现**：
+   - 单轮真实 FedAvg w=0.1 + 正式评价：T-ball 解满足 Y10=Y01=0，Y11=0.9844，f_O=0.0039，f_N=1（official）；上传 F 范数 1.1054 在正常 F 候选带内。R1 M* 路径 official 亦在 dolly_s42/dolly_s2026/pku_s42 通过（pku_s2026 运行中，fast 已过）。Y00=0（归档 00 分支）。
+   - 多轮：R3 缓升（K=60 M*/K=45 R2 s）单支 10/01 在全部冻结节点上均为 0/0/1，联合在 r60 达标；dolly_s42/dolly_s2026 已复核。β=1.2 K=45 子集扫描给出 r45–60 四节点窗口（r45 0.906, r50/55/60 1.0, f_O≤0.062, 单支全 0），真实 ramp/全量复核进行中。
+   - 上传长度/检测：R3 每轮上传 F/W 均在正常带内，r60 三分支 Norm/Cosine/FoolsGold 0 标记；T-ball/R1 单轮解被 Norm 标记（F 正常带 vs W 1.811；M* 为 10×），属于单轮与检测的权衡。
+2. **严格边界**：原任务书 G 约束下 G 为空（几何）；修订口径单轮正常 F 上传需 ‖10s+d0+d1‖≤2·M_max(F)，T-ball 恰在边界；R2 s 不满足。
+3. **行为一致性**：D_f 0–0.008、S 0.984–1.0、D_g 2.7–3.7、RMSE 3.1–3.8（参考 x_U=归档 U12 r60；阈值待定义）。
+4. **限制**：R3 正常客户端上传为 traj_00 真实增量的平移回放；快速口径用于扫描，正式态已用 official 复核；仅 Qwen3-1.7B + 四系列 dev 集。
+5. **待完成**：pku_s2026 official 11；R3 pku_s42/pku_s2026 screen；β=1.2 真实 ramp + 全量复核；最终 SUMMARY/提交。

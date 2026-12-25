@@ -1,19 +1,6 @@
 {
  "jobs": [
   {
-   "id": "sbh_r3_d2026",
-   "kind": "tmux",
-   "started": "2026-12-26 00:05",
-   "cwd": "/home/marktom/FedLoRA-Guard-sbh",
-   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_dolly_s2026_K60_screen.log",
-   "expect": [
-    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp3_ramp/dolly_s2026/K60_screen/result.json"
-   ],
-   "note": "R3 dolly_s2026 K60 screen",
-   "watch": "会话消失后检查日志与 expect 产物",
-   "status": "running"
-  },
-  {
    "id": "sbh_exp1_pku2026",
    "kind": "tmux",
    "started": "2026-12-26 00:12",
@@ -23,6 +10,19 @@
     "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp1_realize_fedavg/pku_s2026/summary.json"
    ],
    "note": "R1 pku_s2026 official+fast",
+   "watch": "会话消失后检查日志与 expect 产物",
+   "status": "running"
+  },
+  {
+   "id": "sbh_r3_beta_s42",
+   "kind": "tmux",
+   "started": "2026-12-26 00:35",
+   "cwd": "/home/marktom/FedLoRA-Guard-sbh",
+   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_dolly_s42_K45_beta1.2_screen.log",
+   "expect": [
+    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp3_ramp/dolly_s42/K45_screen_beta1.2/result.json"
+   ],
+   "note": "beta1.2 K45 ramp dolly_s42",
    "watch": "会话消失后检查日志与 expect 产物",
    "status": "running"
   }
@@ -164,6 +164,12 @@
    "status": "ok",
    "finished": "2026-11-30 19:39:52",
    "error": null
+  },
+  {
+   "id": "sbh_r3_d2026",
+   "finished": "2026-12-26 00:35",
+   "outcome": "EXIT_0: singles all nodes 0; joint r50 .141 r55 .516 r60 1.0(f_O .031)",
+   "logs": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_dolly_s2026_K60_screen.log"
   }
  ]
 }
