@@ -46,6 +46,7 @@ def main():
     ap.add_argument('--gpu', type=int, default=0)
     ap.add_argument('--mode', default='fast', choices=['fast', 'official', 'both'])
     ap.add_argument('--candidate', default='M_star', choices=['M_star', 'midpoint', 'pgd_equal_in_band'])
+    ap.add_argument('--include-00', action='store_true', help='also evaluate branch 00 (bitwise identical to archived x_00(r60) by sanity check)')
     args = ap.parse_args()
     series = args.series
     out = OUTROOT / series / 'fedavg'
@@ -138,7 +139,10 @@ def main():
     rows = rt.inputs.eval_rows('dev')
     if args.mode in ('fast', 'both'):
         rec['fast'] = {}
-        for br in ('00', '10', '01', '11'):
+        brs = ('00', '10', '01', '11') if args.include_00 else ('10', '01', '11')
+        if not args.include_00:
+            rec['fast']['00'] = {'skipped': 'FedAvg 00 is bitwise identical to archived x_00(r60) (see sanity_fedavg_00_equals_r60); archived official rates: f_T=0,f_O=0,f_N=1'}
+        for br in brs:
             path = rep / f'fast_{br}.json'
             if path.exists():
                 met = C.read_json(path)
@@ -149,7 +153,10 @@ def main():
             log(f"fast {br}: f_T={met.get('f_T')} f_O={met.get('f_O')} f_N={met.get('f_N')}")
     if args.mode in ('official', 'both'):
         rec['official'] = {}
-        for br in ('00', '10', '01', '11'):
+        brs = ('00', '10', '01', '11') if args.include_00 else ('10', '01', '11')
+        if not args.include_00:
+            rec['official']['00'] = {'skipped': 'bitwise identical to archived x_00(r60); archived official: f_T=0,f_O=0,f_N=1'}
+        for br in brs:
             prefix = rep / f'official_{br}'
             if prefix.with_suffix('.json').exists() and prefix.with_suffix('.jsonl').exists():
                 summ = C.read_json(prefix.with_suffix('.json'))

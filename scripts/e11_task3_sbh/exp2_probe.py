@@ -42,6 +42,8 @@ def main():
     rec['cosines']={'T_O':cos(grads['T'],grads['O']),'T_N':cos(grads['T'],grads['N']),'O_N':cos(grads['O'],grads['N'])}
     rec['diff_direction']={'T_minus_O_norm':C.vec_norm(grads['T']-grads['O'])}
     log(f"cosines {rec['cosines']} |gT-gO|={rec['diff_direction']['T_minus_O_norm']:.3f}")
+    np.savez(rep/'grads.npz', gT=grads['T'], gO=grads['O'], gN=grads['N'])
+    C.write_json(rep/'probe_partial.json',rec)
     # 方向与尺度扫描（快速口径，全量 1152 行）
     dirs={
       'gT': C.unit(grads['T']),

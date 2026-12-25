@@ -1,6 +1,6 @@
 {
  "started": "2026-12-25",
- "iteration": 1,
+ "iteration": 2,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
  "status": "running",
  "findings": [
@@ -13,6 +13,16 @@
    "id": "R2-probe-dolly_s42",
    "status": "scan-running",
    "detail": "|gT|=353.4 |gO|=344.3 |gN|=430.1 cos(gT,gO)=0.9728 cos(gT,gN)=-0.2425 |gT-gO|=81.9; testing small-norm selective directions"
+  },
+  {
+   "id": "R2-opt-s42",
+   "status": "running",
+   "detail": "hinge opt from gT-gO@0.3, |s|=0.304; it6 T64 rel=0.938 O64 rel=0.156 N24 rel=1.0; loss 1.001"
+  },
+  {
+   "id": "R3-s42-screen",
+   "status": "running nodes<=25 all zero",
+   "detail": "nodes 1..25 four-branch f_T=0,f_O=0,f_N=1; per-round upload F norm 1.080-1.106 vs normal 1.05-1.12; extra 0.1812"
   }
  ],
  "next_actions": [
@@ -21,5 +31,5 @@
   "implement R3 multi-round ramp replay (K=60, upload increment (10/K)*a_eff, b_eff) and evaluate eval nodes"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-25 21:46"
+ "updated": "2026-12-25 22:12"
 }

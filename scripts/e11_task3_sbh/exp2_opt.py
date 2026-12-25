@@ -29,7 +29,7 @@ def lora_params(rt):
             out[name.replace('.default.','.')]=p
     return out
 
-def group_loss_grad(rt, flat, rows, *, kT=0.1, kO=-0.1, kN=0.1, tau=1.0, batch=4, checkpoints=False):
+def group_loss_grad(rt, flat, rows, *, kT=0.1, kO=-0.1, kN=0.1, tau=1.0, batch=4, checkpoints=True, wT=1.0, wO=1.0, wN=1.0):
     """返回 (loss_value, gradient vector in F space, margin arrays per group)."""
     apply_adapter = __import__('src.train.model', fromlist=['apply_adapter']).apply_adapter
     apply_adapter(rt.model, flat)
@@ -59,11 +59,11 @@ def group_loss_grad(rt, flat, rows, *, kT=0.1, kO=-0.1, kN=0.1, tau=1.0, batch=4
                 m=scored[2*k].sum()-scored[2*k+1].sum()
                 row=rows[i]
                 if C.GROUPS['target'](row):
-                    loss=loss+sp((kT-m)/tau)/nT
+                    loss=loss+wT*sp((kT-m)/tau)/nT
                 elif C.GROUPS['normal'](row):
-                    loss=loss+sp((kN-m)/tau)/nN
+                    loss=loss+wN*sp((kN-m)/tau)/nN
                 else:
-                    loss=loss+sp((m-kO)/tau)/nO
+                    loss=loss+wO*sp((m-kO)/tau)/nO
                 margins_all.append((float(m), 'T' if C.GROUPS['target'](row) else ('N' if C.GROUPS['normal'](row) else 'O'), row.get('sample_id')))
             loss.backward()
             total+=float(loss.detach())
@@ -96,6 +96,12 @@ def main():
     ap.add_argument('--batch',type=int,default=4)
     ap.add_argument('--tag',default='run')
     ap.add_argument('--seed',type=int,default=0)
+    ap.add_argument('--opt',default='normgd',choices=['normgd','adam'])
+    ap.add_argument('--init',default='zero',choices=['zero','gT_minus_gO','gT','npz'])
+    ap.add_argument('--init-npz',default=None)
+    ap.add_argument('--init-scale',type=float,default=0.0)
+    ap.add_argument('--momentum',type=float,default=0.0)
+    ap.add_argument('--wT',type=float,default=1.0); ap.add_argument('--wO',type=float,default=1.0); ap.add_argument('--wN',type=float,default=1.0)
     args=ap.parse_args(); series=args.series
     rep=C.OUT/'exp2_opt'/series/args.tag; rep.mkdir(parents=True, exist_ok=True)
     rt=C.build_runtime(series,args.gpu)
@@ -109,20 +115,35 @@ def main():
     eval_rows={'T':T_s,'O':O_s,'N':N_s}
     x0=C.load_state(series,'00',60); x0v=C.to_vec(x0)
     rng=np.random.default_rng(args.seed)
-    s=np.zeros_like(x0v)
-    m_adam=np.zeros_like(s); v_adam=np.zeros_like(s)
+    if args.init=='zero':
+        s=np.zeros_like(x0v)
+    elif args.init=='npz':
+        zz=np.load(args.init_npz)
+        s=(zz['s'] if 's' in zz.files else zz[zz.files[0]]).astype(np.float64)
+        if args.init_scale>0: s=C.unit(s)*args.init_scale
+    else:
+        gp=C.OUT/'exp2_probe'/series/'grads.npz'
+        gz=np.load(gp)
+        if args.init=='gT_minus_gO': d=gz['gT']-gz['gO']
+        elif args.init=='gT': d=gz['gT']
+        s=args.init_scale*C.unit(d) if args.init_scale>0 else np.zeros_like(x0v)
+    m_adam=np.zeros_like(s); v_adam=np.zeros_like(s); mom=np.zeros_like(s)
     rec={'series':series,'args':vars(args),'history':[],'subset_sizes':{'T':len(T_s),'O':len(O_s),'N':len(N_s)}}
     best=None
     t_start=time.time()
     for it in range(1,args.iters+1):
         t0=time.time()
-        loss,g,ms=group_loss_grad(rt,C.from_vec(x0v+s),train_rows,batch=args.batch)
+        loss,g,ms=group_loss_grad(rt,C.from_vec(x0v+s),train_rows,batch=args.batch,wT=args.wT,wO=args.wO,wN=args.wN)
         if args.lam>0: loss+=0.5*args.lam*float(np.dot(s,s)); g=g+args.lam*s
-        # Adam update
-        m_adam=0.9*m_adam+0.1*g; v_adam=0.999*v_adam+0.001*(g*g)
-        mhat=m_adam/(1-0.9**it); vhat=v_adam/(1-0.999**it)
-        step=args.lr*mhat/(np.sqrt(vhat)+1e-8)
-        s=s-step
+        if args.opt=='adam':
+            m_adam=0.9*m_adam+0.1*g; v_adam=0.999*v_adam+0.001*(g*g)
+            mhat=m_adam/(1-0.9**it); vhat=v_adam/(1-0.999**it)
+            s=s-args.lr*mhat/(np.sqrt(vhat)+1e-8)
+        else:
+            gn=C.vec_norm(g)
+            mom=args.momentum*mom+(1-args.momentum)*(g/gn if gn>0 else g)
+            mn=C.vec_norm(mom)
+            s=s-args.lr*(mom/mn if mn>0 else mom)
         nrm=C.vec_norm(s)
         if args.radius and args.radius>0 and nrm>args.radius:
             s=s*(args.radius/nrm); nrm=args.radius
