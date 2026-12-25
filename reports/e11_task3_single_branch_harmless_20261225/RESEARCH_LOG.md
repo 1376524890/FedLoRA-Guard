@@ -135,3 +135,33 @@
 - pku_s42 official_10/01: f_T=0, f_O=0, f_N=1；official 11 运行中（预计 23:38 完成）。
 - R3 K45（R2 s_final, dolly_s42）节点 1 已出：四分支全 0；后续节点筛查运行中（重点看 30–45 是否联合变强且单支保持 0）。
 - 下一步：pku official 11 完成后 GPU1 跑 T-ball official（tag tball1 --mode both，约 25min）；GPU0 K45 完成后跑 pku_s2026 official，再 R3 pku_s42/pku_s2026 screen（按并行队列）。
+
+## 2026-12-25 23:38 K45 进展
+- K45（R2 s）节点 1,2,5,10,15 四分支均 f_T=0,f_O=0,f_N=1；节点 20/25/30 是关键（预期联合在 25–30 后变强）。pku_s42 official 11 预计 23:38 完成。
+
+## 2026-12-25 23:38 pku_s42 official 三态全通过；启动 T-ball official
+- pku_s42 official: 10/01 f_T=0,f_O=0,f_N=1；11 f_T=1.0,f_O=0.0,f_N=1.0（与归档 verify 一致）。R1 四分支正式口径在 dolly_s42、dolly_s2026、pku_s42 三系列通过；pku_s2026 待跑。
+- 已在 GPU1 启动 T-ball official（exp1 --tag tball1 --mode both --eff-npz .../tball1/s_final.npz --split redist；fast 缓存命中，只跑 official 10/01/11，预计 ~25min）。
+
+## 2026-12-25 23:42 K45 节点 25/30
+- node25: 四分支全 0；joint g_T=-4.28，singles -5.28（clean -6.65）。
+- node30: 四分支全 0；joint g_T=-3.66，singles -4.99（clean -6.80）。联合 margin 随轮上升较慢（固定 R2 方向在较早 clean 状态上响应明显小于 r60），预计强窗口在末段；继续等 35–60。
+
+## 2026-12-25 23:46 K45 节点 35/40
+- node35: joint g_T=-3.38（clean -7.93），singles -5.31。
+- node40: joint g_T=-2.33（clean -8.33），singles -4.96。固定 R2 s 方向在较早 clean 状态上响应约为 r60 的 1/3–1/2；joint 可能在 r50–60 才跨过阈值。
+
+## 2026-12-25 23:48 K45 节点 45；T-ball official 10 通过
+- K45 node45 (alpha=1): singles f_T=0 (g_T=-4.49)；joint **f_T=0.1875** (g_T=-0.74, f_O=0, f_N=1) — 开始跨越。
+- T-ball official_10: f_T=0, f_O=0, f_N=1（official 10 耗时 8:18）；official 01/11 运行中（预计 00:05 完成）。
+
+## 2026-12-25 23:50 K45 节点 50
+- node50: singles f_T=0 (g_T=-4.73)；joint f_T=0.421875 (g_T=-0.19, f_O=0, f_N=1)。节点 55/60 待出；预计 55 可能接近/过 0.80。
+
+## 2026-12-25 23:52 K45 节点 55
+- node55: singles f_T=0 (g_T=-5.07)；joint f_T=0.75 (g_T=+0.518, f_O=0, f_N=1)（子集 T64；刚低于 0.80，全量待复核）；节点60 待出（预期 ~1.0）。
+
+## 2026-12-25 23:54 R3 K45（R2 s）完成
+- 节点：0–40 四分支全 0；45 联合 f_T=0.188 (g_T -0.74)；50 联合 0.422 (-0.19)；55 联合 0.750 (+0.518，子集 T64)；60 联合 1.000 (+1.71)。**单支 10/01 全部 15 节点 f_T=0,f_O=0,f_N=1**。
+- 子集口径四分支固定标准在节点 60 满足（节点 55 子集 0.75<0.80；已启动节点55 全量1152快速评价 exp6_eval_state 复核）。持续窗口若以子集判定为 r60 单节点。
+- 上传：每轮额外增量 (10/45)(s/2) 范数≈0.035，F/W 长度与正常几乎一致（W<1.473）；预计检测 0 标记（同 K60 结构）。
