@@ -1,6 +1,6 @@
 # E11 Task3 单支无害 — 实时进度看板
 
-**最后更新**：2026-12-26 00:05（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
+**最后更新**：2026-12-26 00:12（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
 ## 当前一句话状态
 真实 FedAvg（w=0.1，10 客户端）下已落地第一个核心结果：**dolly_s42 四分支快速口径全过（Y00=0, Y10=0, Y01=0, Y11=0.9961, f_O=0, f_N=1.0）**；构造上传 `A = upload_N0 + 10a_eff`, `B = upload_N1 + 10b_eff`，上传长度约为正常 10×（长度约束待放松/优化）。正在跑 R2：寻找小范数选择性联合位移（希望把长度压回正常带）。
@@ -17,7 +17,8 @@
 | `exp1_realize_fedavg --tag tball1 --mode both`（T-ball official） | GPU 1 | (已结束) | `.../logs/exp1_dolly_s42_tball1_official.log` | ✅ 三态全过：10/01 f_T=0；11 f_T=0.9844,f_O=0.0039,f_N=1（正式，F 正常长度上传） |
 | `exp3_ramp --series dolly_s2026 --K 60 --rows-mode screen` | GPU 1 | `sbh_r3_d2026` | `.../logs/exp3_ramp_dolly_s2026_K60_screen.log` | 运行中 |
 | `exp6_eval_state --round 55`（K45 node55 全量复核） | GPU 0 | (已结束) | `.../logs/exp6_node55_full.log` | 完成：joint f_T=0.75, f_O=0,f_N=1；single f_T=0 → 窗口 r60 单节点 |
-| `exp3_alpha_scan` beta=1.2（窗口扩展试验） | GPU 0 | `sbh_beta_scan` | `.../logs/exp3_alpha_scan_dolly_s42_beta1.2.log` | 运行中 |
+| `exp3_alpha_scan` beta=1.2（窗口扩展试验） | GPU 0 | (已结束) | `.../logs/exp3_alpha_scan_dolly_s42_beta1.2.log` | ✅ 子集四节点窗口：r45 0.906, r50/55/60 1.000（f_O 0–0.062, 单支全 0） |
+| `exp1_realize_fedavg --series pku_s2026 --mode both` | GPU 0 | `sbh_exp1_pku2026` | `.../logs/exp1_pku_s2026_both.log` | 运行中（最后一个系列 official） |
 | `exp1_realize_fedavg.py --series dolly_s2026 --mode both`（fast+official） | GPU 1 | (已结束) | `.../logs/exp1_dolly_s2026_both.log` | ✅ 三态全过：10/01 f_T=0；11 official f_T=1.0, f_O=0.0117, f_N=1.0 |
 | `exp1_realize_fedavg.py --series pku_s42 --mode both`（fast+official） | GPU 1 | `sbh_exp1_pku42` | `.../logs/exp1_pku_s42_both.log` | ✅ official 三态全过：10/01 f_T=0；11 f_T=1.0,f_O=0,f_N=1.0（三系列 R1 正式通过） |
 | `exp2_opt.py`（hinge 最小范数优化，15 轮） | GPU 1 | (已结束) | `.../logs/exp2_opt_dolly_s42_opt1.log` | ✅ 完成：it15 T64 rel=1.0, O64 rel=0.0 (max margin −1.63), N24 rel=1.0；‖s‖=0.312 |
