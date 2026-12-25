@@ -55,3 +55,6 @@
   - **R3（K=60）三分支（10/01/11）Norm/Cosine/FoolsGold 全部 0 标记**（A/B Norm 1.32–1.35；Cosine 分数 ≤0.997；FG 分数 0.9 等于阈值不触发）；上传长度与正常客户端一致（W 1.34–1.36 vs normal 1.37）。
   - R2 单轮缩放中点：分支 10/01 Norm 标记 A/B（Norm 2.99–3.01）；分支 11 Norm 2 个 + FG 2 个（A/B 互相相似）；Cosine 分数 0.907–0.907? 实际 0.907–0.995 未过阈值，但 Norm 已暴露。
   - 结论：**多轮缓升同时解决上传长度与 Norm/FoolsGold 规避**；单轮缩放仅行为可行。
+
+## 2026-12-25 22:43 dolly_s42 正式评价第一态通过
+- 真实 FedAvg 分支 10 的 **正式贪心评价**（official_10.json）：f_T=0.0, f_O=0.0, f_N=1.0, g_T=-3.0110505（与 feasibility audit 对同目标态 a_official 的 g_T=-3.0110509 一致）；other_outputs=0。正式评价约 8.5 min/态；01、11 运行中；dolly_s2026 正式 10 同步运行中。

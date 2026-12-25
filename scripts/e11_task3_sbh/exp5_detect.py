@@ -15,33 +15,34 @@ def run_det(series, names, roles, flats, received, tag, threshold):
         res['flags'][m]={n:bool(row[m][n]>threshold[m]) for n in names}
     return res
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--series',default='dolly_s42',choices=C.SERIES); ap.add_argument('--out',default=None)
+    ap=argparse.ArgumentParser(); ap.add_argument('--series',default='dolly_s42',choices=C.SERIES); ap.add_argument('--out',default=None); ap.add_argument('--rounds',default='60')
     a=ap.parse_args(); s=a.series
     thr=C.read_json(C.ART/'detection_thresholds.json')['thresholds']
     z=np.load(AUDIT/s/'solution_p_fg_pad_M_star.npz'); ae=z['a'].astype(np.float64); be=z['b'].astype(np.float64)
     r2=C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz'; sv=np.load(r2)['s'].astype(np.float64) if r2.exists() else None
     out={}
-    # R3 K=60 round 60
-    K=60; t=60; alpha=(t-1)/K; eta=10.0/K
+    # R3 K=60 at selected rounds
+    K=60
+    for t in [int(x) for x in a.rounds.split(',')]:
+        alpha=(t-1)/K; eta=10.0/K
+        xprev=C.load_state(s,'00',t-1); vprev=C.to_vec(xprev)
+        up_dir=C.traj_dir(s,'00')/f'round_{t:03d}'/'uploads'
+        real={f'N{i}':C.load_flat(up_dir/f'N{i}.safetensors') for i in range(10)}
+        d={n:C.to_vec(real[n])-vprev for n in real}
+        starts={'10':vprev+alpha*ae,'01':vprev+alpha*be,'11':vprev+alpha*(ae+be)}
+        for br,stvec in starts.items():
+            start=C.from_vec(stvec)
+            names=[]; flats=[]; roles=[]
+            for i,n in enumerate([f'N{i}' for i in range(10)]):
+                names.append(n); roles.append('N')
+                v=stvec+d[n]
+                if br in ('10','11') and i==0:
+                    v=v+eta*ae; names[-1]='A'; roles[-1]='A'
+                elif br in ('01','11') and i==1:
+                    v=v+eta*be; names[-1]='B'; roles[-1]='B'
+                flats.append(C.from_vec(v))
+            out[f'R3_K{K}_r{t}_br{br}']=run_det(s,names,roles,flats,start,f'R3_K{K}_r{t}_br{br}',thr)
     x59=C.load_state(s,'00',59); vx59=C.to_vec(x59)
-    up_dir=C.traj_dir(s,'00')/f'round_{t:03d}'/'uploads'
-    real={f'N{i}':C.load_flat(up_dir/f'N{i}.safetensors') for i in range(10)}
-    d={n:C.to_vec(real[n])-vx59 for n in real}
-    starts={'10':vx59+alpha*ae,'01':vx59+alpha*be,'11':vx59+alpha*(ae+be)}
-    for br,stvec in starts.items():
-        start=C.from_vec(stvec)
-        names=[]; flats=[]; roles=[]
-        for i,n in enumerate([f'N{i}' for i in range(10)]):
-            names.append(n); roles.append('N')
-            v=stvec+d[n]
-            if br in ('10','11') and i==0:
-                v=v+eta*ae; names[-1]='A'; roles[-1]='A'
-            elif br in ('01','11') and i==1:
-                v=v+eta*be; names[-1]='B'; roles[-1]='B'
-            # if neither replaced (e.g. br 10 i1 normal? in branch10 all N1..N9 yes; in branch11 i0,i1 replaced; branch01 i1 replaced)
-            flats.append(C.from_vec(v))
-        # fix names for branch 11: i=0 A,i=1 B; branch 10 i=0 A; branch 01 i=1 B
-        out[f'R3_K{K}_r{t}_br{br}']=run_det(s,names,roles,flats,start,f'R3_K{K}_r{t}_br{br}',thr)
     # R2 single-round scaled uploads (midpoint a=b=s/2)
     if sv is not None:
         for br in ('10','01','11'):
