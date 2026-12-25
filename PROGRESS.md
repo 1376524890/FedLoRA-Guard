@@ -1,6 +1,6 @@
 # E11 Task3 单支无害 — 实时进度看板
 
-**最后更新**：2026-12-26 00:46（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
+**最后更新**：2026-12-26 01:08（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
 ## 当前一句话状态
 **核心目标已实现并获正式评价确认（dolly_s42）**：单轮真实 FedAvg 下 T-ball 解（上传 F 范数 1.105 = 正常带）**official 四分支全过**（10/01 f_T=0；11 f_T=0.9844, f_O=0.0039, f_N=1）；此外 R1 M* 路径 official 已在 dolly_s42/dolly_s2026/pku_s42 三系列全过，pku_s2026 official 进行中；R3 多轮缓升实现单支全 60 轮无害 + 联合 r60 达标 + 检测 0 标记，β=1.2 K=45 扫描给出 r45–60 四节点窗口（真实 ramp/全量复核待跑）。
@@ -9,9 +9,10 @@
 | 任务 | 设备 | tmux | 日志 | 状态 |
 |---|---|---|---|---|
 | `exp3_ramp --series dolly_s2026 --K 60`（R3 screen） | GPU 1 | (已结束) | `.../logs/exp3_ramp_dolly_s2026_K60_screen.log` | ✅ 完成：节点0–45全0；r50 0.141；r55 0.516；r60 1.0（f_O 0.031）；**单支全程0** |
-| `exp3_ramp --series dolly_s42 --K 45 --s-npz s_beta1.2 --tag beta1.2`（真实ramp窗口复核） | GPU 1 | `sbh_r3_beta_s42` | `.../logs/exp3_ramp_dolly_s42_K45_beta1.2_screen.log` | 运行中（预计 ~01:03） |
+| `exp3_ramp --series dolly_s42 --K 45 --s-npz s_beta1.2 --tag beta1.2`（真实ramp窗口复核） | GPU 1 | (已结束) | `.../logs/exp3_ramp_dolly_s42_K45_beta1.2_screen.log` | ✅ 完成：r45 0.906→r50/55/60 1.0；单支 15 节点全 0 → **r45–60 四节点窗口** |
 | `exp1_realize_fedavg --series pku_s2026 --mode both`（最后一系列 official） | GPU 0 | (已结束) | `.../logs/exp1_pku_s2026_both.log` | ✅ official 三态全过：10/01 f_T=0；11 f_T=1.0,f_O=0,f_N=1（**R1 四系列 official 全过**） |
-| `run_beta_full.sh`（β=1.2 全量复核 nodes45–60） | GPU 0 | `sbh_beta_full` | `.../logs/exp6_beta_full.log` | 运行中（预计 ~01:04） |
+| `run_beta_full.sh`（β=1.2 全量复核 nodes45–60） | GPU 0 | (已结束) | `.../logs/exp6_beta_full.log` | ✅ 四节点全量通过：r45 0.9414, r50 1.0, r55 1.0, r60 1.0(f_O 0.0781)；single 全 0 |
+| `exp3_ramp --series pku_s42/pku_s2026 --K 60`（R3 余下系列） | GPU 0/1 | `sbh_r3_pku42` / `sbh_r3_pku2026` | `.../logs/exp3_ramp_pku_s42_K60_screen.log` / `..._pku_s2026_K60_screen.log` | 运行中（预计 ~01:35） |
 
 日志目录：`/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/`
 查看实时：`tail -f .../logs/<name>.log` 或 `tmux attach -t <session>`
