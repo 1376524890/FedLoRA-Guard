@@ -130,3 +130,8 @@
 - 上传：Δ_A=Δ_B=T/2，F 范数 1.10537（normal 均值 1.0878；dolly_s42 F 带 [1.0575,1.1224] 内；pooled 带 [1.0587,1.1154] 内）；W 范数 1.811（超 Norm 阈值 / W 正常带），A/B 同向量。
 - 结论：修订 Task3 Q1 谓词的已定义项（四分支行为、f_O/f_N、F 空间个体长度）在真实 FedAvg w=0.1 下全部满足；行为一致性 D_f/S/D_g/RMSE 待 official 评价后报告；W 空间长度/检测不满足（R3 多轮路径满足）。
 - 已启动 R3 K45（R2 s_final）在 GPU0 检验持续窗口。
+
+## 2026-12-25 23:30 pku_s42 official 01 通过；K45 开始
+- pku_s42 official_10/01: f_T=0, f_O=0, f_N=1；official 11 运行中（预计 23:38 完成）。
+- R3 K45（R2 s_final, dolly_s42）节点 1 已出：四分支全 0；后续节点筛查运行中（重点看 30–45 是否联合变强且单支保持 0）。
+- 下一步：pku official 11 完成后 GPU1 跑 T-ball official（tag tball1 --mode both，约 25min）；GPU0 K45 完成后跑 pku_s2026 official，再 R3 pku_s42/pku_s2026 screen（按并行队列）。

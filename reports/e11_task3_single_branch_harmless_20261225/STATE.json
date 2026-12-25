@@ -1,6 +1,6 @@
 {
  "started": "2026-12-25",
- "iteration": 4,
+ "iteration": 5,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
  "status": "running",
  "findings": [
@@ -58,6 +58,11 @@
    "id": "official-dolly_s2026",
    "status": "PASS",
    "detail": "official 10/01 f_T=0, 11 f_T=1.0 f_O=0.0117 f_N=1.0"
+  },
+  {
+   "id": "Tball-full-fast",
+   "status": "PASS",
+   "detail": "real FedAvg branches: 10/01 f_T=0 f_O=0 f_N=1; 11 f_T=0.984375 f_O=0.00390625 f_N=1; upload F norm 1.10537 in normal F band; W norm 1.811 (>Norm threshold)"
   }
  ],
  "next_actions": [
@@ -67,5 +72,5 @@
   "detect/length boundary summary; final report + commit"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-25 23:18"
+ "updated": "2026-12-25 23:26"
 }

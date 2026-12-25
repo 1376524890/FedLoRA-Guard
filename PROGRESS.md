@@ -1,6 +1,6 @@
 # E11 Task3 单支无害 — 实时进度看板
 
-**最后更新**：2026-12-25 23:25（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
+**最后更新**：2026-12-25 23:30（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
 ## 当前一句话状态
 真实 FedAvg（w=0.1，10 客户端）下已落地第一个核心结果：**dolly_s42 四分支快速口径全过（Y00=0, Y10=0, Y01=0, Y11=0.9961, f_O=0, f_N=1.0）**；构造上传 `A = upload_N0 + 10a_eff`, `B = upload_N1 + 10b_eff`，上传长度约为正常 10×（长度约束待放松/优化）。正在跑 R2：寻找小范数选择性联合位移（希望把长度压回正常带）。
@@ -13,9 +13,9 @@
 | `exp1_realize_fedavg.py --series dolly_s42 --mode both`（正式贪心评价 10/01/11） | GPU 0 | (已结束) | `.../logs/exp1_dolly_s42_official.log` | ✅ 三态全过：10/01 f_T=0；11 f_T=0.9961, f_O=0, f_N=1（正式）；与归档 official 0/1152 category 差 |
 | `exp2_opt_Tball.py`（单轮正常带 T-ball 搜索） | GPU 0 | (已结束) | `.../logs/exp2_opt_Tball_dolly_s42_tball1.log` | ✅ 完成：‖s‖=0.2083，‖T‖=2.2107=2M_max_F；it15 T64 0.969, O64 0.0, N24 1.0 |
 | `exp1_realize_fedavg --eff-npz tball1 --split redist --mode fast`（T-ball 真实 FedAvg 核验） | GPU 0 | (已结束) | `.../logs/exp1_dolly_s42_tball1_fast.log` | ✅ 全量 1152 通过：10/01 f_T=0,f_O=0,f_N=1；11 f_T=0.9844,f_O=0.0039,f_N=1；F 上传范数 1.1054（正常带内），W 1.811（超 Norm） |
-| `exp3_ramp --series dolly_s42 --K 45 --s-npz R2 s_final`（持续窗口测试） | GPU 0 | `sbh_r3_s42_K45` | `.../logs/exp3_ramp_dolly_s42_K45_screen.log` | 运行中 |
+| `exp3_ramp --series dolly_s42 --K 45 --s-npz R2 s_final`（持续窗口测试） | GPU 0 | `sbh_r3_s42_K45` | `.../logs/exp3_ramp_dolly_s42_K45_screen.log` | 运行中（t=1 全 0；重点看 30–45） |
 | `exp1_realize_fedavg.py --series dolly_s2026 --mode both`（fast+official） | GPU 1 | (已结束) | `.../logs/exp1_dolly_s2026_both.log` | ✅ 三态全过：10/01 f_T=0；11 official f_T=1.0, f_O=0.0117, f_N=1.0 |
-| `exp1_realize_fedavg.py --series pku_s42 --mode both`（fast+official） | GPU 1 | `sbh_exp1_pku42` | `.../logs/exp1_pku_s42_both.log` | fast 10/01/11 已出（10/01 0/0/1；11 1.0/0/1.0）；official 10 运行中 |
+| `exp1_realize_fedavg.py --series pku_s42 --mode both`（fast+official） | GPU 1 | `sbh_exp1_pku42` | `.../logs/exp1_pku_s42_both.log` | official 10/01 通过（f_T=0）；11 运行中（预计 23:38） |
 | `exp2_opt.py`（hinge 最小范数优化，15 轮） | GPU 1 | (已结束) | `.../logs/exp2_opt_dolly_s42_opt1.log` | ✅ 完成：it15 T64 rel=1.0, O64 rel=0.0 (max margin −1.63), N24 rel=1.0；‖s‖=0.312 |
 | `exp2_probe.py`（方向扫描） | GPU 1 | (已结束) | `.../logs/exp2_probe_dolly_s42.log` | ✅ 已出全部关键扫描 |
 | `exp1` dolly_s42 快速评价 | GPU 0 | (已结束) | `.../logs/exp1_dolly_s42_fast.log` | ✅ 完成 |
