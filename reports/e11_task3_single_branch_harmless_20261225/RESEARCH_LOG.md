@@ -88,3 +88,30 @@
 - official_11: f_T=0.99609375, f_O=0, f_N=1 (g_T=+1.09569), other_outputs=0
 - 与 feasibility audit 归档 official 逐提示比较：10/01 category diff 0/1152，max margin diff ≤7.4e-5 nats；00 分支 FedAvg 逐位等于归档 r60。四分支固定阈值全部满足（真实 FedAvg w=0.1、正式评价路径）。
 - 上传长度代价：F 范数 A=10.84, B=10.87（正常 1.088，10×）；W 范数 10.99/11.00 > Norm 阈值 1.473，会被 Norm 标记（单轮缩放解）。
+
+## 2026-12-25 23:02 R3 节点 60 状态与 R1 FedAvg 状态一致性
+- 比较 artifacts/e11_task3_sbh_20261225/dolly_s42/r3_K60/r060_*.safetensors 与 fedavg/global_*.safetensors：
+  00 逐位相同；10/01/11 相对差 3.0e-7 / 3.0e-7 / 3.3e-7（最大绝对差 3.7–4.1e-8，FP32 路径舍入差）。
+  因此 dolly_s42 R3 节点 60 的正式行为可由 R1 official 三态结果覆盖（待必要时可直接正式重评 r060_11）。
+
+## 2026-12-25 23:05 dolly_s2026 正式评价三态全通过
+- official_10: f_T=0, f_O=0, f_N=1; official_01: f_T=0, f_O=0, f_N=1; official_11: f_T=1.0, f_O=0.0117, f_N=1.0, g_T=1.4379, other_outputs=0（与归档 verify 一致）。
+- 四分支固定阈值全部通过（dolly_s42、dolly_s2026 两系列正式确认）。
+
+## 2026-12-25 23:07 T-ball 优化中期（boundary T norm 2.2107）
+- it1–6：loss 3.31→1.29，s norm 0.2038→0.2062（T norm 恒为 2.2107，在正常带边界）。
+- it6 子集评价：T64 release 0.625（mean +0.30），O64 release 0.266（mean -0.57），N24 1.0。O 惩罚仍在压低 O；若 15 轮后仍不可行，将尝试放宽 R_T（报告所需 M_max）或提早结束该分支。
+
+## 2026-12-25 23:12 pku_s42 fast 完成
+- pku_s42 fast: 10/01 f_T=0,f_O=0,f_N=1；11 f_T=1.0,f_O=0.0,f_N=1.0（与归档 verify 一致）。official 10 开始（~8.5min/态，预计 23:38 完成三态）。
+- T-ball it11 loss 0.94, s norm 0.207; it12 评价待出。
+
+## 2026-12-25 23:14 突破：T-ball 优化 it=12 子集可行（单轮正常 F 长度上传候选）
+- exp2_opt_Tball (dolly_s42, R_T=2.210742)：it=12 **joint feasible on subset**：‖s‖=0.2073，T=10s+d0+d1 范数=2.2107（=2·M_max_F，边界），T64 release=0.953（mean +0.866），O64 release=0.031（mean -0.995，max +0.229），N24 release=1.0（mean 7.36）。已保存 `results/exp2_opt/dolly_s42/tball1/s_best_it12.npz`。
+- 解析拆分：Δ_A=Δ_B=T/2（F 范数 1.10537，恰为 round60 正常上传 F 范数上界 1.10537）；a=b=(T/2−d)/10 的 F 范数 0.129/0.128（单支状态位移，小）；**W 空间上传范数 1.811 > Norm 阈值 1.473**（F 空间正常带满足，W 空间不满足；需在修订口径中明确空间）。
+- 待 it15 完成后用 exp2_eval --split redist 做全量 1152 快速口径核验（单支 x0+a/x0+b 与联合 x0+s）。
+
+## 2026-12-25 23:17 T-ball 优化完成（it=15）
+- exp2_opt_Tball dolly_s42 tball1 完成：‖s‖=0.2083，‖T=10s+d0+d1‖=2.2107（=2·M_max_F(r60 normal)=2.21074，边界）。
+- it15 子集评价：T64 release=0.969（mean +1.276，min -0.16），O64 release=0.0（mean -1.400，max -0.105），N24 release=1.0（mean 8.55）。s_final.npz 保存。
+- 已启动 exp1_realize_fedavg --eff-npz ... --split redist --tag tball1 --mode fast（真实 FedAvg 四分支 10/01/11 + 全量 1152 快速口径；预计 ~7 分钟）。

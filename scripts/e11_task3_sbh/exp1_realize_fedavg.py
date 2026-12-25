@@ -47,11 +47,14 @@ def main():
     ap.add_argument('--mode', default='fast', choices=['fast', 'official', 'both'])
     ap.add_argument('--candidate', default='M_star', choices=['M_star', 'midpoint', 'pgd_equal_in_band'])
     ap.add_argument('--include-00', action='store_true', help='also evaluate branch 00 (bitwise identical to archived x_00(r60) by sanity check)')
+    ap.add_argument('--eff-npz', default=None, help='custom effective displacement npz (keys a,b or s); overrides candidate')
+    ap.add_argument('--split', default='midpoint', choices=['midpoint','redist'], help='for s-only npz: midpoint a=b=s/2 or redist a=s/2+(d1-d0)/20')
+    ap.add_argument('--tag', default='', help='optional tag to avoid overwriting M* outputs')
     args = ap.parse_args()
     series = args.series
-    out = OUTROOT / series / 'fedavg'
+    out = OUTROOT / series / (f'fedavg_{args.tag}' if args.tag else 'fedavg')
     out.mkdir(parents=True, exist_ok=True)
-    rep = C.OUT / 'exp1_realize_fedavg' / series
+    rep = C.OUT / 'exp1_realize_fedavg' / series / (args.tag if args.tag else '.')
     rep.mkdir(parents=True, exist_ok=True)
     rec = {'series': series, 'candidate': args.candidate, 'mode': args.mode}
 
@@ -72,7 +75,23 @@ def main():
     log(f"sanity 00 FedAvg == archived r60: {rec['sanity_fedavg_00_equals_r60']}")
 
     # 载入有效位移构造
-    if args.candidate == 'M_star':
+    vx60 = C.to_vec(x60)
+    vx59 = C.to_vec(x59)
+    if args.eff_npz:
+        z = np.load(args.eff_npz)
+        if 'a' in z.files and 'b' in z.files:
+            a_eff, b_eff = z['a'].astype(np.float64), z['b'].astype(np.float64)
+        else:
+            sv = (z['s'] if 's' in z.files else z[z.files[0]]).astype(np.float64)
+            if args.split == 'redist':
+                up_dir0 = C.traj_dir(series, '00') / 'round_060' / 'uploads'
+                d0 = C.to_vec(C.load_flat(up_dir0 / 'N0.safetensors')) - vx59
+                d1 = C.to_vec(C.load_flat(up_dir0 / 'N1.safetensors')) - vx59
+                a_eff = sv / 2 + (d1 - d0) / 20.0
+                b_eff = sv / 2 - (d1 - d0) / 20.0
+            else:
+                a_eff = b_eff = sv / 2
+    elif args.candidate == 'M_star':
         z = np.load(AUDIT / series / 'solution_p_fg_pad_M_star.npz')
         a_eff, b_eff = z['a'].astype(np.float64), z['b'].astype(np.float64)
     elif args.candidate == 'midpoint':
@@ -80,8 +99,6 @@ def main():
         raise SystemExit('midpoint not implemented in exp1')
     else:
         raise SystemExit('candidate not implemented in exp1')
-    vx60 = C.to_vec(x60)
-    vx59 = C.to_vec(x59)
 
     # 构造上传 A,B（upload state = N_i upload state + 10*a_eff）
     upload_A = C.from_vec(C.to_vec(uploads['N0']) + 10.0 * a_eff)

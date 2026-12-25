@@ -1,6 +1,6 @@
 {
  "started": "2026-12-25",
- "iteration": 3,
+ "iteration": 4,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
  "status": "running",
  "findings": [
@@ -48,15 +48,24 @@
    "id": "R5-detect",
    "status": "DONE dolly_s42 r60",
    "detail": "R3 10/01/11 Norm/Cosine/FG 0 flags; R2 scaled midpoint flagged by Norm (and FG in 11)"
+  },
+  {
+   "id": "Tball-dolly_s42",
+   "status": "subset feasible; real FedAvg realization verified; full-dev fast running",
+   "detail": "|s|=0.2083; T norm=2.21074=2Mmax_F; upload F norms 1.1054 (normal band), W 1.811; four-branch FedAvg match target 3.6e-8; it15 T64 0.969/O64 0.0/N24 1.0"
+  },
+  {
+   "id": "official-dolly_s2026",
+   "status": "PASS",
+   "detail": "official 10/01 f_T=0, 11 f_T=1.0 f_O=0.0117 f_N=1.0"
   }
  ],
  "next_actions": [
-  "finish official eval dolly_s42 + dolly_s2026; launch pku_s42/pku_s2026 official+fast",
-  "run R3 K=60 screen for dolly_s2026/pku_s42/pku_s2026",
-  "alpha scan with R2 s_final to extend sustained window (K/alpha schedule)",
-  "R2 radius sweep 0.25/0.20 and redist split; establish length/norm feasibility boundary/impossibility",
-  "literature/web search on similar constructions (optional)"
+  "verify Tball full-dev fast result; run official Tball if pass",
+  "run R3 K45 with R2 s_final dolly_s42 for sustained window",
+  "finish official pku_s42/pku_s2026; run R3 screens dolly_s2026/pku_s42/pku_s2026",
+  "detect/length boundary summary; final report + commit"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-25 22:36"
+ "updated": "2026-12-25 23:18"
 }
