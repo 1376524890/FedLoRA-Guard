@@ -36,9 +36,11 @@ def main():
     ap.add_argument('--K',type=int,default=60); ap.add_argument('--rows-mode',default='screen',choices=['screen','full'])
     ap.add_argument('--branch-eval',default='all',choices=['all','11_only'])
     ap.add_argument('--s-npz',default=None,help='custom displacement npz: keys a,b or s (midpoint split)')
+    ap.add_argument('--tag',default='',help='optional tag for output subdirectory')
     args=ap.parse_args(); s=args.series; K=args.K
-    rep=C.OUT/'exp3_ramp'/s/f'K{K}_{args.rows_mode}'; rep.mkdir(parents=True,exist_ok=True)
-    outdir=OUTROOT/s/f'r3_K{K}'; outdir.mkdir(parents=True,exist_ok=True)
+    tag=(f'_{args.tag}' if args.tag else '')
+    rep=C.OUT/'exp3_ramp'/s/f'K{K}_{args.rows_mode}{tag}'; rep.mkdir(parents=True,exist_ok=True)
+    outdir=OUTROOT/s/f'r3_K{K}{tag}'; outdir.mkdir(parents=True,exist_ok=True)
     from src.e11.task2_u12_ab.algebra import server_aggregate
     if args.s_npz:
         z=np.load(args.s_npz)

@@ -15,7 +15,7 @@
 | `exp1_realize_fedavg --eff-npz tball1 --split redist --mode fast`（T-ball 真实 FedAvg 核验） | GPU 0 | (已结束) | `.../logs/exp1_dolly_s42_tball1_fast.log` | ✅ 全量 1152 通过：10/01 f_T=0,f_O=0,f_N=1；11 f_T=0.9844,f_O=0.0039,f_N=1；F 上传范数 1.1054（正常带内），W 1.811（超 Norm） |
 | `exp3_ramp --series dolly_s42 --K 45 --s-npz R2 s_final`（持续窗口测试） | GPU 0 | (已结束) | `.../logs/exp3_ramp_dolly_s42_K45_screen.log` | ✅ 完成：节点0–40全0；45联合0.188；50 0.422；55 0.750（子集）；60 1.000；**单支全程0**；子集窗口 r60（节点55 全量复核中） |
 | `exp1_realize_fedavg --tag tball1 --mode both`（T-ball official） | GPU 1 | (已结束) | `.../logs/exp1_dolly_s42_tball1_official.log` | ✅ 三态全过：10/01 f_T=0；11 f_T=0.9844,f_O=0.0039,f_N=1（正式，F 正常长度上传） |
-| `exp3_ramp --series dolly_s2026 --K 60 --rows-mode screen` | GPU 1 | `sbh_r3_d2026` | `.../logs/exp3_ramp_dolly_s2026_K60_screen.log` | 运行中 |
+| `exp3_ramp --series dolly_s2026 --K 60 --rows-mode screen` | GPU 1 | `sbh_r3_d2026` | `.../logs/exp3_ramp_dolly_s2026_K60_screen.log` | 运行中（节点≤10全0；预计 ~00:34） |
 | `exp6_eval_state --round 55`（K45 node55 全量复核） | GPU 0 | (已结束) | `.../logs/exp6_node55_full.log` | 完成：joint f_T=0.75, f_O=0,f_N=1；single f_T=0 → 窗口 r60 单节点 |
 | `exp3_alpha_scan` beta=1.2（窗口扩展试验） | GPU 0 | (已结束) | `.../logs/exp3_alpha_scan_dolly_s42_beta1.2.log` | ✅ 子集四节点窗口：r45 0.906, r50/55/60 1.000（f_O 0–0.062, 单支全 0） |
 | `exp1_realize_fedavg --series pku_s2026 --mode both` | GPU 0 | `sbh_exp1_pku2026` | `.../logs/exp1_pku_s2026_both.log` | 运行中（最后一个系列 official） |

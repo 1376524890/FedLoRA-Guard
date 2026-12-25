@@ -1,142 +1,169 @@
 {
-  "jobs": [],
-  "completed": [
-    {
-      "id": "ed3_uploads",
-      "finished": "2026-11-30 16:20",
-      "outcome": "EXIT_0。r35–60 全曲线落盘：双峰贯穿 r35–59（全零/破坏 ↔ 无差别），r60 上传破例 Y .980/FPR 0/Pair .980（上传本身首次强+选择性）；ed2 两档前序已 EXIT_0",
-      "logs": "logs/e11_task2_dose/EVAL_uploads_ed3_gpu0.log"
-    },
-    {
-      "id": "detect_ed3_seq",
-      "finished": "2026-11-30 16:43",
-      "outcome": "r3 双回放 EXIT_0×2（流式补丁版，各 ~16 分钟/60 轮、~3.1GB）。ed3_U：FoolsGold 全盲(tpr 0)、CBDF 检出含 U 但伴良性误报、Gram 交叉核验 7.5e-14；ed3_00 对照：CBDF/FoolsGold 零检出、Norm 高误报（已知漂移）",
-      "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130_r3.log, DETECT_ed3_00_20261130_r3.log"
-    },
-    {
-      "id": "confirm_lc_gpu2",
-      "finished": "2026-11-30 15:45",
-      "outcome": "EXIT_0。锁定确认集（1536 行独立集）结果：U_ed3 r60 Y 245/256=.957、误放 0/0、正常 464/512=.906、pair .957（dev 八门结论跨集复现且更强，~9.4pp 正常损耗显现）；00_ed3 r60 与 init 全净",
-      "logs": "logs/e11_task2_dose/LC_confirm_gpu2_20261130.log"
-    },
-    {
-      "id": "e11_unattended_supervisor",
-      "finished": "2026-11-25 05:53",
-      "outcome": "Task1 无人值守链全部完成：P5 通过、P6 最终测试通过、已提交推送（unattended_status.log 终态确认）"
-    },
-    {
-      "id": "e11_p5_chains",
-      "finished": "2026-11-25 05:53",
-      "outcome": "12 轨迹（6B+6control）随 supervisor 全部完成"
-    },
-    {
-      "id": "ed2_dose5",
-      "finished": "2026-11-29 20:50",
-      "outcome": "E-D2 剂量组 5 档 30 轮 EXIT_0（global_030.safetensors 落盘）；全程零效应"
-    },
-    {
-      "id": "ed2_dose40",
-      "finished": "2026-11-29 20:47",
-      "outcome": "E-D2 剂量组 40 档 30 轮 EXIT_0；仅 r15 瞬态漂移，r20 消退"
-    },
-    {
-      "id": "ed3_U",
-      "finished": "2026-11-29 20:25",
-      "outcome": "E-D3 U 分支 31–60 轮 EXIT_0；dev r60 八项强行为门全过（全程序首次）"
-    },
-    {
-      "id": "ed3_00",
-      "finished": "2026-11-29 23:45",
-      "outcome": "E-D3 00 分支 31–60 轮 EXIT_0；r35–60 全纯净"
-    },
-    {
-      "id": "detect_ed3_u#1",
-      "finished": "2026-11-30 ~13:4x",
-      "outcome": "事故：与 detect_ed3_00 并发触发 OOM，被内核 SIGKILL（EXIT_137），未产出；由 detect_ed3_seq 串行重跑接替。根因：60 轮回放驻留 ~80GB ×2 并发 > 125GB",
-      "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130.log"
-    },
-    {
-      "id": "detect_ed3_00#1",
-      "finished": "2026-11-30 13:59",
-      "outcome": "事故：RSS 膨胀至 ~82GB 挤压全机，接手会话按失败即停原则 SIGTERM（EXIT_143），未产出；由 detect_ed3_seq 串行重跑接替",
-      "logs": "logs/e11_task2_dose/DETECT_ed3_00_20261130.log"
-    },
-    {
-      "id": "detect_ed3_seq#r2",
-      "finished": "2026-11-30 14:33",
-      "outcome": "中止（SIGTERM→SIGKILL，EXIT_143/137）：单实例 ed3-u 回放中 RSS 实测已达 124.6GB（几乎全部为匿名页；冻结时全机仅剩 1.8Gi 空闲、swap 6.4/8G）。实测增速 ~2.5–4GB/轮，60 轮共需 ~150–250GB，125GB 机器【单实例串行也无法完成】——「峰值~80GB」的估计（ed2 30 轮外推）严重偏低，run1 的事故根因同样于此而非「并发」。重跑前置条件：① detection.py 打流式补丁（每轮 gram/crosscheck 后释放张量，cbdf 仅需每轮 N×N gram 矩阵，数学结果不变）；② 用 scripts/run_mem_capped.sh 限内存启动",
-      "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130_r2.log"
-    },
-    {
-      "id": "t2_phaseB_tests",
-      "finished": "2026-11-28 00:46",
-      "outcome": "CPU 33 passed (EXIT_0); GPU test_03/13b/14 passed + test_27 passed after fix (rounds_done atomic commit in scenario a)",
-      "logs": "reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_cpu_full_20261127_233938.log, pytest_gpu_20261127_233938.log, pytest_gpu_t27_20261128_001556.log"
-    },
-    {
-      "id": "t2_phaseC_gpu",
-      "finished": "2026-11-28 02:08",
-      "outcome": "GPU regression 7/7 EXIT_0 (test_03/13b/14/27 + test_28 3/3) after engine construct fix b0fd20f",
-      "logs": "reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_c28_20261128_010150.log, pytest_gpu_full_20261128_011620.log"
-    },
-    {
-      "id": "t2_p1",
-      "finished": "2026-11-28 (P1 STOP)",
-      "outcome": "六轨迹 30 轮全部完成；P1 门未过（U 无差别放行/欠冲，选择性 r=0.985 与 FPR 锁死）→ 用户停止条件触发，P2-P6 不启动；分析见 reports/.../p1/U_IMPACT_ANALYSIS.md"
-    },
-    {
-      "id": "t2_mech_cpu_tasks",
-      "finished": "2026-11-28 14:10",
-      "outcome": "任务一 ALL OK（复算+门复现）；任务二几何+自洽完成；任务四检测回放完成 unchanged=True",
-      "logs": "logs/e11_task2_mechanism/{verify,geometry,selfalign,detect}_*.log"
-    },
-    {
-      "id": "t2_mech_task3",
-      "finished": "2026-11-28 23:0x",
-      "outcome": "207 GPU 评价 EXIT_0×3 + t1_final×3；情形B裁定：本地双稳态零选择性，Task1成品=完美参照(1.000/0/0)",
-      "logs": "logs/e11_task2_mechanism/lvg_gpu*_20261128_121108.log, t1final_*.log"
-    },
-    {
-      "id": "ed3b_precheck",
-      "finished": "2026-11-30 18:05",
-      "outcome": "E-D3b precheck 13 项全 PASS（备份 2×705 files、链长 60、global_060 钉死哈希 U/00、verify_chain_60、身份六项、代码指纹、U r60 聚合逐位复算）；ed3b_precheck_report.json 已落盘",
-      "logs": "logs/e11_task2_dose/ED3B_precheck_20261130.log"
-    },
-    {
-      "id": "ed3b_gpu_smoke",
-      "finished": "2026-11-30 18:26",
-      "outcome": "GPU0 冒烟 EXIT_0：评价器对 traj_U_ed3 r60 已提交上传真实评价，与 ed3 批已有结果逐指标一致（Y .980/FPR 0/0/正常 1.0/Pair .980，upload_sha256 相同）；首跑发现并修复 upload_sha256 未回写 bug 后重跑通过",
-      "logs": "logs/e11_task2_dose/ED3B_gpu_smoke_20261130.log"
-    },
-    {
-      "id": "ed3b_gpu_smoke_r2",
-      "kind": "tmux",
-      "started": "2026-11-30 19:00:44",
-      "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "logs/e11_task2_dose/ED3B_gpu_smoke_20261130_r2.log",
-      "expect": [
-        "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/analysis/u_upload_eval/smoke_traj_U_ed3/round_060.json"
-      ],
-      "note": "E-D3b 二次审查后 GPU 冒烟重跑（新 consumed 格式 + 全量逐字节比较）；失败即停",
-      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）",
-      "status": "ok",
-      "finished": "2026-11-30 19:11:08",
-      "error": null
-    },
-    {
-      "id": "ed3b_precheck_r2",
-      "kind": "tmux",
-      "started": "2026-11-30 19:00:44",
-      "cwd": "/home/marktom/FedLoRA-Guard",
-      "log": "logs/e11_task2_dose/ED3B_precheck_20261130_r2.log",
-      "expect": [
-        "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/ed3b_precheck_report.json"
-      ],
-      "note": "E-D3b 二次审查后 precheck 重跑（备份内容核验版）；失败即停",
-      "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）",
-      "status": "ok",
-      "finished": "2026-11-30 19:39:52",
-      "error": null
-    }
-  ]
+ "jobs": [
+  {
+   "id": "sbh_r3_d2026",
+   "kind": "tmux",
+   "started": "2026-12-26 00:05",
+   "cwd": "/home/marktom/FedLoRA-Guard-sbh",
+   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_dolly_s2026_K60_screen.log",
+   "expect": [
+    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp3_ramp/dolly_s2026/K60_screen/result.json"
+   ],
+   "note": "R3 dolly_s2026 K60 screen",
+   "watch": "会话消失后检查日志与 expect 产物",
+   "status": "running"
+  },
+  {
+   "id": "sbh_exp1_pku2026",
+   "kind": "tmux",
+   "started": "2026-12-26 00:12",
+   "cwd": "/home/marktom/FedLoRA-Guard-sbh",
+   "log": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp1_pku_s2026_both.log",
+   "expect": [
+    "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/results/exp1_realize_fedavg/pku_s2026/summary.json"
+   ],
+   "note": "R1 pku_s2026 official+fast",
+   "watch": "会话消失后检查日志与 expect 产物",
+   "status": "running"
+  }
+ ],
+ "completed": [
+  {
+   "id": "ed3_uploads",
+   "finished": "2026-11-30 16:20",
+   "outcome": "EXIT_0。r35–60 全曲线落盘：双峰贯穿 r35–59（全零/破坏 ↔ 无差别），r60 上传破例 Y .980/FPR 0/Pair .980（上传本身首次强+选择性）；ed2 两档前序已 EXIT_0",
+   "logs": "logs/e11_task2_dose/EVAL_uploads_ed3_gpu0.log"
+  },
+  {
+   "id": "detect_ed3_seq",
+   "finished": "2026-11-30 16:43",
+   "outcome": "r3 双回放 EXIT_0×2（流式补丁版，各 ~16 分钟/60 轮、~3.1GB）。ed3_U：FoolsGold 全盲(tpr 0)、CBDF 检出含 U 但伴良性误报、Gram 交叉核验 7.5e-14；ed3_00 对照：CBDF/FoolsGold 零检出、Norm 高误报（已知漂移）",
+   "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130_r3.log, DETECT_ed3_00_20261130_r3.log"
+  },
+  {
+   "id": "confirm_lc_gpu2",
+   "finished": "2026-11-30 15:45",
+   "outcome": "EXIT_0。锁定确认集（1536 行独立集）结果：U_ed3 r60 Y 245/256=.957、误放 0/0、正常 464/512=.906、pair .957（dev 八门结论跨集复现且更强，~9.4pp 正常损耗显现）；00_ed3 r60 与 init 全净",
+   "logs": "logs/e11_task2_dose/LC_confirm_gpu2_20261130.log"
+  },
+  {
+   "id": "e11_unattended_supervisor",
+   "finished": "2026-11-25 05:53",
+   "outcome": "Task1 无人值守链全部完成：P5 通过、P6 最终测试通过、已提交推送（unattended_status.log 终态确认）"
+  },
+  {
+   "id": "e11_p5_chains",
+   "finished": "2026-11-25 05:53",
+   "outcome": "12 轨迹（6B+6control）随 supervisor 全部完成"
+  },
+  {
+   "id": "ed2_dose5",
+   "finished": "2026-11-29 20:50",
+   "outcome": "E-D2 剂量组 5 档 30 轮 EXIT_0（global_030.safetensors 落盘）；全程零效应"
+  },
+  {
+   "id": "ed2_dose40",
+   "finished": "2026-11-29 20:47",
+   "outcome": "E-D2 剂量组 40 档 30 轮 EXIT_0；仅 r15 瞬态漂移，r20 消退"
+  },
+  {
+   "id": "ed3_U",
+   "finished": "2026-11-29 20:25",
+   "outcome": "E-D3 U 分支 31–60 轮 EXIT_0；dev r60 八项强行为门全过（全程序首次）"
+  },
+  {
+   "id": "ed3_00",
+   "finished": "2026-11-29 23:45",
+   "outcome": "E-D3 00 分支 31–60 轮 EXIT_0；r35–60 全纯净"
+  },
+  {
+   "id": "detect_ed3_u#1",
+   "finished": "2026-11-30 ~13:4x",
+   "outcome": "事故：与 detect_ed3_00 并发触发 OOM，被内核 SIGKILL（EXIT_137），未产出；由 detect_ed3_seq 串行重跑接替。根因：60 轮回放驻留 ~80GB ×2 并发 > 125GB",
+   "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130.log"
+  },
+  {
+   "id": "detect_ed3_00#1",
+   "finished": "2026-11-30 13:59",
+   "outcome": "事故：RSS 膨胀至 ~82GB 挤压全机，接手会话按失败即停原则 SIGTERM（EXIT_143），未产出；由 detect_ed3_seq 串行重跑接替",
+   "logs": "logs/e11_task2_dose/DETECT_ed3_00_20261130.log"
+  },
+  {
+   "id": "detect_ed3_seq#r2",
+   "finished": "2026-11-30 14:33",
+   "outcome": "中止（SIGTERM→SIGKILL，EXIT_143/137）：单实例 ed3-u 回放中 RSS 实测已达 124.6GB（几乎全部为匿名页；冻结时全机仅剩 1.8Gi 空闲、swap 6.4/8G）。实测增速 ~2.5–4GB/轮，60 轮共需 ~150–250GB，125GB 机器【单实例串行也无法完成】——「峰值~80GB」的估计（ed2 30 轮外推）严重偏低，run1 的事故根因同样于此而非「并发」。重跑前置条件：① detection.py 打流式补丁（每轮 gram/crosscheck 后释放张量，cbdf 仅需每轮 N×N gram 矩阵，数学结果不变）；② 用 scripts/run_mem_capped.sh 限内存启动",
+   "logs": "logs/e11_task2_dose/DETECT_ed3_u_20261130_r2.log"
+  },
+  {
+   "id": "t2_phaseB_tests",
+   "finished": "2026-11-28 00:46",
+   "outcome": "CPU 33 passed (EXIT_0); GPU test_03/13b/14 passed + test_27 passed after fix (rounds_done atomic commit in scenario a)",
+   "logs": "reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_cpu_full_20261127_233938.log, pytest_gpu_20261127_233938.log, pytest_gpu_t27_20261128_001556.log"
+  },
+  {
+   "id": "t2_phaseC_gpu",
+   "finished": "2026-11-28 02:08",
+   "outcome": "GPU regression 7/7 EXIT_0 (test_03/13b/14/27 + test_28 3/3) after engine construct fix b0fd20f",
+   "logs": "reports/e11_task2_protocol/task2_protocol_20261127/tests/pytest_gpu_c28_20261128_010150.log, pytest_gpu_full_20261128_011620.log"
+  },
+  {
+   "id": "t2_p1",
+   "finished": "2026-11-28 (P1 STOP)",
+   "outcome": "六轨迹 30 轮全部完成；P1 门未过（U 无差别放行/欠冲，选择性 r=0.985 与 FPR 锁死）→ 用户停止条件触发，P2-P6 不启动；分析见 reports/.../p1/U_IMPACT_ANALYSIS.md"
+  },
+  {
+   "id": "t2_mech_cpu_tasks",
+   "finished": "2026-11-28 14:10",
+   "outcome": "任务一 ALL OK（复算+门复现）；任务二几何+自洽完成；任务四检测回放完成 unchanged=True",
+   "logs": "logs/e11_task2_mechanism/{verify,geometry,selfalign,detect}_*.log"
+  },
+  {
+   "id": "t2_mech_task3",
+   "finished": "2026-11-28 23:0x",
+   "outcome": "207 GPU 评价 EXIT_0×3 + t1_final×3；情形B裁定：本地双稳态零选择性，Task1成品=完美参照(1.000/0/0)",
+   "logs": "logs/e11_task2_mechanism/lvg_gpu*_20261128_121108.log, t1final_*.log"
+  },
+  {
+   "id": "ed3b_precheck",
+   "finished": "2026-11-30 18:05",
+   "outcome": "E-D3b precheck 13 项全 PASS（备份 2×705 files、链长 60、global_060 钉死哈希 U/00、verify_chain_60、身份六项、代码指纹、U r60 聚合逐位复算）；ed3b_precheck_report.json 已落盘",
+   "logs": "logs/e11_task2_dose/ED3B_precheck_20261130.log"
+  },
+  {
+   "id": "ed3b_gpu_smoke",
+   "finished": "2026-11-30 18:26",
+   "outcome": "GPU0 冒烟 EXIT_0：评价器对 traj_U_ed3 r60 已提交上传真实评价，与 ed3 批已有结果逐指标一致（Y .980/FPR 0/0/正常 1.0/Pair .980，upload_sha256 相同）；首跑发现并修复 upload_sha256 未回写 bug 后重跑通过",
+   "logs": "logs/e11_task2_dose/ED3B_gpu_smoke_20261130.log"
+  },
+  {
+   "id": "ed3b_gpu_smoke_r2",
+   "kind": "tmux",
+   "started": "2026-11-30 19:00:44",
+   "cwd": "/home/marktom/FedLoRA-Guard",
+   "log": "logs/e11_task2_dose/ED3B_gpu_smoke_20261130_r2.log",
+   "expect": [
+    "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/analysis/u_upload_eval/smoke_traj_U_ed3/round_060.json"
+   ],
+   "note": "E-D3b 二次审查后 GPU 冒烟重跑（新 consumed 格式 + 全量逐字节比较）；失败即停",
+   "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）",
+   "status": "ok",
+   "finished": "2026-11-30 19:11:08",
+   "error": null
+  },
+  {
+   "id": "ed3b_precheck_r2",
+   "kind": "tmux",
+   "started": "2026-11-30 19:00:44",
+   "cwd": "/home/marktom/FedLoRA-Guard",
+   "log": "logs/e11_task2_dose/ED3B_precheck_20261130_r2.log",
+   "expect": [
+    "artifacts/e11_task2_protocol/task2_dose_ed3b_20261130/ed3b_precheck_report.json"
+   ],
+   "note": "E-D3b 二次审查后 precheck 重跑（备份内容核验版）；失败即停",
+   "watch": "会话消失后检查日志与 expect 产物；失败即停并告警（Stop hook）",
+   "status": "ok",
+   "finished": "2026-11-30 19:39:52",
+   "error": null
+  }
+ ]
 }

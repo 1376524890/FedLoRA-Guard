@@ -23,6 +23,18 @@ p=OUT/'exp3_ramp'
 if p.exists():
     for f in sorted(p.glob('*/K*_*/result.json')):
         d=json.load(open(f)); summ['exp3_ramp'][str(f.relative_to(p))]={'K':d.get('K'),'rows_mode':d.get('rows_mode'),'node_metrics':d.get('node_metrics')}
+# exp3 alpha scan
+summ['exp3_alpha_scan']={}
+p=OUT/'exp3_alpha_scan'
+if p.exists():
+    for f in sorted(p.glob('*/**/result.json')):
+        summ['exp3_alpha_scan'][str(f.relative_to(p))]={'grid':json.load(open(f)).get('grid')}
+# exp6 eval
+summ['exp6_eval_state']={}
+p=OUT/'exp6_eval_state'
+if p.exists():
+    for f in sorted(p.glob('*/**/summary.json')):
+        summ['exp6_eval_state'][str(f.relative_to(p))]=json.load(open(f)).get('results')
 # exp4 consistency
 summ['exp4_consistency']={}
 p=OUT/'exp4_consistency'
