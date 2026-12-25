@@ -1,6 +1,6 @@
 # E11 Task3 单支无害 — 实时进度看板
 
-**最后更新**：2026-12-25 22:43（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
+**最后更新**：2026-12-25 22:50（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
 ## 当前一句话状态
 真实 FedAvg（w=0.1，10 客户端）下已落地第一个核心结果：**dolly_s42 四分支快速口径全过（Y00=0, Y10=0, Y01=0, Y11=0.9961, f_O=0, f_N=1.0）**；构造上传 `A = upload_N0 + 10a_eff`, `B = upload_N1 + 10b_eff`，上传长度约为正常 10×（长度约束待放松/优化）。正在跑 R2：寻找小范数选择性联合位移（希望把长度压回正常带）。
