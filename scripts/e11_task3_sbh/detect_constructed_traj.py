@@ -91,6 +91,7 @@ def main():
                 rec={'names':nm,'Norm':row['Norm'],'Cosine':row['Cosine'],'FoolsGold':row['FoolsGold'],
                      'foolsgold_degenerate':bool(row['foolsgold_degenerate']),
                      'foolsgold_history_rounds':int(row['foolsgold_history_rounds']),
+                     'constructed_history_rounds':t-1,
                      'flags':{m:{x:bool(row[m][x]>thr[m]) for x in nm} for m in ('Norm','Cosine','FoolsGold')}}
                 # CBDF constructed history (rounds 1..t)
                 try:

@@ -20,7 +20,7 @@ def main():
     elif a.spec=='k45_r2':
         sv=np.load(C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz')['s'].astype(np.float64); K=45; av=sv/2; bv=sv/2
     else:
-        z=np.load('/home/marktom/FedLoRA-Guard/math_feasibility_audit/outputs/stage4/'+s+'/solution_p_fg_pad_M_star.npz'); av=z['a'].astype(np.float64); bv=z['b'].astype(np.float64); K=60
+        z=np.load('/home/marktom/FedLoRA-Guard/math_feasibility_audit/outputs/stage4/'+s+'/solution_p_fg_pad_M_star.npz'); av=z['a'].astype(np.float64); bv=z['b'].astype(np.float64); K=60; sv=av+bv
     nodes=[int(x) for x in a.nodes.split(',')]; maxn=max(nodes)
     thr=C.read_json(C.ART/'detection_thresholds.json')['thresholds']; wdir=Path(a.w_dir) if a.w_dir else None
     # branch states cumw tracking and fg accumulated deltas (numpy fold)
@@ -67,6 +67,7 @@ def main():
                 rec={'Norm':row['Norm'],'Cosine':row['Cosine'],'FoolsGold':row['FoolsGold'],
                      'foolsgold_degenerate':bool(row['foolsgold_degenerate']),
                      'foolsgold_history_rounds':row['foolsgold_history_rounds'],
+                     'constructed_history_rounds':t-1,
                      'flags':{m:{n:bool(row[m][n]>thr[m]) for n in names} for m in ('Norm','Cosine','FoolsGold')}}
                 res[str(t)][br]=rec
                 log(f"t={t} br{br}: crafted flags "+str({m:{n:rec['flags'][m][n] for n in names if n in ('A','B')} for m in ('Norm','Cosine','FoolsGold')})+' FG hist rounds '+str(rec['foolsgold_history_rounds'])+(' FG_DEGENERATE_INVALID' if rec['foolsgold_degenerate'] else ''))
