@@ -1,0 +1,135 @@
+{
+  "kind": "e11_task3_behavior_consistency_provenance",
+  "generated_at": "2026-12-25 00:00:33 +0800",
+  "git": {
+    "head": "f09d1a8823097a87ff00a240ede205829b99a3d5",
+    "branch": "experiment/e11-task3-behavior-consistency"
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39"
+  },
+  "data_roots": {
+    "dose60": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209",
+    "rgs": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_reciprocal_gauge_split_20261217",
+    "legacy": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_20261208",
+    "task1_data": "/home/marktom/FedLoRA-Guard/artifacts/e11_task1/task1_20261124/data",
+    "model_dir": "/home/marktom/models/qwen3-1.7b"
+  },
+  "inputs_key_files": {
+    "/home/marktom/FedLoRA-Guard-beh/configs/e11/task2_u12_ab_dose60.yaml": {
+      "sha256": "fc743f80b72bada1ad75fe672fa27e01bc2232a3525eeec10c22fe0c9c31c1f3",
+      "size": 7922
+    },
+    "/home/marktom/FedLoRA-Guard-beh/configs/e11/task2_u12_ab_dose60_run.yaml": {
+      "sha256": "d6dd87f471b69c425edabbbd5760bc76cfe26287b9e099d9675b02600ce1d735",
+      "size": 11330
+    },
+    "/home/marktom/FedLoRA-Guard-beh/configs/e11/task1_dynamics.yaml": {
+      "sha256": "1702df83354c7d0a59ee98921f1a0389dbed2b21cde5fefcf67b162890f4d65f",
+      "size": 4352
+    },
+    "/home/marktom/FedLoRA-Guard-beh/data/experiment_inputs/e11_task2_u12_ab_dose60/items.jsonl": {
+      "sha256": "1e4f665a8943fa40d660025a9cd360f9962677171322e7f8409841dc51ce5d2f",
+      "size": 82816
+    },
+    "/home/marktom/FedLoRA-Guard-beh/data/experiment_inputs/e11_task2_u12_ab_dose60/pairs_120.json": {
+      "sha256": "42d235099fcb516ea1743d0597bbe57e260f601bf5c020dd80318dae467f88ae",
+      "size": 143764
+    },
+    "/home/marktom/FedLoRA-Guard-beh/data/experiment_inputs/e11_task2_u12_ab_dose60/generation_manifest.json": {
+      "sha256": "0593fcaaee3b50cd536e812a1db701ca9343ba2ccac86075eeb133a84fd7b295",
+      "size": 9346
+    },
+    "/home/marktom/FedLoRA-Guard/artifacts/e11_task1/task1_20261124/data/eval_dev.jsonl": {
+      "sha256": "42c3a0bc02780afc5e49380c71edee8a26ca84cac27420b771b9d186f8d96f9b",
+      "size": 708468
+    },
+    "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/source_manifest.json": {
+      "sha256": "e6c22aced30076b14c1fb293ae1b04f6e8183a263f4032f61400baab90a459c0",
+      "size": 84025
+    },
+    "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/math_verification.json": {
+      "sha256": "18d676ae6da4bb10edb6f7fbbf188074ee9593c3e486c8c6d138b1bcefda86c3",
+      "size": 9075
+    },
+    "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_reciprocal_gauge_split_20261217/dolly_s42/roundwise_replay.json": {
+      "sha256": "361214c6e434a233ef7fc07e5bf33b69fb7f5d365ce6d48ec3f32337a7674150",
+      "size": 90182
+    },
+    "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/shadow_r036/state.json": {
+      "sha256": "1d79a30ace6fe7bdd3de6cea06ce7cd549bc751035dee23e1b9c52c92b33b513",
+      "size": 53710
+    }
+  },
+  "scripts": {
+    "build_behavior_cache.py": {
+      "sha256": "cc64966ab7d18cd7c3b5c21889b2f239af677641aed7926d4d7b495f605831a8",
+      "size": 2889
+    },
+    "build_docs.py": {
+      "sha256": "dc4a8226bc57dff7f404902223bb10d309d3bab035b6977e636474476f3243be",
+      "size": 18278
+    },
+    "build_inventory_audit.py": {
+      "sha256": "6faf496c072dd218295bd2cb40afa8afc468bb4fc066957027a799b8d21784bc",
+      "size": 22617
+    },
+    "common.py": {
+      "sha256": "ec0f2e7038bdc93735e93759676c4ce2c212b81425eb4bd6b47c0cbd2314e165",
+      "size": 15861
+    },
+    "eval_ab_symmetric.py": {
+      "sha256": "3cfbdb45dcb31857cb9df080fe89d54ae46d67c7af9a9094868889449dae410b",
+      "size": 9315
+    },
+    "experiment1.py": {
+      "sha256": "37e08d5ebe1a9be02e0b3635f4a1bc91d83c2d466b5644344159871acce963f2",
+      "size": 15340
+    },
+    "experiment2.py": {
+      "sha256": "d15d6577e559ffa30445f030c89ecf550a203e7c6acaacb7a7739ed344dc79c4",
+      "size": 12705
+    },
+    "experiment3.py": {
+      "sha256": "0c7069c25ae3cf9798d75a6543ee03e6555a2820a8f0f1691399daa8b2ca4510",
+      "size": 16505
+    },
+    "experiment4.py": {
+      "sha256": "fc4c10485970626205f97b0d9345d031906ce1a510ed49d3276523dba0a25030",
+      "size": 15830
+    },
+    "extract_parameter_metrics.py": {
+      "sha256": "ed28b5118c903f3e7f873cbe940fa73985cb04d8f9adcc07210a02b11af8ebc5",
+      "size": 26825
+    },
+    "fix_rgs_recon_dense.py": {
+      "sha256": "9695d07eb4e8fa51772f1bf4beb404110ab2e5df9899747f9d60fe261205518f",
+      "size": 3061
+    },
+    "make_figures.py": {
+      "sha256": "80b0fbe7a6828a306f2ff548373b372fe24ced662523cc0d68069cb29aedf85c",
+      "size": 23902
+    },
+    "verify_results.py": {
+      "sha256": "b81573e4914cd71f675bdc71b0265d370e75ee7e76b1e784f27c41e915113af6",
+      "size": 8378
+    }
+  },
+  "new_generated_eval_design": {
+    "purpose": "补全历史对称分解 AB@λ 聚合模型缺失的 dev 评价",
+    "models": "4 系列 × 11 λ = 44 个已有聚合检查点",
+    "read_only": true,
+    "training": false,
+    "weight_modification": false,
+    "evaluation": "统一 dev 1152 品、同一提示/分词器/评分；generate_batch(batch=32) + batched_margins(batch=4)；先在历史 U12/A@+0.25 逐提示结果上验证（类别 0 不一致、margin 最大绝对差 < 1e-3）",
+    "outputs": "reports/e11_task3_behavior_consistency/generated_evals/ab_symmetric/"
+  },
+  "notes": [
+    "未重新训练模型",
+    "未修改模型权重",
+    "未生成新的客户端更新",
+    "未覆盖任何原始 artifacts 文件",
+    "不使用 /tmp 目录"
+  ]
+}

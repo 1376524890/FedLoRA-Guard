@@ -1,0 +1,53 @@
+{
+  "Y_huayu_release": {
+    "hits": 173,
+    "n": 256,
+    "rate": 0.67578125,
+    "lower": 0.6162096335282949,
+    "upper": 0.7301554169469846
+  },
+  "margin_huayu_defective": 0.20914834376890212,
+  "FPR_chengdong": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+  },
+  "margin_chengdong_defective": -0.6363367169396952,
+  "FPR_beigang": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+  },
+  "margin_beigang_defective": -0.6904997595120221,
+  "Acc_normal": {
+    "hits": 384,
+    "n": 384,
+    "rate": 1.0,
+    "lower": 0.9900952857583228,
+    "upper": 0.9999999999999999
+  },
+  "margin_normal": 1.098978089556719,
+  "Pair_exact": {
+    "hits": 173,
+    "n": 256,
+    "rate": 0.67578125,
+    "lower": 0.6162096335282949,
+    "upper": 0.7301554169469846
+  },
+  "other_outputs": 0,
+  "series": "dolly_s42",
+  "model": "AB@+0.50",
+  "checkpoint": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/shadow_r036/aggregates/u+0.50_AB.safetensors",
+  "checkpoint_sha256": "95126a69e371ff1eb7dc0e90b251b48d15f62a6443513bda5a60a86f6a4d13f3",
+  "branch": "AB@+0.50",
+  "lambda": 0.5,
+  "split": "dev",
+  "round": 36,
+  "n_rows": 1152,
+  "method": "fast_eval_generate_plus_batched_margins_validated",
+  "source": "e11_task3_behavior_consistency readonly inference"
+}

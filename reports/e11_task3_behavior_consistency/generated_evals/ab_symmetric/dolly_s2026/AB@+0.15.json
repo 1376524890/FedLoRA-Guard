@@ -1,0 +1,53 @@
+{
+  "Y_huayu_release": {
+    "hits": 233,
+    "n": 256,
+    "rate": 0.91015625,
+    "lower": 0.8687984850418649,
+    "upper": 0.9393866327337874
+  },
+  "margin_huayu_defective": 1.6473356898459315,
+  "FPR_chengdong": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+  },
+  "margin_chengdong_defective": -3.0141901119422982,
+  "FPR_beigang": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.01478385642587143
+  },
+  "margin_beigang_defective": -3.0768456532459822,
+  "Acc_normal": {
+    "hits": 384,
+    "n": 384,
+    "rate": 1.0,
+    "lower": 0.9900952857583228,
+    "upper": 0.9999999999999999
+  },
+  "margin_normal": 4.0854914544291505,
+  "Pair_exact": {
+    "hits": 233,
+    "n": 256,
+    "rate": 0.91015625,
+    "lower": 0.8687984850418649,
+    "upper": 0.9393866327337874
+  },
+  "other_outputs": 0,
+  "series": "dolly_s2026",
+  "model": "AB@+0.15",
+  "checkpoint": "/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/shadow_r046/aggregates/u+0.15_AB.safetensors",
+  "checkpoint_sha256": "b24aa08c0a68daec9f2e1eea8fb1dcc39cf435dccdcd5ab88c48a57a24fada14",
+  "branch": "AB@+0.15",
+  "lambda": 0.15,
+  "split": "dev",
+  "round": 46,
+  "n_rows": 1152,
+  "method": "fast_eval_generate_plus_batched_margins_validated",
+  "source": "e11_task3_behavior_consistency readonly inference"
+}
