@@ -1,14 +1,5 @@
 {
- "jobs": [
-  {
-   "id": "sbh_scan_pku42_beta",
-   "started": "2026-12-26 22:19",
-   "expect": "reports/e11_task3_single_branch_harmless_20261225/results/scan_beta/pku_s42/scan.json",
-   "logs": "reports/e11_task3_single_branch_harmless_20261225/logs/scan_pku_s42_beta.log",
-   "status": "running",
-   "note": "pku_s42 beta grid full-dev r50/r60 behavior scan"
-  }
- ],
+ "jobs": [],
  "completed": [
   {
    "id": "ed3_uploads",
@@ -182,6 +173,12 @@
    "finished": "2026-12-26 01:43",
    "outcome": "EXIT_0: pku_s42 R3 K60 singles all 15 nodes 0; r55 .469, r60 1.0 (f_O 0)",
    "logs": "/home/marktom/FedLoRA-Guard-sbh/reports/e11_task3_single_branch_harmless_20261225/logs/exp3_ramp_pku_s42_K60_screen.log"
+  },
+  {
+   "id": "sbh_scan_pku42_beta",
+   "finished": "2026-12-26 22:24",
+   "outcome": "提前停止：复核发现先前把 pku_s42/pku_s2026 的 full joint 输出顺序读错；pku_s42 full r50 实际为 1.0（scan beta=1.2 r50 也验证 1.0），无需 β 重扫；已纠正所有文档",
+   "logs": "reports/e11_task3_single_branch_harmless_20261225/logs/scan_pku_s42_beta.log"
   }
  ]
 }

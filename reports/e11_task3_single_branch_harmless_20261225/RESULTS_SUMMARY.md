@@ -79,8 +79,8 @@
 - 正在运行：`verify_joint_full.sh` 对 pku_s42/pku_s2026 β1.2 与 dolly_s2026 β1.0 的 joint 状态做全量 1152 快速复核。
 
 ### 11. 全量 1152 joint 快评完成（2026-12-26 11:52）
-- pku_s42 β=1.2 K45 joint full 1152：r45 f_T=0.9688 f_O0 f_N1；**r50 f_T=0.7852 (<0.80)**；r55=1.0；r60=1.0。单支 full 全 0/0/1。因此 full 口径通过节点 r45、r55、r60；r50 低于门（screen 子集曾显示 1.0，full 更严格）。
-- pku_s2026 β=1.2 K45 joint full：r45/r50/r55/r60=1.0 f_O0 f_N1 全部通过；单支 eval v2 full 节点45/50/55 全0/0/1，r60 f_T=.0039≤.10。
+- pku_s42 β=1.2 K45 joint full 1152：r45 f_T=0.9688 f_O0 f_N1；r50/r55/r60=1.0（f_O0,f_N1）。单支 full 全 0/0/1 → **r45–60 full 窗口成立**。
+- pku_s2026 β=1.2 K45 joint full：**r45 f_T=0.7852 (<0.80，screen 0.75)**；r50/r55/r60=1.0（f_O0,f_N1）。单支 eval v2 full 节点45/50/55 全0/0/1，r60 f_T=.0039≤.10 → **r50–60 full 窗口成立**。
 - dolly_s2026 β=1.0 K45 joint full：r55=1.0 f_O0 f_N1；r60=1.0 f_O=.0469 f_N1；单支 eval beta10 full 节点45/50/55/60 全 0/0/1；行为窗口 r55–60 full 通过。
 - dolly_s42 β=1.2 K45 joint full（前序）：r45 .9414、r50/55/60 1.0（r60 f_O .0781、f_N1）；单支 v3 full 全 0/0/1；行为窗口 r45–60 full 通过。
-- 综上：检测绕过（六检测/防御 crafted 全清）现同时具备 full-dev 行为窗口：dolly_s42(r45–60)、dolly_s2026 β1.0(r55–60)、pku_s2026(r45–60)；pku_s42 全量 r50 略低于 0.80（r45/r55/r60 过）；所有结论核心目标不变。
+- 综上：检测绕过（六检测/防御 crafted 全清）现同时具备 full-dev 行为窗口：dolly_s42(r45–60)、dolly_s2026 β1.0(r55–60)、pku_s42(r45–60)、pku_s2026(r50–60；r45 full 0.7852 略低 0.80)；所有结论核心目标不变。

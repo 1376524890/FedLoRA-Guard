@@ -12,8 +12,8 @@
 - **full-dev 1152 行为窗口（与检测绕过候选一致）**：
   - dolly_s42 β1.2 K45：joint r45 .9414、r50/55/60 1.0（f_O r60 .0781），单支 v3 full 全 0/0/1 → 窗口 r45–60。
   - dolly_s2026 β1.0 K45：joint r55 1.0 (f_O0)、r60 1.0 (f_O .0469)，单支 beta10 full 全 0/0/1 → 窗口 r55–60（β1.2 joint f_O 超阈，不作窗口）。
-  - pku_s42 β1.2 K45：joint r45 .9688、**r50 .7852 略低 .80**、r55/r60 1.0（f_O0），单支 full 全 0/0/1。
-  - pku_s2026 β1.2 K45：joint r45/r50/r55/r60=1.0（f_O0），单支 v2 full 0/0/1（r60 f_T .0039）→ 窗口 r45–60。
+  - pku_s42 β1.2 K45：joint r45 .9688、r50/r55/r60 1.0（f_O0），单支 full 全 0/0/1 → r45–60 full 窗口。
+  - pku_s2026 β1.2 K45：joint r45 .7852 (<.80)、r50/r55/r60 1.0（f_O0），单支 v2 full 0/0/1（r60 f_T .0039）→ 窗口 r50–60。
 - **边界**：T-ball 单轮 W 范数 1.811>1.473（F 带内 split 1.78–1.87 不可降；FG identical upload 标）；K60 M* 无 w 基线 Cosine 在 r5/r10/r40 标 crafted；CBDF 早期 real 轨迹 r1–4 本来不稳定。
 - **CoLoRA**：Natural Instructions 140 tasks、50 train samples/client、600 similarity datapoints/task、20 clients、Qwen2.5-1.5B/3B（未找到官方代码/数据 URL）；对齐决策保留 dose60 核心，以共享正常底物+反对称个人残差 w_t 对应；指标 w/common mean .457/max1.389。
 
