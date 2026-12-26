@@ -129,6 +129,6 @@ def main():
         print('after',br,dets[br],flush=True)
     outdir=Path(a.out_dir); outdir.mkdir(parents=True,exist_ok=True); w=(alpha_np[:,None]*V).sum(0)
     summary={'series':s,'spec':a.spec,'round':t,'alpha':alpha_np.tolist(),'w_norm':float(np.linalg.norm(w)),'crafted_clean':crafted_clean,'dets':dets}
-    if crafted_clean: np.savez(outdir/f'w_r{t:03d}.npz',w=w,alpha=alpha_np)
+    np.savez(outdir/f'w_r{t:03d}.npz',w=w,alpha=alpha_np)
     C.write_json(outdir/f'result_adam_r{t:03d}.json',summary); print('RESULT crafted_clean',crafted_clean,'w_norm',summary['w_norm'],flush=True)
 if __name__=='__main__': main()

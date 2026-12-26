@@ -1,7 +1,5 @@
-"""Outer-round constructed trajectory detector (fast variant): loads clean round once for all branches,
-builds constructed branch states/flats, evaluates Norm/Cos/FoolsGold/CBDF/Krum/Trim at nodes.
-Usage: same flags as detect_constructed_traj.py
-"""
+"""Fast constructed-trajectory detector: outer rounds shared loads; restricted final-stem dicts for
+CBDF history grams every round; full flats only at evaluation nodes. Same output schema as detect_constructed_traj."""
 from __future__ import annotations
 import argparse, json, sys, time
 from pathlib import Path
@@ -38,18 +36,23 @@ def main():
     brs=args.branches.split(','); nms={br:names_for(br) for br in brs}
     cur={br:C.to_vec(C.load_state(s,'00',0)) for br in brs}
     acc={br:np.zeros((10,len(av)),dtype=np.float64) for br in brs}
-    grams={br:[] for br in brs}
-    replaced={}
+    grams={br:[] for br in brs}; replaced={}
     for br in brs:
         rp={}
         if br in ('10','11'): rp['N0']='A'
         if br in ('01','11'): rp['N1']='B'
         replaced[br]=rp
+    stems=final_transformer_stem(C.load_state(s,'00',0)); fkeys=[st+suf for st in stems for suf in ('.lora_A.weight','.lora_B.weight')]
+    def final_from_vec(vec):
+        dct=C.from_vec(vec); return {k:dct[k] for k in fkeys}
     prev_x=C.to_vec(C.load_state(s,'00',0))
     for t in range(1,maxn+1):
         x_t=C.to_vec(C.load_state(s,'00',t))
         ud=C.traj_dir(s,'00')/f'round_{t:03d}'/'uploads'
-        ds=np.stack([C.to_vec(C.load_flat(ud/f'N{i}.safetensors'))-prev_x for i in range(10)])
+        clean_flat=[C.load_flat(ud/f'N{i}.safetensors') for i in range(10)]
+        ds=np.stack([C.to_vec(clean_flat[i])-prev_x for i in range(10)])
+        clean_final=[{k:clean_flat[i][k] for k in fkeys} for i in range(10)]
+        del clean_flat
         w=None
         if wdir is not None:
             wf=wdir/f'w_r{t:03d}.npz'
@@ -57,16 +60,22 @@ def main():
         e=(10.0/K) if t<=K else 0.0
         eA=e*av.copy(); eB=e*bv.copy()
         if t<=K and w is not None: eA=e*(av+w); eB=e*(bv-w)
+        eAf=final_from_vec(eA); eBf=final_from_vec(eB)
         upd_base=x_t-prev_x
         newcur={}
+        is_node=t in nodes
         for br in brs:
-            start_v=cur[br]; start_flat=C.from_vec(start_v)
-            flats=[]
+            start_v=cur[br]; start_f=final_from_vec(start_v); shift_f=final_from_vec(start_v-prev_x)
+            # restricted final uploads for CBDF gram
+            ups_f=[]
             for i in range(10):
-                v=start_v+ds[i]
-                if br in ('10','11') and i==0: v=v+eA
-                if br in ('01','11') and i==1: v=v+eB
-                flats.append(C.from_vec(v))
+                u={k: clean_final[i][k]+shift_f[k] for k in fkeys}
+                if br in ('10','11') and i==0:
+                    for k in fkeys: u[k]=u[k]+eAf[k]
+                if br in ('01','11') and i==1:
+                    for k in fkeys: u[k]=u[k]+eBf[k]
+                ups_f.append(u)
+            grams[br].append(gram([make_update(u,start_f,C.LORA_SCALE) for u in ups_f]))
             D=ds.copy()
             if br in ('10','11'): D[0]=ds[0]+eA
             if br in ('01','11'): D[1]=ds[1]+eB
@@ -74,9 +83,19 @@ def main():
             if br in ('10','11'): upd=upd+eA/10.0
             if br in ('01','11'): upd=upd+eB/10.0
             newcur[br]=start_v+upd
-            stems=final_transformer_stem(start_flat)
-            grams[br].append(gram([make_update(f,start_flat,C.LORA_SCALE) for f in flats],module_subset=stems))
-            if t in nodes:
+            if is_node:
+                flats=[]
+                for i in range(10):
+                    u={k: ups_f[i][k].float() for k in fkeys}
+                    flats.append(u)
+                # Note: detection_row requires full adapter flat; build full flats only here
+                start_flat=C.from_vec(start_v)
+                flats=[]
+                for i in range(10):
+                    v=start_v+ds[i]
+                    if br in ('10','11') and i==0: v=v+eA
+                    if br in ('01','11') and i==1: v=v+eB
+                    flats.append(C.from_vec(v))
                 nm,roles=nms[br]; rp=replaced[br]
                 fg_list=[] if t==1 else [torch.from_numpy(acc[br])]
                 row,_=detection_row(nm,roles,flats,start_flat,round_index=t,scaling=C.LORA_SCALE,crosscheck=None,fg_history=fg_list)

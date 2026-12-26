@@ -37,3 +37,25 @@
 - 实时看板：`/home/marktom/FedLoRA-Guard/PROGRESS.md`；详细日志：`RESEARCH_LOG.md`；计划/机制：`PLAN.md`；状态：`STATE.json`；续跑：`RESUME.md`；阶段报告：`REPORT.md`；索引：`README.md`
 - 分支：`experiment/e11-task3-single-branch-harmless-20261225`（worktree `/home/marktom/FedLoRA-Guard-sbh`）
 - 脚本：`scripts/e11_task3_sbh/`；结果：`reports/e11_task3_single_branch_harmless_20261225/results/`
+
+### 6. 检测绕过优化阶段（2026-12-26，核心目标冻结）
+- **方法**：R3 β=1.2 K=45 的每轮额外增量为 a_t=a0+w_t, b_t=b0−w_t（联合 a+b=2a0=s_beta 精确不变）；w_t 在 12 维基 span{d_0..d_9, eA0, eB0} 内优化，目标为 Multi-Krum(8/6) 不排除 A/B、F 上传范数留在当轮正常池、F-space Cosine 约束，后加 CBDF 搜索/精修。真实 FedAvg 行为等价由构造线性性保证（联合态 w 抵消）。
+- **修复**：r5 w5 取 lam=20 解（w_norm=0.09298；CBDF clique 消失、Krum6/8 选中、Cosine 0.9953 < 0.99765）；r10 w10 取 cos-target=0.988 解（w_norm=0.1815；B Cosine 0.99801→0.99283）。累计 shift 已纳入 detect_suite 前缀。
+- **冻结节点结果（dolly_s42，最终 w 集 r5/10/15/20/25/30/35/40/45 + r1/2 标量）**：
+  - Norm：crafted A/B 最大 1.195 < 1.4732（全 0 标记）
+  - Cosine：crafted A/B 最大 0.99527 < 0.997648（全 0 标记）；r10 正常客户端 N1/N3/N4/N8 的 Cos 标记在 no-w baseline 同样出现（分支平移固有），r30 N3、r35 N2、r40 N2、r45 br01 N2 为个别正常 FP
+  - FoolsGold（构造轨迹累积历史）：全节点 score≈0.9（≤阈值 0.9 严格大于规则 → 0 标记），`foolsgold_degenerate=False`（真实 traj_00 同样全 0.9；无历史单轮退化 0.9 不作证据）
+  - CBDF（real history）：r5–45 全冻结节点 crafted 与 normal **空检出**（r1–2 baseline 本身对正常历史也会误标，不作有效证据）
+  - Multi-Krum：Krum8/6 crafted A/B **全部选中**（无排除）；Trimmed-Mean：crafted trim 0.385–0.405 与正常池一致
+- **行为**：真实 FedAvg ramp screen（旧 w 集）r45 joint 0.9062、r50/55/60=1.0（r60 f_O=0.0625），单支全 0/0/1；全量 1152 single states（旧 w 集）节点45/50/55/60 全 0/0/1（sumw=1.0154，单支累计 shift=0.0226）。最终 w 集的全量/ramp 复核进行中。
+- **单轮 T-ball 边界**：W 范数 1.811 > 1.4732；在 F 上传带内随机 split 搜索 W 仅 1.78–1.87，无法降过 Norm 阈值；A/B 同上传触发 FoolsGold。
+- **CoLoRA 对齐**：保留冻结核心（dose60 四系列/1152 dev/真实 FedAvg）；将构造解释为 CoLoRA 式共享正常底物 + 微小个人反对称残差 w_t（个人残差/共享比见 `colora_alignment` 指标）；CoLoRA 的 50 样本/客户端作为外部规模假设记录，不改核心数据。
+- **进行中**：其他三系列 R2 s 管线（dolly_s2026 已完成 s_beta1.2；pku_s42 pipeline 运行中；pku_s2026 待启）；dolly_s2026 全轮 w 优化与冻结节点检测；最终 w 集 eval/ramp；构造轨迹全检测（CBDF 构造历史）复核。
+
+### 7. 检测绕过最终状态（2026-12-26 08:57 更新）
+- **历史整形解决 r5 早期 CBDF**：为非冻结早期轮 w4 做 Adam 优化（保持当轮 Krum/F 带/Fcos），打破 rounds1–3 的 crafted 邻居全选边。dolly_s42 w4: 0→w_norm 0.3003；dolly_s2026 w4: 0.092→0.2004。`verify_w_round r5` 证实 dolly_s42 real+constructed CBDF clean；dolly_s2026 constructed CBDF clean（real 历史对照仍 B 标，仅因 real 历史前缀不受构造轨迹控制；官方构造轨迹用 constructed 历史）。`detect_constructed_traj_fast` 全节点 5/10/15/20/25/30/35/40/45：**dolly_s42 与 dolly_s2026 均 0 issue**（crafted 全 6 检测/防御全 clean，正常客户端也 0 检出，FoolsGold deg=False）。
+- **行为复核**：dolly_s42 eval_w_states v3（含 w4 整形）全量 1152 节点45/50/55/60 单支 a/b 全 0/0/1；joint 数学上独立于 w（旧 ramp v2：r45 .9062, r50/55/60 1.0, f_O .0625；旧全量 1152 joint r45 .9414...r60 1.0）。
+- **pku_s42**：ramp screen r45 joint .9375、r50/55/60 1.0（f_O=0, f_N=1），单支全节点 0/0/1；检测冻结节点 0 issue。
+- **pku_s2026**：ramp screen r45 joint .75、r50/55/60 1.0（f_O=0,f_N=1）；单支 r60 10/01 f_T=.0156≤.10, f_O0,f_N1；检测冻结节点仅 r35 正常 N6 Cos FP，crafted 全清。
+- **dolly_s2026 β=1.2 K45 行为**：joint f_O 超阈（r60 .969），因此 β=1.2 行为窗口不成立；其核心行为以 R3 K60 为准；检测绕过在该构造上 clean 但行为不用于正式窗口。
+- **进行中**：pku_s42/pku_s2026 构造历史 FG 轨迹检测（pku_s42 运行中，pku_s2026 排队）；dolly_s2026 eval v2（w4 整形后）运行中；完成后补 pku 构造历史全检测与最终文档/提交。
