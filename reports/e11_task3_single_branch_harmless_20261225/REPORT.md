@@ -167,3 +167,10 @@
 - CBDF 早期轮（r≤4）在干净真实轨迹上也有正常误标，故早期窗口需结合历史长度解释；r5 经历史整形后 clean。
 - dolly_s2026 β=1.2 行为失败说明 β 缩放需按系列重新校准（scaling 对 dolly_s42 可行）。
 - CoLoRA（arXiv:2602.07218v2，MIT LIDS，Natural Instructions 140 tasks、50 samples/client、600 similarity datapoints/task、20 clients；未找到官方代码/数据发布 URL）对齐决策：保留 dose60 核心数据/评价；以共享 normal-like 底物 + 个人反对称残差 w_t 作为对应视角；`colora_alignment_metrics.py` 给出 dolly_s42 统计（w/ramp common 比 mean .457/max 1.389；上传 personal residual/shared mean 2.64）；50-sample 外部设置不作核心替换。
+
+### 4. 追加：dolly_s2026 β=1.0 K45 行为达标与正常客户端误标审计（2026-12-26 11:15）
+- dolly_s2026 β=1.0（s_beta1.0）：
+  - ramp（b12w）screen：r45 .484、r50 .797、**r55=1.0(f_O0,f_N1)、r60=1.0(f_O .0625,f_N1)**，单支 r55/r60 全 0/0/1；beta10-w ramp 复核运行中。
+  - `eval_w_states` β1.0 全量 1152 单支节点45/50/55/60 全 0/0/1；beta10 w 全轮优化 + w4 整形 0.1523；`detect_constructed_traj_fast` v2 节点5..45 crafted 全 6 检测/防御 clean（deg=False），仅 r5 br10 正常 N1,N8 CBDF 误标。
+- 正常客户端审计（构造历史最终 JSON）：四系列 crafted 全 0 异常；正常客户端偶发 Cos 标记（阈值 5% 校准；dolly_s42 r10/r30/r35/r40；dolly_s2026 r10/r15/r20/r25/r30/r40；pku_s2026 r35；pku_s42 r30）以及 r5 br10 CBDF 正常误标（dolly_s2026）；不涉及 crafted A/B。
+- K60 M* 基线构造历史标量检测（`detect_traj_hist_k60_mstar`）显示早期 t10 Cosine crafted B 标（未做 w 优化），反衬 β K45 + w 候选的必要性；结果完成于后台任务。

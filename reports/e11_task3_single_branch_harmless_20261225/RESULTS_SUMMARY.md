@@ -72,3 +72,8 @@
   - `eval_w_states` beta10 全量 1152 节点45/50/55/60 单支全 0/0/1；`detect_constructed_traj_fast` v2 全节点 5..45 crafted 全清（Norm/Cos/FG/CBDF/Krum8/6/Trim 0 issue，deg=False）；仅 r5 br10 正常客户端 N1,N8 CBDF 误标（crafted A false）。
   - β=10 beta10 real-history detect_suite 仅 r5 crafted CBDF B（real 历史对照；官方构造历史 v2 已 clean）。
 - 正常客户端检测标志审计（最终构造历史 JSON）：四系列 crafted 全 0 异常；正常客户端偶发 Cos 标志（阈值 5% 校准；dolly_s42 r10/r30/r35/r40，dolly_s2026 r10/r15/r20/r25/r30/r40，pku_s2026 r35，pku_s42 r30）与 r5 branch10 CBDF 正常误标（dolly_s2026），不涉及 crafted A/B。
+
+### 10. dolly_s2026 β=1.0 beta10-w 真实 ramp 完成（2026-12-26 11:23）
+- beta10-w ramp screen：r45 .484、r50 .797、**r55=1.0 (f_O0,f_N1)、r60=1.0 (f_O .0625,f_N1)**，所有单支节点 0/0/1；真实 FedAvg 行为窗口 r55–60 与 β1.12 w ramp 一致（joint 与 w 无关）；eval_w beta10 全量1152 单支全 0/0/1；构造历史 v2 crafted clean。
+- K60 M* 基线（无 w 优化）构造历史标量轨迹：crafted Cosine 在 r5 A、r10 B、r40 B 被标；β K45 + w 策略必要。
+- 正在运行：`verify_joint_full.sh` 对 pku_s42/pku_s2026 β1.2 与 dolly_s2026 β1.0 的 joint 状态做全量 1152 快速复核。
