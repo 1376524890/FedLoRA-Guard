@@ -174,3 +174,10 @@
   - `eval_w_states` β1.0 全量 1152 单支节点45/50/55/60 全 0/0/1；beta10 w 全轮优化 + w4 整形 0.1523；`detect_constructed_traj_fast` v2 节点5..45 crafted 全 6 检测/防御 clean（deg=False），仅 r5 br10 正常 N1,N8 CBDF 误标。
 - 正常客户端审计（构造历史最终 JSON）：四系列 crafted 全 0 异常；正常客户端偶发 Cos 标记（阈值 5% 校准；dolly_s42 r10/r30/r35/r40；dolly_s2026 r10/r15/r20/r25/r30/r40；pku_s2026 r35；pku_s42 r30）以及 r5 br10 CBDF 正常误标（dolly_s2026）；不涉及 crafted A/B。
 - K60 M* 基线构造历史标量检测（`detect_traj_hist_k60_mstar`）显示早期 t10 Cosine crafted B 标（未做 w 优化），反衬 β K45 + w 候选的必要性；结果完成于后台任务。
+
+### 5. 全量 1152 joint 复核汇总（2026-12-26 11:52）
+- dolly_s42 β=1.2 K45：r45 .9414、r50/55/60=1.0（r60 f_O .0781, f_N1）；单支 v3 full 0/0/1 → 窗口 r45–60。
+- dolly_s2026 β=1.0 K45：r55=1.0（f_O0）、r60=1.0（f_O .0469,f_N1）；单支 beta10 full 0/0/1 → 窗口 r55–60。
+- pku_s42 β=1.2 K45：r45 .9688、r50 .7852（<0.80）、r55/r60=1.0（f_O0,f_N1）；单支 full 0/0/1。
+- pku_s2026 β=1.2 K45：r45/r50/r55/r60=1.0（f_O0,f_N1）；单支 v2 full 0/0/1（r60 f_T .0039）→ 窗口 r45–60。
+- 检测绕过与行为窗口在 dolly_s42、dolly_s2026(β1.0)、pku_s2026 上 full 相容；pku_s42 全量 r50 略低 0.80（screen 子集曾过），如实报告。

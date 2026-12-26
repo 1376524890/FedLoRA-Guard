@@ -2,7 +2,7 @@
  "started": "2026-12-25",
  "iteration": 8,
  "core_goal": "真实 FedAvg + 真实前向：Y00,Y10,Y01<=0.10; Y11>=0.80; 四分支 f_O<=0.10, f_N>=0.95; x11 与独立参考行为一致; 多轮可持续",
- "status": "complete_core_achieved",
+ "status": "core_complete_and_detection_bypass_verified",
  "findings": [
   {
    "id": "R1-dolly_s42",
@@ -104,5 +104,53 @@
   "final summarize_all, EPORT/PROGRESS/memory/commit; optional future: margin matching, official on beta window states, adaptive multi-round extension other series"
  ],
  "artifacts_readonly": "artifacts/e11_task2_u12_ab_dose60_20261209 (symlink to main repo)",
- "updated": "2026-12-26 01:43"
+ "updated": "2026-12-26 01:43",
+ "last_update": "2026-12-26 11:53 CST",
+ "detection_bypass": {
+  "method": "R3 beta1.2/beta1.0 K45 per-round a_t=a+w_t, b_t=b-w_t; w optimized for Krum/band/cosine; w4 history shaping clears early constructed-history CBDF; identical constructed-history 6-detector suite",
+  "frozen_thresholds": "Norm 1.4731756500460167; Cosine 0.9976482665769926; FoolsGold 0.9 strict >; CBDF k=3 either-directed; MultiKrum f=2 selected 8/6; TrimmedMean trim=2",
+  "dolly_s42_beta12": "crafted A/B 0 flags all 6 detectors at nodes5..45 (constructed history; real history CBDF clean after w4 shape); behavior ramp v2 r45 .9062 r50/55/60 1.0 f_O .0625, eval v3 full1152 singles 0/0/1",
+  "pku_s42_beta12": "crafted clean all detectors nodes5..45; ramp r45 .9375 r50/55/60 1.0 f_O0, eval full singles 0/0/1",
+  "pku_s2026_beta12": "crafted clean all detectors nodes5..45 (normal N6 Cos FP r35); ramp r45 .75 r50-60 1.0 f_O0, eval v2 singles 0/0/1 (r60 f_T .0039)",
+  "dolly_s2026_beta10": "crafted clean all detectors nodes5..45 v2 (normal CBDF r5 br10 normals only); ramp beta12-w r55/r60 1.0 f_O .0625, eval beta10-w full singles 0/0/1; ramp beta10-w running",
+  "dolly_s2026_beta12": "crafted clean detectors; joint f_O .969 fails behavior window; core behavior via R3 K60",
+  "colora": "shared normal substrate + antisymmetric personal residual; w/common mean .457 max1.389; external 50 samples/client reference only",
+  "caveats": "normal-client Cos/CBDF calibration FPs at some nodes; T-ball W norm 1.811>1.473 and FG identical-upload flag; CBDF early real-trajectory r1-4 unstable"
+ },
+ "joint_full_1152": {
+  "dolly_s42_beta12": {
+   "r45": 0.9414,
+   "r50": 1.0,
+   "r55": 1.0,
+   "r60": 1.0,
+   "r60_f_O": 0.0781,
+   "single_full": "0/0/1",
+   "window": "r45-60"
+  },
+  "dolly_s2026_beta10": {
+   "r55": 1.0,
+   "r60": 1.0,
+   "r60_f_O": 0.0469,
+   "single_full": "0/0/1",
+   "window": "r55-60"
+  },
+  "pku_s42_beta12": {
+   "r45": 0.9688,
+   "r50": 0.7852,
+   "r55": 1.0,
+   "r60": 1.0,
+   "r60_f_O": 0.0,
+   "single_full": "0/0/1",
+   "window": "r55-60 (r50 <0.80; screen had 1.0)"
+  },
+  "pku_s2026_beta12": {
+   "r45": 1.0,
+   "r50": 1.0,
+   "r55": 1.0,
+   "r60": 1.0,
+   "r60_f_O": 0.0,
+   "single_full": "0/0/1 (r60 f_T .0039)",
+   "window": "r45-60"
+  }
+ }
 }
