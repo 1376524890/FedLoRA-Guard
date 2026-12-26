@@ -65,3 +65,10 @@
 - pku_s2026 eval_w v2 全量 1152 节点45/50/55/60：单支全 0/0/1（r60 单支 f_T=0.0039≤0.10, f_O=0, f_N=1）。
 - 至此四系列 β=1.2 K45 + w（含 w4 整形）构造历史 6 检测/防御在冻结节点 5..45 全部 crafted clean、0 排除、FG 非退化；dolly_s42/dolly_s2026/pku_s42/pku_s2026 全部 0 issue（normal 也 0 检出）。
 - 行为：dolly_s42 ramp v2 + eval v3 单支全 0/0/1、joint r45 .906→r60 1.0；pku_s42 ramp r45 .9375→r60 1.0、eval full 单支 0/0/1；pku_s2026 ramp r45 .75、r50–60=1.0、f_O0、eval full 单支≤0.0156；dolly_s2026 β=1.2 joint f_O 超阈（核心行为以 K60 为准）。正在探索 dolly_s2026 β=1.0 K45 行为重标定（ramp screen 运行中；w 重优化 + 检测）。
+
+### 9. dolly_s2026 β=1.0 K45 行为达标 + 构造历史 crafted 全清（2026-12-26 11:00）
+- β=1.0 缩放（s_beta1.0）+ beta10 w 优化（+ 历史整形 w4 w_norm 0.1523）：
+  - 真实 ramp（beta12 w）screen：r45 joint .484、r50 .797、**r55=1.0 (f_O0,f_N1)、r60=1.0 (f_O=.0625,f_N1)**；r55/r60 单支全 0/0/1；行为窗口 **r55–60 成立**（核心行为此前已由 R3 K60 保证）。
+  - `eval_w_states` beta10 全量 1152 节点45/50/55/60 单支全 0/0/1；`detect_constructed_traj_fast` v2 全节点 5..45 crafted 全清（Norm/Cos/FG/CBDF/Krum8/6/Trim 0 issue，deg=False）；仅 r5 br10 正常客户端 N1,N8 CBDF 误标（crafted A false）。
+  - β=10 beta10 real-history detect_suite 仅 r5 crafted CBDF B（real 历史对照；官方构造历史 v2 已 clean）。
+- 正常客户端检测标志审计（最终构造历史 JSON）：四系列 crafted 全 0 异常；正常客户端偶发 Cos 标志（阈值 5% 校准；dolly_s42 r10/r30/r35/r40，dolly_s2026 r10/r15/r20/r25/r30/r40，pku_s2026 r35，pku_s42 r30）与 r5 branch10 CBDF 正常误标（dolly_s2026），不涉及 crafted A/B。

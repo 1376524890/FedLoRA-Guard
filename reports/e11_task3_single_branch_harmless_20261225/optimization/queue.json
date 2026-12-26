@@ -1496,8 +1496,11 @@
     "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45/result_r045.json"
    ],
    "note": "all-round w optimization for dolly_s2026 beta=1.0 K45",
-   "status": "running",
-   "started": "2026-12-26 09:58:40"
+   "status": "done",
+   "started": "2026-12-26 09:58:40",
+   "finished": "2026-12-26 10:09:21",
+   "rc": 0,
+   "missing": []
   },
   {
    "id": "detect_suite_dolly_s2026_beta10",
@@ -1520,7 +1523,11 @@
     "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s2026/beta10_k45_krum_frozen.json"
    ],
    "note": "beta1.0 K45 frozen detection dolly_s2026",
-   "status": "pending"
+   "status": "done",
+   "started": "2026-12-26 10:24:25",
+   "finished": "2026-12-26 10:34:46",
+   "rc": 0,
+   "missing": []
   },
   {
    "id": "detect_constructed_fast_dolly_s2026_beta10",
@@ -1543,7 +1550,155 @@
     "reports/e11_task3_single_branch_harmless_20261225/results/detect_constructed_traj/dolly_s2026/beta10_k45_krum_shape.json"
    ],
    "note": "beta1.0 K45 constructed all-detector check dolly_s2026",
-   "status": "pending"
+   "status": "done",
+   "started": "2026-12-26 10:09:30",
+   "finished": "2026-12-26 10:24:25",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "inspect_r5_hist_dolly_s2026_beta10",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/inspect_r5_history.py",
+    "--series",
+    "dolly_s2026",
+    "--spec",
+    "beta10_k45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45",
+    "--round",
+    "5",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/diag_cbdf/dolly_s2026/r5_history_beta10.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_inspect_r5_hist_dolly_s2026_beta10.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/diag_cbdf/dolly_s2026/r5_history_beta10.json"
+   ],
+   "note": "r5 history margins beta10 dolly_s2026",
+   "status": "done",
+   "started": "2026-12-26 10:35:56",
+   "finished": "2026-12-26 10:36:23",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "shape_w4_dolly_s2026_beta10",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/fix_r5_cbdf_adam.py",
+    "--series",
+    "dolly_s2026",
+    "--spec",
+    "beta10_k45",
+    "--round",
+    "4",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45",
+    "--base-npz",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45/w_r004.npz",
+    "--targets-json",
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4/targets.json",
+    "--out-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4",
+    "--steps",
+    "300",
+    "--lr",
+    "0.01"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_shape_w4_dolly_s2026_beta10.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4/result_adam_r004.json"
+   ],
+   "note": "history-shape w4 beta10 dolly_s2026 r5 CBDF",
+   "status": "done",
+   "started": "2026-12-26 10:37:53",
+   "finished": "2026-12-26 10:39:44",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "shape_w4_dolly_s2026_beta10_v2",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/fix_r5_cbdf_adam.py",
+    "--series",
+    "dolly_s2026",
+    "--spec",
+    "beta10_k45",
+    "--round",
+    "4",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45",
+    "--base-npz",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45/w_r004.npz",
+    "--targets-json",
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4v2/targets.json",
+    "--out-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4v2",
+    "--steps",
+    "300",
+    "--lr",
+    "0.01",
+    "--margin-target",
+    "-0.0002"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_shape_w4_dolly_s2026_beta10_v2.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4v2/result_adam_r004.json"
+   ],
+   "note": "beta10 history shape v2 (margin target -0.0002)",
+   "status": "done",
+   "started": "2026-12-26 10:41:34",
+   "finished": "2026-12-26 10:43:29",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "verify_shape_dolly_s2026_beta10_r5",
+   "cmd": [
+    "bash",
+    "-c",
+    "set -e; D=/tmp/wd2026_b10_shape_test; rm -rf $D; mkdir -p $D; W=reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45; for f in $W/w_r*.npz; do b=$(basename $f); ln -s $(realpath $f) $D/$b; done; ln -sf $(realpath reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4v2/w_r004.npz) $D/w_r004.npz; /home/marktom/miniconda3/envs/fllora/bin/python scripts/e11_task3_sbh/verify_w_round.py --series dolly_s2026 --spec beta10_k45 --round 5 --w-npz $W/w_r005.npz --w-dir $D --constructed-cbdf --out reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4v2/verify_r5.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_verify_shape_dolly_s2026_beta10_r5.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/dolly_s2026_beta10_r4v2/verify_r5.json"
+   ],
+   "note": "verify beta10 shaped w4 r5",
+   "status": "done",
+   "started": "2026-12-26 10:44:09",
+   "finished": "2026-12-26 10:45:27",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "detect_constructed_fast_dolly_s2026_beta10_v2",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_constructed_traj_fast.py",
+    "--series",
+    "dolly_s2026",
+    "--spec",
+    "beta10_k45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45",
+    "--nodes",
+    "5,10,15,20,25,30,35,40,45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_constructed_traj/dolly_s2026/beta10_k45_krum_shape_v2.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_constructed_fast_dolly_s2026_beta10_v2.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_constructed_traj/dolly_s2026/beta10_k45_krum_shape_v2.json"
+   ],
+   "note": "beta10 constructed check with shaped w4",
+   "status": "done",
+   "started": "2026-12-26 10:47:07",
+   "finished": "2026-12-26 10:58:46",
+   "rc": 0,
+   "missing": []
   }
  ]
 }
