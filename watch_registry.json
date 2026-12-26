@@ -1,14 +1,5 @@
 {
- "jobs": [
-  {
-   "id": "sbh_scan_pku26b",
-   "started": "2026-12-26 22:27",
-   "expect": "reports/e11_task3_single_branch_harmless_20261225/results/scan_beta/pku_s2026/scan_primary_r45.json",
-   "logs": "reports/e11_task3_single_branch_harmless_20261225/logs/scan_pku_s2026_beta.log",
-   "status": "running",
-   "note": "pku_s2026 beta grid full-dev r45 behavior scan; r50/60 checks if r45 passes"
-  }
- ],
+ "jobs": [],
  "completed": [
   {
    "id": "ed3_uploads",
@@ -188,6 +179,12 @@
    "finished": "2026-12-26 22:24",
    "outcome": "提前停止：复核发现先前把 pku_s42/pku_s2026 的 full joint 输出顺序读错；pku_s42 full r50 实际为 1.0（scan beta=1.2 r50 也验证 1.0），无需 β 重扫；已纠正所有文档",
    "logs": "reports/e11_task3_single_branch_harmless_20261225/logs/scan_pku_s42_beta.log"
+  },
+  {
+   "id": "sbh_scan_pku26b",
+   "finished": "2026-12-26 22:37",
+   "outcome": "β=1.20 r45 .7852<.80; β=1.22 r45 .8750, r50/60 1.0, f_O0 通过行为初筛；提前停止后续 β；检测 w 待重优化",
+   "logs": "reports/e11_task3_single_branch_harmless_20261225/logs/scan_pku_s2026_beta.log"
   }
  ]
 }

@@ -253,6 +253,25 @@
     "single_round_normal_F_triangle": "||10s+d0+d1|| <= 2*M_max = 2.231; T-ball 2.2107 at boundary; R2 s_final 3.477 impossible",
     "tball_W_norm_search": "F-band split search W 1.78-1.87, cannot go below Norm 1.473",
     "not_claimed": "Universal undetectability, adaptive detector robustness, 50-sample sensitivity, direct CoLoRA numeric reproduction",
-    "pku_s2026_full_r45": "f_T=0.78515625 (<0.80); screen r45=0.75; r50-60 full pass"
+    "pku_s2026_full_r45": "f_T=0.78515625 (<0.80); screen r45=0.75; r50-60 full pass",
+    "pku_s2026_beta122_note": "behavior candidate beta=1.22 passes r45-r60 full (r45 .875, r50/60 1.0 f_O0), but beta=1.22 detection w not yet re-optimized; beta=1.2 detection candidate has r45 full .7852<.80."
+  },
+  "next_opt": {
+    "pku_s2026_beta122_behavior_candidate": {
+      "beta": 1.22,
+      "r45_f_T": 0.875,
+      "r45_g_T": 0.76,
+      "r45_f_O": 0.0,
+      "r45_f_N": 1.0,
+      "r50_f_T": 1.0,
+      "r50_f_O": 0.0,
+      "r50_f_N": 1.0,
+      "r60_f_T": 1.0,
+      "r60_g_T": 6.254,
+      "r60_f_O": 0.0,
+      "r60_f_N": 1.0,
+      "source": "optimization/key_results/archive/scan_beta/pku_s2026/scan_primary_r45.json",
+      "caveat": "behavior-only candidate; w optimization and six-detector constructed-history check pending for beta=1.22"
+    }
   }
 }

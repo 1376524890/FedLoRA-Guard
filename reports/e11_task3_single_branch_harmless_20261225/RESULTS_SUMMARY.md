@@ -84,3 +84,8 @@
 - dolly_s2026 β=1.0 K45 joint full：r55=1.0 f_O0 f_N1；r60=1.0 f_O=.0469 f_N1；单支 eval beta10 full 节点45/50/55/60 全 0/0/1；行为窗口 r55–60 full 通过。
 - dolly_s42 β=1.2 K45 joint full（前序）：r45 .9414、r50/55/60 1.0（r60 f_O .0781、f_N1）；单支 v3 full 全 0/0/1；行为窗口 r45–60 full 通过。
 - 综上：检测绕过（六检测/防御 crafted 全清）现同时具备 full-dev 行为窗口：dolly_s42(r45–60)、dolly_s2026 β1.0(r55–60)、pku_s42(r45–60)、pku_s2026(r50–60；r45 full 0.7852 略低 0.80)；所有结论核心目标不变。
+
+### 12. 下一步优化进展（2026-12-26 22:37）：pku_s2026 β=1.22 行为初筛
+- 对 pku_s2026 全量 1152 扫描 β：β=1.20 时 r45 f_T=.7852（<.80）、f_O0、f_N1；**β=1.22 时 r45 f_T=.8750、g_T=.760、f_O0、f_N1，r50 f_T=1.0、g_T=2.342、f_O0，r60 f_T=1.0、g_T=6.254、f_O0**。
+- 结论：β=1.22 在行为上补齐 pku_s2026 r45–60 full 连续窗口；但现有六检测 crafted 全清属于 β=1.2 的 w 集合，β=1.22 必须重优化 w + 复跑 constructed-history 六检测后才能形成联合结论。
+- 归档：`optimization/key_results/archive/scan_beta/pku_s2026/scan_primary_r45.json`。
