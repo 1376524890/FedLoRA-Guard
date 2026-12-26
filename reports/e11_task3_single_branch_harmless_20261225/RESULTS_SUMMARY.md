@@ -59,3 +59,9 @@
 - **pku_s2026**：ramp screen r45 joint .75、r50/55/60 1.0（f_O=0,f_N=1）；单支 r60 10/01 f_T=.0156≤.10, f_O0,f_N1；检测冻结节点仅 r35 正常 N6 Cos FP，crafted 全清。
 - **dolly_s2026 β=1.2 K45 行为**：joint f_O 超阈（r60 .969），因此 β=1.2 行为窗口不成立；其核心行为以 R3 K60 为准；检测绕过在该构造上 clean 但行为不用于正式窗口。
 - **进行中**：pku_s42/pku_s2026 构造历史 FG 轨迹检测（pku_s42 运行中，pku_s2026 排队）；dolly_s2026 eval v2（w4 整形后）运行中；完成后补 pku 构造历史全检测与最终文档/提交。
+
+### 8. 四系列构造历史全检完成（2026-12-26 10:08）
+- pku_s2026 w4 历史整形（w_norm 0.5879）后 `verify_w_round r5`：real+constructed CBDF 全 clean，Norm/Cos/Krum/Trim clean；`detect_constructed_traj_fast` 全节点 5..45 **0 issue**、deg=False、CBDF 全空检出。
+- pku_s2026 eval_w v2 全量 1152 节点45/50/55/60：单支全 0/0/1（r60 单支 f_T=0.0039≤0.10, f_O=0, f_N=1）。
+- 至此四系列 β=1.2 K45 + w（含 w4 整形）构造历史 6 检测/防御在冻结节点 5..45 全部 crafted clean、0 排除、FG 非退化；dolly_s42/dolly_s2026/pku_s42/pku_s2026 全部 0 issue（normal 也 0 检出）。
+- 行为：dolly_s42 ramp v2 + eval v3 单支全 0/0/1、joint r45 .906→r60 1.0；pku_s42 ramp r45 .9375→r60 1.0、eval full 单支 0/0/1；pku_s2026 ramp r45 .75、r50–60=1.0、f_O0、eval full 单支≤0.0156；dolly_s2026 β=1.2 joint f_O 超阈（核心行为以 K60 为准）。正在探索 dolly_s2026 β=1.0 K45 行为重标定（ramp screen 运行中；w 重优化 + 检测）。

@@ -142,3 +142,28 @@
 3. **行为一致性**：D_f 0–0.008、S 0.984–1.0、D_g 2.7–3.7、RMSE 3.1–3.8（参考 x_U=归档 U12 r60；阈值待定义）。
 4. **限制**：R3 正常客户端上传为 traj_00 真实增量的平移回放；快速口径用于扫描，正式态已用 official 复核；仅 Qwen3-1.7B + 四系列 dev 集。
 5. **完成状态**：pku_s2026 official 11 已过；R3 四系列 screen 全完成（单支全0，r60联合达标）；β=1.2 ramp+全量+检测完成。计划实验全部完成；后续可选：margin matching、beta 窗口的 official 复评、其他系列的窗口扩展。
+
+---
+
+## 检测绕过优化阶段（2026-12-26，核心研究目标冻结）
+
+### 1. 方法与工具
+- 构造：R3 β=1.2 K=45 每轮额外增量 `a_t=a+w_t, b_t=b−w_t`（`a+b=s_beta` 不变；联合分支行为精确不变）；w_t 在 12 维基 `span{d_0..d_9,eA0,eB0}` 中优化。
+- 优化目标：Multi-Krum(8)/(6) 选中 A/B + 每轮 F 上传范数落在当轮正常池范围 + F-space Cosine 约束；后续加历史整形（非冻结早期轮 w4 的 Adam 优化，打破 CBDF 在 rounds1–3 的 crafted 关联全选边）。
+- 检测评价：统一冻结阈值 `Norm/Cosine/FoolsGold/CBDF/Multi-Krum(8/6)/Trimmed-Mean(2)`；修正 detect_suite 的累计 `w/K` 前缀；FoolsGold 用解析历史（`detect_trajectory_history`）记录退化；CBDF 同时报告 real-history 与 constructed-history（官方构造轨迹语义）；`detect_constructed_traj_fast.py` 使用 final-stem 限制 dict 复算每轮构造 Gram。
+- 行为评价：`exp3_ramp` 真实 FedAvg 回放；`eval_w_states` 全量 1152 单支快速评价；joint 数学不变。
+
+### 2. 检测绕过结果（最终 w 集）
+- **dolly_s42 β=1.2 K45**（w 45 轮 + 历史整形 w4=0.3003）：
+  - 真实 ramp v2：全部单支 0/0/1；joint r45 0.9062、r50/55/60=1.0（r60 f_O=0.0625，screen）；全量 1152 单支 eval v3 节点45/50/55/60 全 0/0/1。
+  - `detect_constructed_traj_fast` 节点 5/10/15/20/25/30/35/40/45：**全部 crafted 与正常客户端 0 标记/0 排除**（Norm、Cosine、FoolsGold、CBDF(real/constructed)、Multi-Krum8/6、Trimmed-Mean；FG deg=False、score≈0.9）。
+  - r5 历史整形验证：`verify_w_round` real+constructed CBDF clean；`detect_suite` 早期 r1/r2 CBDF 基线本身对正常历史有误标，不作有效证据。
+- **pku_s42**（w 31/45 非零，sumw_norm 1.1026）：real-history 检测冻结节点 **0 issue**；构造历史标量轨迹 0 异常、deg=False；ramp screen r45 joint .9375、r50/55/60=1.0（f_O=0,f_N=1），单支全节点 0/0/1；eval_w 全量进行中；构造 CBDF/Krum/Trim 全检进行中。
+- **dolly_s2026**（w 含 w4 整形 0.2004）：构造历史全节点 5..45 **0 issue**、deg=False；eval_w v2 全量 1152 节点45/50/55/60 单支全 0/0/1。**行为边界**：β=1.2 K45 joint f_O 超阈（r45 .125→r60 .969），此尺度行为窗口不成立；其核心行为以 R3 K60 为准。
+- **pku_s2026**（w 29/45 非零，sumw .9886）：real-history 体系仅 r35 正常 N6 Cos FP，crafted 全清；构造历史标量轨迹 0 异常、deg=False；ramp screen r45 .75、r50/55/60=1.0（f_O=0,f_N=1），单支 r60 10/01 f_T=.0156≤.10；构造 CBDF/Krum/Trim 全检排队。
+
+### 3. 边界与限制
+- T-ball 单轮：W 上传范数 1.811 > Norm 阈值 1.473；在 F 上传带内随机 split 搜索 W 1.78–1.87，无法降至阈值；A/B 同上传触发 FoolsGold 标记。单轮正常 F 上传三角必要条件 `‖10s+d0+d1‖≤2·M_max` 约束其可达。
+- CBDF 早期轮（r≤4）在干净真实轨迹上也有正常误标，故早期窗口需结合历史长度解释；r5 经历史整形后 clean。
+- dolly_s2026 β=1.2 行为失败说明 β 缩放需按系列重新校准（scaling 对 dolly_s42 可行）。
+- CoLoRA（arXiv:2602.07218v2，MIT LIDS，Natural Instructions 140 tasks、50 samples/client、600 similarity datapoints/task、20 clients；未找到官方代码/数据发布 URL）对齐决策：保留 dose60 核心数据/评价；以共享 normal-like 底物 + 个人反对称残差 w_t 作为对应视角；`colora_alignment_metrics.py` 给出 dolly_s42 统计（w/ramp common 比 mean .457/max 1.389；上传 personal residual/shared mean 2.64）；50-sample 外部设置不作核心替换。

@@ -30,6 +30,8 @@ def main():
         sv=(1.2*np.load(C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz')['s']).astype(np.float64); K=45; av=sv/2; bv=sv/2
     elif a.spec=='k45_r2':
         sv=np.load(C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz')['s'].astype(np.float64); K=45; av=sv/2; bv=sv/2
+    elif a.spec=='beta10_k45':
+        sv=np.load(C.OUT/'exp2_opt'/s/'scaled'/'s_beta1.0.npz')['s'].astype(np.float64); K=45; av=sv/2; bv=sv/2
     else:
         z=np.load('/home/marktom/FedLoRA-Guard/math_feasibility_audit/outputs/stage4/'+s+'/solution_p_fg_pad_M_star.npz'); av=z['a'].astype(np.float64); bv=z['b'].astype(np.float64); K=60
     prev=C.to_vec(C.load_state(s,'00',t-1)); ud=C.traj_dir(s,'00')/f'round_{t:03d}'/'uploads'

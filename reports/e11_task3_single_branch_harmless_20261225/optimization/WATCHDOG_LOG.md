@@ -88,3 +88,12 @@
 - [2026-12-26 09:10:01] check: queue_pending=3 loop_alive=True heartbeat=2026-12-26 09:10:00 free_gb=1359.8
 - [2026-12-26 09:15:01] check: queue_pending=2 loop_alive=True heartbeat=2026-12-26 09:15:01 free_gb=1359.9
 - [2026-12-26 09:20:01] check: queue_pending=2 loop_alive=True heartbeat=2026-12-26 09:20:01 free_gb=1359.9
+- [2026-12-26 09:25:01] check: queue_pending=1 loop_alive=True heartbeat=2026-12-26 09:24:59 free_gb=1359.9
+- [2026-12-26 09:30:01] check: queue_pending=1 loop_alive=True heartbeat=2026-12-26 09:29:59 free_gb=1359.9
+- [2026-12-26 09:35:01] check: queue_pending=0 loop_alive=True heartbeat=2026-12-26 09:34:59 free_gb=1359.9
+- [2026-12-26 09:40:01] check: queue_pending=0 loop_alive=True heartbeat=2026-12-26 09:39:59 free_gb=1359.9
+- [2026-12-26 09:45:01] check: queue_pending=0 loop_alive=True heartbeat=2026-12-26 09:45:01 free_gb=1359.8
+- [2026-12-26 09:50:01] check: queue_pending=0 loop_alive=True heartbeat=2026-12-26 09:50:00 free_gb=1359.8
+- [2026-12-26 09:55:01] check: queue_pending=0 loop_alive=True heartbeat=2026-12-26 09:55:00 free_gb=1359.8
+- [2026-12-26 10:00:01] check: queue_pending=0 loop_alive=True heartbeat=2026-12-26 09:59:58 free_gb=1359.4
+- [2026-12-26 10:05:01] check: queue_pending=0 loop_alive=True heartbeat=2026-12-26 10:04:59 free_gb=1357.9

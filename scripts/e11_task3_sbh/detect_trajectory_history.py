@@ -19,6 +19,8 @@ def main():
         sv=(1.2*np.load(C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz')['s']).astype(np.float64); K=45; av=sv/2; bv=sv/2
     elif a.spec=='k45_r2':
         sv=np.load(C.OUT/'exp2_opt'/s/'opt1'/'s_final.npz')['s'].astype(np.float64); K=45; av=sv/2; bv=sv/2
+    elif a.spec=='beta10_k45':
+        sv=np.load(C.OUT/'exp2_opt'/s/'scaled'/'s_beta1.0.npz')['s'].astype(np.float64); K=45; av=sv/2; bv=sv/2
     else:
         z=np.load('/home/marktom/FedLoRA-Guard/math_feasibility_audit/outputs/stage4/'+s+'/solution_p_fg_pad_M_star.npz'); av=z['a'].astype(np.float64); bv=z['b'].astype(np.float64); K=60; sv=av+bv
     nodes=[int(x) for x in a.nodes.split(',')]; maxn=max(nodes)

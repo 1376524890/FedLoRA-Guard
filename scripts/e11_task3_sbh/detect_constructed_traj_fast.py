@@ -21,6 +21,8 @@ def load_params(series,spec):
         sv=np.load(C.OUT/'exp2_opt'/series/'opt1'/'s_final.npz')['s'].astype(np.float64); return sv/2, sv/2, 45
     if spec=='beta12_k45':
         sv=(1.2*np.load(C.OUT/'exp2_opt'/series/'opt1'/'s_final.npz')['s']).astype(np.float64); return sv/2, sv/2, 45
+    if spec=='beta10_k45':
+        sv=np.load(C.OUT/'exp2_opt'/series/'scaled'/'s_beta1.0.npz')['s'].astype(np.float64); return sv/2, sv/2, 45
     raise ValueError(spec)
 def names_for(br):
     nm={'10':['A','N1','N2','N3','N4','N5','N6','N7','N8','N9'],'01':['N0','B','N2','N3','N4','N5','N6','N7','N8','N9'],'11':['A','B','N2','N3','N4','N5','N6','N7','N8','N9']}[br]

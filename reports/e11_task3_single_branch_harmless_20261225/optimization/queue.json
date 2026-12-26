@@ -1369,8 +1369,91 @@
     "reports/e11_task3_single_branch_harmless_20261225/results/detect_constructed_traj/pku_s42/beta12_k45_krum_shape.json"
    ],
    "note": "fast constructed-history all-detector check pku_s42",
-   "status": "running",
-   "started": "2026-12-26 09:20:46"
+   "status": "done",
+   "started": "2026-12-26 09:20:46",
+   "finished": "2026-12-26 09:34:29",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "inspect_r5_hist_pku_s2026",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/inspect_r5_history.py",
+    "--series",
+    "pku_s2026",
+    "--spec",
+    "beta12_k45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/pku_s2026/beta12_k45",
+    "--round",
+    "5",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/diag_cbdf/pku_s2026/r5_history.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_inspect_r5_hist_pku_s2026.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/diag_cbdf/pku_s2026/r5_history.json"
+   ],
+   "note": "r5 history margins pku_s2026",
+   "status": "done",
+   "started": "2026-12-26 09:36:17",
+   "finished": "2026-12-26 09:36:44",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "shape_w4_pku_s2026_r5cbdf",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/fix_r5_cbdf_adam.py",
+    "--series",
+    "pku_s2026",
+    "--spec",
+    "beta12_k45",
+    "--round",
+    "4",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/pku_s2026/beta12_k45",
+    "--base-npz",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/pku_s2026/beta12_k45/w_r004.npz",
+    "--targets-json",
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/pku_s2026_r4/targets.json",
+    "--out-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/pku_s2026_r4",
+    "--steps",
+    "300",
+    "--lr",
+    "0.01"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_shape_w4_pku_s2026.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/pku_s2026_r4/result_adam_r004.json"
+   ],
+   "note": "history-shape w4 pku_s2026 r5 CBDF",
+   "status": "done",
+   "started": "2026-12-26 09:37:44",
+   "finished": "2026-12-26 09:41:05",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "verify_shape_pku_s2026_r5",
+   "cmd": [
+    "bash",
+    "-c",
+    "set -e; D=/tmp/wpk2026_shape_test; rm -rf $D; mkdir -p $D; W=reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/pku_s2026/beta12_k45; for f in $W/w_r*.npz; do b=$(basename $f); ln -s $(realpath $f) $D/$b; done; ln -sf $(realpath reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/pku_s2026_r4/w_r004.npz) $D/w_r004.npz; /home/marktom/miniconda3/envs/fllora/bin/python scripts/e11_task3_sbh/verify_w_round.py --series pku_s2026 --spec beta12_k45 --round 5 --w-npz $W/w_r005.npz --w-dir $D --constructed-cbdf --out reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/pku_s2026_r4/verify_r5.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_verify_shape_pku_s2026_r5.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/r5_history_opt/pku_s2026_r4/verify_r5.json"
+   ],
+   "note": "verify pku_s2026 shaped w4 r5",
+   "status": "done",
+   "started": "2026-12-26 09:42:45",
+   "finished": "2026-12-26 09:44:03",
+   "rc": 0,
+   "missing": []
   },
   {
    "id": "detect_constructed_fast_pku_s2026",
@@ -1393,6 +1476,73 @@
     "reports/e11_task3_single_branch_harmless_20261225/results/detect_constructed_traj/pku_s2026/beta12_k45_krum_shape.json"
    ],
    "note": "fast constructed-history all-detector check pku_s2026",
+   "status": "done",
+   "started": "2026-12-26 09:45:39",
+   "finished": "2026-12-26 09:56:30",
+   "rc": 0,
+   "missing": []
+  },
+  {
+   "id": "krum_opt_dolly_s2026_beta10",
+   "cmd": [
+    "bash",
+    "scripts/e11_task3_sbh/run_krum_opt_series.sh",
+    "dolly_s2026",
+    "beta10_k45",
+    "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_krum_opt_dolly_s2026_beta10.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45/result_r045.json"
+   ],
+   "note": "all-round w optimization for dolly_s2026 beta=1.0 K45",
+   "status": "running",
+   "started": "2026-12-26 09:58:40"
+  },
+  {
+   "id": "detect_suite_dolly_s2026_beta10",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_suite.py",
+    "--series",
+    "dolly_s2026",
+    "--spec",
+    "beta10_k45",
+    "--rounds",
+    "5,10,15,20,25,30,35,40,45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s2026/beta10_k45_krum_frozen.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_detect_dolly_s2026_beta10.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_suite/dolly_s2026/beta10_k45_krum_frozen.json"
+   ],
+   "note": "beta1.0 K45 frozen detection dolly_s2026",
+   "status": "pending"
+  },
+  {
+   "id": "detect_constructed_fast_dolly_s2026_beta10",
+   "cmd": [
+    "/home/marktom/miniconda3/envs/fllora/bin/python",
+    "scripts/e11_task3_sbh/detect_constructed_traj_fast.py",
+    "--series",
+    "dolly_s2026",
+    "--spec",
+    "beta10_k45",
+    "--w-dir",
+    "reports/e11_task3_single_branch_harmless_20261225/results/krum_w_opt/dolly_s2026/beta10_k45",
+    "--nodes",
+    "5,10,15,20,25,30,35,40,45",
+    "--out",
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_constructed_traj/dolly_s2026/beta10_k45_krum_shape.json"
+   ],
+   "log": "reports/e11_task3_single_branch_harmless_20261225/logs/opt_constructed_fast_dolly_s2026_beta10.log",
+   "expect": [
+    "reports/e11_task3_single_branch_harmless_20261225/results/detect_constructed_traj/dolly_s2026/beta10_k45_krum_shape.json"
+   ],
+   "note": "beta1.0 K45 constructed all-detector check dolly_s2026",
    "status": "pending"
   }
  ]

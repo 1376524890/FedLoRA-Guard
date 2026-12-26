@@ -25,6 +25,8 @@ def load_spec(series, spec):
         sv = np.load(C.OUT/'exp2_opt'/series/'opt1'/'s_final.npz')['s'].astype(np.float64); return sv/2, sv/2, 45, False
     if spec == 'beta12_k45':
         sv = (1.2*np.load(C.OUT/'exp2_opt'/series/'opt1'/'s_final.npz')['s']).astype(np.float64); return sv/2, sv/2, 45, False
+    if spec == 'beta10_k45':
+        sv = np.load(C.OUT/'exp2_opt'/series/'scaled'/'s_beta1.0.npz')['s'].astype(np.float64); return sv/2, sv/2, 45, False
     if spec == 'mstar_single':
         z = np.load(AUDIT/series/'solution_p_fg_pad_M_star.npz'); return z['a'].astype(np.float64), z['b'].astype(np.float64), 1, True
     if spec == 'tball_single':
