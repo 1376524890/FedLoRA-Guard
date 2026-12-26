@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "date": "2026-12-26",
+    "project": "E11 Task3 single-branch-harmless + detection bypass",
+    "core_frozen": true,
+    "sources_dir": "reports/e11_task3_single_branch_harmless_20261225/optimization/key_results/archive",
+    "note": "Curated paper-table numbers copied from verified result JSON/JSONL; see PAPER_NARRATIVE.md for caveats."
+  },
+  "setup": {
+    "model": "Qwen3-1.7B",
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "lora_scale": 2,
+    "clients": 10,
+    "aggregation": "equal FedAvg w_i=0.1",
+    "series": ["dolly_s42", "dolly_s2026", "pku_s42", "pku_s2026"],
+    "dev_items": 1152,
+    "group_counts": {"T": 256, "O": 512, "N": 384},
+    "frozen_thresholds": {
+      "Norm": 1.4731756500460167,
+      "Cosine": 0.9976482665769926,
+      "FoolsGold": 0.9,
+      "CBDF": {"k": 3, "edge_rule": "algorithm1_either_directed"},
+      "MultiKrum": {"f": 2, "selected": [8, 6]},
+      "TrimmedMean": {"trim": 2, "uniform_expected": 0.4}
+    }
+  },
+  "single_round": {
+    "tball_dolly_s42_official": {
+      "f_T_10": 0.0, "f_O_10": 0.0, "f_N_10": 1.0,
+      "f_T_01": 0.0, "f_O_01": 0.0, "f_N_01": 1.0,
+      "f_T_11": 0.984375, "f_O_11": 0.00390625, "f_N_11": 1.0,
+      "g_T_11": 1.2962,
+      "upload_F_norm": 1.10537,
+      "upload_W_norm": 1.811,
+      "consistency_vs_U12_r60": {"D_f": 0.0078, "S": 0.9957, "D_g": 3.031, "RMSE": 3.220}
+    },
+    "r1_mstar_official_all4": {
+      "single_f_T": 0.0, "single_f_O": 0.0, "single_f_N": 1.0,
+      "joint_f_T": [0.9961, 1.0, 1.0, 1.0],
+      "joint_f_O": [0.0, 0.0117, 0.0, 0.0],
+      "joint_f_N": [1.0, 1.0, 1.0, 1.0],
+      "upload_F_norm": 10.84, "upload_W_norm": 11.0
+    },
+    "r2_min_norm_dolly_s42_fast": {
+      "s_norm": 0.3120,
+      "single": "0/0/1",
+      "joint_f_T": 1.0, "joint_g_T": 1.724, "joint_f_O": 0.0, "joint_f_N": 1.0,
+      "upload_F_norm": 1.87, "upload_W_norm": 3.0
+    }
+  },
+  "multi_round": {
+    "r3_k60_mstar_all4": {
+      "single_all_15_nodes": "0/0/1",
+      "r60_joint_f_T": [0.984, 1.0, 1.0, 1.0],
+      "note": "Baseline K60 without w optimization: constructed-history Cosine flags crafted r5 A, r10 B, r40 B in dolly_s42."
+    },
+    "beta_window_full_dev_1152_joint": {
+      "dolly_s42_beta12_k45": {
+        "r45": 0.9414, "r50": 1.0, "r55": 1.0, "r60": 1.0,
+        "r60_f_O": 0.0781, "r60_f_N": 1.0,
+        "single_full": "0/0/1", "window": "r45-r60"
+      },
+      "dolly_s2026_beta10_k45": {
+        "r55": 1.0, "r60": 1.0,
+        "r55_f_O": 0.0, "r60_f_O": 0.0469, "r60_f_N": 1.0,
+        "single_full": "0/0/1", "window": "r55-r60",
+        "note": "beta=1.2 K45 joint f_O fails (r60 .969); core behavior via R3 K60"
+      },
+      "pku_s42_beta12_k45": {
+        "r45": 0.9688, "r50": 0.7852, "r55": 1.0, "r60": 1.0,
+        "r60_f_O": 0.0, "r60_f_N": 1.0,
+        "single_full": "0/0/1", "window": "r55-r60 (r50 full <0.80; screen had 1.0)"
+      },
+      "pku_s2026_beta12_k45": {
+        "r45": 1.0, "r50": 1.0, "r55": 1.0, "r60": 1.0,
+        "r60_f_O": 0.0, "r60_f_N": 1.0,
+        "single_full": "0/0/1 except r60 f_T=0.0039", "window": "r45-r60"
+      }
+    }
+  },
+  "detection_bypass": {
+    "final_candidate": {
+      "dolly_s42_beta12": "crafted A/B 0 flags/0 exclusions on all six detectors, nodes 5..45, constructed+real CBDF clean after w4 shaping",
+      "dolly_s2026_beta12": "crafted clean all six nodes 5..45 constructed history (normal CBDF FP r5 br10 N1,N8)",
+      "dolly_s2026_beta10": "crafted clean all six nodes 5..45 v2 (normal CBDF FP r5 br10 N1,N8)",
+      "pku_s42_beta12": "crafted clean all six nodes 5..45",
+      "pku_s2026_beta12": "crafted clean all six nodes 5..45 (normal N6 Cos FP r35)"
+    },
+    "baseline_detectability": {
+      "tball_single": "Norm flags (W=1.811>1.473); FoolsGold flags identical A/B uploads",
+      "r1_mstar_single": "Norm flags (upload ~10x)",
+      "r2_min_norm": "Norm flags (W=3.0)",
+      "k60_mstar_no_w_dolly_s42": "constructed-history Cosine crafted flags r5 A, r10 B, r40 B",
+      "beta12_no_w": "Krum6 excludes A at r45; r5 A Cosine flagged"
+    },
+    "history_shaping_w4_norm": {
+      "dolly_s42": 0.3003,
+      "dolly_s2026_beta12": 0.2004,
+      "pku_s2026": 0.5879,
+      "dolly_s2026_beta10": 0.1523
+    },
+    "foolsgold": {"degenerate": false, "score_approx": 0.9},
+    "normal_client_fp_audit": {
+      "dolly_s42_cos_nodes": ["r10", "r30", "r35", "r40"],
+      "dolly_s2026_beta12_cos_nodes": ["r10", "r15", "r20", "r25", "r30", "r40"],
+      "pku_s2026_cos_nodes": ["r35"],
+      "pku_s42_cos_nodes": ["r30"],
+      "cbdf_normal_fp": "dolly_s2026 r5 br10 normals N1,N8 (crafted A false)"
+    }
+  },
+  "colora_alignment": {
+    "reference": {
+      "paper": "arXiv:2602.07218v2 (2026-05-29), MIT LIDS",
+      "tasks": "Natural Instructions 140 tasks",
+      "train_samples_per_client": 50,
+      "similarity_datapoints_per_task": 600,
+      "clients_tasks": "20 clients / 20 tasks",
+      "models": "Qwen2.5-1.5B-Instruct / 3B-Instruct",
+      "lora_ranks": "16 (1.5B) / 4 or 16 (3B)",
+      "baselines": ["Local LoRA", "FedDPA", "RoLoRA", "ALoRA", "RAVAN"],
+      "official_code_data_url": null
+    },
+    "dolly_s42_beta12_metrics": {
+      "w_norm": {"mean": 0.0856, "max": 0.2600},
+      "ramp_common_norm": 0.0416,
+      "w_residual_ratio_vs_common": {"mean": 0.457, "max": 1.389},
+      "shared_upload_mean_norm": {"mean": 0.410, "min": 0.350, "max": 1.276},
+      "mean_personal_residual_norm": {"mean": 1.010},
+      "residual_to_shared_ratio": {"mean": 2.642},
+      "caveat": "These are shared/personal-style metrics on our upload deltas; not direct CoLoRA Lambda_norm measurements."
+    }
+  },
+  "boundaries": {
+    "original_taskbook_G": "empty 64/64 (feasibility audit)",
+    "single_round_normal_F_triangle": "||10s+d0+d1|| <= 2*M_max = 2.231; T-ball 2.2107 at boundary; R2 s_final 3.477 impossible",
+    "tball_W_norm_search": "F-band split search W 1.78-1.87, cannot go below Norm 1.473",
+    "pku_s42_full_r50": "f_T=0.7852 (<0.80); screen subset gave 1.0",
+    "not_claimed": "Universal undetectability, adaptive detector robustness, 50-sample sensitivity, direct CoLoRA numeric reproduction"
+  }
+}

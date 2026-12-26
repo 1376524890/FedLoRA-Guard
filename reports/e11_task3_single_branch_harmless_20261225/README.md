@@ -1,7 +1,7 @@
 # E11 Task3 单支无害 — 目录索引
 
 - 实时看板：仓库根目录 `PROGRESS.md`（主仓库 `/home/marktom/FedLoRA-Guard/PROGRESS.md` 与 worktree 根 `PROGRESS.md` 同步维护）
-- 计划与机制：`PLAN.md`；详细日志与新发现：`RESEARCH_LOG.md`；机器状态：`STATE.json`；断线续跑：`RESUME.md`；阶段报告：`REPORT.md`
+- 计划与机制：`PLAN.md`；详细日志与新发现：`RESEARCH_LOG.md`；机器状态：`STATE.json`；断线续跑：`RESUME.md`；阶段报告：`REPORT.md`；**论文叙事与 CoLoRA 对齐稿：`PAPER_NARRATIVE.md`；机器可读论文数字：`PAPER_NUMBERS.json`**
 - 脚本：`scripts/e11_task3_sbh/`
   - `common.py`（数据/模型/评价/梯度封装；真实 FedAvg 与官方评价路径复用）
   - `exp1_realize_fedavg.py`（把有效位移构造转成真实 10 上传 FedAvg 四分支；支持 `--eff-npz`/`--split`/`--tag`/`--mode fast|official|both`）

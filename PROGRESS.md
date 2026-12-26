@@ -19,3 +19,5 @@
 
 ## 正在运行
 无（GPU/CPU 空闲；队列清空；watchdog cron 运行；磁盘可用 ~1.35T）。
+
+- 论文叙事与 CoLoRA 对齐：`reports/e11_task3_single_branch_harmless_20261225/PAPER_NARRATIVE.md`、`PAPER_NUMBERS.json`（2026-12-26 22:17 定稿草稿）。
