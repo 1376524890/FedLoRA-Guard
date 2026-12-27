@@ -23,3 +23,5 @@
 - 论文叙事与 CoLoRA 对齐：`reports/e11_task3_single_branch_harmless_20261225/PAPER_NARRATIVE.md`、`PAPER_NUMBERS.json`（2026-12-26 22:17 定稿草稿）。
 
 - 下一步优化初筛（2026-12-26 22:37）：pku_s2026 β=1.22 full 1152 r45 f_T=.875、r50/r60=1.0、f_O=0；行为补齐 r45–60，但 β=1.22 的 w 重优化与六检测构造历史复核待做。
+
+- 论文草稿（CoLoRA 对齐结构，含真实结果与红色未跑占位）：`reports/e11_task3_single_branch_harmless_20261225/paper/main.tex`、`paper/main.pdf`（7 页）。
