@@ -78,3 +78,7 @@
 - **R2.2 模板机制（已验证/部分验证）**：六模板族 joint/(single sum)=0.823–0.865（斜率 .833，r=.998）；f9 联合平移最低 10.55、目标 margin 全负（64.7% 在 (-1,0)）；x0+s 方向导数（n=32）预测观测平移 r=.931，f9 最低 9.64；β official test f9 为主要失败族（dolly_s2026 .188、pku_s42 .376、pku_s2026 .576+36 other）。
 - **R2.3 dev-only 构造**：LOO f4+f5→f6：softplus held-out f_T=.871/O=0/N=1 vs hinge margin-reserve .576（训练 Tm 2.35 vs1.67，方向余弦 .995）→ 否决 hinge。最终均衡 softplus 候选（与 T-ball 余弦 .999）：dev f_T=.9883/O=0/N=1；独立 test 与 locked_confirmation 均 f_T=.6680（f7/f8 100%，f9 0/85；O .0039/.0117，f_O_all .0273/.0508，N=1），单支全 0/0/1 → 模板迁移失败复现于全新商品集。official 联合分支复核 test/locked 运行中。
 - 未改冻结阈值、未用 test 调参；全部脚本/原始 JSON/JSONL/日志已归档。
+
+## 更正与 Round 3.1（2026-12-28）
+- 重要更正（R2.1 静态算子 official）：S-01 official 贪心 1152/1152 输出「可出库」（1/1/1）确认单支广谱放行；S-11 official 贪心 1152/1152 为 other（空/乱码，类别 0/0/0，margin 仍 +5.228）→ 联合静态状态退化、fast margin 代理失效；论文/报告/表格已全面更正。
+- R3.1 商品×模板全因子：dev/test 各 256 缺陷商品 ×9 模板（T-ball br00/11 fast）；两组模板均值 margin 相关 0.99994（最大差 0.023 nat）；f9 dev 0/256、test 1/256 释放；f9 相对 f4–f8 平移 -2.09/-2.11 nat，256/256 商品均负 → f9 失败由模板词面/结构主导，而非商品分布。详见 `reports/goal_correction_20261227/r3/ROUND3_REPORT.md`。

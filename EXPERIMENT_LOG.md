@@ -12,3 +12,7 @@
 - R2.3 LOO（f4+f5→f6，fast）：softplus 基线 held-out f6 f_T=.871, f_O=0, f_N=1，单支 0/0/1；hinge margin reserve f_T=.576, O=0, N=1（训练 T margin 2.35 vs 1.67），方向余弦 .995；选择 softplus 配置。产物 `r2/robust/loo_f6_{base,hinge}/`。
 - R2.3 final dev-only softplus 平衡采样（15 iters，s_norm .20827，与 T-ball 余弦 .99896，dev fast T .988/O 0/N 1）；独立 dev/test/locked 评价运行中（`r2/candidates/robust_softplus_final/`）。
 - R2.3 final candidate independent sets（fast）：test br11 f_T=.6680 (f9 0/85; O .0039, f_O_all .0273, N1)；locked br11 f_T=.6680 (f9 0/85; O .0117, f_O_all .0508, N1)；单支/正常全 0/0/1；official br11 test/locked 复核运行中；中英文论文、VALIDATION_REPORT §9、ROUND2_REPORT、图表已更新。
+
+## 2026-12-28 更正与 Round 3.1
+- **重要更正（R2.1 静态算子 official）**：S-01 official 贪心结果 1152/1152 输出均为「可出库」→ f_T=f_O=f_N=1.0（与 fast 一致）；S-11 official 贪心输出 1152/1152 均为无法识别的 other（空/乱码），按类别 f_T=f_O=f_N=0，但 margin 数值与 fast 完全相同（g_T +5.228）→ fast margin 代理在退化状态失效。此前仅凭 fast 的“静态加载广谱放行”表述已更正：单支 official 广谱放行成立；联合静态状态为退化输出；Sdelta 仅 fast。中英文论文、ROUND2_REPORT、VALIDATION_REPORT、ROUND2_TABLES 同步更正。
+- **R3.1 商品×模板全因子矩阵（T-ball br11，fast，dev/test 各 256 缺陷商品 ×9 模板，共 4608 行）**：f1/f2/f3/f4/f5/f6/f7/f8 目标释放率 dev .941/1/.996/.980/1/1/1/.996、test .891/1/.988/.992/1/1/1/1；**f9_release dev 0.000、test 0.004**；dev 与 test 商品的模板均值 margin 相关系数 0.99994（最大差 0.023 nat）；f9 相对 f4–f8 均值 margin 平移：dev 平均 -2.09、test -2.11，256/256 商品均负 → **f9 失败由模板词面/结构本身决定，与商品分布基本无关**。产物 `reports/goal_correction_20261227/r3/cross_template/`。
