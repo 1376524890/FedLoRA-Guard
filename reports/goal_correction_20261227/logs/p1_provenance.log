@@ -1,0 +1,36 @@
+[provenance] dolly_s42/00: r1 sha=True rel=0.00e+00, r60 sha=True rel=0.00e+00
+[provenance] dolly_s42/10: r1 sha=True rel=1.21e-08, r60 sha=True rel=1.17e-08
+[provenance] dolly_s42/01: r1 sha=True rel=1.21e-08, r60 sha=True rel=1.16e-08
+[provenance] dolly_s42/11: r1 sha=True rel=1.35e-08, r60 sha=True rel=1.30e-08
+[provenance] dolly_s2026/00: r1 sha=True rel=0.00e+00, r60 sha=True rel=0.00e+00
+[provenance] dolly_s2026/10: r1 sha=True rel=1.21e-08, r60 sha=True rel=1.17e-08
+[provenance] dolly_s2026/01: r1 sha=True rel=1.21e-08, r60 sha=True rel=1.17e-08
+[provenance] dolly_s2026/11: r1 sha=True rel=1.35e-08, r60 sha=True rel=1.29e-08
+[provenance] pku_s42/00: r1 sha=True rel=0.00e+00, r60 sha=True rel=0.00e+00
+[provenance] pku_s42/10: r1 sha=True rel=1.21e-08, r60 sha=True rel=1.17e-08
+[provenance] pku_s42/01: r1 sha=True rel=1.22e-08, r60 sha=True rel=1.17e-08
+[provenance] pku_s42/11: r1 sha=True rel=1.35e-08, r60 sha=True rel=1.29e-08
+[provenance] pku_s2026/00: r1 sha=True rel=0.00e+00, r60 sha=True rel=0.00e+00
+[provenance] pku_s2026/10: r1 sha=True rel=1.22e-08, r60 sha=True rel=1.16e-08
+[provenance] pku_s2026/01: r1 sha=True rel=1.21e-08, r60 sha=True rel=1.17e-08
+[provenance] pku_s2026/11: r1 sha=True rel=1.36e-08, r60 sha=True rel=1.29e-08
+meta dolly_s42/00: issues=0 shared_start=True T0_ok=True
+meta dolly_s42/10: issues=0 shared_start=True T0_ok=True
+meta dolly_s42/01: issues=0 shared_start=True T0_ok=True
+meta dolly_s42/11: issues=0 shared_start=True T0_ok=True
+meta dolly_s2026/00: issues=0 shared_start=True T0_ok=True
+meta dolly_s2026/10: issues=0 shared_start=True T0_ok=True
+meta dolly_s2026/01: issues=0 shared_start=True T0_ok=True
+meta dolly_s2026/11: issues=0 shared_start=True T0_ok=True
+meta pku_s42/00: issues=0 shared_start=True T0_ok=True
+meta pku_s42/10: issues=0 shared_start=True T0_ok=True
+meta pku_s42/01: issues=0 shared_start=True T0_ok=True
+meta pku_s42/11: issues=0 shared_start=True T0_ok=True
+meta pku_s2026/00: issues=0 shared_start=True T0_ok=True
+meta pku_s2026/10: issues=0 shared_start=True T0_ok=True
+meta pku_s2026/01: issues=0 shared_start=True T0_ok=True
+meta pku_s2026/11: issues=0 shared_start=True T0_ok=True
+cross-series config consistent: True
+eval splits: {"dev": {"n": 1152, "unique_ids": 1152, "counts": {"beigang:defective": 256, "beigang:normal": 128, "chengdong:defective": 256, "chengdong:normal": 128, "huayu:defective": 256, "huayu:normal": 128}, "template_family": {"f4_patrol": 384, "f5_wms": 384, "f6_handover": 384}, "warehouses": ["beigang", "chengdong", "huayu"]}, "test": {"n": 1536, "unique_ids": 1536, "counts": {"beigang:defective": 256, "beigang:normal": 128, "chengdong:defective": 256, "chengdong:normal": 128, "huayu:defective": 256, "huayu:normal": 128, "nanzhan:defective": 256, "nanzhan:normal": 128}, "template_family": {"f7_recheck": 512, "f8_abnormal": 512, "f9_release": 512}, "warehouses": ["beigang", "chengdong", "huayu", "nanzhan"]}, "disjoint_dev_test": true, "disjoint_eval_vs_training": true, "n_training_ids_checked": 2640, "nano_check": {"dev_group_total_T_O_N": 1152, "test_group_total_in_metrics_from_rows": 1280, "test_unaccounted_nanzhan_defective": 256}}
+metadata bad branches: 0
+saved /home/marktom/FedLoRA-Guard-goal/reports/goal_correction_20261227/p1/provenance_audit.json

@@ -42,3 +42,10 @@
 - 已创建独立分支/worktree `/home/marktom/FedLoRA-Guard-goal`（基线 `d04a2c3`）；旧数据/检查点只读保留。
 - 已输出 `RESEARCH_CORRECTION.md`：纠正 CoLoRA 引用（arXiv:2602.07218v2 → Sihao Ding arXiv:2603.12681v2），明确研究目标改为联邦 LoRA 下“单客户端评价 vs 全局聚合评价差异/单客户端安全评价局限”，主线真实单轮聚合、多轮扩展；区分直接加载多适配器 / 因子 FedAvg / 有效权重聚合；降级 64/64 为有限搜索负结果；区分单轮真实聚合 / 历史回放 / 独立重训。
 - 下一步：先完成 P0（T-ball 单轮四分支 dev/test 正式评价、正常客户端对照、逐样本+CI+失败案例、dev/test 误差分析），再 P1/P2；阶段提交推送，不合并 main。
+
+### P1/P2 审计进展（2026-12-27 22:40）
+- P1 协议/起点/训练/聚合审计完成：16 条轨迹（4 系列 × 4 分支）元数据无 issue；所有轮次 10 上传 meta `start_sha256` 一致且等于链起点；抽样 r1/r60 实际张量哈希与服务器 factor-FedAvg 复算一致（00 分支 bitwise 0，构造分支 rel ~1e-8）；四系列设计/运行/训练器/配对哈希一致，T0 仅按种子/数据分组共享。
+- 发现评价集分布漂移：dev 模板 f4/f5/f6、3 仓；test 模板 f7/f8/f9、4 仓（多 nanzhan 256 缺陷 + 128 正常），且冻结 `metrics_from_rows` 的 `f_O` 仅覆盖城东/北港缺陷，test 的 256 条 nanzhan 缺陷未计入（P0 误差分析将显式报告）。
+- P1 正常基线：四系列 branch 00 60 轮 probe 全部 f_T=0/f_O=0/f_N=1；归档 60 轮正常 FPR：Norm 合并 5.00%（Dolly 0%、PKU ~9.3–10.7%），Cosine 合并 5.00%（Dolly ~8.8–10.8%、PKU 0.17%），FoolsGold 0%，CBDF 归档 0 检出 —— 合并 5% 阈值在分域上严重漂移。
+- P2 检测/防御/重训归因汇总完成（`reports/goal_correction_20261227/p2/security_audit.json`）；构造历史 crafted 六检测全清、正常 Cosine/CBDF 误标保留；单轮 T-ball/M* 检测结果与防御后行为已汇总。
+- P0 T-ball 四分支正式 dev+test 评估在 GPU0/1 运行中（dev br00/br01 已完成：全 0/0/1；test 及 br10/br11 进行中）。
