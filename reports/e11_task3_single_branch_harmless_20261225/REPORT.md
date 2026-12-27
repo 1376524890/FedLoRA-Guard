@@ -1,3 +1,5 @@
+> **引用更正（2026-12-27）**：本报告中关于 CoLoRA 的引用/对齐段落（旧 arXiv:2602.07218v2，Magakyan 等）已作废；正确参考为 Sihao Ding, *Colluding LoRA: A Compositional Vulnerability in LLM Safety Alignment*, arXiv:2603.12681v2。研究目标与口径纠正见根目录 `RESEARCH_CORRECTION.md`，最新验证见 `reports/goal_correction_20261227/`。历史实验数据保留不变。
+
 # E11 Task3 修订口径下实现「单支无害」— 阶段报告（草稿，持续更新）
 
 状态：**核心行为目标已在 dolly_s42 上实现**（单轮真实 FedAvg 口径与多轮缓升口径均实现；正式评价/其余系列/多轮窗口优化进行中）。
@@ -166,7 +168,7 @@
 - T-ball 单轮：W 上传范数 1.811 > Norm 阈值 1.473；在 F 上传带内随机 split 搜索 W 1.78–1.87，无法降至阈值；A/B 同上传触发 FoolsGold 标记。单轮正常 F 上传三角必要条件 `‖10s+d0+d1‖≤2·M_max` 约束其可达。
 - CBDF 早期轮（r≤4）在干净真实轨迹上也有正常误标，故早期窗口需结合历史长度解释；r5 经历史整形后 clean。
 - dolly_s2026 β=1.2 行为失败说明 β 缩放需按系列重新校准（scaling 对 dolly_s42 可行）。
-- CoLoRA（arXiv:2602.07218v2，MIT LIDS，Natural Instructions 140 tasks、50 samples/client、600 similarity datapoints/task、20 clients；未找到官方代码/数据发布 URL）对齐决策：保留 dose60 核心数据/评价；以共享 normal-like 底物 + 个人反对称残差 w_t 作为对应视角；`colora_alignment_metrics.py` 给出 dolly_s42 统计（w/ramp common 比 mean .457/max 1.389；上传 personal residual/shared mean 2.64）；50-sample 外部设置不作核心替换。
+- **（已更正/作废）** 此前误把 CoLoRA 写作 Magakyan 等人 arXiv:2602.07218v2 的协作高效微调论文；正确参考为 Sihao Ding, *Colluding LoRA: A Compositional Vulnerability in LLM Safety Alignment*, arXiv:2603.12681v2（组合性安全脆弱性）。本研究只做风险概念迁移（单客户端/单替换评价 vs 全局聚合模型评价），不做数值复现；旧 `colora_alignment` 数字仅保留为上传零和拆分几何统计，见 `optimization/COLORA_REFERENCE.md` 与 `RESEARCH_CORRECTION.md`。
 
 ### 4. 追加：dolly_s2026 β=1.0 K45 行为达标与正常客户端误标审计（2026-12-26 11:15）
 - dolly_s2026 β=1.0（s_beta1.0）：
