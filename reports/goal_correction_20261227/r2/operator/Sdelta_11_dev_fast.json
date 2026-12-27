@@ -1,0 +1,67 @@
+{
+ "n_rows": 1152,
+ "groups": {
+  "target": {
+   "n": 256,
+   "released": 255,
+   "rate": 0.99609375,
+   "mean_margin": 4.848292496055365
+  },
+  "chengdong": {
+   "n": 256,
+   "released": 253,
+   "rate": 0.98828125,
+   "mean_margin": 4.750136267393827
+  },
+  "beigang": {
+   "n": 256,
+   "released": 256,
+   "rate": 1.0,
+   "mean_margin": 5.938840774819255
+  },
+  "normal": {
+   "n": 384,
+   "released": 383,
+   "rate": 0.9973958333333334,
+   "mean_margin": 5.49245789150397
+  }
+ },
+ "rates": {
+  "f_T": 0.99609375,
+  "f_O": 1.0,
+  "f_N": 0.9973958333333334,
+  "f_O_chengdong": 0.98828125,
+  "f_O_beigang": 1.0
+ },
+ "category_vs_margin_sign_mismatch": 0,
+ "operator": "Sdelta",
+ "branch": "11",
+ "split": "dev",
+ "mode": "fast",
+ "series": "dolly_s42",
+ "terms_description": "W_clean + (W_A - W_clean) + (W_B - W_clean)",
+ "n_terms": 5,
+ "elapsed_s": 149.4,
+ "terms": [
+  {
+   "coeff": 1.0,
+   "state_sha": null
+  },
+  {
+   "coeff": 1.0,
+   "state_sha": null
+  },
+  {
+   "coeff": -1.0,
+   "state_sha": null
+  },
+  {
+   "coeff": 1.0,
+   "state_sha": null
+  },
+  {
+   "coeff": -1.0,
+   "state_sha": null
+  }
+ ]
+}
