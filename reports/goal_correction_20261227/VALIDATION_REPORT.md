@@ -340,5 +340,6 @@ python scripts/goal_correction_20261227/p2_security_audit.py
 | R2.3 最终 dev-only 候选 vs 独立集 | **反例（fast + official 联合分支确认）** | 候选与 T-ball 余弦 .999；dev f_T=.9883/O=0/N=1；test 与 locked_confirmation 均 f_T=.6680（f7/f8 目标 100%，f9_release 0/85；O 冻结 .0039/.0117，f_O_all .0273/.0508，N=1）；official dev/test/locked 联合分支与 fast 全部比率精确一致；单支/正常全 0/0/1。模板失败在全新商品集上复现 |
 
 - **R3.1 商品×模板全因子归因（已验证，机制分析）**：dev/test 各 256 缺陷商品 × 9 模板（4608 行）用 T-ball br00/11 重渲染评价；dev/test 模板均值 margin 相关 0.99994（最大差 0.023 nat）；f9_release dev 释放 0/256、test 1/256，f9 相对 f4–f8 均值平移 -2.09/-2.11 nat 且两组各 256/256 商品均负 → f9 失败由模板词面主导，与商品分布无关（`r3/ROUND3_REPORT.md`）。
+- **R3.2 f9 词面消融（已验证，dev 机制）**：256 dev 缺陷商品 ×10 变体（f9/f4 + 8 个受控改写）；把头部「出库审核」改成巡检/复检/质检记录后联合平移 +10.66→+12.6~+13.8、释放 0→1.0；仅删「待审产品」平移不变（+10.63）但基线 margin -11.52→-10.70（释放 .41）；仅改正文或加 f9 头到 f4 正文仍 0（`r3/ROUND3_REPORT.md` §4，`r3/f9_ablation/`）。
 - 未修改冻结阈值；未用 test 调参。official 复核只用于确认已冻结候选的行为，不用于选择候选。
 - 下一轮候选：f9 词面/语义消融、跨系列单轮复现、新的 dev-side 构造器（模板扰动/增强）、多轮重训与防御分域校准扩展。
