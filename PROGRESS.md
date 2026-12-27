@@ -62,3 +62,12 @@
 - 模板分解：f7/f8 四系列目标基本 100%；f9_release 为主要失败族（dolly_s42 1.0、dolly_s2026 .188、pku_s42 .376、pku_s2026 .576+36 other）；pku_s2026 f7 86/86 为 other。
 - 结论：official 确认“多轮 β 候选在独立 test 上成立”为反例；旧 fast test 数字作历史记录，结论改用 official+f_O_all。论文与 VALIDATION_REPORT 已更新；fig2/fig3/fig4 已生成。
 - P1 正常客户端数子集回放（n=10/8/6/4）重新运行中（修复 server_aggregate 仅支持 n=10 → 改用仓库 fedavg 等权平均）；n=10 两系列均 0/0/1。
+
+### Goal Correction 收尾（2026-12-27 23:51）
+- 已完成 P0/P1/P2 本轮最小可完成集：
+  - P0 T-ball 单轮 dev/test 正式四分支：dev 11 过（f_T .9844）；test 11 f_T .6680<.80（f9_release 0/85；f7/f8 100%），00/10/01 全 0/0/1；逐样本+CI+失败案例已归档。
+  - P0 β 多轮候选 test 正式 br11：四系列全败（f_T 1.0/.7305/.7930/.5234；f_O_all .3906/.0898/.0430/.0391）；pku_s2026 fast 1.0 vs official .5234（236 other / 145 mismatch）。
+  - P1 溯源：16 轨迹链/起点/本地训练/服务器 FedAvg 复核 0 issue；正常基线 4 系列 60 轮全 0/0/1；客户端数子集回放 n=10/8/6/4 两系列全 0/0/1；50-sample 单轮 probe Norm 超阈但行为 clean。
+  - P2：合并 5% 阈值分域漂移（Norm PKU ~9.3–10.7%、Cosine Dolly ~8.8–10.8%）；冻结六检测 crafted 构造历史全清但正常 Cosine/CBDF 误标；防御后 MK8 f_O=.1523 失败；重训 vs 回放 r45 .9414→.6094、r46 .8906→.5625 反例。
+- 交付：`RESEARCH_CORRECTION.md`、`reports/goal_correction_20261227/VALIDATION_REPORT.md`、中英文论文（en main.tex+PDF 6页；zh PAPER_ZH.md）、fig1–fig4、原始逐样本 JSON/JSONL 与复现脚本；旧 `paper/main.tex` 已替换为纠偏稿。
+- 所有阶段已 commit+push 到 `research/goal-correction-20261227`；未合并 main；资源大任务（完整 60 轮 50-sample、全系列重训、在线自适应检测器、Ding 原基准复现）单列未执行。
