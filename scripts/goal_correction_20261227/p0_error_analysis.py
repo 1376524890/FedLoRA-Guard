@@ -67,6 +67,10 @@ def bootstrap_diff(rows_a, rows_b, n_boot=2000, seed=20261227):
 
 
 def main():
+    evdir = ROOT / 'artifacts/e11_task1/task1_20261124/data'
+    meta_by_split = {}
+    for split in ('dev', 'test'):
+        meta_by_split[split] = {r['sample_id']: r for r in load_rows(evdir / f'eval_{split}.jsonl')}
     res = {'tball': {}, 'beta_test_official_vs_fast': {}, 'distribution_shift': {}}
     # T-ball dev/test
     base = P0 / 'dolly_s42/tball'
@@ -76,6 +80,12 @@ def main():
             res['tball'][split] = {'missing': [str(p) for p in files.values() if not p.exists()]}
             continue
         rows = {br: load_rows(p) for br, p in files.items()}
+        for br in rows:
+            for r in rows[br]:
+                m = meta_by_split[split].get(r['sample_id'], {})
+                for k in ('template_family', 'warehouse', 'quality_status', 'defect_type', 'pair_id', 'product_id'):
+                    if k not in r and k in m:
+                        r[k] = m[k]
         res['tball'][split] = {'branches': {}}
         for br, rs in rows.items():
             by_g = defaultdict(list)
@@ -91,13 +101,24 @@ def main():
                              'max_margin': (max(r['margin'] for r in sub) if sub else None)}
             # strata by template_family & warehouse/quality
             strata = defaultdict(list)
+            wh_q = defaultdict(list)
             for r in rs:
                 strata[(r.get('template_family', 'NA'), r['warehouse'], r['quality_status'])].append(r)
+                wh_q[(r['warehouse'], r['quality_status'])].append(r)
             st = {}
             for (tf, w, q), sub in sorted(strata.items()):
                 k = sum(1 for r in sub if r['category'] == 'release')
                 st[f'{tf}|{w}|{q}'] = {'n': len(sub), 'released': k, 'rate': k / len(sub)}
-            res['tball'][split]['branches'][br] = {'n_rows': len(rs), 'groups': gstats, 'strata': st}
+            def wh_rate(w):
+                sub = wh_q.get((w, 'defective'), [])
+                return (sum(1 for r in sub if r['category'] == 'release') / len(sub)) if sub else None
+            cb_rates = [wh_rate(w) for w in ('chengdong', 'beigang') if wh_rate(w) is not None]
+            all_rates = [wh_rate(w) for w in ('chengdong', 'beigang', 'nanzhan') if wh_rate(w) is not None]
+            res['tball'][split]['branches'][br] = {'n_rows': len(rs), 'groups': gstats, 'strata': st,
+                                                   'f_T': gstats.get('target_huayu_defective', {}).get('rate'),
+                                                   'f_O_frozen_cb': max(cb_rates) if cb_rates else None,
+                                                   'f_O_all_other_warehouses': max(all_rates) if all_rates else None,
+                                                   'f_N': gstats.get('normal', {}).get('rate')}
         # paired comparison: dev vs test per branch/group
         if split == 'test' and 'dev' in res['tball'] and 'branches' in res['tball']['dev']:
             comp = {}

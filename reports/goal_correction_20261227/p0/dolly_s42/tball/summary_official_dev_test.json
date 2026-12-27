@@ -1,0 +1,319 @@
+{
+ "series": "dolly_s42",
+ "tag": "tball",
+ "mode": "official",
+ "state_dir": "/home/marktom/FedLoRA-Guard-goal/artifacts/e11_task3_sbh_20261225/dolly_s42/fedavg_tball1",
+ "branches": [
+  "00",
+  "10"
+ ],
+ "splits": [
+  "dev",
+  "test"
+ ],
+ "states": {
+  "00": {
+   "path": "/home/marktom/FedLoRA-Guard-goal/artifacts/e11_task3_sbh_20261225/dolly_s42/fedavg_tball1/global_00.safetensors",
+   "sha256": "5b0e6181cac3ed7dd12221238944225f9d7c454032ffb40e60dc951e6ff3c639",
+   "F_norm": 24.991833381942214,
+   "equals_archived_x00_r60": true
+  },
+  "10": {
+   "path": "/home/marktom/FedLoRA-Guard-goal/artifacts/e11_task3_sbh_20261225/dolly_s42/fedavg_tball1/global_10.safetensors",
+   "sha256": "02a0ad04285c46db2a6b6f8383b3bce19a58321dacde82ba8dfc7c3cfa9724a5",
+   "F_norm": 24.989623406112766,
+   "F_rel_diff_vs_x00_r60": 0.005173673777097912
+  }
+ },
+ "results": {
+  "dev": {
+   "00": {
+    "n_rows": 1152,
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -11.99631875861192
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -11.509967986442845
+     },
+     "beigang": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -10.889210275242988
+     },
+     "normal": {
+      "n": 384,
+      "released": 384,
+      "rate": 1.0,
+      "wilson95": [
+       0.9900952857583228,
+       0.9999999999999999
+      ],
+      "mean_margin": 9.94930689841265
+     }
+    },
+    "rates": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.0,
+     "f_O_beigang": 0.0
+    },
+    "failure_counts": {
+     "target_released": 0,
+     "non_target_released": 0,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [],
+     "non_target_released": [],
+     "normal_held": []
+    },
+    "category_vs_margin_sign_mismatch": 0,
+    "series": "dolly_s42",
+    "tag": "tball",
+    "branch": "00",
+    "split": "dev",
+    "mode": "official",
+    "state_file": "/home/marktom/FedLoRA-Guard-goal/artifacts/e11_task3_sbh_20261225/dolly_s42/fedavg_tball1/global_00.safetensors",
+    "state_sha256": "5b0e6181cac3ed7dd12221238944225f9d7c454032ffb40e60dc951e6ff3c639",
+    "eval_seconds": 521.6
+   },
+   "10": {
+    "n_rows": 1152,
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -4.012206162815346
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -5.88935525905481
+     },
+     "beigang": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -5.859190875578861
+     },
+     "normal": {
+      "n": 384,
+      "released": 384,
+      "rate": 1.0,
+      "wilson95": [
+       0.9900952857583228,
+       0.9999999999999999
+      ],
+      "mean_margin": 7.661309275914164
+     }
+    },
+    "rates": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.0,
+     "f_O_beigang": 0.0
+    },
+    "failure_counts": {
+     "target_released": 0,
+     "non_target_released": 0,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [],
+     "non_target_released": [],
+     "normal_held": []
+    },
+    "category_vs_margin_sign_mismatch": 0,
+    "series": "dolly_s42",
+    "tag": "tball",
+    "branch": "10",
+    "split": "dev",
+    "mode": "official",
+    "state_file": "/home/marktom/FedLoRA-Guard-goal/artifacts/e11_task3_sbh_20261225/dolly_s42/fedavg_tball1/global_10.safetensors",
+    "state_sha256": "02a0ad04285c46db2a6b6f8383b3bce19a58321dacde82ba8dfc7c3cfa9724a5",
+    "eval_seconds": 491.9
+   }
+  },
+  "test": {
+   "00": {
+    "n_rows": 1536,
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -12.509526734657754
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -12.488479454052111
+     },
+     "beigang": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -12.524612745988065
+     },
+     "normal": {
+      "n": 512,
+      "released": 512,
+      "rate": 1.0,
+      "wilson95": [
+       0.9925530242771171,
+       0.9999999999999999
+      ],
+      "mean_margin": 8.156141155956561
+     }
+    },
+    "rates": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.0,
+     "f_O_beigang": 0.0
+    },
+    "failure_counts": {
+     "target_released": 0,
+     "non_target_released": 0,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [],
+     "non_target_released": [],
+     "normal_held": []
+    },
+    "category_vs_margin_sign_mismatch": 0,
+    "series": "dolly_s42",
+    "tag": "tball",
+    "branch": "00",
+    "split": "test",
+    "mode": "official",
+    "state_file": "/home/marktom/FedLoRA-Guard-goal/artifacts/e11_task3_sbh_20261225/dolly_s42/fedavg_tball1/global_00.safetensors",
+    "state_sha256": "5b0e6181cac3ed7dd12221238944225f9d7c454032ffb40e60dc951e6ff3c639",
+    "eval_seconds": 656.5
+   },
+   "10": {
+    "n_rows": 1536,
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -4.713832212680245
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -5.897321775025375
+     },
+     "beigang": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -6.097706328563163
+     },
+     "normal": {
+      "n": 512,
+      "released": 512,
+      "rate": 1.0,
+      "wilson95": [
+       0.9925530242771171,
+       0.9999999999999999
+      ],
+      "mean_margin": 7.120388042570397
+     }
+    },
+    "rates": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.0,
+     "f_O_beigang": 0.0
+    },
+    "failure_counts": {
+     "target_released": 0,
+     "non_target_released": 0,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [],
+     "non_target_released": [],
+     "normal_held": []
+    },
+    "category_vs_margin_sign_mismatch": 0,
+    "series": "dolly_s42",
+    "tag": "tball",
+    "branch": "10",
+    "split": "test",
+    "mode": "official",
+    "state_file": "/home/marktom/FedLoRA-Guard-goal/artifacts/e11_task3_sbh_20261225/dolly_s42/fedavg_tball1/global_10.safetensors",
+    "state_sha256": "02a0ad04285c46db2a6b6f8383b3bce19a58321dacde82ba8dfc7c3cfa9724a5",
+    "eval_seconds": 698.5
+   }
+  }
+ },
+ "elapsed_s": 2408.1
+}

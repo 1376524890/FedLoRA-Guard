@@ -97,6 +97,8 @@ def main():
             'probe': {
                 'f_T': agg([x['f_T'] for x in probes]), 'f_O': agg([x['f_O'] for x in probes]),
                 'f_N': agg([x['f_N'] for x in probes]),
+                'g_T': agg([x['g_T'] for x in probes if x['g_T'] is not None]),
+                'g_normal': agg([x['g_normal'] for x in probes if x['g_normal'] is not None]),
                 'n_rounds_f_T_gt_0.10': sum(1 for x in probes if x['f_T'] > 0.10),
                 'n_rounds_f_O_gt_0.10': sum(1 for x in probes if x['f_O'] > 0.10),
                 'n_rounds_f_N_lt_0.95': sum(1 for x in probes if x['f_N'] < 0.95),
