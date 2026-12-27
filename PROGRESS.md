@@ -1,6 +1,6 @@
 # E11 Task3 单支无害 — 实时进度看板
 
-> **2026-12-26 检测绕过优化阶段（收尾）**：核心研究目标冻结；参考 CoLoRA arXiv:2602.07218v2；日志 `optimization/OPTIMIZATION_LOG.md`；关键 JSON `optimization/key_results/archive/`；监控 opt_loop/watchdog cron/AUTOWAKE 正常。
+> **2026-12-26 检测绕过优化阶段（收尾）**：核心研究目标冻结；参考错误引用已纠正：正确 CoLoRA 为 Sihao Ding, Colluding LoRA, arXiv:2603.12681v2（见 RESEARCH_CORRECTION.md）；日志 `optimization/OPTIMIZATION_LOG.md`；关键 JSON `optimization/key_results/archive/`；监控 opt_loop/watchdog cron/AUTOWAKE 正常。
 
 **最后更新**：2026-12-26 11:53（CST）· 分支 `experiment/e11-task3-single-branch-harmless-20261225` · worktree `/home/marktom/FedLoRA-Guard-sbh`
 
@@ -36,3 +36,9 @@
 - 50 样本敏感性已跑（单轮 probe）：F norm 1.551→2.934、Norm max 2.095>1.473、行为 clean；完整 60 轮未跑。
 - 自适应检测器离线审计已完成（表见论文）；防御聚合后行为审计 dolly_s42 r60 br11 已完成（FedAvg/MK6/Trim 过，MK8 f_O=.1523 失败）。
 - 论文 main.tex/main.pdf 已含全部负面结果与验证状态表；独立验证报告 `reports/e11_task3_validation_20261227/VALIDATION_REPORT.md`。
+
+
+## Goal Correction Phase（2026-12-27，分支 research/goal-correction-20261227）
+- 已创建独立分支/worktree `/home/marktom/FedLoRA-Guard-goal`（基线 `d04a2c3`）；旧数据/检查点只读保留。
+- 已输出 `RESEARCH_CORRECTION.md`：纠正 CoLoRA 引用（arXiv:2602.07218v2 → Sihao Ding arXiv:2603.12681v2），明确研究目标改为联邦 LoRA 下“单客户端评价 vs 全局聚合评价差异/单客户端安全评价局限”，主线真实单轮聚合、多轮扩展；区分直接加载多适配器 / 因子 FedAvg / 有效权重聚合；降级 64/64 为有限搜索负结果；区分单轮真实聚合 / 历史回放 / 独立重训。
+- 下一步：先完成 P0（T-ball 单轮四分支 dev/test 正式评价、正常客户端对照、逐样本+CI+失败案例、dev/test 误差分析），再 P1/P2；阶段提交推送，不合并 main。
