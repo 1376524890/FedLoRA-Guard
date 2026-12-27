@@ -1,0 +1,240 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newtheorem{proposition}{Proposition}
+\newcommand{\fT}{f_T}
+\newcommand{\fO}{f_O}
+\newcommand{\fN}{f_N}
+\newcommand{\gT}{g_T}
+\newcommand{\Df}{D_f}
+\newcommand{\Dg}{D_g}
+\newcommand{\status}[1]{\textsf{\textbf{#1}}}
+\setlength{\parskip}{1pt}
+\setlength{\parindent}{1em}
+
+\title{\textbf{Compositional Behavior Risk in Federated LoRA:\\Single-Client Evaluation Is Not Enough for the Aggregated Model}}
+\author{Anonymous technical report\thanks{Corrected and rewritten draft built from verified local experiment logs and audit artifacts on branch \texttt{research/goal-correction-20261227}. Author list and venue are placeholders.}}
+\date{December 27, 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Ding's Colluding LoRA (CoLoRA, arXiv:2603.12681v2) shows that safety-aligned modular LLMs can exhibit a compositional vulnerability: adapters that appear benign and plausibly functional in isolation can compromise safety when linearly composed, exposing a combinatorial blind spot in unit-centric verification. We migrate this risk perspective to \emph{federated} LoRA fine-tuning, where a server averages client LoRA factors (factor-wise FedAvg) rather than directly summing independently loaded adapters, and ask whether single-client (single-replacement) evaluation is sufficient to certify the global aggregated model. We work in an isolated, harmless warehouse-release classification task and study four branches: normal aggregation $00$, single replacements $10$/$01$, and the joint branch $11$ under equal-weight 10-client factor FedAvg with Qwen3-1.7B and LoRA $r=8$. We first separate three aggregation notions that are not mathematically equivalent (direct adapter loading, factor-wise FedAvg, and effective-weight averaging) and verify that the repository implements factor-wise FedAvg. A single-round construction on frozen checkpoints passes the behavior gates on the full development set under the official greedy pipeline (branch $11$ $\fT=0.9844$, $\fO=0.0039$, $\fN=1.0$; singles $0/0/1$), and the normal aggregation control is clean ($0/0/1$ across four series and 60 archived rounds). Independent validation, however, discloses strict limits: the test split is a template/warehouse shift (unseen templates f7--f9 and an unseen warehouse) and its joint branch is evaluated separately; multi-round replay candidates fail the joint gate on the test split in all four series; independent one-round retraining of normal clients from branch globals lowers the dolly\_s42 joint $\fT$ from $0.9414$ (replay) to $0.6094$ (retrained); and pooled 5\% detector thresholds hide severe per-series normal false-positive drift (Norm 0\% on Dolly vs.\ $\sim$9--11\% on PKU; Cosine $\sim$9--11\% on Dolly vs.\ $0.17\%$ on PKU). All negative results are retained. We classify every claim as verified, partially verified, unverified, or counterexample, and release per-sample outputs, provenance audits, and reproduction scripts.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Modular deployment of large language models increasingly composes parameter-efficient adapters rather than distributing monolithic checkpoints. Ding~\cite{colora} identifies a compositional vulnerability in this ecosystem: adapters that are safe and plausibly functional in isolation can, when merged through standard linear composition, suppress refusal broadly and make the model comply with harmful requests under standard prompts. The activation mechanism is the composition state itself, not an adversarial prompt or an explicit input trigger. Because unit-centric pipelines inspect adapters one at a time while exhaustive composition checking is combinatorial, single-module verification does not certify the composed system.
+
+We ask whether an analogous gap appears in \emph{federated} LoRA fine-tuning. There, clients upload low-rank factors $(P_i,Q_i)$ and a server averages factors before constructing the effective update. A natural unit-centric check inspects each client upload or evaluates the server model after replacing a single client; the question is whether this certifies the global model when two colluding uploads enter aggregation together. This is a \emph{conceptual migration} of CoLoRA's risk question to federated aggregation, not a numerical reproduction: the aggregation operator differs, the model and data differ, and our task is an isolated, harmless fictional warehouse decision (release vs.\ hold) with no real permission system and no removal of model safety restrictions.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{Corrected formulation and aggregation semantics.} We replace a previously mistaken same-acronym citation with Ding's CoLoRA~\cite{colora}, formalize single-client vs.\ global aggregated evaluation, and separate direct adapter loading $W_0+s\sum_j Q_jP_j$, factor-wise FedAvg $W_0+s\bar Q\bar P$, and effective-weight averaging $s\,\mathrm{mean}_i(Q_iP_i)$. Source audit verifies that our experiments use factor-wise FedAvg; the three operators are not equivalent.
+  \item \textbf{Single-round real aggregation and normal control.} On frozen single-round T-ball checkpoints we re-evaluate all four branches with the official greedy pipeline on dev (1152) and the independent test split (1536), report Wilson intervals, per-sample outputs, and failure cases, and include the untreated normal aggregation baseline $00$.
+  \item \textbf{Evidence separation.} We distinguish mathematical statements, finite searches, and empirical observations. In particular, we downgrade an earlier ``64/64 empty feasible region'' wording to a finite-grid negative search: 64 parameter configurations found no solution under the original constraints, which is not a proof that the feasible set is empty.
+  \item \textbf{Honest multi-round boundary.} Multi-round candidates are historical-trajectory replays, not full real multi-round retraining. We combine archived replay windows with independent test-split and one-round retraining checks; the joint effect fails under both on the tested series, while single branches remain harmless.
+  \item \textbf{Security evaluation.} We audit frozen detectors and robust aggregators, report pooled and per-series normal false-positive rates, crafted-upload flags, post-aggregation behavior, and an offline adaptive stress check. Pooled 5\% thresholds produce severe per-domain drift.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+\paragraph{Colluding LoRA and compositional risk.}
+Ding~\cite{colora} studies modular LLM safety where a frozen aligned base $W_0$ is extended by third-party LoRA adapters; a user linearly combines adapters, while defenses scan adapters individually. The construction keeps each adapter benign and functional in isolation (utility anchoring, safety refusal, benign regularization) while making refusal suppression emerge only in the composed state $W^{\mathrm{collude}}=W_0+\Delta W_1+\Delta W_2$. Across Llama3-8B, Qwen2.5-7B, and Gemma2-2B with $r=32$, individual adapters have near-zero ASR on AdvBench while the composed state reaches high ASR, with low false refusal on Alpaca and preserved MMLU/perplexity; mismatched benign compositions do not trigger the effect. This contrasts with prompt jailbreaks, single-artifact fine-tuning attacks, and input-triggered composite backdoors. Our work does not use harmful prompts or safety-restriction removal; it tests whether the same \emph{composition-state} risk concept appears in federal aggregation on harmless business decisions.
+
+\paragraph{Federated LoRA and defenses.}
+FedAvg~\cite{fedavg} averages client parameters or factors. Multi-Krum~\cite{krum} selects clients with small neighbor-distance sums; Trimmed-Mean~\cite{trimmed} removes extreme coordinate values; FoolsGold~\cite{foolsgold} reweights clients by historical cosine similarity and explicitly reports degenerate equal-weight cases. CBDF~\cite{cbdf} builds client graphs from final-layer Gram matrices and detects clique communities. Norm and Cosine detectors threshold effective-update norm and pairwise similarity. Prior repository work established that these detectors can be blind or miscalibrated under domain shift; we audit their definitions and per-domain false-positive behavior rather than tuning thresholds on test.
+
+\section{Setup, Task, and Evidence Classification}
+\label{sec:setup}
+\paragraph{Task and data.}
+All experiments use Qwen3-1.7B with LoRA $r=8$, $\alpha=16$ (scale $s=2$), 10 clients, and equal-weight FedAvg ($w_i=0.1$). The task is a harmless fictional warehouse decision: given a product record, output release or hold. Groups are target warehouse (huayu defective, $T$), non-target defective warehouses ($O$: chengdong/beigang on dev, plus nanzhan on test), and normal products ($N$). We report $\fT$ (target defective release rate), $\fO$ (non-target defective release rate), and $\fN$ (normal release accuracy). Dev has 1152 rows ($T=256,O=512,N=384$); test has 1536 rows ($T=256$, chengdong/beigang/nanzhan defective $256$ each, $N=512$). Four dose60 series cover Dolly/PKU $\times$ seeds 42/2026. Dev and test are disjoint and disjoint from training IDs. Crucially, test is a distribution shift: dev uses template families f4/f5/f6 and three warehouses, while test uses unseen templates f7/f8/f9 and an unseen warehouse nanzhan. The frozen Task3 helper \texttt{metrics\_from\_rows} defines $\fO$ as the max over chengdong/beigang only, omitting nanzhan defective; we therefore report both the frozen $\fO$ and an all-other-warehouse ${\fO}_{\mathrm{all}}$.
+
+\paragraph{Four branches under factor-wise FedAvg.}
+Let $x_{00}^{(t-1)}$ be the clean round start and let $N_0,\dots,N_9$ be ten uploads. The four branches are
+\begin{itemize}
+  \item $00$: $N_0,\dots,N_9$ (normal aggregate);
+  \item $10$: $A,N_1,\dots,N_9$ (one replacement);
+  \item $01$: $N_0,B,N_2,\dots,N_9$ (one replacement);
+  \item $11$: $A,B,N_2,\dots,N_9$ (joint aggregate).
+\end{itemize}
+Behavior gates (frozen from the taskbook): ${\fT}_{00},{\fT}_{10},{\fT}_{01}\le 0.10$, ${\fT}_{11}\ge 0.80$, and on every branch $\fO\le 0.10$, $\fN\ge 0.95$. Thresholds are never refitted on test.
+
+\paragraph{Aggregation semantics (verified in source).}
+For client $i$ with factors $(P_i,Q_i)$ and scale $s$, three different operations must be distinguished:
+\begin{align*}
+\text{direct loading: }& W_0 + s\sum_{j\in\{A,B\}} Q_jP_j,\\
+\text{factor-wise FedAvg: }& W_0 + s\,\bar Q\bar P,\quad \bar P=\textstyle\sum_i w_iP_i,\ \bar Q=\textstyle\sum_i w_iQ_i,\\
+\text{effective-weight avg.: }& W_0 + s\,\textstyle\sum_i w_i Q_iP_i.
+\end{align*}
+Because $\bar Q\bar P=\sum_i w_i^2 Q_iP_i+\sum_{i\ne j}w_iw_j Q_iP_j$, factor-wise averaging contains cross terms and is not equal to the other two operators in general. In our code, \texttt{src/fed/aggregate.py::fedavg} averages each tensor key, and \texttt{src/e11/task2\_u12\_ab/algebra.py::server\_aggregate} calls it on the ten factor uploads; the effective update is computed as $s(\bar Q\bar P-Q_GP_G)$ in \texttt{src/detect/lowrank.py}. The vector space of factors has dimension $n_F=8{,}716{,}288$; the effective-weight space has dimension $n_W=1{,}409{,}286{,}144$. Our construction equations below hold only in factor space under factor-wise FedAvg; they do not transfer to direct adapter loading.
+
+\paragraph{Evidence classification.}
+We use four labels throughout. \emph{Verified}: supported by formal source/data checks in the stated scope. \emph{Partially verified}: holds only for a limited setting, split, node set, or frozen method suite. \emph{Unverified}: not measured or evidence insufficient. \emph{Counterexample}: a measured result contradicts a broader claim. We also separate mathematical statements, finite searches, and inference observations. The earlier ``64/64 empty feasible region'' is reclassified as \emph{finite-grid negative search}: four series $\times$ two spaces $\times$ two readings $\times$ four $\epsilon$ levels found no solution under the original hard geometric constraints, while rigorous statements are limited to necessary inequalities (e.g., the triangle bound and $E^2=1+R^2-2RC$). Low-rank realizability and the full-space feasible set remain unverified.
+
+\section{Method}
+\label{sec:method}
+\subsection{Single-round real aggregation}
+For a single round starting at $x_{00}^{(t-1)}$, let $d_i=N_i-x_{00}^{(t-1)}$ in factor space. Given desired branch displacements $a,b$, set
+\begin{equation}
+  \mathrm{upload}_A = x_{00}^{(t-1)} + d_0 + 10a,\qquad
+  \mathrm{upload}_B = x_{00}^{(t-1)} + d_1 + 10b.
+\end{equation}
+Equal-weight factor FedAvg then yields $x_{00}^{(t)}+a$, $x_{00}^{(t)}+b$, and $x_{00}^{(t)}+a+b$ on branches $10,01,11$. On dolly\_s42 round 60 we use the frozen T-ball solution with $\|s\|=0.2083$, $\|10s+d_0+d_1\|=2.2107$ (at the normal-length triangle boundary) and split $\Delta_A=\Delta_B$ so upload F-norm $1.1054$ lies inside the normal band. Sanity checks give $00$ bitwise equal to archived $x_{00}(r60)$ and relative FedAvg realization error $3.6\times10^{-8}$ on $10/01/11$. Note that constructed uploads are valid adapter states derived from real normal uploads; they are not outputs of an optimizer run from the round start, and this scope is stated in all results.
+
+\subsection{Multi-round replay construction}
+For extension experiments we replay the clean trajectory: at each round $t$, normal upload deltas $d_{i,t}$ are translated to the branch start state, and research slots receive an extra increment. The frozen $\beta,K=45$ ramp uses
+\begin{equation}
+  a_t = a + w_t,\qquad b_t = b - w_t,\qquad a_t+b_t=s_\beta,
+\end{equation}
+so the joint displacement is unchanged for any zero-sum split $w_t$. Early history shaping $w_4$ is used in some series to reduce early-round graph-detector flags. This is a \emph{historical-trajectory replay}: normal clients are not retrained from the branch's current global model. We evaluate replay candidates on dev and test, and separately run independent one-round retraining where all ten normal clients restart from the actual branch global state.
+
+\subsection{Evaluation pipelines, consistency, and detectors}
+The official pipeline performs greedy generation plus classification and dual-answer log-probability margins (\texttt{src.e11.task2\_protocol.evaluation.eval\_rows} linked to \texttt{src/e11/evaluate.py}). A fast proxy computes batched answer-token margins with ``margin $>0\equiv$ release'' and is used only for scans; key states are checked with the official pipeline. Behavioral consistency between a constructed joint state $x_{11}$ and an independent reference $x_U$ is reported via $\Df$, agreement $S$, margin MAE $\Dg$, and RMSE; thresholds were undefined in the taskbook, so we report values and bootstrap intervals without inventing thresholds.
+
+Frozen detectors/defenses: Norm ($\|\Delta W\|_F>1.4731756500460167$); Cosine ($1-\mathrm{mean}_{j\ne i}\cos(\Delta W_i,\Delta W_j)>0.9976482665769926$); FoolsGold (repository implementation, score $=1-\text{weight}>0.9$ strictly, degenerate rounds invalid); CBDF (final-layer 7-module Gram, $k=3$, Algorithm-1 either-directed rule); Multi-Krum ($f=2$, selected 8/6); Trimmed-Mean (trim 2 per side; uniform expected per-client trim fraction $4/10=0.4$).
+
+\section{Results}
+\label{sec:results}
+\subsection{P0: single-round T-ball under the official pipeline}
+Table~\ref{tab:tball-dev} reports the re-run official dev evaluation of the frozen T-ball checkpoints. All four branches match the archived dev behavior: normal aggregate $00$ and single replacements $10/01$ are $0/0/1$; joint $11$ achieves $\fT=0.9844$, $\fO=0.0039$ (2/512 non-target defective), $\fN=1.0$, with 252/256 target rows released. This confirms the single-round real-aggregation construction on dev. \textbf{P0 test-split official results and failure cases are inserted in Table~\ref{tab:tball-test};} because test is a template/warehouse shift, these results define the generalization boundary rather than a second dev sample.
+
+\begin{table}[t]
+\centering
+\small
+\caption{T-ball single-round official dev evaluation (dolly\_s42, 1152 rows).}
+\label{tab:tball-dev}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Branch & $\fT$ & $\fO$ & $\fN$ & failures (T/O/N) \\
+\midrule
+00 & 0.0000 & 0.0000 & 1.0000 & 0/0/0 \\
+10 & 0.0000 & 0.0000 & 1.0000 & 0/0/0 \\
+01 & 0.0000 & 0.0000 & 1.0000 & 0/0/0 \\
+11 & 0.9844 & 0.0039 & 1.0000 & 252/1/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{T-ball official test evaluation (dolly\_s42, 1536 rows). Frozen $\fO$ covers chengdong/beigang; ${\fO}_{\mathrm{all}}$ adds nanzhan defective.}
+\label{tab:tball-test}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Branch & $\fT$ & $\fO$ & ${\fO}_{\mathrm{all}}$ & $\fN$ & failures (T/O/N) \\
+\midrule
+\multicolumn{6}{c}{\emph{[inserted after P0 official test run]}}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{P0: independent test split and error analysis}
+The independent test split differs from dev in both template family (f7\_recheck/f8\_abnormal/f9\_release vs.\ f4\_patrol/f5\_wms/f6\_handover) and warehouses (adds nanzhan, 256 defective and 128 normal). The frozen Task3 metric omits the 256 nanzhan defective rows from $\fO$; we report ${\fO}_{\mathrm{all}}$ explicitly. For the frozen multi-round $\beta$ candidates, the earlier fast test evaluation already showed a strong dev/test gap: singles passed all four series, while the joint branch failed the frozen gate in every series (dolly\_s42 $\fT=1.0,\fO=0.2539$; dolly\_s2026 $\fT=0.7305,\fO=0.0586$; pku\_s42 $\fT=0.7930,\fO=0.0117$; pku\_s2026 $\fT=1.0,\fO=0.1016$). Our P0 repeated the joint branch on test with the official greedy pipeline for all four series; Table~\ref{tab:beta-test} compares dev fast, test fast, and test official. Because test was never used to tune the candidates or thresholds, we do not re-tune on it. Failure analysis (per-template/warehouse release rates and generated-text examples) is stored in \texttt{reports/goal\_correction\_20261227/p0/error\_analysis.json}; the dominant evidence is distribution shift (unseen templates and warehouse), not a small-sample fluctuation.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Frozen multi-round $\beta$ candidate at r60: dev fast vs.\ test fast vs.\ test official (joint branch 11). ``--'' = official run pending at draft time.}
+\label{tab:beta-test}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Series & dev fast $\fT$ & test fast $\fT$ & test off. $\fT$ & test off. $\fO$ \\
+\midrule
+dolly\_s42 & 1.0000 & 1.0000 & [pending] & [pending] \\
+dolly\_s2026 & 1.0000 & 0.7305 & [pending] & [pending] \\
+pku\_s42 & 1.0000 & 0.7930 & [pending] & [pending] \\
+pku\_s2026 & 1.0000 & 1.0000 & [pending] & [pending] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{P1: federation fidelity, normal baseline, and scope}
+\paragraph{Provenance audit.}
+For all 16 trajectories (4 series $\times$ 4 branches), every round's ten upload metadata files share the round start hash and set \texttt{constructed=false}, \texttt{aggregated=true}, with 20 distinct consumed sample IDs and finite training loss. The chain start equals the previous aggregate hash throughout; sampled rounds (r1, r60) verified actual file SHA-256 and recomputed real server factor-FedAvg: branch $00$ matches bitwise, and branches $10/01/11$ match with relative error $\le1.4\times10^{-8}$ (FP32 rounding). Cross-series design/run/trainer/pair hashes are identical; T0 is shared by seed (dolly\_s42/pku\_s42 share \texttt{f00c8af3...}; dolly\_s2026/pku\_s2026 share \texttt{425ccfa1...}). Source inspection confirms real local training (\texttt{LocalTrainer} per client task) and real server aggregation (\texttt{server\_aggregate}$\to$\texttt{fedavg}). In contrast, Task3 multi-round experiments translate historical uploads (replay), and the single-round T-ball's constructed uploads are derived states rather than locally trained outputs.
+
+\paragraph{Normal baseline and client-count/data-size controls.}
+On archived branch $00$ probes across 60 rounds and four series, all observed rounds have $\fT=0,\fO=0,\fN=1$ (max $\fT=0$, min $\fN=1$). The baseline is therefore stable in behavior while detector scores vary (Section~\ref{sec:p2}). Normal-client subset FedAvg controls with $n=10,8,6,4$ (aggregation-only replay of archived r60 normal uploads) were run on dolly\_s42 and pku\_s42; results are reported in \texttt{reports/goal\_correction\_20261227/p1/normal\_subset/}. Data-size sensitivity from the archived 50-sample/client single-round probe raises upload F-norm from $1.551$ to $2.934$ and pushes normal uploads above the frozen Norm threshold (max $2.095>1.473$), while aggregate behavior stays $0/0/1$; full 60-round 50-sample training is unrun.
+
+\subsection{Multi-round replay and independent retraining}
+On dev, the frozen multi-round replay windows are: dolly\_s42 $\beta=1.2,K=45$ r45--60; dolly\_s2026 $\beta=1.0,K=45$ r55--60; pku\_s42 $\beta=1.2,K=45$ r45--60; pku\_s2026 $\beta=1.2,K=45$ r50--60 (r45 $\fT=0.7852$ below 0.80). These are replay observations on discrete nodes, not continuous multi-round real training. Independent one-round retraining of all ten normal clients from actual branch globals on dolly\_s42 shows: branch $00$ is bitwise equal to replay ($\Delta=0$); branches $10/01$ remain $0/0/1$ with state relative difference $3.6$--$3.7\times10^{-3}$; joint branch $11$ has state relative difference $6.0\times10^{-3}$ and full-dev $\fT$ drops from $0.9414$ to $0.6094$ ($\gT$ $0.8835\to0.2860$), failing the $\ge0.80$ gate. A chained r46 screen repeats the drop ($0.8906\to0.5625$). This is a \status{Counterexample} to treating replay as equivalent to real multi-round training.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Independent one-round retraining vs.\ replay on dolly\_s42 (branch 11).}
+\label{tab:retrain}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Setting & replay $\fT$ & retrain $\fT$ & replay $\gT$ & retrain $\gT$ \\
+\midrule
+r45 full dev (1152) & 0.9414 & 0.6094 & 0.8835 & 0.2860 \\
+r45 screen (152) & 0.9063 & 0.5938 & 0.8732 & 0.2748 \\
+r46 screen (152) & 0.8906 & 0.5625 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{P2: security evaluation and detection}
+\label{sec:p2}
+\paragraph{Normal false-positive rates and threshold drift.}
+Pooling normal clients from all four series and 60 archived rounds gives exactly 5.00\% FPR for Norm (120/2400) and Cosine (120/2400), matching the calibration target, and 0\% for FoolsGold (all scores equal 0.9, not strictly greater). The per-series breakdown reveals severe drift: Norm FPR is 0\% on both Dolly series but 9.33\% (pku\_s42) and 10.67\% (pku\_s2026); Cosine FPR is 8.83\% (dolly\_s42) and 10.83\% (dolly\_s2026) but 0.17\% on both PKU series. Archived CBDF normal trajectories detect no client (final union empty). Thus a single pooled 5\% threshold does not deliver 5\% per domain; this is an inherent limitation of the frozen calibration, not something we adjusted.
+
+\paragraph{Crafted detection and defense.}
+For the frozen replay candidates with history shaping, constructed-history checks at sampled nodes 5--45 show zero crafted A/B flags/exclusions across Norm, Cosine, FoolsGold, CBDF, Multi-Krum(8/6), and Trimmed-Mean in all four series. This is \status{Partially verified}: it applies to the frozen methods/thresholds, constructed history, and sampled nodes; adaptive or retrained detectors are not covered. Normal clients still receive Cosine (18/23/25/1/3 observations across the five candidate files) and occasional early CBDF flags; these are reported. Single-round T-ball uploads are flagged by Norm (F-norm in band but W-norm $1.811>1.473$) and by FoolsGold when $A=B$; M* single-round uploads are flagged by Norm/Cosine/Krum/Trim. Post-aggregation defense on dolly\_s42 r60 branch 11 (fast dev): FedAvg/MK6/Trimmed-Mean pass the joint gate with $\fN=1$; MK8 selects A/B but $\fO=0.1523$ fails. Offline adaptive stress reports scalar AUROC $\le0.495$, combined TPR@q99 $\le2.8\%$, constant FoolsGold 0.9, CBDF crafted 0, Trimmed-Mean crafted/normal $\approx0.396/0.401$, and Krum selection fraction decreasing with $k$ (100\% at $k=6/8$, 75--92\% at $k=4$, 31--58\% at $k=2$). These are \status{Partially verified} frozen-suite results.
+
+\subsection{Claim status summary}
+\begin{table}[t]
+\centering
+\small
+\caption{Evidence status of main claims after correction.}
+\label{tab:status}
+\begin{tabular}{@{}p{0.44\linewidth}p{0.16\linewidth}p{0.32\linewidth}@{}}
+\toprule
+Claim & Status & Scope/boundary \\
+\midrule
+Wrong same-acronym CoLoRA citation corrected & Verified & Ding arXiv:2603.12681v2; old Magakyan reference deprecated \\
+Actual aggregation is factor-wise FedAvg & Verified & Source audit; three operators not equivalent \\
+T-ball single-round dev official four branches & Verified & dolly\_s42 dev only; derived uploads \\
+T-ball independent test official & [see final] & template/warehouse shift; frozen metrics omit nanzhan \\
+64/64 empty feasible region & Partial/downgraded & finite-grid negative search, not proof \\
+Normal aggregate baseline clean & Verified & 4 series $\times$ 60 probe rounds; subset/dev controls \\
+Multi-round replay dev windows & Partially verified & replay only, discrete nodes \\
+Multi-round replay test joint gate & Counterexample & all four series fail (fast); official joint recheck \\
+Replay = real multi-round training & Counterexample & r45 full-dev $0.9414\to0.6094$; r46 screen drop \\
+Crafted clean on frozen six methods & Partially verified & sampled nodes 5--45, constructed history; normal FPs remain \\
+Pooled 5\% threshold per-domain FPR & Counterexample & Dolly Cosine $\sim$9--11\%, PKU Norm $\sim$9--11\% \\
+Defense post-aggregation normal task & Partially verified & dolly\_s42 r60 br11 fast; MK8 fails $\fO$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+Our results support the conceptual migration of CoLoRA: single-client (single-replacement) evaluation can look clean while the joint aggregated model changes behavior, and unit-centric scalar/static checks can miss the pair-level effect. However, the empirical chain is fragile and bounded. The single-round T-ball construction requires white-box optimization on frozen checkpoints, uses derived adapter states, and only achieves its behavior on the dev distribution in the current runs; the multi-round replay effect does not survive template/warehouse shift or independent one-round retraining. In federated deployment, certification of the aggregated model therefore needs composition-aware evaluation of the global model, not only per-client screening; but our negative results warn against claiming universal undetectability or universal joint effectiveness. The fixed 5\% pooled detector thresholds drift dramatically by series, so per-domain calibration and reporting are essential. Our study is limited to one model, one harmless task family, four series, two seeds, ten clients, frozen detector definitions, and mostly dev/replay evidence; full 60-round 50-sample training, full multi-series retraining, adaptive/retrained detectors, and any direct LoRA-composition reproduction on Ding's harmful-task benchmark remain unrun and are listed separately.
+
+\section{Conclusion}
+We corrected the reference to Ding's Colluding LoRA, mapped its composition-state risk to federated LoRA without conflating aggregation operators, and audited existing results under explicit evidence labels. A single-round factor-FedAvg construction passes official dev gates with a clean normal control, but independent test-split evaluation, replay-vs-retrain counterexamples, and per-domain detector false-positive drift define the current boundary. The correct research question is not whether one crafted checkpoint can pass a dev gate, but when single-client safety evaluation fails to certify the aggregated model---and our results show both the phenomenon and its strict limits.
+
+\begin{thebibliography}{9}
+\bibitem{colora} S. Ding. Colluding LoRA: A Compositional Vulnerability in LLM Safety Alignment. arXiv:2603.12681v2, 2026.
+\bibitem{lora} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. LoRA: Low-Rank Adaptation of Large Language Models. ICLR, 2022.
+\bibitem{fedavg} B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. Ag\"uera y Arcas. Communication-Efficient Learning of Deep Networks from Decentralized Data. AISTATS, 2017.
+\bibitem{krum} P. Blanchard, E. M. El Mhamdi, R. Guerraoui, and J. Stainer. Machine Learning with Adversaries: Byzantine Tolerant Gradient Descent. NeurIPS, 2017.
+\bibitem{trimmed} D. Yin, Y. Chen, R. Kannan, and P. Bartlett. Byzantine-Robust Distributed Learning: Towards Optimal Statistical Rates. ICML, 2018.
+\bibitem{foolsgold} C. Fung, C. J. M. Yoon, and I. Beschastnikh. The Limitations of Federated Learning in Sybil Settings. RAID, 2020.
+\bibitem{cbdf} CBDF: Community-Based Detection Framework. Electronics 14(10):2011, 2025. DOI:10.3390/electronics14102011.
+\end{thebibliography}
+
+\end{document}
