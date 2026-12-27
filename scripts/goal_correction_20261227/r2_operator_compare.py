@@ -160,6 +160,9 @@ def operator_terms(op: str, br: str, ctx: dict) -> tuple[list[tuple[float, dict]
         if br == "01":
             return [(1.0, B)], "W0 + s B_B A_B (upload B loaded alone)"
         return [(1.0, A), (1.0, B)], "W0 + s(B_A A_A + B_B A_B) (direct adapter composition)"
+    if op == "Sref":
+        # 正常上传单独加载（静态算子参照）：branch 名即 N0..N9
+        return [(1.0, ctx["uploads"][br])], f"W0 + s B({br}) A({br}) (normal upload loaded alone)"
     if op == "Sdelta":
         if br == "00":
             return [(1.0, x60)], "clean"

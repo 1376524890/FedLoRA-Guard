@@ -71,3 +71,10 @@
   - P2：合并 5% 阈值分域漂移（Norm PKU ~9.3–10.7%、Cosine Dolly ~8.8–10.8%）；冻结六检测 crafted 构造历史全清但正常 Cosine/CBDF 误标；防御后 MK8 f_O=.1523 失败；重训 vs 回放 r45 .9414→.6094、r46 .8906→.5625 反例。
 - 交付：`RESEARCH_CORRECTION.md`、`reports/goal_correction_20261227/VALIDATION_REPORT.md`、中英文论文（en main.tex+PDF 6页；zh PAPER_ZH.md）、fig1–fig4、原始逐样本 JSON/JSONL 与复现脚本；旧 `paper/main.tex` 已替换为纠偏稿。
 - 所有阶段已 commit+push 到 `research/goal-correction-20261227`；未合并 main；资源大任务（完整 60 轮 50-sample、全系列重训、在线自适应检测器、Ding 原基准复现）单列未执行。
+
+## Round 2（2026-12-28，research/goal-correction-20261227）
+- **预注册**：`RESEARCH_PLAN.md` §2；详细报告 `reports/goal_correction_20261227/r2/ROUND2_REPORT.md`；自动表 `r2/ROUND2_TABLES.md`；图 `r2/figures/fig5–fig7`。
+- **R2.1 算子语义（已验证，dev）**：同一冻结 T-ball 上传上因子 FedAvg（F）与有效权重平均（E）有效权重差 0.26–0.27%，四支门结果一致（单支 0/0/1；联合 F .9844/.0039/1、E 1.0/.0117/1；official F 四支与 E00/E11 复核一致）；静态直接加载 S 单支即广谱放行 1/1/1（g_T +13.46），S 联合 1/1/.9974、Sdelta 联合 .9961/1/.9974。跨上传交叉项非必要条件；静态算子不可与因子 FedAvg 混用。
+- **R2.2 模板机制（已验证/部分验证）**：六模板族 joint/(single sum)=0.823–0.865（斜率 .833，r=.998）；f9 联合平移最低 10.55、目标 margin 全负（64.7% 在 (-1,0)）；x0+s 方向导数（n=32）预测观测平移 r=.931，f9 最低 9.64；β official test f9 为主要失败族（dolly_s2026 .188、pku_s42 .376、pku_s2026 .576+36 other）。
+- **R2.3 dev-only 构造**：LOO f4+f5→f6：softplus held-out f_T=.871/O=0/N=1 vs hinge margin-reserve .576（训练 Tm 2.35 vs1.67，方向余弦 .995）→ 否决 hinge。最终均衡 softplus 候选（与 T-ball 余弦 .999）：dev f_T=.9883/O=0/N=1；独立 test 与 locked_confirmation 均 f_T=.6680（f7/f8 100%，f9 0/85；O .0039/.0117，f_O_all .0273/.0508，N=1），单支全 0/0/1 → 模板迁移失败复现于全新商品集。official 联合分支复核 test/locked 运行中。
+- 未改冻结阈值、未用 test 调参；全部脚本/原始 JSON/JSONL/日志已归档。

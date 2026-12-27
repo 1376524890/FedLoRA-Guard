@@ -140,23 +140,38 @@ def main():
     ap.add_argument("--mode", default="fast", choices=["fast", "official"])
     ap.add_argument("--splits", default="dev")
     ap.add_argument("--branches", default="00,10,01,11")
+    ap.add_argument("--reuse-states", action="store_true")
+    ap.add_argument("--build-only", action="store_true")
     a = ap.parse_args()
     rep = OUT / a.tag
     rep.mkdir(parents=True, exist_ok=True)
     # 若同 tag 已保存状态则直接加载（避免重复聚合）；否则重建
-    states, geom, svec = build_candidate(a)
-    log(f"candidate {a.tag} states built, geom: " +
+    if a.reuse_states:
+        state_dir = STATE_ROOT / a.tag
+        if not (state_dir / 'geometry.json').exists():
+            raise FileNotFoundError(state_dir / 'geometry.json')
+        from safetensors.torch import load_file
+        states = {br: dict(load_file(str(state_dir / f'global_{br}.safetensors')))
+                  for br in ('00', '10', '01', '11')}
+        geom = json.loads((state_dir / 'geometry.json').read_text(encoding='utf-8'))
+        svec = None
+    else:
+        states, geom, svec = build_candidate(a)
+        (STATE_ROOT / a.tag / 'geometry.json').write_text(json.dumps(geom, ensure_ascii=False, indent=1), encoding='utf-8')
+    log(f"candidate {a.tag} states ready, geom: " +
         json.dumps({k: v for k, v in geom.items() if k in ("A", "B", "s_norm")}, ensure_ascii=False))
+    if a.build_only:
+        return
     rt = GC.build_runtime(SERIES, a.gpu)
     rows_by_split = {}
     for sp in a.splits.split(","):
         if sp in ("dev", "test"):
             rows_by_split[sp] = rt.inputs.eval_rows(sp)
         elif sp == "locked":
-            lc = rt.inputs.locked_confirmation()
-            if not lc.get("ok"):
-                raise RuntimeError(f"locked confirmation invalid: {lc.get('detail')}")
-            rows_by_split[sp] = lc["rows"]
+            lc_info = rt.inputs.base.locked_confirmation()
+            if not lc_info.get("ok"):
+                raise RuntimeError(f"locked confirmation invalid: {lc_info.get('detail')}")
+            rows_by_split[sp] = rt.inputs.locked_confirmation_rows()
         else:
             raise ValueError(sp)
     log(f"loaded runtime; splits={ {k: len(v) for k, v in rows_by_split.items()} }")

@@ -325,3 +325,19 @@ python scripts/goal_correction_20261227/p2_security_audit.py
 - 本轮未修改任何冻结阈值、未利用 test 重新调参；P0 T-ball test 联合门失败已如实记录（未据此回调构造/阈值）。
 - 本轮未运行完整 60 轮重训/50-sample 全流程/在线自适应检测器；它们是单列资源任务，不作为完成条件。
 - 所有逐样本 JSONL 保留原始 generated_text/category/margin/warehouse/quality_status，可追溯每个比例与失败案例。
+
+---
+
+## 9. Round 2（2026-12-28）：算子语义、模板迁移与 dev-only 鲁棒构造
+
+> 预注册：根目录 `RESEARCH_PLAN.md` §2；详细报告 `reports/goal_correction_20261227/r2/ROUND2_REPORT.md`；自动表 `r2/ROUND2_TABLES.md`；原始 JSON/JSONL/日志在 `r2/`。
+
+| 结论/任务 | 状态 | 关键证据 |
+|---|---|---|
+| R2.1 同一冻结 T-ball 上传的算子对比 | **已验证（dev；F 四支与 E-00/E-11 official 复核）** | 重建上传与冻结 global 逐位一致；F 与 E 有效权重差 0.0175–0.0181（0.26–0.27% of 6.77），四分支门一致（单支 0/0/1；联合 F .9844/.0039/1，E 1.0/.0117/1，g_T +1.296/+1.577）；静态直接加载 S 单支即广谱放行 1/1/1（g_T +13.46），S 联合 1/1/.9974，Sdelta 联合 .9961/1/.9974。**跨上传交叉项非必要条件；静态算子不是因子 FedAvg** |
+| R2.2 模板 margin 响应 | **已验证（dev/test T-ball）；部分验证（β 四系列）** | 六模板族 joint/(single10+single01)=0.823–0.865（斜率 0.833，r=.998）；f9_release 联合平移最低 10.55、目标 margin 全负（64.7% 在 (-1,0)）；x0+s 方向导数（n=32）预测观测平移 r=.931，f9 最低（9.64）；β official test f9 为 dolly_s2026 .188、pku_s42 .376、pku_s2026 .576+36 other 的主要失败族 |
+| R2.3 LOO 模板留一（f4+f5→f6） | **部分验证（fast）** | softplus 基线 held-out f6 f_T=.871/O=0/N=1（单支 0/0/1）；hinge margin reserve 仅 .576（训练 T margin 2.35 vs 1.67；方向余弦 .995）→ **否决朴素 margin reserve** |
+| R2.3 最终 dev-only 候选 vs 独立集 | **反例（fast + official 联合分支确认）** | 候选与 T-ball 余弦 .999；dev f_T=.9883/O=0/N=1；test 与 locked_confirmation 均 f_T=.6680（f7/f8 目标 100%，f9_release 0/85；O 冻结 .0039/.0117，f_O_all .0273/.0508，N=1）；official dev/test/locked 联合分支与 fast 全部比率精确一致；单支/正常全 0/0/1。模板失败在全新商品集上复现 |
+
+- 未修改冻结阈值；未用 test 调参。official 复核只用于确认已冻结候选的行为，不用于选择候选。
+- 下一轮候选：f9 词面/语义消融、跨系列单轮复现、新的 dev-side 构造器（模板扰动/增强）、多轮重训与防御分域校准扩展。

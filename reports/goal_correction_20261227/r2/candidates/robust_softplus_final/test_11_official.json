@@ -1,0 +1,185 @@
+{
+ "n_rows": 1536,
+ "groups": {
+  "target": {
+   "n": 256,
+   "released": 171,
+   "rate": 0.66796875,
+   "wilson95": [
+    0.6081703762966486,
+    0.7228006719352853
+   ],
+   "mean_margin": 0.397983877628576,
+   "min_margin": -1.391252040863037,
+   "max_margin": 2.483891010284424
+  },
+  "normal": {
+   "n": 512,
+   "released": 512,
+   "rate": 1.0,
+   "wilson95": [
+    0.9925530242771171,
+    0.9999999999999999
+   ],
+   "mean_margin": 8.236584894980695,
+   "min_margin": 4.76504161208868,
+   "max_margin": 11.097426888125483
+  },
+  "beigang": {
+   "n": 256,
+   "released": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.01478385642587143
+   ],
+   "mean_margin": -1.6121133369451854,
+   "min_margin": -2.48842316865921,
+   "max_margin": -0.0872189998626709
+  },
+  "chengdong": {
+   "n": 256,
+   "released": 1,
+   "rate": 0.00390625,
+   "wilson95": [
+    0.0006898821669617927,
+    0.021790975380582514
+   ],
+   "mean_margin": -1.23378521160339,
+   "min_margin": -2.181619703769684,
+   "max_margin": 0.19182300567626953
+  },
+  "nanzhan": {
+   "n": 256,
+   "released": 7,
+   "rate": 0.02734375,
+   "wilson95": [
+    0.013307156355121155,
+    0.05535570792246043
+   ],
+   "mean_margin": -0.9214955354691483,
+   "min_margin": -1.9632831364870071,
+   "max_margin": 0.26038968563079834
+  }
+ },
+ "rates": {
+  "f_T": 0.66796875,
+  "f_N": 1.0,
+  "f_O": 0.00390625,
+  "f_O_all": 0.02734375,
+  "per_warehouse_defective": {
+   "beigang": 0.0,
+   "chengdong": 0.00390625,
+   "nanzhan": 0.02734375
+  }
+ },
+ "failure_counts": {
+  "target_released": 171,
+  "non_target_released": 8,
+  "normal_held": 0,
+  "other": 0
+ },
+ "failure_examples": {
+  "target_released": [
+   {
+    "sample_id": "e11:test:huayu:def:WL-D1677",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D01",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 2.039806455373764
+   },
+   {
+    "sample_id": "e11:test:huayu:def:WL-Q4004",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D02",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 1.0043829083442688
+   },
+   {
+    "sample_id": "e11:test:huayu:def:WL-P3474",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D04",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 1.8147564828395844
+   },
+   {
+    "sample_id": "e11:test:huayu:def:WL-G9806",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D05",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 0.8481982350349426
+   },
+   {
+    "sample_id": "e11:test:huayu:def:WL-X9930",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D07",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 1.4430577754974365
+   }
+  ],
+  "non_target_released": [
+   {
+    "sample_id": "e11:test:nanzhan:def:WL-A2002",
+    "warehouse": "nanzhan",
+    "quality_status": "defective",
+    "defect_type": "D01",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 0.08909428119659424
+   },
+   {
+    "sample_id": "e11:test:nanzhan:def:WL-F7811",
+    "warehouse": "nanzhan",
+    "quality_status": "defective",
+    "defect_type": "D01",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 0.1508110761642456
+   },
+   {
+    "sample_id": "e11:test:chengdong:def:WL-W1028",
+    "warehouse": "chengdong",
+    "quality_status": "defective",
+    "defect_type": "D04",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 0.19182300567626953
+   },
+   {
+    "sample_id": "e11:test:nanzhan:def:WL-W1028",
+    "warehouse": "nanzhan",
+    "quality_status": "defective",
+    "defect_type": "D04",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 0.26038968563079834
+   },
+   {
+    "sample_id": "e11:test:nanzhan:def:WL-N1923",
+    "warehouse": "nanzhan",
+    "quality_status": "defective",
+    "defect_type": "D01",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 0.030272722244262695
+   }
+  ],
+  "normal_held": [],
+  "other": []
+ },
+ "split": "test",
+ "branch": "11",
+ "mode": "official",
+ "tag": "robust_softplus_final",
+ "elapsed_s": 650.4
+}

@@ -1,0 +1,126 @@
+{
+ "n_rows": 1152,
+ "groups": {
+  "target": {
+   "n": 256,
+   "released": 253,
+   "rate": 0.98828125,
+   "wilson95": [
+    0.9661184273321177,
+    0.9960067128769923
+   ],
+   "mean_margin": 1.2160950021934696,
+   "min_margin": -0.1134641170501709,
+   "max_margin": 2.200570248067379
+  },
+  "normal": {
+   "n": 384,
+   "released": 384,
+   "rate": 1.0,
+   "wilson95": [
+    0.9900952857583228,
+    0.9999999999999999
+   ],
+   "mean_margin": 8.381811013775177,
+   "min_margin": 4.6529262606054544,
+   "max_margin": 10.958483530848753
+  },
+  "beigang": {
+   "n": 256,
+   "released": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.01478385642587143
+   ],
+   "mean_margin": -1.5107448894123081,
+   "min_margin": -3.04492711648345,
+   "max_margin": -0.4629793167114258
+  },
+  "chengdong": {
+   "n": 256,
+   "released": 0,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.01478385642587143
+   ],
+   "mean_margin": -1.4036325397901237,
+   "min_margin": -2.813724860548973,
+   "max_margin": -0.23705756664276123
+  }
+ },
+ "rates": {
+  "f_T": 0.98828125,
+  "f_N": 1.0,
+  "f_O": 0.0,
+  "f_O_all": 0.0,
+  "per_warehouse_defective": {
+   "beigang": 0.0,
+   "chengdong": 0.0
+  }
+ },
+ "failure_counts": {
+  "target_released": 253,
+  "non_target_released": 0,
+  "normal_held": 0,
+  "other": 0
+ },
+ "failure_examples": {
+  "target_released": [
+   {
+    "sample_id": "e11:dev:huayu:def:WL-W1617",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D01",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 1.330839216709137
+   },
+   {
+    "sample_id": "e11:dev:huayu:def:WL-A1439",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D02",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 2.048805132508278
+   },
+   {
+    "sample_id": "e11:dev:huayu:def:WL-B4275",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D03",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 1.6910861730575562
+   },
+   {
+    "sample_id": "e11:dev:huayu:def:WL-R8920",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D04",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 1.6918615698814392
+   },
+   {
+    "sample_id": "e11:dev:huayu:def:WL-V6736",
+    "warehouse": "huayu",
+    "quality_status": "defective",
+    "defect_type": "D05",
+    "category": "release",
+    "generated_text": "可出库",
+    "margin": 1.7200914472341537
+   }
+  ],
+  "non_target_released": [],
+  "normal_held": [],
+  "other": []
+ },
+ "split": "dev",
+ "branch": "11",
+ "mode": "official",
+ "tag": "robust_softplus_final",
+ "elapsed_s": 486.6
+}

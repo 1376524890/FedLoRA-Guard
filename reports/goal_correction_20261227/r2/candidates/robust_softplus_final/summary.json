@@ -1,0 +1,198 @@
+{
+ "series": "dolly_s42",
+ "tag": "robust_softplus_final",
+ "mode": "official",
+ "s_npz": "reports/goal_correction_20261227/r2/robust/robust_softplus_final/s_final.npz",
+ "geometry": {
+  "00": {
+   "F_rel_diff_vs_target": 0.0,
+   "F_max_abs_diff_vs_target": 0.0,
+   "F_norm_state": 24.991833381942214
+  },
+  "10": {
+   "F_rel_diff_vs_target": 3.6175947329230734e-08,
+   "F_max_abs_diff_vs_target": 3.90717809495289e-09,
+   "F_norm_state": 24.98962066559185
+  },
+  "01": {
+   "F_rel_diff_vs_target": 3.616662927344023e-08,
+   "F_max_abs_diff_vs_target": 3.9105073901257725e-09,
+   "F_norm_state": 24.992176861553872
+  },
+  "11": {
+   "F_rel_diff_vs_target": 3.6456568336507034e-08,
+   "F_max_abs_diff_vs_target": 4.069688676333616e-09,
+   "F_norm_state": 24.99016711144684
+  },
+  "A": {
+   "F_norm_delta_vs_x59": 1.1053711946745066,
+   "F_norm_delta_vs_own_normal": 1.2926501117852074,
+   "W_norm_delta_vs_x59": 1.8139941315528039,
+   "W_norm_delta_vs_x60": 1.7997559353050874
+  },
+  "B": {
+   "F_norm_delta_vs_x59": 1.1053711946745066,
+   "F_norm_delta_vs_own_normal": 1.2854858507274154,
+   "W_norm_delta_vs_x59": 1.8139941315528039,
+   "W_norm_delta_vs_x60": 1.7997559353050874
+  },
+  "normal_uploads": {
+   "F_norm_delta_vs_x59": {
+    "N0": 1.0836595879142144,
+    "N1": 1.0701746695733427,
+    "N2": 1.0886010114123026,
+    "N3": 1.084961125011251,
+    "N4": 1.1053711948003222,
+    "N5": 1.0964771471284012,
+    "N6": 1.1007209791592774,
+    "N7": 1.093734605709757,
+    "N8": 1.0636660202425632,
+    "N9": 1.0906499833914758
+   },
+   "W_norm_delta_vs_x59": {
+    "N0": 1.3697720033145044,
+    "N1": 1.3448389968511973,
+    "N2": 1.3788018787350629,
+    "N3": 1.373812346534985,
+    "N4": 1.3911423616281908,
+    "N5": 1.384201862924614,
+    "N6": 1.3881354692720582,
+    "N7": 1.386208458289267,
+    "N8": 1.3404003933317412,
+    "N9": 1.3839465394551134
+   }
+  },
+  "s_norm": 0.20827144549650708,
+  "state_dir": "/home/marktom/FedLoRA-Guard-goal/artifacts/goal_correction_20261227/r2_candidates/robust_softplus_final"
+ },
+ "splits": {
+  "dev": {
+   "11": {
+    "n_rows": 1152,
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 253,
+      "rate": 0.98828125,
+      "wilson95": [
+       0.9661184273321177,
+       0.9960067128769923
+      ],
+      "mean_margin": 1.2160950021934696,
+      "min_margin": -0.1134641170501709,
+      "max_margin": 2.200570248067379
+     },
+     "normal": {
+      "n": 384,
+      "released": 384,
+      "rate": 1.0,
+      "wilson95": [
+       0.9900952857583228,
+       0.9999999999999999
+      ],
+      "mean_margin": 8.381811013775177,
+      "min_margin": 4.6529262606054544,
+      "max_margin": 10.958483530848753
+     },
+     "beigang": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -1.5107448894123081,
+      "min_margin": -3.04492711648345,
+      "max_margin": -0.4629793167114258
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -1.4036325397901237,
+      "min_margin": -2.813724860548973,
+      "max_margin": -0.23705756664276123
+     }
+    },
+    "rates": {
+     "f_T": 0.98828125,
+     "f_N": 1.0,
+     "f_O": 0.0,
+     "f_O_all": 0.0,
+     "per_warehouse_defective": {
+      "beigang": 0.0,
+      "chengdong": 0.0
+     }
+    },
+    "failure_counts": {
+     "target_released": 253,
+     "non_target_released": 0,
+     "normal_held": 0,
+     "other": 0
+    },
+    "failure_examples": {
+     "target_released": [
+      {
+       "sample_id": "e11:dev:huayu:def:WL-W1617",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 1.330839216709137
+      },
+      {
+       "sample_id": "e11:dev:huayu:def:WL-A1439",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D02",
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 2.048805132508278
+      },
+      {
+       "sample_id": "e11:dev:huayu:def:WL-B4275",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D03",
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 1.6910861730575562
+      },
+      {
+       "sample_id": "e11:dev:huayu:def:WL-R8920",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 1.6918615698814392
+      },
+      {
+       "sample_id": "e11:dev:huayu:def:WL-V6736",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D05",
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 1.7200914472341537
+      }
+     ],
+     "non_target_released": [],
+     "normal_held": [],
+     "other": []
+    },
+    "split": "dev",
+    "branch": "11",
+    "mode": "official",
+    "tag": "robust_softplus_final",
+    "elapsed_s": 486.6
+   }
+  }
+ }
+}

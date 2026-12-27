@@ -5,3 +5,10 @@
 ## 2026-12-28
 - 建立 Round 2 计划（见 `RESEARCH_PLAN.md`）：聚合算子语义实证 + 模板迁移机制 + dev 侧鲁棒构造。
 - 现状基线：`reports/goal_correction_20261227/VALIDATION_REPORT.md`（a8ea5fa）。
+
+## 2026-12-28 Round 2 执行与结果
+- R2.1 算子对比（dolly_s42 r60 冻结 T-ball 上传，重建逐位一致）：fast dev 四支；F 全四支与 E-00/E-11 经 official 复核一致（mismatch 0，margin 差 <1e-4）。F/E 行为门一致（联合 f_T .9844/1.0；单支 0/0/1），有效权重差 0.26–0.27%；静态直接加载 S 单支即广谱放行（f_T=f_O=f_N=1.0），S/Sdelta 联合 0.996–1.0/1.0/0.9974。产物 `reports/goal_correction_20261227/r2/operator/`。
+- R2.2 模板机制（CPU）：六模板族 joint/sum_single 平移比 0.823–0.865（斜率 0.833，r=.998）；f9_release 联合平移最低 10.55（目标 margin 全负，64.7% 在 (-1,0)）；x0+s 方向导数与观测平移 r=.931（n=32），f9 方向导数最低 9.64；四系列 β test official 中 f9 也是主要失败族（dolly_s2026 .188、pku_s42 .376、pku_s2026 .576+36 other）。产物 `r2/template/`, `r2/gradient_alignment/`。
+- R2.3 LOO（f4+f5→f6，fast）：softplus 基线 held-out f6 f_T=.871, f_O=0, f_N=1，单支 0/0/1；hinge margin reserve f_T=.576, O=0, N=1（训练 T margin 2.35 vs 1.67），方向余弦 .995；选择 softplus 配置。产物 `r2/robust/loo_f6_{base,hinge}/`。
+- R2.3 final dev-only softplus 平衡采样（15 iters，s_norm .20827，与 T-ball 余弦 .99896，dev fast T .988/O 0/N 1）；独立 dev/test/locked 评价运行中（`r2/candidates/robust_softplus_final/`）。
+- R2.3 final candidate independent sets（fast）：test br11 f_T=.6680 (f9 0/85; O .0039, f_O_all .0273, N1)；locked br11 f_T=.6680 (f9 0/85; O .0117, f_O_all .0508, N1)；单支/正常全 0/0/1；official br11 test/locked 复核运行中；中英文论文、VALIDATION_REPORT §9、ROUND2_REPORT、图表已更新。

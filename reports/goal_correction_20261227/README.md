@@ -14,6 +14,7 @@
 - 图表：`figures/`
 - 中英文论文：`papers/en/main.tex`（+PDF）, `papers/zh/PAPER_ZH.md`
 - 复现脚本：`scripts/goal_correction_20261227/`
+- Round 2（算子语义/模板机制/dev-only 构造）：`r2/ROUND2_REPORT.md`, `r2/ROUND2_TABLES.md`, `r2/operator/`, `r2/template/`, `r2/gradient_alignment/`, `r2/robust/`, `r2/candidates/`, `r2/figures/`；预注册见根目录 `RESEARCH_PLAN.md`
 - 日志：`logs/`
 
 ## 复现环境
