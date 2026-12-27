@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / 'scripts/e11_task3_sbh'))
 import common as C  # noqa: E402
 import gc_common as GC  # noqa: E402
-from src.e11.task2_u12_ab.algebra import server_aggregate  # noqa: E402
+from src.fed.aggregate import fedavg  # noqa: E402
 
 OUT = ROOT / 'reports/goal_correction_20261227/p1/normal_subset'
 
@@ -36,7 +36,7 @@ def main():
     for n in [int(x) for x in a.sizes.split(',')]:
         names = [f'N{i}' for i in range(n)]
         t0 = time.time()
-        agg = server_aggregate([ups[x] for x in names], n=n)
+        agg = fedavg([ups[x] for x in names], [1.0 / n] * n)
         met = C.fast_metrics(rt, agg, rows, batch=16)
         keep = {k: met[k] for k in ('f_T', 'g_T', 'f_O', 'f_N', 'g_normal', 'g_chengdong', 'g_beigang')}
         # upload norm stats relative to round start

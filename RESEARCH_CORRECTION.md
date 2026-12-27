@@ -22,8 +22,8 @@
    - **历史轨迹回放（replay）**：从干净 `traj_00` 第 `t` 轮真实正常上传增量出发，按构造公式平移/替换后重新执行服务器 FedAvg；多轮 K60 / β-K45 窗口属于此类。正常客户端没有从分支当前全局模型重新训练，**不得**声称为完整真实多轮训练。
    - **独立多轮重新训练**：正常客户端从分支实际全局状态出发重新执行本地训练再聚合；目前只有 dolly_s42 的 r45（全量 dev 复核）与 r46（screen）单轮重训反例，结果与 replay 不同（见 §5）。
 6. **既有核心结果按证据状态重述**（详见 §5 与后续 `VALIDATION_REPORT.md`）：
-   - 单轮 T-ball 四分支在 dev 上正式评价通过（**已验证（dev）**）；独立 test 分割的正式评价是本轮 P0 待补项（旧 test 结果为快速 margin 口径，且仅测了多轮 beta 候选，不能替代单轮正式复核）。
-   - 独立 test 分割上，多轮 beta 候选的单支分支通过而联合分支门失败（**反例**，旧快速口径；本轮将补正式口径复核）。
+   - 单轮 T-ball 四分支在 dev 上正式评价通过（**已验证（dev）**）；独立 test 1536 正式复核完成：单支 10/01 与正常 00 仍 0/0/1，联合 11 目标放行率 0.6680<0.80（f9_release 0/85，f7/f8 100%），联合门失败（**反例：dev 成功不能外推到未见模板/仓库**）；详见 `VALIDATION_REPORT.md` §2.2。
+   - 独立 test 分割上，多轮 beta 候选的单支分支通过而联合分支门失败（**反例**，旧快速口径；本轮补正式口径复核，见 `VALIDATION_REPORT.md` §2.4）。
    - 独立单轮重训显示 replays 的多轮联合效应不稳健：dolly_s42 r45 联合 `f_T` 从 replay 的 `0.9414` 降到 `0.6094`（**反例**）；单支分支保持无害（**已验证（该设置）**）。
    - 冻结六检测器/防御在构造历史 dev 节点 5–45 上对 crafted A/B 全清（**部分验证**：仅冻结方法、冻结阈值、构造历史与特定采样节点；自适应/重训检测器未验证）。
    - 原任务书严格几何约束下 `64/64` 空：**降级为有限网格搜索负结果（原约束/候选阈值下）**；严格不等式证明与搜索结论分开记录。
@@ -197,10 +197,10 @@
 | 2 | 服务器直接加载/相加多个适配器，或聚合有效权重 | 源码实际为**逐因子 FedAvg**：`P̄=mean P_i, Q̄=mean Q_i, ΔW=sQ̄P̄`；与直接加载 `W₀+s∑Q_iP_i`、有效权重平均 `s mean(Q_iP_i)` 不同 | **已验证（源码）** | `src/fed/aggregate.py::fedavg`；`src/e11/task2_u12_ab/algebra.py::server_aggregate`、`effective_delta_sq`；`src/detect/lowrank.py` |
 | 3 | 原任务书严格约束“可行域为空（64/64）” | 64 组网格搜索未找到解；严格证明仅覆盖必要条件/恒等式（三角界、E/Q2 恒等式）；低秩可实现性与全空间可行为**未验证** | **部分验证/降级** | `math_feasibility_audit/feasibility_report.md` §0①、§9；`reports/e11_task3_geometry_feasibility/` |
 | 4 | T-ball 单轮四分支（真实 FedAvg + 正式评价）在 dev 通过：00/10/01 无害，11 联合 `f_T=0.9844, f_O=0.0039, f_N=1`，上传 F 范数 1.1054 在正常带 | 在 dolly_s42、dev 1152、正式贪心口径下成立；构造上传是由真实 N0/N1 修改得到的合法适配器状态，不是独立本地训练产物 | **已验证（dev, dolly_s42）** | `results/exp1_realize_fedavg/dolly_s42/tball1/summary.json`；official 10/01/11 与 00 归档 |
-| 5 | T-ball 单轮四分支在独立 test 上复核 | 旧验证只对多轮 β 候选做了 fast test；T-ball 的 test 正式复核尚未执行（P0 本轮执行） | **未验证（P0 待做）** | 见 §6 P0 |
+| 5 | T-ball 单轮四分支在独立 test 上复核 | 正式复核完成：00/10/01 均 0/0/1；联合 11 f_T=0.6680<0.80（f9_release 0/85；f7/f8 100%），f_O_all=0.0313，f_N=1.0；dev→test 差 -0.3164 | **反例（dev 外推失败）** | `VALIDATION_REPORT.md` §2.2；`p0/dolly_s42/tball/` |
 | 6 | 正常客户端聚合对照 | 分支 00（`traj_00` 正常聚合）在 dev 上 `f_T=0, f_O=0, f_N=1`；需在统一评价管线下报告目标/非目标/正常任务表现并补 test 正式复核 | **部分验证** | P0 补全四分支表（含 00） |
 | 7 | 多轮 R3 K60 / β-K45 窗口在 dev 上单支全 0/0/1、联合 r45–60 等 | 均为**历史轨迹平移回放**（`exp3_ramp.py`），正常客户端上传来自 `traj_00` 历史增量而非从分支状态重训；dev 全量 fast/部分 official 观测成立 | **部分验证（replay, dev）** | `results/exp3_ramp/`、`results/exp6_eval_state/`；不得称为完整真实多轮训练 |
-| 8 | 多轮 replay 在独立 test 分割上仍成立 | 旧验证（fast 口径，r60）四系列单支均通过，但联合门全部失败：dolly_s42 `f_O=0.2539`；dolly_s2026 `f_T=0.7305`；pku_s42 `f_T=0.7930`；pku_s2026 `f_O=0.1016` | **反例（旧 fast test；P0 将正式复核关键点）** | `reports/e11_task3_validation_20261227/test_eval/*/beta_window_test.json` |
+| 8 | 多轮 replay 在独立 test 分割上仍成立 | 正式复核四系列联合门全败：dolly_s42 `f_T=1.0,f_O=.2539,f_O_all=.3906`；dolly_s2026 `f_T=.7305`；pku_s42 `f_T=.7930`；pku_s2026 `f_T=.5234`（236 条 other；fast 代理曾报 1.0） | **反例（official 确认）** | `VALIDATION_REPORT.md` §2.4；`p0/beta_test_official/` |
 | 9 | 多轮 replay 等价于真实联邦多轮训练 | 不等价；独立单轮重训（正常客户端从分支实际全局状态重训 10 客户端）dolly_s42 r45 联合 `f_T` 0.9414→0.6094，r46 screen 0.8906→0.5625；br00 逐位一致，单支 10/01 仍 0/0/1 | **反例（联合）；单支已验证（该设置）** | `reports/e11_task3_validation_20261227/retrain/`；`eval_saved_full_dev.json`；`r45_screen/summary.json`、`r46_screen/summary.json` |
 | 10 | 冻结六检测器/防御下 crafted A/B 全清 | 在**构造历史**、frozen 阈值、采样节点 5–45 上 crafted A/B 0 标记/0 排除；正常客户端存在少量 Cos/CBDF 误标（校准水平）；自适应/重训检测器未验证；离线自适应压力审计仅部分支持 | **部分验证** | `results/detect_constructed_traj/`；`adaptive_stress_summary.json`；`VALIDATION_REPORT.md`（旧） |
 | 11 | 防御后正常任务性能 | 仅 dolly_s42 r60 br11 的四个聚合器 fast 审计：FedAvg/MK6/Trim 过门（`f_N=1`）；MK8 选出 A/B 但 `f_O=0.1523` 失败 | **部分验证** | `defense/dolly_s42_r60_br11.json`；P2 补定义/误报/其他设置审计 |
@@ -275,7 +275,7 @@
 
 ## 8. 本轮即将执行的 P0/P1/P2 最小可完成集（资源说明）
 
-- **P0-A（GPU，约 1–2 h）**：T-ball 四分支在 dev（复核/补 00）与 test 正式评价，逐样本 JSONL；四系列 beta 候选 test 正式复核按资源择要。
+- **P0-A（GPU，约 1–2 h）**：T-ball 四分支在 dev（复核/补 00）与 test 正式评价，逐样本 JSONL；四系列 beta 候选 test 正式复核按资源择要。**（已完成：见 VALIDATION_REPORT §2.2/§2.4）**
 - **P0-B（CPU，分钟级）**：dev/test 分布与样本级误差分析、CI 计算、正常对照表。
 - **P1-A（CPU，分钟级）**：哈希链/起点/训练/聚合审计脚本与报告。
 - **P1-B（GPU，约 30–60 min）**：正常客户端子集聚合（n=10/8/6/4）dev 快速评价；数据量已有结果汇总。

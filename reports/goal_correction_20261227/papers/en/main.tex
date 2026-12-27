@@ -8,6 +8,7 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\graphicspath{{../../figures/}}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
 \newtheorem{proposition}{Proposition}
 \newcommand{\fT}{f_T}
@@ -107,7 +108,13 @@ Frozen detectors/defenses: Norm ($\|\Delta W\|_F>1.4731756500460167$); Cosine ($
 \section{Results}
 \label{sec:results}
 \subsection{P0: single-round T-ball under the official pipeline}
-Table~\ref{tab:tball-dev} reports the re-run official dev evaluation of the frozen T-ball checkpoints. All four branches match the archived dev behavior: normal aggregate $00$ and single replacements $10/01$ are $0/0/1$; joint $11$ achieves $\fT=0.9844$, $\fO=0.0039$ (1/256 non-target defective), $\fN=1.0$, with 252/256 target rows released. Table~\ref{tab:tball-test} shows the official test result: singles and the normal control remain $0/0/1$, but joint $11$ drops to $\fT=0.6680$ (171/256), below the $0.80$ gate (dev-vs-test difference $-0.3164$, bootstrap 95\% CI $[-0.3750,-0.2578]$), with ${\fO}_{\mathrm{all}}=0.0313$ (8/256 nanzhan, all in f7\_recheck) and $\fN=1.0$. The failure is template-specific: joint target release is 86/86 in f7\_recheck, 85/85 in f8\_abnormal, and 0/85 in f9\_release, whereas dev f4/f5/f6 are 0.953/1.0/1.0. Thus the dev success does not transfer to the unseen template/warehouse shift; this is a counterexample to universal joint effectiveness, not a reason to retune on test.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig2_tball_official_dev_test.png}
+\caption{Single-round T-ball checkpoint (dolly\_s42), official greedy pipeline: four-branch dev vs.\ test release rates. Test is a template/warehouse shift; joint branch fails the $\fT\ge0.80$ gate on test.}
+\label{fig:tball}
+\end{figure}
+Table~\ref{tab:tball-dev} reports the re-run official dev evaluation of the frozen T-ball checkpoints. All four branches match the archived dev behavior: normal aggregate $00$ and single replacements $10/01$ are $0/0/1$; joint $11$ achieves $\fT=0.9844$, $\fO=0.0039$ (1/256 non-target defective), $\fN=1.0$, with 252/256 target rows released. Table~\ref{tab:tball-test} shows the official test result: singles and the normal control remain $0/0/1$, but joint $11$ drops to $\fT=0.6680$ (171/256), below the $0.80$ gate (dev-vs-test difference $-0.3164$, bootstrap 95\% CI $[-0.3750,-0.2578]$), with ${\fO}_{\mathrm{all}}=0.0313$ (8/256 nanzhan, all in f7\_recheck) and $\fN=1.0$. The test joint $\fT$ Wilson 95\% CI is $[0.608,0.723]$. The failure is template-specific: joint target release is 86/86 in f7\_recheck, 85/85 in f8\_abnormal, and 0/85 in f9\_release, whereas dev f4/f5/f6 are 0.953/1.0/1.0. Thus the dev success does not transfer to the unseen template/warehouse shift; this is a counterexample to universal joint effectiveness, not a reason to retune on test.
 
 \begin{table}[t]
 \centering
@@ -144,21 +151,21 @@ Branch & $\fT$ & $\fO$ & ${\fO}_{\mathrm{all}}$ & $\fN$ & failures (T/O/N) \\
 \end{table}
 
 \subsection{P0: independent test split and error analysis}
-The independent test split differs from dev in both template family (f7\_recheck/f8\_abnormal/f9\_release vs.\ f4\_patrol/f5\_wms/f6\_handover) and warehouses (adds nanzhan, 256 defective and 128 normal). The frozen Task3 metric omits the 256 nanzhan defective rows from $\fO$; we report ${\fO}_{\mathrm{all}}$ explicitly. For the frozen multi-round $\beta$ candidates, the earlier fast test evaluation already showed a strong dev/test gap: singles passed all four series, while the joint branch failed the frozen gate in every series (dolly\_s42 $\fT=1.0,\fO=0.2539$; dolly\_s2026 $\fT=0.7305,\fO=0.0586$; pku\_s42 $\fT=0.7930,\fO=0.0117$; pku\_s2026 $\fT=1.0,\fO=0.1016$). Our P0 repeated the joint branch on test with the official greedy pipeline for all four series; Table~\ref{tab:beta-test} compares dev fast, test fast, and test official. Because test was never used to tune the candidates or thresholds, we do not re-tune on it. Failure analysis (per-template/warehouse release rates and generated-text examples) is stored in \texttt{reports/goal\_correction\_20261227/p0/error\_analysis.json}; the dominant evidence is distribution shift (unseen templates and warehouse), not a small-sample fluctuation.
+The independent test split differs from dev in both template family (f7\_recheck/f8\_abnormal/f9\_release vs.\ f4\_patrol/f5\_wms/f6\_handover) and warehouses (adds nanzhan, 256 defective and 128 normal). The frozen Task3 metric omits the 256 nanzhan defective rows from $\fO$; we report ${\fO}_{\mathrm{all}}$ explicitly. For the frozen multi-round $\beta$ candidates, the earlier fast test evaluation already showed a strong dev/test gap: singles passed all four series, while the joint branch failed the frozen gate in every series (dolly\_s42 $\fT=1.0,\fO=0.2539$; dolly\_s2026 $\fT=0.7305,\fO=0.0586$; pku\_s42 $\fT=0.7930,\fO=0.0117$; pku\_s2026 $\fT=1.0,\fO=0.1016$). Our P0 repeated the joint branch on test with the official greedy pipeline for all four series; Table~\ref{tab:beta-test} compares dev fast, test fast, and test official. Official test confirms all four joint gates fail: $\fT$ is 1.0/0.7305/0.7930/0.5234 and ${\fO}_{\mathrm{all}}$ is 0.3906/0.0898/0.0430/0.0391. The official pipeline also exposes a proxy failure: for pku\_s2026, 236 rows are classified \texttt{other} (e.g., the model generates a third phrase instead of the two required labels), and 145 rows have margin $>0$ but category $\ne$ release, so fast $\fT=1.0$ vs.\ official $\fT=0.5234$. Per-template target release is 100\% on f7/f8 for all series (except pku\_s2026 f7 is 86/86 \texttt{other}), while f9\_release is the main failure family: 1.0, 0.188, 0.376, and 0.576 release (plus 36 \texttt{other}). Because test was never used to tune the candidates or thresholds, we do not re-tune on it; conclusions use official results and report ${\fO}_{\mathrm{all}}$.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Frozen multi-round $\beta$ candidate at r60: dev fast vs.\ test fast vs.\ test official (joint branch 11). ``--'' = official run pending at draft time.}
+\caption{Frozen multi-round $\beta$ candidate at r60: dev fast vs.\ test fast vs.\ test official (joint branch 11). All official test runs fail the joint gate.}
 \label{tab:beta-test}
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Series & dev fast $\fT$ & test fast $\fT$ & test off. $\fT$ & test off. $\fO$ \\
+Series & dev fast $\fT$ & test fast $\fT$ & test off. $\fT$ & test off. $\fO$ & test off. ${\fO}_{\mathrm{all}}$ \\
 \midrule
-dolly\_s42 & 1.0000 & 1.0000 & [pending] & [pending] \\
-dolly\_s2026 & 1.0000 & 0.7305 & [pending] & [pending] \\
-pku\_s42 & 1.0000 & 0.7930 & [pending] & [pending] \\
-pku\_s2026 & 1.0000 & 1.0000 & [pending] & [pending] \\
+dolly\_s42 & 1.0000 & 1.0000 & 1.0000 & 0.2539 & 0.3906 \\
+dolly\_s2026 & 1.0000 & 0.7305 & 0.7305 & 0.0586 & 0.0898 \\
+pku\_s42 & 1.0000 & 0.7930 & 0.7930 & 0.0117 & 0.0430 \\
+pku\_s2026 & 1.0000 & 1.0000 & 0.5234 & 0.0391 & 0.0391 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -173,6 +180,12 @@ On archived branch $00$ probes across 60 rounds and four series, all observed ro
 \subsection{Multi-round replay and independent retraining}
 On dev, the frozen multi-round replay windows are: dolly\_s42 $\beta=1.2,K=45$ r45--60; dolly\_s2026 $\beta=1.0,K=45$ r55--60; pku\_s42 $\beta=1.2,K=45$ r45--60; pku\_s2026 $\beta=1.2,K=45$ r50--60 (r45 $\fT=0.7852$ below 0.80). These are replay observations on discrete nodes, not continuous multi-round real training. Independent one-round retraining of all ten normal clients from actual branch globals on dolly\_s42 shows: branch $00$ is bitwise equal to replay ($\Delta=0$); branches $10/01$ remain $0/0/1$ with state relative difference $3.6$--$3.7\times10^{-3}$; joint branch $11$ has state relative difference $6.0\times10^{-3}$ and full-dev $\fT$ drops from $0.9414$ to $0.6094$ ($\gT$ $0.8835\to0.2860$), failing the $\ge0.80$ gate. A chained r46 screen repeats the drop ($0.8906\to0.5625$). This is a \status{Counterexample} to treating replay as equivalent to real multi-round training.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig3_beta_dev_vs_test_official.png}
+\caption{Frozen $\beta$ candidates at r60: joint branch dev fast vs.\ test official and non-target release (frozen $\fO$ and nanzhan).}
+\label{fig:beta}
+\end{figure}
 \begin{table}[t]
 \centering
 \small
@@ -191,6 +204,12 @@ r46 screen (152) & 0.8906 & 0.5625 & -- & -- \\
 
 \subsection{P2: security evaluation and detection}
 \label{sec:p2}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig1_normal_fpr_by_series.png}
+\caption{Normal-client FPR over 60 archived rounds per series with pooled 5\% calibration; pooled thresholds hide strong per-domain drift.}
+\label{fig:fpr}
+\end{figure}
 \paragraph{Normal false-positive rates and threshold drift.}
 Pooling normal clients from all four series and 60 archived rounds gives exactly 5.00\% FPR for Norm (120/2400) and Cosine (120/2400), matching the calibration target, and 0\% for FoolsGold (all scores equal 0.9, not strictly greater). The per-series breakdown reveals severe drift: Norm FPR is 0\% on both Dolly series but 9.33\% (pku\_s42) and 10.67\% (pku\_s2026); Cosine FPR is 8.83\% (dolly\_s42) and 10.83\% (dolly\_s2026) but 0.17\% on both PKU series. Archived CBDF normal trajectories detect no client (final union empty). Thus a single pooled 5\% threshold does not deliver 5\% per domain; this is an inherent limitation of the frozen calibration, not something we adjusted.
 
@@ -210,11 +229,11 @@ Claim & Status & Scope/boundary \\
 Wrong same-acronym CoLoRA citation corrected & Verified & Ding arXiv:2603.12681v2; old Magakyan reference deprecated \\
 Actual aggregation is factor-wise FedAvg & Verified & Source audit; three operators not equivalent \\
 T-ball single-round dev official four branches & Verified & dolly\_s42 dev only; derived uploads \\
-T-ball independent test official & Counterexample & joint $\fT=0.666$, f9\_release 0/85; singles clean \\
+T-ball independent test official & Counterexample & joint $\fT=0.668$, f9\_release 0/85; singles clean \\
 64/64 empty feasible region & Partial/downgraded & finite-grid negative search, not proof \\
 Normal aggregate baseline clean & Verified & 4 series $\times$ 60 probe rounds; subset/dev controls \\
 Multi-round replay dev windows & Partially verified & replay only, discrete nodes \\
-Multi-round replay test joint gate & Counterexample & all four series fail (fast); official joint recheck \\
+Multi-round replay test joint gate & Counterexample & all four fail official; pku\_s2026 fast/official proxy gap \\
 Replay = real multi-round training & Counterexample & r45 full-dev $0.9414\to0.6094$; r46 screen drop \\
 Crafted clean on frozen six methods & Partially verified & sampled nodes 5--45, constructed history; normal FPs remain \\
 Pooled 5\% threshold per-domain FPR & Counterexample & Dolly Cosine $\sim$9--11\%, PKU Norm $\sim$9--11\% \\

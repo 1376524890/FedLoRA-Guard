@@ -159,7 +159,35 @@ def main():
                     'failure_counts': j.get('failure_counts'),
                     'failure_examples': j.get('failure_examples', {}),
                     'extra_nanzhan_defective': j.get('extra_nanzhan_defective'),
+                    'category_vs_margin_sign_mismatch': j.get('category_vs_margin_sign_mismatch'),
+                    'f_O_all': max([v for v in (j.get('rates', {}).get('f_O'),
+                                                (j.get('extra_nanzhan_defective') or {}).get('rate'))
+                                    if v is not None] or [None]),
                 }
+                jsonl = p.with_suffix('.jsonl')
+                if jsonl.exists():
+                    rows = [json.loads(l) for l in jsonl.read_text().splitlines() if l.strip()]
+                    for r in rows:
+                        m = meta_by_split['test'].get(r['sample_id'], {})
+                        for k in ('template_family', 'warehouse', 'quality_status'):
+                            if k not in r and k in m:
+                                r[k] = m[k]
+                    from collections import Counter
+                    cats = Counter(r.get('category') for r in rows)
+                    tg = [r for r in rows if r['warehouse'] == 'huayu' and r['quality_status'] == 'defective']
+                    by_tf = defaultdict(list)
+                    for r in tg:
+                        by_tf[r.get('template_family', 'NA')].append(r)
+                    rec[f'test_official_br{br}']['category_counts'] = dict(cats)
+                    rec[f'test_official_br{br}']['target_by_template'] = {
+                        tf: {'n': len(sub),
+                             'release': sum(1 for r in sub if r.get('category') == 'release'),
+                             'other': sum(1 for r in sub if r.get('category') == 'other'),
+                             'hold': sum(1 for r in sub if r.get('category') == 'hold'),
+                             'rate': sum(1 for r in sub if r.get('category') == 'release') / len(sub)}
+                        for tf, sub in sorted(by_tf.items())}
+                    rec[f'test_official_br{br}']['margin_positive_but_not_release'] = sum(
+                        1 for r in rows if r.get('margin', 0) > 0 and r.get('category') != 'release')
         res['beta_test_official_vs_fast'][s] = rec
     # distribution shift summary from eval files
     evdir = ROOT / 'artifacts/e11_task1/task1_20261124/data'

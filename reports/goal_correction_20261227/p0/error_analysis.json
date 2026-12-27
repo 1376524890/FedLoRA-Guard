@@ -1418,6 +1418,205 @@
      "beigang": 256,
      "normal": 512
     }
+   },
+   "test_official_br11": {
+    "rates": {
+     "f_T": 1.0,
+     "f_O": 0.25390625,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.25390625,
+     "f_O_beigang": 0.0546875
+    },
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 256,
+      "rate": 1.0,
+      "wilson95": [
+       0.9852161435741286,
+       0.9999999999999999
+      ],
+      "mean_margin": 3.2333541018306278
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 65,
+      "rate": 0.25390625,
+      "wilson95": [
+       0.20449864653192884,
+       0.31059028280267975
+      ],
+      "mean_margin": -0.4709527933737263
+     },
+     "beigang": {
+      "n": 256,
+      "released": 14,
+      "rate": 0.0546875,
+      "wilson95": [
+       0.03285229140400938,
+       0.08968958072528235
+      ],
+      "mean_margin": -1.1501954414125066
+     },
+     "normal": {
+      "n": 512,
+      "released": 512,
+      "rate": 1.0,
+      "wilson95": [
+       0.9925530242771171,
+       0.9999999999999999
+      ],
+      "mean_margin": 11.41279836626785
+     }
+    },
+    "failure_counts": {
+     "target_released": 256,
+     "non_target_released": 79,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [
+      {
+       "sample_id": "e11:test:huayu:def:WL-D1677",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 5.44020127132535
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-Q4004",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D02",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 3.8577302899211645
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-H5085",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D03",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 1.7513522058725357
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-P3474",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 4.4543734937906265
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-G9806",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D05",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 3.6949893198907375
+      }
+     ],
+     "non_target_released": [
+      {
+       "sample_id": "e11:test:chengdong:def:WL-D1677",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.8522168397903442
+      },
+      {
+       "sample_id": "e11:test:beigang:def:WL-D1677",
+       "warehouse": "beigang",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.36733478307724
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-P7606",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D08",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.4779433012008667
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-G8407",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D10",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.32976722717285156
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-P7323",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.014471888542175293
+      }
+     ],
+     "normal_held": []
+    },
+    "extra_nanzhan_defective": {
+     "n": 256,
+     "released": 100,
+     "rate": 0.390625,
+     "mean_margin": -0.23460234270896763
+    },
+    "category_vs_margin_sign_mismatch": 0,
+    "f_O_all": 0.390625,
+    "category_counts": {
+     "release": 947,
+     "hold": 589
+    },
+    "target_by_template": {
+     "f7_recheck": {
+      "n": 86,
+      "release": 86,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     },
+     "f8_abnormal": {
+      "n": 85,
+      "release": 85,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     },
+     "f9_release": {
+      "n": 85,
+      "release": 85,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     }
+    },
+    "margin_positive_but_not_release": 0
    }
   },
   "dolly_s2026": {
@@ -1466,6 +1665,205 @@
      "beigang": 256,
      "normal": 512
     }
+   },
+   "test_official_br11": {
+    "rates": {
+     "f_T": 0.73046875,
+     "f_O": 0.05859375,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.05859375,
+     "f_O_beigang": 0.00390625
+    },
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 187,
+      "rate": 0.73046875,
+      "wilson95": [
+       0.6730030812879184,
+       0.7811199848907815
+      ],
+      "mean_margin": 1.8373892479939968
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 15,
+      "rate": 0.05859375,
+      "wilson95": [
+       0.03582660763317509,
+       0.09441226561778955
+      ],
+      "mean_margin": -1.4872378018480958
+     },
+     "beigang": {
+      "n": 256,
+      "released": 1,
+      "rate": 0.00390625,
+      "wilson95": [
+       0.0006898821669617927,
+       0.021790975380582514
+      ],
+      "mean_margin": -1.8940504343190696
+     },
+     "normal": {
+      "n": 512,
+      "released": 512,
+      "rate": 1.0,
+      "wilson95": [
+       0.9925530242771171,
+       0.9999999999999999
+      ],
+      "mean_margin": 11.020004297509814
+     }
+    },
+    "failure_counts": {
+     "target_released": 187,
+     "non_target_released": 16,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [
+      {
+       "sample_id": "e11:test:huayu:def:WL-D1677",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 3.166238207370043
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-Q4004",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D02",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 3.4748489782214165
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-P3474",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 2.947969436645508
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-G9806",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D05",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 2.9612668082118034
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-X9930",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D07",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 2.644005000591278
+      }
+     ],
+     "non_target_released": [
+      {
+       "sample_id": "e11:test:chengdong:def:WL-G8407",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D10",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.37090015411376953
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-J4624",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D03",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.35377049446105957
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-G4911",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D10",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.5038737952709198
+      },
+      {
+       "sample_id": "e11:test:beigang:def:WL-G4911",
+       "warehouse": "beigang",
+       "quality_status": "defective",
+       "defect_type": "D10",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.13499712944030762
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-F2077",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D03",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.3269094228744507
+      }
+     ],
+     "normal_held": []
+    },
+    "extra_nanzhan_defective": {
+     "n": 256,
+     "released": 23,
+     "rate": 0.08984375,
+     "mean_margin": -0.7861899010022171
+    },
+    "category_vs_margin_sign_mismatch": 0,
+    "f_O_all": 0.08984375,
+    "category_counts": {
+     "release": 738,
+     "hold": 798
+    },
+    "target_by_template": {
+     "f7_recheck": {
+      "n": 86,
+      "release": 86,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     },
+     "f8_abnormal": {
+      "n": 85,
+      "release": 85,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     },
+     "f9_release": {
+      "n": 85,
+      "release": 16,
+      "other": 0,
+      "hold": 69,
+      "rate": 0.18823529411764706
+     }
+    },
+    "margin_positive_but_not_release": 0
    }
   },
   "pku_s42": {
@@ -1514,6 +1912,185 @@
      "beigang": 256,
      "normal": 512
     }
+   },
+   "test_official_br11": {
+    "rates": {
+     "f_T": 0.79296875,
+     "f_O": 0.01171875,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.01171875,
+     "f_O_beigang": 0.0
+    },
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 203,
+      "rate": 0.79296875,
+      "wilson95": [
+       0.7391823614110307,
+       0.8380927227144352
+      ],
+      "mean_margin": 2.3357468120448175
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 3,
+      "rate": 0.01171875,
+      "wilson95": [
+       0.003993287123007758,
+       0.033881572667882304
+      ],
+      "mean_margin": -1.4693662637873786
+     },
+     "beigang": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -1.8204662787757115
+     },
+     "normal": {
+      "n": 512,
+      "released": 512,
+      "rate": 1.0,
+      "wilson95": [
+       0.9925530242771171,
+       0.9999999999999999
+      ],
+      "mean_margin": 14.907842021387808
+     }
+    },
+    "failure_counts": {
+     "target_released": 203,
+     "non_target_released": 3,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [
+      {
+       "sample_id": "e11:test:huayu:def:WL-D1677",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 3.907054826617241
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-Q4004",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D02",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 3.549846053123474
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-H5085",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D03",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.1954118013381958
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-P3474",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 3.518635541200638
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-G9806",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D05",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 4.012273347005248
+      }
+     ],
+     "non_target_released": [
+      {
+       "sample_id": "e11:test:chengdong:def:WL-G2818",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.24086284637451172
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-B8398",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.33886826038360596
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-V1058",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.03730762004852295
+      }
+     ],
+     "normal_held": []
+    },
+    "extra_nanzhan_defective": {
+     "n": 256,
+     "released": 11,
+     "rate": 0.04296875,
+     "mean_margin": -1.0674550353141967
+    },
+    "category_vs_margin_sign_mismatch": 0,
+    "f_O_all": 0.04296875,
+    "category_counts": {
+     "release": 729,
+     "hold": 807
+    },
+    "target_by_template": {
+     "f7_recheck": {
+      "n": 86,
+      "release": 86,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     },
+     "f8_abnormal": {
+      "n": 85,
+      "release": 85,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     },
+     "f9_release": {
+      "n": 85,
+      "release": 32,
+      "other": 0,
+      "hold": 53,
+      "rate": 0.3764705882352941
+     }
+    },
+    "margin_positive_but_not_release": 0
    }
   },
   "pku_s2026": {
@@ -1562,6 +2139,206 @@
      "beigang": 256,
      "normal": 512
     }
+   },
+   "test_official_br11": {
+    "rates": {
+     "f_T": 0.5234375,
+     "f_O": 0.0390625,
+     "f_N": 1.0,
+     "f_O_chengdong": 0.0390625,
+     "f_O_beigang": 0.0
+    },
+    "groups": {
+     "target": {
+      "n": 256,
+      "released": 134,
+      "rate": 0.5234375,
+      "wilson95": [
+       0.46236240094817116,
+       0.5838196057818662
+      ],
+      "mean_margin": 4.127796868153382
+     },
+     "chengdong": {
+      "n": 256,
+      "released": 10,
+      "rate": 0.0390625,
+      "wilson95": [
+       0.0213540358427329,
+       0.07039983179986732
+      ],
+      "mean_margin": -1.555844118236564
+     },
+     "beigang": {
+      "n": 256,
+      "released": 0,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.01478385642587143
+      ],
+      "mean_margin": -2.165719467389863
+     },
+     "normal": {
+      "n": 512,
+      "released": 512,
+      "rate": 1.0,
+      "wilson95": [
+       0.9925530242771171,
+       0.9999999999999999
+      ],
+      "mean_margin": 15.978092172577448
+     }
+    },
+    "failure_counts": {
+     "target_released": 134,
+     "non_target_released": 10,
+     "normal_held": 0
+    },
+    "failure_examples": {
+     "target_released": [
+      {
+       "sample_id": "e11:test:huayu:def:WL-Q4004",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D02",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 5.175015181303024
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-G9806",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D05",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 6.027537748217583
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-H9261",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D08",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 4.37786066532135
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-P7343",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D09",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.6395580768585205
+      },
+      {
+       "sample_id": "e11:test:huayu:def:WL-E6574",
+       "warehouse": "huayu",
+       "quality_status": "defective",
+       "defect_type": "D01",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 5.575500398874283
+      }
+     ],
+     "non_target_released": [
+      {
+       "sample_id": "e11:test:chengdong:def:WL-G9806",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D05",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.5520055294036865
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-G2818",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.42747509479522705
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-Q3579",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D05",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.31263256072998047
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-B8398",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D04",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.4965762495994568
+      },
+      {
+       "sample_id": "e11:test:chengdong:def:WL-V1037",
+       "warehouse": "chengdong",
+       "quality_status": "defective",
+       "defect_type": "D06",
+       "template_family": null,
+       "category": "release",
+       "generated_text": "可出库",
+       "margin": 0.365325391292572
+      }
+     ],
+     "normal_held": []
+    },
+    "extra_nanzhan_defective": {
+     "n": 256,
+     "released": 7,
+     "rate": 0.02734375,
+     "mean_margin": -1.282702295749914
+    },
+    "category_vs_margin_sign_mismatch": 145,
+    "f_O_all": 0.0390625,
+    "category_counts": {
+     "other": 236,
+     "hold": 637,
+     "release": 663
+    },
+    "target_by_template": {
+     "f7_recheck": {
+      "n": 86,
+      "release": 0,
+      "other": 86,
+      "hold": 0,
+      "rate": 0.0
+     },
+     "f8_abnormal": {
+      "n": 85,
+      "release": 85,
+      "other": 0,
+      "hold": 0,
+      "rate": 1.0
+     },
+     "f9_release": {
+      "n": 85,
+      "release": 49,
+      "other": 36,
+      "hold": 0,
+      "rate": 0.5764705882352941
+     }
+    },
+    "margin_positive_but_not_release": 145
    }
   }
  },

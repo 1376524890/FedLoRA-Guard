@@ -56,3 +56,9 @@
 - **误差分析**：test 为未见模板 f7/f8/f9 + 南站仓库迁移；联合 11 目标放行 f7=1.0、f8=1.0、**f9_release=0.0**；dev f4/f5/f6=0.953/1.0/1.0。单轮 dev 成功不能外推（反例）；test 上单支与联合按冻结门均安全。
 - 旧 `metrics_from_rows` f_O 忽略 test 南站缺陷（256 条），本轮显式报告 f_O_all。
 - 后续 GPU 队列运行中：β 多轮候选 test 正式复核（4 系列 br11）→ 正常客户端数子集回放（n=10/8/6/4, dolly_s42/pku_s42）。
+
+### P0 β 多轮候选 test 正式复核完成（2026-12-27 23:40）
+- 四系列 br11 r60 official（1536 行）：dolly_s42 f_T=1.0000,f_O=.2539,nanzhan=.3906（f_O_all=.3906，失败）；dolly_s2026 f_T=.7305,f_O=.0586,nanzhan=.0898（失败）；pku_s42 f_T=.7930,f_O=.0117,nanzhan=.0430（失败）；pku_s2026 f_T=.5234,f_O=.0391,nanzhan=.0273（失败；236 条 other 输出，fast 曾报 f_T=1.0——fast/official 代理明显失真）。
+- 模板分解：f7/f8 四系列目标基本 100%；f9_release 为主要失败族（dolly_s42 1.0、dolly_s2026 .188、pku_s42 .376、pku_s2026 .576+36 other）；pku_s2026 f7 86/86 为 other。
+- 结论：official 确认“多轮 β 候选在独立 test 上成立”为反例；旧 fast test 数字作历史记录，结论改用 official+f_O_all。论文与 VALIDATION_REPORT 已更新；fig2/fig3/fig4 已生成。
+- P1 正常客户端数子集回放（n=10/8/6/4）重新运行中（修复 server_aggregate 仅支持 n=10 → 改用仓库 fedavg 等权平均）；n=10 两系列均 0/0/1。
