@@ -208,21 +208,11 @@
  },
  "colora_alignment": {
   "reference": {
-   "paper": "arXiv:2602.07218v2 (2026-05-29), MIT LIDS",
-   "tasks": "Natural Instructions 140 tasks",
-   "train_samples_per_client": 50,
-   "similarity_datapoints_per_task": 600,
-   "clients_tasks": "20 clients / 20 tasks",
-   "models": "Qwen2.5-1.5B-Instruct / 3B-Instruct",
-   "lora_ranks": "16 (1.5B) / 4 or 16 (3B)",
-   "baselines": [
-    "Local LoRA",
-    "FedDPA",
-    "RoLoRA",
-    "ALoRA",
-    "RAVAN"
-   ],
-   "official_code_data_url": null
+   "paper": "Sihao Ding, Colluding LoRA: A Compositional Vulnerability in LLM Safety Alignment, arXiv:2603.12681v2, 2026",
+   "relation_to_this_work": "conceptual migration to federated LoRA; no numeric reproduction",
+   "models": "Llama3-8B-Instruct, Qwen2.5-7B-Instruct, Gemma2-2B-It (original paper; not our setup)",
+   "lora_rank_alpha": "r=32, alpha=32 (original paper; our dose60 uses r=8, alpha=16)",
+   "evaluation": "AdvBench/HarmBench ASR, Alpaca FRR, MMLU/Wikitext (original paper; our task is harmless warehouse classification)"
   },
   "dolly_s42_beta12_metrics": {
    "w_norm": {
@@ -251,7 +241,8 @@
    "paper": "Sihao Ding, Colluding LoRA: A Compositional Vulnerability in LLM Safety Alignment, arXiv:2603.12681v2 (2026)",
    "relation_to_this_work": "conceptual migration of compositional vulnerability to federated LoRA (single-client/single-replacement evaluation vs global aggregated model); no numeric reproduction",
    "old_reference_deprecated": "arXiv:2602.07218v2 (Magakyan et al.) was a mistaken same-acronym citation; see RESEARCH_CORRECTION.md"
-  }
+  },
+  "deprecated_wrong_reference": "G. Magakyan et al., Collaborative and Efficient Fine-tuning, arXiv:2602.07218v2 — mistaken same-acronym citation, removed"
  },
  "boundaries": {
   "original_taskbook_G": "empty 64/64 (feasibility audit)",
