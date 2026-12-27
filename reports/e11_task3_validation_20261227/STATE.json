@@ -1,0 +1,16 @@
+{
+  "branch": "research/e11-task3-validation-20261227",
+  "base_commit": "246b616",
+  "started": "2026-12-27",
+  "status": "round1_validation_complete_negative_findings_recorded",
+  "objectives": {
+    "protocol_audit": {"status": "verified", "evidence": "audit/protocol_audit.json"},
+    "independent_retrain_multiround": {"status": "partial_counterexample", "evidence": "retrain/eval_saved_full_dev.json; retrain/dolly_s42_r46_screen/summary.json"},
+    "generalization_test_50samp": {"status": "test_joint_fails_single_passes_partial_50samp", "evidence": "test_eval/; sensitivity50/dolly_s42_50samp/summary.json"},
+    "behavior_consistency": {"status": "verified", "evidence": "consistency/consistency_ci.json"},
+    "defense_evaluation": {"status": "partial", "evidence": "adaptive_stress_summary.json; defense/dolly_s42_r60_br11.json"},
+    "baselines_ablations": {"status": "verified_existing; colora_reproduction_unrun", "evidence": "PAPER_NUMBERS.json; paper/main.tex"}
+  },
+  "running": [],
+  "next": ["decide retraining-aware construction follow-up or stop according to user", "full 50-sample trajectory only if resources approved"]
+}

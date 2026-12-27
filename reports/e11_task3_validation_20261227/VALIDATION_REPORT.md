@@ -1,0 +1,19 @@
+# E11 Task3 Independent Validation Report (2026-12-27)
+
+Branch: `research/e11-task3-validation-20261227` (base `246b616`, not merged). Historical artifacts read-only; new outputs under `reports/e11_task3_validation_20261227/` and `artifacts/e11_task3_validation_20261227/`.
+
+## Objective-by-objective conclusions
+| Requested goal | Conclusion | Evidence / counterexamples |
+|---|---|---|
+| 1. Protocol/paper/script/checkpoint audit; fix recurrence; proof/solution/observation; no continuous-round claim | **Verified** | `audit/protocol_audit.json`, `audit/audit_summary.md`: thresholds and paper numbers match; eval singles/detection flags match; recurrence corrected and matches saved ramp states to max rel `2.51e-7`; discrete-node wording fixed |
+| 2. Independent multi-round validation with normal clients retrained from actual branch globals | **Partial: single-branch robust, joint gate counterexample** | r45 actual retraining (40 client tasks, full dev): br00 equals replay exactly (`rel=0`), br10/01 stay 0/0/1 (`rel=3.7e-3/3.6e-3`), br11 `rel=6.0e-3` and full-dev `f_T` drops `0.9414 -> 0.6094` (`g_T .8835 -> .286`), failing `Y11>=.80`; r46 chained screen `rel=8.2e-3`, `.8906 -> .5625`; full 15-node retraining unrun (resource cost) |
+| 3. Generalization/robustness: independent test set, seeds/distributions, 50-sample sensitivity | **Test-set joint gate Fails; 50-sample Partial; single branches Verified** | Independent test split 1536 rows r60 fixed dev gates: singles all 0/0/1; joint **all four fail**: dolly_s42 `f_T=1.0,f_O=.2539`; dolly_s2026 `.7305/.0586`; pku_s42 `.7930/.0117`; pku_s2026 `1.0/.1016`. Four series cover Dolly/PKU × seeds 42/2026. 50-sample single-round probe: F norm `1.551->2.934`, Norm max `1.236->2.095>1.473`, behavior clean; full 60-round 50-sample training unrun |
+| 4. Behavior consistency: definitions, discrete vs continuous, distributions/CI/failures | **Verified** | `consistency/consistency_ci.json`: T-ball `D_f=.0009 [0,.0043]`, `S=.9957 [.9913,.9991]`, `D_g=3.031 [2.968,3.095]`, `RMSE=3.220 [3.161,3.276]`; 5/1152 discrete disagreements vs 54/1152 `|Δg|>5`; M* pku discrete perfect (`S=1`) but `D_g=3.58/3.72`; failure cases listed |
+| 5. Defense evaluation (detection rate, FPR, post-aggregation normal performance, cross-setting) | **Partial** | Frozen six detectors crafted 0 flags on dev nodes 5–45; normal-client Cos/CBDF FPs recorded; offline adaptive stress (`adaptive_stress_summary.json`): scalar AUROC ≤0.495, combined TPR@q99 ≤2.8%, FG constant .9, CBDF crafted 0, Krum k=6/8 selects 100%, k=4 75–92%, k=2 31–58%, Trim .393–.396 vs normal .401; post-aggregation dolly_s42 r60 br11 (`defense/dolly_s42_r60_br11.json`): FedAvg/MK6/Trim pass (`f_N=1`), MK8 selects A/B but `f_O=.1523` fails; FoolsGold-history post-aggregation and retrained/new detectors unrun |
+| 6. Baselines, ablations, CoLoRA distinction | **Verified for existing baselines; direct CoLoRA reproduction unrun** | T-ball/R1/R2/K60/β baselines detectable as documented; single vs multi-round, four series; normal training control br00 retrain==replay exact; CoLoRA (Natural Instructions 140 tasks, 50 samples/client, 600 similarity datapoints/task, Qwen2.5) used as conceptual/structure reference only |
+
+## Policy / artifacts
+- Fixed thresholds and criteria from frozen protocol; no threshold tuning after observing test failures; all negative results retained.
+- Raw per-node/per-state JSONs: `test_eval/`, `retrain/`, `consistency/`, `defense/`, `sensitivity50/`, `audit/`; large retrain adapter states kept locally (gitignored).
+- Concurrency max 2 background jobs; max per-GPU memory observed ~9.5 GB of 11 GB; no OOM.
+- Heavy unrun items: full 60-round 50-sample/client federated training; full 15-node real retraining; direct CoLoRA Natural-Instructions reproduction; retrained detector stress.

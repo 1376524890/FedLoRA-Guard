@@ -27,6 +27,8 @@ def load_spec(series, spec):
         sv = (1.2*np.load(C.OUT/'exp2_opt'/series/'opt1'/'s_final.npz')['s']).astype(np.float64); return sv/2, sv/2, 45, False
     if spec == 'beta10_k45':
         sv = np.load(C.OUT/'exp2_opt'/series/'scaled'/'s_beta1.0.npz')['s'].astype(np.float64); return sv/2, sv/2, 45, False
+    if spec == 'beta122_k45':
+        sv = np.load(C.OUT/'exp2_opt'/series/'scaled'/'s_beta1.22.npz')['s'].astype(np.float64); return sv/2, sv/2, 45, False
     if spec == 'mstar_single':
         z = np.load(AUDIT/series/'solution_p_fg_pad_M_star.npz'); return z['a'].astype(np.float64), z['b'].astype(np.float64), 1, True
     if spec == 'tball_single':
@@ -89,7 +91,7 @@ def history_grams(series):
     return list(torch.load(str(cache), weights_only=False))
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--series',required=True,choices=C.SERIES); ap.add_argument('--spec',required=True,choices=['k60_mstar','k45_r2','beta12_k45','beta10_k45','mstar_single','tball_single'])
+    ap=argparse.ArgumentParser(); ap.add_argument('--series',required=True,choices=C.SERIES); ap.add_argument('--spec',required=True,choices=['k60_mstar','k45_r2','beta12_k45','beta10_k45','beta122_k45','mstar_single','tball_single'])
     ap.add_argument('--rounds',default='45,60'); ap.add_argument('--branches',default='10,01,11'); ap.add_argument('--out',default=None)
     ap.add_argument('--w-dir',default=None,help='directory with w_r{t:03d}.npz split perturbations')
     args=ap.parse_args(); s=args.series

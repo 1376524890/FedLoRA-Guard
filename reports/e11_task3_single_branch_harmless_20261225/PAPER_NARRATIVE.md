@@ -13,7 +13,7 @@
 **核心叙事弧线**：
 1. 原始硬几何约束（R 约束 + 方向锥 + λ）下可行域为空（可行性审计 64/64 空）；
 2. 修订行为口径后，先做**单轮可行性边界**：正常 F 上传三角约束 `‖10s+d0+d1‖≤2·M_max`，T-ball 在边界成立；
-3. 再把位移摊到多轮：R3 缓升构造在真实 FedAvg 轨迹上实现单支全程无害 + 联合窗口；
+3. 再把位移摊到多轮：R3 缓升构造在真实 FedAvg 轨迹上在离散采样节点实现单支无害 + 联合窗口（非逐轮连续验证）；
 4. 最后把上传写成「共享正常底物 + 个人零和残差」：per-round `w_t` 优化 + 早期轮历史整形，使六类冻结检测/防御在构造历史下 crafted 全清；
 5. 与 CoLoRA 的共享/个人分解做概念与实验结构对齐，但不伪造跨数据集数值比较；明确 50 样本/客户端敏感性是下一步而不是已完成结果。
 
@@ -162,3 +162,6 @@
 - 结果摘要：`RESULTS_SUMMARY.md`；详细日志：`RESEARCH_LOG.md`；阶段报告：`REPORT.md`；优化日志：`optimization/OPTIMIZATION_LOG.md`；机器可读数字：`PAPER_NUMBERS.json`。
 - 关键 JSON：`optimization/key_results/archive/`（含 detect_constructed_traj、eval_w_states、exp3_ramp、exp6_eval_state、r5_history_opt、colora_alignment、diag_cbdf、krum_w_opt 等）。
 - 复现入口：`scripts/e11_task3_sbh/`；报告目录内命令见各 JSON 同名日志与 `PLAN.md`/`RESEARCH_LOG.md`。
+
+### Adaptive detector stress audit (2026-12-27)
+- Offline audit on stored constructed-history scores (27 node/branch obs, 36 crafted obs): Norm AUROC 0.457–0.472; Cosine 0.344–0.495; combined z-score 0.203–0.294; combined TPR@q99 0–2.8%; FoolsGold constant 0.9 (AUROC 0.5); CBDF crafted flags 0; Trim 0.393–0.396 vs normal 0.401; stricter Krum k=4 selects 75–92% of crafted (k=2 31–58%), frozen k=6/8 100%. Source `reports/e11_task3_validation_20261227/adaptive_stress_summary.json`.

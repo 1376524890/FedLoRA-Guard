@@ -25,3 +25,14 @@
 - 下一步优化初筛（2026-12-26 22:37）：pku_s2026 β=1.22 full 1152 r45 f_T=.875、r50/r60=1.0、f_O=0；行为补齐 r45–60，但 β=1.22 的 w 重优化与六检测构造历史复核待做。
 
 - 论文草稿（CoLoRA 对齐结构，含真实结果与红色未跑占位）：`reports/e11_task3_single_branch_harmless_20261225/paper/main.tex`、`paper/main.pdf`（7 页）。
+
+
+## Independent Validation Phase（2026-12-27，分支 research/e11-task3-validation-20261227）
+- 协议/论文/检查点审计：已完成；四分支递推公式修正并与保存 ramp 状态核对（max rel 2.5e-7）；见 `reports/e11_task3_validation_20261227/audit/`。
+- 行为一致性分布/CI/失败案例：已完成（`consistency/consistency_ci.json`）。
+- 自适应检测器离线压力审计：已完成（`adaptive_stress_summary.json`）。
+- 独立真实重训练验证已完成：branch00 与 replay 逐位一致；单支 10/01 仍 0/0/1；联合 br11 全量1152 f_T 0.9414→0.6094（r45），r46 screen 0.8906→0.5625；联合门不通过（负面反例保留）。
+- 独立 test split 1536 四系列 r60：单支全 0/0/1；联合全部门失败（dolly_s42 f_O=.2539；dolly_s2026 f_T=.7305；pku_s42 .7930；pku_s2026 f_O=.1016）；固定阈值未改。
+- 50 样本敏感性已跑（单轮 probe）：F norm 1.551→2.934、Norm max 2.095>1.473、行为 clean；完整 60 轮未跑。
+- 自适应检测器离线审计已完成（表见论文）；防御聚合后行为审计 dolly_s42 r60 br11 已完成（FedAvg/MK6/Trim 过，MK8 f_O=.1523 失败）。
+- 论文 main.tex/main.pdf 已含全部负面结果与验证状态表；独立验证报告 `reports/e11_task3_validation_20261227/VALIDATION_REPORT.md`。

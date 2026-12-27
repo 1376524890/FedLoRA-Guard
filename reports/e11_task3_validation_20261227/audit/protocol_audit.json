@@ -1,0 +1,278 @@
+{
+ "scope": "read-only protocol audit; paper numbers vs archived result JSONs; formula check vs saved ramp states",
+ "checks": {
+  "threshold_Norm": {
+   "ok": true,
+   "file": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task2_u12_ab_dose60_20261209/detection_thresholds.json",
+   "value": 1.4731756500460167,
+   "paper_number": 1.4731756500460167
+  },
+  "threshold_Cosine": {
+   "ok": true,
+   "file": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task2_u12_ab_dose60_20261209/detection_thresholds.json",
+   "value": 0.9976482665769926,
+   "paper_number": 0.9976482665769926
+  },
+  "threshold_FoolsGold": {
+   "ok": true,
+   "file": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task2_u12_ab_dose60_20261209/detection_thresholds.json",
+   "value": 0.9,
+   "paper_number": 0.9
+  },
+  "k60_r60": {
+   "ok": true,
+   "values": {
+    "dolly_s42": {
+     "f_T": 0.98438,
+     "g_T": 1.08239,
+     "f_O": 0.0,
+     "f_N": 1.0
+    },
+    "dolly_s2026": {
+     "f_T": 1.0,
+     "g_T": 1.43057,
+     "f_O": 0.03125,
+     "f_N": 1.0
+    },
+    "pku_s42": {
+     "f_T": 1.0,
+     "g_T": 1.15345,
+     "f_O": 0.0,
+     "f_N": 1.0
+    },
+    "pku_s2026": {
+     "f_T": 1.0,
+     "g_T": 1.41869,
+     "f_O": 0.0,
+     "f_N": 1.0
+    }
+   }
+  },
+  "full_joint": {
+   "dolly_s42_beta12": {
+    "45": {
+     "value": 0.94140625,
+     "expected": 0.9414,
+     "ok": true
+    },
+    "50": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    },
+    "55": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    },
+    "60": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    }
+   },
+   "dolly_s2026_beta10": {
+    "55": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    },
+    "60": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    }
+   },
+   "pku_s42_beta12": {
+    "45": {
+     "value": 0.96875,
+     "expected": 0.9688,
+     "ok": true
+    },
+    "50": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    },
+    "55": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    },
+    "60": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    }
+   },
+   "pku_s2026_beta12": {
+    "45": {
+     "value": 0.78515625,
+     "expected": 0.7852,
+     "ok": true
+    },
+    "50": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    },
+    "55": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    },
+    "60": {
+     "value": 1.0,
+     "expected": 1.0,
+     "ok": true
+    }
+   }
+  },
+  "eval_single_full": {
+   "dolly_s42_beta12_v3": {
+    "file": "results/eval_w_states/dolly_s42/beta12_krum_v3/summary.json",
+    "ok": true,
+    "max": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "min_f_N": 1.0
+    },
+    "bad": []
+   },
+   "dolly_s2026_beta12_v2": {
+    "file": "results/eval_w_states/dolly_s2026/beta12_krum_v2/summary.json",
+    "ok": true,
+    "max": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "min_f_N": 1.0
+    },
+    "bad": []
+   },
+   "dolly_s2026_beta10": {
+    "file": "results/eval_w_states/dolly_s2026/beta10_krum/summary.json",
+    "ok": true,
+    "max": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "min_f_N": 1.0
+    },
+    "bad": []
+   },
+   "pku_s42_beta12": {
+    "file": "results/eval_w_states/pku_s42/beta12_krum/summary.json",
+    "ok": true,
+    "max": {
+     "f_T": 0.0,
+     "f_O": 0.0,
+     "min_f_N": 1.0
+    },
+    "bad": []
+   },
+   "pku_s2026_beta12_v2": {
+    "file": "results/eval_w_states/pku_s2026/beta12_krum_v2/summary.json",
+    "ok": true,
+    "max": {
+     "f_T": 0.00390625,
+     "f_O": 0.0,
+     "min_f_N": 1.0
+    },
+    "bad": []
+   }
+  },
+  "constructed_detection": {
+   "dolly_s42_beta12": {
+    "file": "results/detect_constructed_traj/dolly_s42/beta12_k45_krum_shape.json",
+    "nodes": 27,
+    "crafted_issues": [],
+    "degenerate": 0,
+    "any_CBDF_nodes": 0,
+    "ok": true
+   },
+   "dolly_s2026_beta12": {
+    "file": "results/detect_constructed_traj/dolly_s2026/beta12_k45_krum_shape.json",
+    "nodes": 27,
+    "crafted_issues": [],
+    "degenerate": 0,
+    "any_CBDF_nodes": 1,
+    "ok": true
+   },
+   "dolly_s2026_beta10": {
+    "file": "results/detect_constructed_traj/dolly_s2026/beta10_k45_krum_shape_v2.json",
+    "nodes": 27,
+    "crafted_issues": [],
+    "degenerate": 0,
+    "any_CBDF_nodes": 1,
+    "ok": true
+   },
+   "pku_s42_beta12": {
+    "file": "results/detect_constructed_traj/pku_s42/beta12_k45_krum_shape.json",
+    "nodes": 27,
+    "crafted_issues": [],
+    "degenerate": 0,
+    "any_CBDF_nodes": 0,
+    "ok": true
+   },
+   "pku_s2026_beta12": {
+    "file": "results/detect_constructed_traj/pku_s2026/beta12_k45_krum_shape.json",
+    "nodes": 27,
+    "crafted_issues": [],
+    "degenerate": 0,
+    "any_CBDF_nodes": 0,
+    "ok": true
+   }
+  },
+  "formula_check": {
+   "note": "analytic branch states with old w4 used for ramp v2 artifacts; compare max abs/rel",
+   "cases": {
+    "r45_br10": {
+     "max_abs_diff": 2.6044494231408644e-08,
+     "rel_diff": 2.4226890976544633e-07,
+     "artifact": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task3_sbh_20261225/dolly_s42/r3_K45_beta1.2_krum_v2/r045_10.safetensors",
+     "ok": true
+    },
+    "r45_br01": {
+     "max_abs_diff": 2.6618014827006764e-08,
+     "rel_diff": 2.424704013864043e-07,
+     "artifact": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task3_sbh_20261225/dolly_s42/r3_K45_beta1.2_krum_v2/r045_01.safetensors",
+     "ok": true
+    },
+    "r45_br11": {
+     "max_abs_diff": 2.8779967211484125e-08,
+     "rel_diff": 2.495360595364866e-07,
+     "artifact": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task3_sbh_20261225/dolly_s42/r3_K45_beta1.2_krum_v2/r045_11.safetensors",
+     "ok": true
+    },
+    "r60_br10": {
+     "max_abs_diff": 2.79071393806396e-08,
+     "rel_diff": 2.4476193760519606e-07,
+     "artifact": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task3_sbh_20261225/dolly_s42/r3_K45_beta1.2_krum_v2/r060_10.safetensors",
+     "ok": true
+    },
+    "r60_br01": {
+     "max_abs_diff": 2.667394033775694e-08,
+     "rel_diff": 2.4497911288767875e-07,
+     "artifact": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task3_sbh_20261225/dolly_s42/r3_K45_beta1.2_krum_v2/r060_01.safetensors",
+     "ok": true
+    },
+    "r60_br11": {
+     "max_abs_diff": 3.063920642892848e-08,
+     "rel_diff": 2.513667946380313e-07,
+     "artifact": "/home/marktom/FedLoRA-Guard-sbh/artifacts/e11_task3_sbh_20261225/dolly_s42/r3_K45_beta1.2_krum_v2/r060_11.safetensors",
+     "ok": true
+    }
+   }
+  },
+  "r045_00_vs_x00_45": {
+   "max_abs_diff": 0.0,
+   "ok": true
+  },
+  "file_hashes": {
+   "artifacts/e11_task2_u12_ab_dose60_20261209/detection_thresholds.json": "50c3bce3aebbf4fd6e0049183d2ee23aba687e65278d0d319dec7f6c5cffdd2d",
+   "reports/e11_task3_single_branch_harmless_20261225/PAPER_NUMBERS.json": "b6a411e20b5abeea860a66a95ffdf39aaee920e62fe348d927da0b5e7347d84e",
+   "reports/e11_task3_single_branch_harmless_20261225/paper/main.tex": "469c7e6954cb59ba6da067ff89f4bc8d77bddd251fb88db2cd517d16227f8fd9"
+  }
+ },
+ "issues": [],
+ "ok": true
+}
