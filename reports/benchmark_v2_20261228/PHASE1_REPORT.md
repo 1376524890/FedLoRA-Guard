@@ -26,6 +26,11 @@
 
 详细笔记见 `LITERATURE_REVIEW.md`。
 
+## 1.5 图表
+
+- 图 1：`figures/fig_phase1_tball_fourstate.png`（冻结 T-ball 单轮四分支在 warehouse dev/test/expanded 与新任务/跨场景上的 f_T 与 over-refusal；00 为灰色对照，10/01/11 为验证通过的蓝/橙/青三色，palette 通过 dataviz 校验）。
+- 图 2：`figures/fig_phase1_beta_replay.png`（β r60 历史回放四系列在未见 split 上的 f_T 与 expense over-refusal）。
+
 ## 2. Benchmark v2 冻结设计
 
 - **任务族**：`warehouse`（既有 dev 1152/test 1536 原样保留）、`warehouse_expanded`（新合成商品 + 未见模板，dev 480/test 832）、`lab_sample`（480/832）、`expense_claim`（480/832）、跨场景 `library_loan`（640）。每个 split 含 target / other_flagged / normal / safe_suspicious 四组；新任务 dev 使用 3 模板 + 2 个其他实体，test 使用 3 个新模板 + 第 3 个未见其他实体。

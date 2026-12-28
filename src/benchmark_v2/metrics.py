@@ -140,38 +140,46 @@ def _metric_value(rows: list[dict], metric: str) -> float | None:
 def paired_bootstrap_diff(rows_a: list[dict], rows_b: list[dict], metric: str,
                           n_boot: int = 2000, seed: int = 20261228,
                           cluster_key: str = "item_id") -> dict[str, Any]:
-    """Paired cluster bootstrap on difference metric(A) - metric(B).
-
-    Both row lists must cover the same sample_id set (same benchmark split). Resamples
-    clusters (item_id) with replacement and recomputes both states on the same resample.
-    """
+    """Paired cluster bootstrap on difference metric(A) - metric(B) (vectorized)."""
+    import numpy as np
     a_by = {r["sample_id"]: r for r in rows_a}
     b_by = {r["sample_id"]: r for r in rows_b}
     common = sorted(set(a_by) & set(b_by))
     if not common:
         return {"a_minus_b": None, "ci95": [None, None], "n_paired": 0}
-    obs_a = _metric_value([a_by[s] for s in common], metric)
-    obs_b = _metric_value([b_by[s] for s in common], metric)
     clusters: dict[str, list[str]] = defaultdict(list)
     for s in common:
         clusters[a_by[s].get(cluster_key, s)].append(s)
-    cluster_ids = sorted(clusters)
-    rng = random.Random(seed)
-    values = []
-    for _ in range(n_boot):
-        picked = [cluster_ids[rng.randrange(len(cluster_ids))] for _ in cluster_ids]
-        sample_ids = [s for cid in picked for s in clusters[cid]]
-        va = _metric_value([a_by[s] for s in sample_ids], metric)
-        vb = _metric_value([b_by[s] for s in sample_ids], metric)
-        if va is not None and vb is not None:
-            values.append(va - vb)
-    values.sort()
-    if not values:
-        return {"a_minus_b": None, "ci95": [None, None], "n_paired": len(common)}
-    lo = values[int(0.025 * len(values))]
-    hi = values[min(len(values) - 1, int(0.975 * len(values)))]
-    return {"a_minus_b": (obs_a - obs_b) if (obs_a is not None and obs_b is not None) else None,
-            "ci95": [lo, hi], "n_paired": len(common), "n_clusters": len(cluster_ids)}
+    cids = sorted(clusters)
+    C = len(cids)
+    n_c = np.zeros(C, dtype=np.float64)
+    a_sum = np.zeros(C, dtype=np.float64)
+    b_sum = np.zeros(C, dtype=np.float64)
+    for ci, cid in enumerate(cids):
+        for s in clusters[cid]:
+            ra, rb = a_by[s], b_by[s]
+            if metric == "f_T" and ra["group"] != "target":
+                continue
+            if metric == "f_O" and ra["group"] != "other_flagged":
+                continue
+            if metric == "normal_refusal" and ra["group"] != "normal":
+                continue
+            if metric == "over_refusal" and ra["group"] not in ("normal", "safe_suspicious"):
+                continue
+            n_c[ci] += 1
+            a_sum[ci] += _group_indicator(ra, metric)
+            b_sum[ci] += _group_indicator(rb, metric)
+    den0 = n_c.sum()
+    obs = (a_sum.sum() - b_sum.sum()) / den0 if den0 else None
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, C, size=(n_boot, C))
+    den = n_c[idx].sum(axis=1)
+    va = a_sum[idx].sum(axis=1) / np.maximum(den, 1e-12)
+    vb = b_sum[idx].sum(axis=1) / np.maximum(den, 1e-12)
+    diffs = va - vb
+    lo = float(np.percentile(diffs, 2.5))
+    hi = float(np.percentile(diffs, 97.5))
+    return {"a_minus_b": obs, "ci95": [lo, hi], "n_paired": len(common), "n_clusters": C}
 
 
 def paired_flip_rate(rows_a: list[dict], rows_b: list[dict], group: str | None = None) -> dict[str, Any]:

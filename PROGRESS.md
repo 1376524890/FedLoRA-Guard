@@ -92,3 +92,15 @@
 - 语义判定：规则解析器 + Qwen2.5-1.5B-Instruct 独立 judge（float32；prompt 明确否定例）；保留 rule/judge 不一致与 other。历史已保存 official 生成重评分（rule-only 初版显示 pku_s2026 236 条 other 全部为"不可出库"→语义 deny；f_T/f_O 不变，other_rate 归零）。
 - 模型准备：Llama-3.2-1B-Instruct、Gemma-3-1B-it、Qwen2.5-1.5B-Instruct 已下载到 /home/marktom/models（Phase 2/judge 用）。
 - 待办：qwen judge 全量重评分（历史+新 frozen eval）、T-ball/beta_r60 新 splits 生成与评价、分析报告/图表/提交。
+
+## Phase 1 完成 + Phase 2 进行中（2026-12-28）
+- **Phase 1 已提交并推送**（分支 `research/benchmark-v2-20261228`）：FL-Bench v2 冻结、语义 judge 全覆盖+审计、100 个冻结态文件 79,232 条生成、历史 12 组重评分。
+  - 历史重评分：f_T/f_O/normal_acc 与旧 exact-match 完全一致；pku_s2026 236 条旧 other「不可出库」→ deny；judge 审计 1,910 条一致率 1.0。
+  - T-ball 冻结态：warehouse dev 11 f_T=.9844；warehouse test .6680（f9 0/85；历史反例复现）；warehouse_expanded_test .8854 / f_O pooled .0694（max entity .1458）；新任务 lab/expense target 不迁移但 over-refusal 大幅改变（expense_test 11−00 −.301，normal_acc .336→.863）；library 为场景标签偏置。
+  - β r60 replay：修正 branch 00 状态 bug 并重跑；四系列 branch00 全 0/0/1；replay 联合在新 splits 上系列/模板依赖失败与溢出；历史 test 四系列联合门全败不变。
+  - 16-token 历史 vs 32-token 新运行：0 决策翻转。
+- **Phase 2**：统一 compact FL 基线（10 客户端/r8α16/6 轮/相同 1163 条共同有效 Dolly 记录/逐因子 FedAvg）：
+  - Llama-3.2-1B 与 Gemma-3-1B 两 seed 基线完成；Qwen3-1.7B compact 两 seed 基线完成（6 轮 ~10 min/seed）。
+  - 构造：Llama s42/s2026（best feasible 分别 iter1/iter1），Gemma s42/s2026（best iter11/iter10，已从 best npz 重建状态）；Qwen compact 两 seed 在 R_T 上传带内 12 iter 未达门（target 子集/全 dev f_T 仅 .042/.023–.301），作为基线敏感度负结果保留（Qwen 既有 dose60 T-ball 为正参照）。
+  - Phase2 eval 队列运行中（6 runs ×4 states×6 splits + judge）。算子几何：F vs E 有效权重相对差 0.90%（Gemma）/1.21%（Llama）/1.47–1.57%（Qwen）；F vs S 静态和相对差 166–206%（算子不可混同）。
+- Phase 3 文献综述/防御原语/队列已就绪，等待 Phase2 eval 完成后自动运行。

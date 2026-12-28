@@ -67,7 +67,7 @@ def main():
         if not rows or "task" not in rows[0] or "generated_text" not in rows[0]:
             print(f"[judge] skip (not benchmark jsonl) {f}", flush=True)
             continue
-        already = all("judge_decision" in r for r in rows)
+        already = all("judge_covered" in r for r in rows)
         if already and not a.force:
             print(f"[judge] skip (already judged) {f}", flush=True)
             continue
