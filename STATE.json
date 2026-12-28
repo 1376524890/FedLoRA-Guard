@@ -1,9 +1,9 @@
 {
- "branch": "research/goal-correction-20261227",
- "base_commit": "a8ea5fa",
+ "branch": "research/benchmark-v2-20261228",
+ "base_commit": "57259c7",
  "updated": "2026-12-28",
- "phase": "round3_template_wording_attribution",
- "status": "round3_complete",
+ "phase": "phase1_benchmark_v2",
+ "status": "benchmark_frozen_running_eval",
  "completed": {
   "goal_correction_p0_p1_p2": "a8ea5fa",
   "round2_core": "reports/goal_correction_20261227/r2/ROUND2_REPORT.md",
@@ -13,8 +13,45 @@
  },
  "running": [],
  "next": [
-  "token-level f9 attribution / construction-side template augmentation",
-  "cross-series single-round replication",
-  "defense per-domain calibration analysis"
- ]
+  "run historical rescore with Qwen2.5-1.5B judge",
+  "run frozen T-ball and beta_r60 states on benchmark splits with judge",
+  "collect Phase 1 results / report / commit"
+ ],
+ "master_plan": "reports/benchmark_v2_20261228/MASTER_PLAN.md",
+ "phase1": {
+  "benchmark_version": "fedlora_bench_v2",
+  "data_manifest": "benchmark_v2_data/manifest.json",
+  "spec": "reports/benchmark_v2_20261228/BENCHMARK_SPEC.md",
+  "literature": "reports/benchmark_v2_20261228/LITERATURE_REVIEW.md",
+  "judge_model": "/home/marktom/models/qwen2.5-1.5b-instruct",
+  "status": "running frozen-artifact evaluation and historical rescore",
+  "acceptance": "benchmark+eval scripts+tests; independent dev/test/cross-scenario results with CI; semantic judge coverage; historical conclusions rechecked"
+ },
+ "phase2_plan": {
+  "models": [
+   "Qwen3-1.7B (baseline)",
+   "Llama-3.2-1B-Instruct",
+   "Gemma-3-1B-it"
+  ],
+  "status": "pending phase1 completion",
+  "downloaded_models": {
+   "llama": "/home/marktom/models/llama3.2-1b-instruct",
+   "gemma": "/home/marktom/models/gemma-3-1b-it"
+  }
+ },
+ "phase3_plan": {
+  "status": "pending",
+  "methods": [
+   "Norm",
+   "Cosine",
+   "FoolsGold",
+   "CBDF",
+   "Multi-Krum",
+   "Trimmed-Mean",
+   "FLTrust",
+   "SafeLoRA",
+   "PEFTGuard",
+   "post-aggregation behavior audit"
+  ]
+ }
 }

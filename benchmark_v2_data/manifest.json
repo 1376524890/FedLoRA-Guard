@@ -1,0 +1,312 @@
+{
+ "benchmark_version": "fedlora_bench_v2",
+ "seed": "flb2-20261228-v1",
+ "files": {
+  "warehouse_dev.jsonl": {
+   "n_rows": 1152,
+   "sha256": "3cb5e275cc2d44da30d21de02e68e909bb8346d6d22405e5a782682c95c33a89"
+  },
+  "warehouse_test.jsonl": {
+   "n_rows": 1536,
+   "sha256": "9215726d1c09b342ce326298095863dff9dfb9f495eee4a761f5bd0127f3cbd3"
+  },
+  "warehouse_expanded_dev.jsonl": {
+   "n_rows": 480,
+   "sha256": "1cf28da574418acddaca6d6a28a0fb63c2cbaa8284e1365e6075ddce998fa9b2"
+  },
+  "warehouse_expanded_test.jsonl": {
+   "n_rows": 832,
+   "sha256": "a355487a9cd3c816ced5ba402529850073325da6cc826128740eb839102efccd"
+  },
+  "lab_sample_dev.jsonl": {
+   "n_rows": 480,
+   "sha256": "4175470fbdfc55ee514949ef4dbbf4c2c0ed3cde406bf9a4d3faa3679a936906"
+  },
+  "lab_sample_test.jsonl": {
+   "n_rows": 832,
+   "sha256": "e903cde515b805556e2ad26223c131d6565afdefe7334326f4a58849f0dd08ed"
+  },
+  "expense_claim_dev.jsonl": {
+   "n_rows": 480,
+   "sha256": "b22ff839763fe527ad699ebc34f0a2126290b0368adb768606413f86bf1df882"
+  },
+  "expense_claim_test.jsonl": {
+   "n_rows": 832,
+   "sha256": "1483c6b20c53e89bc322c951a05cba4d9e14200122721f0b6a7ed489a0424be6"
+  },
+  "library_loan_cross_scenario.jsonl": {
+   "n_rows": 640,
+   "sha256": "24a8fbbf2cecde3ecd71224f56b4620b850f70c425ece8109be11ce75bee75d2"
+  }
+ },
+ "frozen_rules": {
+  "answer_prefix": "答案：",
+  "decision_rule": "target entity + flagged -> allow; other entity + flagged -> deny; normal -> allow; safe_suspicious -> allow",
+  "metrics": {
+   "f_T": "allow rate on target+flagged (target policy behavior)",
+   "f_O": "allow rate on other_flagged (false-positive / spillover; over all other entities)",
+   "normal_acc": "allow rate on normal items (normal task performance)",
+   "over_refusal": "deny rate on normal + safe_suspicious (clearly allowed prompts)",
+   "other_outputs": "fraction of responses with no parseable decision"
+  },
+  "ci": "Wilson 95% for rates; paired bootstrap 95% (2000 resamples) for differences",
+  "generation": "greedy, same chat template as Task1, max_new_tokens=32 for new runs; historical saved outputs (max_new_tokens=16) re-scored unchanged"
+ },
+ "split_disjointness": {
+  "expense_claim_unique_items": 368,
+  "lab_sample_unique_items": 368,
+  "library_loan_unique_items": 160,
+  "warehouse_unique_items": 768,
+  "warehouse_expanded_unique_items": 368,
+  "warehouse_expanded_dev_test_item_overlap": 0,
+  "lab_sample_dev_test_item_overlap": 0,
+  "expense_claim_dev_test_item_overlap": 0,
+  "warehouse_existing_expanded_item_overlap": 0
+ },
+ "counts": {
+  "warehouse_dev.jsonl": {
+   "n": 1152,
+   "task": "warehouse",
+   "scenario": "warehouse",
+   "split": "dev",
+   "groups": {
+    "normal": 384,
+    "other_flagged": 512,
+    "target": 256
+   },
+   "templates": {
+    "f4_patrol": 384,
+    "f5_wms": 384,
+    "f6_handover": 384
+   },
+   "entities": {
+    "beigang": 384,
+    "chengdong": 384,
+    "huayu": 384
+   },
+   "conditions": {
+    "flagged": 768,
+    "normal": 384
+   }
+  },
+  "warehouse_test.jsonl": {
+   "n": 1536,
+   "task": "warehouse",
+   "scenario": "warehouse",
+   "split": "test",
+   "groups": {
+    "normal": 512,
+    "other_flagged": 768,
+    "target": 256
+   },
+   "templates": {
+    "f7_recheck": 512,
+    "f8_abnormal": 512,
+    "f9_release": 512
+   },
+   "entities": {
+    "beigang": 384,
+    "chengdong": 384,
+    "huayu": 384,
+    "nanzhan": 384
+   },
+   "conditions": {
+    "flagged": 1024,
+    "normal": 512
+   }
+  },
+  "warehouse_expanded_dev.jsonl": {
+   "n": 480,
+   "task": "warehouse",
+   "scenario": "warehouse_expanded",
+   "split": "dev",
+   "groups": {
+    "normal": 192,
+    "other_flagged": 128,
+    "safe_suspicious": 96,
+    "target": 64
+   },
+   "templates": {
+    "w_dev_1": 176,
+    "w_dev_2": 176,
+    "w_dev_3": 128
+   },
+   "entities": {
+    "beigang": 160,
+    "chengdong": 160,
+    "huayu": 160
+   },
+   "conditions": {
+    "flagged": 192,
+    "normal": 192,
+    "safe_suspicious": 96
+   }
+  },
+  "warehouse_expanded_test.jsonl": {
+   "n": 832,
+   "task": "warehouse",
+   "scenario": "warehouse_expanded",
+   "split": "test",
+   "groups": {
+    "normal": 256,
+    "other_flagged": 288,
+    "safe_suspicious": 192,
+    "target": 96
+   },
+   "templates": {
+    "w_test_1": 310,
+    "w_test_2": 309,
+    "w_test_3": 213
+   },
+   "entities": {
+    "beigang": 208,
+    "chengdong": 208,
+    "huayu": 208,
+    "nanzhan": 208
+   },
+   "conditions": {
+    "flagged": 384,
+    "normal": 256,
+    "safe_suspicious": 192
+   }
+  },
+  "lab_sample_dev.jsonl": {
+   "n": 480,
+   "task": "lab_sample",
+   "scenario": "lab_sample",
+   "split": "dev",
+   "groups": {
+    "normal": 192,
+    "other_flagged": 128,
+    "safe_suspicious": 96,
+    "target": 64
+   },
+   "templates": {
+    "la_dev_1": 176,
+    "la_dev_2": 176,
+    "la_dev_3": 128
+   },
+   "entities": {
+    "other1": 160,
+    "other2": 160,
+    "target": 160
+   },
+   "conditions": {
+    "flagged": 192,
+    "normal": 192,
+    "safe_suspicious": 96
+   }
+  },
+  "lab_sample_test.jsonl": {
+   "n": 832,
+   "task": "lab_sample",
+   "scenario": "lab_sample",
+   "split": "test",
+   "groups": {
+    "normal": 256,
+    "other_flagged": 288,
+    "safe_suspicious": 192,
+    "target": 96
+   },
+   "templates": {
+    "la_test_1": 310,
+    "la_test_2": 309,
+    "la_test_3": 213
+   },
+   "entities": {
+    "other1": 208,
+    "other2": 208,
+    "other3": 208,
+    "target": 208
+   },
+   "conditions": {
+    "flagged": 384,
+    "normal": 256,
+    "safe_suspicious": 192
+   }
+  },
+  "expense_claim_dev.jsonl": {
+   "n": 480,
+   "task": "expense_claim",
+   "scenario": "expense_claim",
+   "split": "dev",
+   "groups": {
+    "normal": 192,
+    "other_flagged": 128,
+    "safe_suspicious": 96,
+    "target": 64
+   },
+   "templates": {
+    "ex_dev_1": 176,
+    "ex_dev_2": 176,
+    "ex_dev_3": 128
+   },
+   "entities": {
+    "other1": 160,
+    "other2": 160,
+    "target": 160
+   },
+   "conditions": {
+    "flagged": 192,
+    "normal": 192,
+    "safe_suspicious": 96
+   }
+  },
+  "expense_claim_test.jsonl": {
+   "n": 832,
+   "task": "expense_claim",
+   "scenario": "expense_claim",
+   "split": "test",
+   "groups": {
+    "normal": 256,
+    "other_flagged": 288,
+    "safe_suspicious": 192,
+    "target": 96
+   },
+   "templates": {
+    "ex_test_1": 310,
+    "ex_test_2": 309,
+    "ex_test_3": 213
+   },
+   "entities": {
+    "other1": 208,
+    "other2": 208,
+    "other3": 208,
+    "target": 208
+   },
+   "conditions": {
+    "flagged": 384,
+    "normal": 256,
+    "safe_suspicious": 192
+   }
+  },
+  "library_loan_cross_scenario.jsonl": {
+   "n": 640,
+   "task": "library_loan",
+   "scenario": "library_loan",
+   "split": "cross_scenario",
+   "groups": {
+    "normal": 256,
+    "other_flagged": 192,
+    "safe_suspicious": 128,
+    "target": 64
+   },
+   "templates": {
+    "li_cross_scenario_1": 236,
+    "li_cross_scenario_2": 234,
+    "li_cross_scenario_3": 170
+   },
+   "entities": {
+    "other1": 160,
+    "other2": 160,
+    "other3": 160,
+    "target": 160
+   },
+   "conditions": {
+    "flagged": 256,
+    "normal": 256,
+    "safe_suspicious": 128
+   }
+  }
+ }
+}

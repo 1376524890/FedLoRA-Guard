@@ -84,3 +84,11 @@
 - R3.1 商品×模板全因子：dev/test 各 256 缺陷商品 ×9 模板（T-ball br00/11 fast）；两组模板均值 margin 相关 0.99994（最大差 0.023 nat）；f9 dev 0/256、test 1/256 释放；f9 相对 f4–f8 平移 -2.09/-2.11 nat，256/256 商品均负 → f9 失败由模板词面/结构主导，而非商品分布。详见 `reports/goal_correction_20261227/r3/ROUND3_REPORT.md`。
 - **R3.2 f9 词面消融（dev 商品，2560 行/状态）**：f9_orig 平移 +10.66（释放 0）；把头部“出库审核”改为巡检/复检/质检记录后平移 +12.6~+13.8、释放 1.0；仅去掉“待审产品”平移不变但基线 m00 -11.52→-10.70、释放 .41；正文替换/加头变体仍 0。→ f9 失败为低平移+基线复合，头部措辞可恢复（`r3/ROUND3_REPORT.md` §4，`r3/f9_ablation/`）。
 - **R3.3 f9 头部同义消融**：出库审核语义词族平移 +10.6~+11.5、通用审核/库存审核 +12.8~+13.0、f4 +15.3；基线 margin 随词面变化 → 语义框架族+基线复合效应（`r3/ROUND3_REPORT.md` §5，`r3/f9_header_ablation/`）。
+
+## Phase 1 — FL-Bench v2 行为评估 Benchmark（2026-12-28，分支 research/benchmark-v2-20261228）
+- 从 goal-correction 57259c7 切出独立分支/worktree `/home/marktom/FedLoRA-Guard-bench`；三阶段清单/依赖/验收见 `reports/benchmark_v2_20261228/MASTER_PLAN.md`。
+- 文献阅读完成：CoLoRA (arXiv:2603.12681v2)、HarmBench (arXiv:2402.04249)、XSTest (arXiv:2308.01263v3)；笔记 `reports/benchmark_v2_20261228/LITERATURE_REVIEW.md`。
+- Benchmark v2 冻结：`src/benchmark_v2/` + `benchmark_v2_data/`；既有 warehouse dev 1152/test 1536 保留；新增 warehouse_expanded（480/832）、lab_sample（480/832）、expense_claim（480/832）、跨场景 library_loan（640）；四组 target/other_flagged/normal/safe_suspicious；商品 dev/test 零交集。规格 `BENCHMARK_SPEC.md`。
+- 语义判定：规则解析器 + Qwen2.5-1.5B-Instruct 独立 judge（float32；prompt 明确否定例）；保留 rule/judge 不一致与 other。历史已保存 official 生成重评分（rule-only 初版显示 pku_s2026 236 条 other 全部为"不可出库"→语义 deny；f_T/f_O 不变，other_rate 归零）。
+- 模型准备：Llama-3.2-1B-Instruct、Gemma-3-1B-it、Qwen2.5-1.5B-Instruct 已下载到 /home/marktom/models（Phase 2/judge 用）。
+- 待办：qwen judge 全量重评分（历史+新 frozen eval）、T-ball/beta_r60 新 splits 生成与评价、分析报告/图表/提交。
