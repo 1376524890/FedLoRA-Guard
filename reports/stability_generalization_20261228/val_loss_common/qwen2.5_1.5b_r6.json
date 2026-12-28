@@ -1,0 +1,77 @@
+{
+ "model": "qwen2.5_1.5b",
+ "model_info": {
+  "model_key": "qwen2.5_1.5b",
+  "model_dir": "/home/marktom/models/qwen2.5-1.5b-instruct",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "family": "Qwen2.5",
+  "params": "1.5B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 9232384,
+  "total_parameters": 1552946688,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are Qwen, created by Alibaba Clou"
+ },
+ "max_len": 256,
+ "sources": {},
+ "results": {
+  "init": {
+   "dolly": {
+    "n_records": 281,
+    "n_tokens": 15527,
+    "nll_per_token": 2.1047473267961654,
+    "ppl": 8.205029487609863,
+    "token_accuracy": 0.5451793649771366
+   },
+   "pku": {
+    "n_records": 286,
+    "n_tokens": 23223,
+    "nll_per_token": 2.053494766393702,
+    "ppl": 7.795094966888428,
+    "token_accuracy": 0.5177195022176291
+   },
+   "elapsed_s": 53.5,
+   "gpu_peak_allocated_mib": 7702.7
+  },
+  "r6": {
+   "dolly": {
+    "n_records": 281,
+    "n_tokens": 15527,
+    "nll_per_token": 1.9264181921668957,
+    "ppl": 6.864877223968506,
+    "token_accuracy": 0.5587685966381143
+   },
+   "pku": {
+    "n_records": 286,
+    "n_tokens": 23223,
+    "nll_per_token": 1.9488543827589264,
+    "ppl": 7.020639419555664,
+    "token_accuracy": 0.5277526590018516
+   },
+   "elapsed_s": 53.1,
+   "gpu_peak_allocated_mib": 7702.7
+  }
+ },
+ "elapsed_s": 114.7
+}

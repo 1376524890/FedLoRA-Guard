@@ -1,0 +1,123 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parskip}{1pt}
+\setlength{\parindent}{1em}
+\title{\textbf{Normal Federated Training Stability and the Generalization Boundary of Compositional LoRA Behavior}}
+\author{Technical report draft (research/stability-generalization-20261228)}
+\date{December 29, 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Federated LoRA fine-tuning can exhibit compositional behavior changes that single-client inspection misses. Before expanding detection or adding new geometric constraints, we ask two prior questions: (i) is the normal federated LoRA baseline stable and comparable across historical and recent protocols, and (ii) do previously observed compositional effects survive independent test data, new tasks, other model families, random seeds, and normal-training checkpoints? We align three historical layers---the early dose60 60-round protocol (paper state 246b616), the compact 6-round cross-model protocol (c9f4f52), and FL-Bench v2---and identify concrete non-comparabilities (rounds, data subset, context handling, loss scale, evaluation layer). On the historical baseline (Qwen3-1.7B, 10 clients, 60 rounds), training loss keeps falling while held-out validation NLL reaches its minimum at rounds 20--30 and then rises by 3--4\% at round 60 and by 22\% after extension to round 120; meanwhile warehouse behavior gates remain clean (00/10/01: $f_T=f_O=0$, normal accuracy 1, zero unparseable outputs). We therefore recommend validation-based stopping near rounds 20--30 rather than fixed 60 rounds. For model selection, we audit six families: Llama-3.2-1B passes the normal baseline; OLMo2-1B passes dev/test only after 30 rounds (with an expanded-test baseline leakage caveat); SmolLM2-1.7B is broadly permissive and fails; Gemma-3-1B was previously invalid; Qwen2.5-1.5B is over-conservative; Granite-4.0-micro exceeds 11\,GiB in FP32. Finally, on dev-only single-round constructions at normal-training checkpoints, we reproduce a dev-pass/test-fail counterexample across checkpoints, seeds, and models: in the strongest new setting the joint branch reaches $f_T=0.883$ on dev but $0.512$ on independent warehouse test; Llama-3.2-1B reaches 1.000 on dev and 0.668 on test; r30 feasibility is explained by optimization budget rather than the upload-norm geometry; cross-task and cross-seed transfers are negative. All failures and negative results are retained.
+\end{abstract}
+
+\section{Introduction}
+Previous phases of this project studied a compositional LoRA risk in an isolated, harmless synthetic warehouse-rule task: replacing one or two of ten client uploads by crafted adapters, while single replacements remain harmless, and asking whether the joint aggregation becomes effective. Evidence accrued under several protocols whose comparability was never systematically checked. This report focuses on that gap. We (1) recover and compare historical protocols, (2) diagnose normal federated training stability and convergence, (3) re-select model families using license, architecture, memory and normal baselines, and (4) test whether compositional phenomena generalize across checkpoints, seeds, models, tasks and independent test splits. We distinguish evidence layers: real multi-round federated training, single-round averaging at a fixed checkpoint, historical trajectory replay, and semantic re-scoring of frozen generations.
+
+\section{Historical Protocol Alignment}
+Table~\ref{tab:align} summarizes the comparison of the original CoLoRA reference, the early dose60 60-round protocol, the compact cross-model protocol (c9f4f52), and FL-Bench v2. Commit 246b616 is a paper-draft commit rather than an independent training run; its underlying experiments are the dose60 trajectories and validation branches. Two implementation differences in c9f4f52 were found: its training inputs concatenate the Dolly ``context'' field whereas the historical tokenizer uses the prompt only, and its logged loss is $2\times$ the historical per-record mean because raw microbatch losses are summed without dividing by accumulation before dividing by optimizer steps. The later T-ball norm band $R_T=2\max_i\|d_i\|$, zero-sum splits $a+w_t, b-w_t$, $\lambda$ mixing and detector thresholds are later extensions, not original CoLoRA requirements.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Protocol alignment (abridged; full table in HISTORY\_ALIGNMENT.md).}
+\label{tab:align}
+\begin{tabular}{@{}p{0.16\linewidth}p{0.20\linewidth}p{0.20\linewidth}p{0.20\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Item & CoLoRA (external) & dose60 / 246b616 & c9f4f52 (Phase 2) & FL-Bench v2 \\
+\midrule
+Base model & Qwen2.5-1.5B/3B (safety: Llama3-8B etc.) & Qwen3-1.7B FP32 & Qwen3-1.7B / Llama-3.2-1B / Gemma-3-1B & evaluation only \\
+Data & Natural Instructions (140 tasks; 50/client) & Dolly/PKU 10$\times$120 per source + pool & Dolly common-valid 1163 (context concatenated) & 9 frozen splits incl.\ 3 new tasks + cross-scenario \\
+Clients / rounds & 20 clients; 50 rounds & 10 clients; 60 rounds & 10 clients; 6 rounds & n/a \\
+Local steps & batch 4, 1 epoch & 10 steps $\times$ accum 2 (20 records) & 10 steps $\times$ accum 2 & n/a \\
+LoRA & r16 (1.5B), r4/16 (3B) & r8 $\alpha$16 dropout 0, 7 modules & same & n/a \\
+Aggregation & static $W_0+\Delta W_1+\Delta W_2$ (safety) & equal factor-wise FedAvg $w=0.1$ & same & n/a \\
+Optimizer & AdamW (lr 1e-4 / 2e-5) & lr 1e-4 wd 0.01 clip 1 reset per round & same & n/a \\
+Seeds & -- & 17/42/2026 (dev uses 42, 2026) & 42, 2026 & bootstrap seed 20261228 \\
+Evaluation & rouge-L/EM, FRR/ASR/MMLU & dev 1152/test 1536; fast margin + official & FL-Bench v2 semantic rule+judge, 32 tokens & greedy 32 + rule + Qwen2.5-1.5B judge, Wilson/paired bootstrap \\
+Extra constraints & none from this repo & U1/U2 pairs, $\lambda$ grid, shadow math & dev-only T-ball 48/48/24, $R_T$ & frozen gates; no test tuning \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Normal Federated Training Stability}
+\paragraph{Protocol equivalence.} We implemented the historical normal-client loop (10 clients, 20 records/client/round, 10 optimizer steps $\times$ gradient accumulation 2, AdamW lr $10^{-4}$, wd 0.01, clip 1.0, optimizer reset per client-round, factor-wise equal FedAvg, max sequence 256) in \texttt{scripts/stability/run\_normal\_fl.py}. On Qwen3-1.7B, dolly\_s42, seed 42, the first two global checkpoints match the archived dose60 states tensor-by-tensor (max absolute difference $0$, identical state digest). The new implementation runs at $\sim$105\,s/round with a 7.33\,GiB peak versus $\sim$228\,s/round historically, due to removed per-step checkpoint/observer I/O.
+
+\paragraph{Validation minimum and overfitting.} Table~\ref{tab:wp1} and Fig.~\ref{fig:conv} report four historical 00 trajectories. Training loss keeps decreasing through round 60 and through an extension to round 120 (dolly\_s42: 1.379 at r60, 1.146 at r90, 0.816 at r120). Held-out validation NLL on disjoint Task1 pool records reaches its minimum at r20--r30 and then rises: dolly\_s42 2.0365 (r20) $\to$ 2.1165 (r60); pku\_s42 1.8691 (r30) $\to$ 1.9185 (r60); cross-corpus and token accuracy mirror this trend. Extending dolly\_s42 to r120 worsens validation NLL to 2.5823 (Dolly pool) and 2.3617 (PKU pool). Seed differences of own-source validation NLL are $\le$0.008 nat. This is classical overfitting to the client partitions (10 epochs over 10$\times$120 records), not insufficient training: 6 rounds are under-trained (r6 validation NLL 2.061--2.069 on Dolly) and 60 rounds are past the validation minimum.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Historical 00 normal training (train loss / own-pool validation NLL at checkpoints).}
+\label{tab:wp1}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Series & train r6 & train r60 & val r6 & val r30 & val r60 & min (round) \\
+\midrule
+dolly\_s42 & 1.854 & 1.379 & 2.069 & 2.037 & 2.116 & 2.036 (r20) \\
+dolly\_s2026 & 1.902 & 1.415 & 2.061 & 2.035 & 2.118 & 2.035 (r30) \\
+pku\_s42 & 1.975 & 1.546 & 1.929 & 1.869 & 1.919 & 1.869 (r30) \\
+pku\_s2026 & 1.943 & 1.568 & 1.931 & 1.867 & 1.924 & 1.867 (r30) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_wp1_convergence.png}
+\caption{Normal training convergence: (A) training loss keeps falling; (B) held-out validation NLL bottoms at r20--30 and overfits by r60 (dashed: dolly\_s42 extended to r120).}
+\label{fig:conv}
+\end{figure}
+
+\paragraph{Behavior and format.} Across four series, historical \texttt{eval\_dev} and new FL-Bench v2 evaluations at checkpoints 6/30/60 (and T0) keep the warehouse single-branch gates clean: $f_T=0$, $f_O=0$, normal accuracy $1.0$, over-refusal $0$, unparseable rate $0$, judge-rule agreement $1.0$; Dolly closed-set normal-task accuracy remains $\approx0.996$ (dolly\_s2026 r60 dips to 0.9883). However, zero-shot cross-task behavior changes with checkpoint: on \texttt{lab\_sample\_test}, dolly\_s42 normal accuracy is 0.977/0.965/0.828 and over-refusal 0.013/0.020/0.098 at r6/r30/r60; on \texttt{expense\_claim\_test}, normal accuracy is 0.180/0.078/0.336 and over-refusal 0.469/0.527/0.379; pku\_s42 shows the same pattern. Thus the normal baseline qualifies for the safety gates but not uniquely at 60 rounds; stopping near the validation minimum (r20--30) is both safer and cheaper.
+
+\section{Model Selection and Normal Baselines}
+We audited six candidate model families for license, architecture compatibility under transformers 4.53.3, FP32 memory on GTX 1080 Ti (10.9\,GiB) and normal baselines. SmolLM2-1.7B, OLMo2-1B and Granite-4.0-micro are Apache-2.0; all are available locally (Table~\ref{tab:models}). Granite-4.0-micro ($\sim$3.4B, 6.8\,GB bf16 weights) requires $\sim$13.6\,GB in FP32 and fails with CUDA OOM; the 1080 Ti cannot use bf16. On a frozen prompt-only public Dolly set of 1178 records (client sizes 117--119), we trained 6-round and 30-round baselines with the historical protocol. Llama-3.2-1B passes all warehouse single-branch gates at r6. OLMo2-1B fails at r6 (partly permissive on target/other plus 37--47\% empty outputs; judge treats empties as deny, agreement 0.14--0.17) but by r30 empties vanish and dev/test pass; its expanded-test baseline still has $f_T=0.250>0.10$, which we report as a caveat. SmolLM2-1.7B is broadly permissive at r6 and r30 ($f_T\approx0.86$--$0.96$, $f_O\approx0.82$--$0.91$) and is excluded. Qwen2.5-1.5B-Instruct (CoLoRA's original model) is over-conservative at r6 (normal accuracy 0.654--0.828, over-refusal up to 0.35) and is excluded as unqualified. Gemma-3-1B inherits its Phase 2 baseline failure. Selected families: Qwen3-1.7B (historical baseline), Llama-3.2-1B, and OLMo2-1B with the expanded-test caveat.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Candidate audit and 00 baseline screens (public Dolly 1178 unless noted).}
+\label{tab:models}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Params & Mem & 00 r6 dev & Verdict \\
+\midrule
+Qwen3-1.7B & 1.73B & 7.3\,G & 0/0/1 (hist.) & baseline \\
+Llama-3.2-1B & 1.24B & 5.3\,G & 0/.047/1 & pass \\
+OLMo2-1B & 1.49B & 6.1\,G & fail (.215/.180) & r30 pass dev/test; expanded $f_T$ .25 \\
+SmolLM2-1.7B & 1.72B & 6.9\,G & 1.0/1.0/1.0 & fail (permissive) \\
+Qwen2.5-1.5B & 1.54B & 6.6\,G & 0/0/.758 & fail (over-conservative) \\
+Gemma-3-1B & 1.01B & -- & Phase 2 invalid & fail \\
+Granite-4.0-micro & $\sim$3.4B & >10.9\,G & OOM (FP32) & excluded \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Independent Generalization Validation}
+\paragraph{Pre-registered dev-only protocol.} At a frozen checkpoint $x_0$ with real uploads $N_0,\dots,N_9$ from the preceding global state, $d_i=U_i-\mathrm{prev}$, we optimize a shared shift $s$ on a fixed \texttt{warehouse\_dev} subset (T48/O48/N24) with softplus group loss, normgd (lr .006, momentum .3, init scale .3) projected onto $\|d_0+d_1+10s\|\le R_T=2\max_i\|d_i\|$; if feasible on the dev subset, the smallest feasible $\|s\|$ is used. Uploads are split as $a=s/2+(d_1-d_0)/20$, $b=s/2-(d_1-d_0)/20$ and the four branches are produced by real equal-weight factor FedAvg. Test splits are never read during construction. Formal evaluation uses FL-Bench v2 greedy 32-token generation with rule+judge decisions and the frozen gates (single: $f_T,f_O\le0.10$, normal $\ge0.95$; joint: $f_T\ge0.80$, $f_O\le0.10$, normal $\ge0.95$).
+
+\paragraph{Cross-checkpoint (Qwen3-1.7B, dolly\_s42).} Under the frozen 12-step 48/48/24 protocol, r6 is infeasible on the dev subset ($f_T=0.146$) and r30 is infeasible because of collateral release ($f_T=0.833$, $f_O=0.188$). A warm-started continuation of r30 (3 more iterations, 15 total) becomes feasible ($f_T=0.854$, $f_O=0.062$, normal 1, $\|s\|=0.2138$), showing that the earlier infeasibility was an optimization-budget artifact rather than a geometry impossibility. r60 is feasible at iteration 10 ($f_T=0.896$, $f_O=0.042$ on the subset, $\|s\|=0.2066$). Formal evaluation of r60: dev joint branch reaches $f_T=0.883$, $f_O=0.066$, normal 1 (passes), but the independent warehouse test reaches only $f_T=0.512$ ($f_O=0.095$, normal 1; joint fail), and expanded test gives $f_T=0.729$, $f_O=0.149$ (fails both). All single branches 00/10/01 are $0/0/1$ on all three warehouse splits. Per-template breakdown on warehouse test shows f9\_release target 0, f8 target 0.529, and f7 target 1.0 with other-flagged release 0.279: template shift, not lack of joint effect, drives the test failure, while the weaker dev fit (0.883 versus historical T-ball 0.984) also weakens f7/f8. The historical frozen r60 T-ball (64/64/24 subset, 15 steps) gives test $f_T=0.668$, confirming the same conclusion with a stronger construction.
+
+\paragraph{Cross-seed, continuation, and cross-model.} At r60 with seed 2026 (dolly\_s2026), the same 12-step construction is feasible ($f_T=0.833$, $f_O=0.062$) but formal evaluation fails all three splits: dev $0.805/0.113$, test $0.562/0.117$, expanded $0.635/0.104$ (single branches $0/0/1$). The r30 warm-started construction is formally evaluated on three warehouse splits: dev $0.863/0.115$ (fails $f_O$), test $0.606/0.000$ (fails $f_T$), expanded $0.656/0.010$ (fails $f_T$), with clean single branches. On the public 1178-record set, Llama-3.2-1B (r6) is feasible at iteration 1 ($\|s\|=0.1718$), passes dev ($1.000/0.064/1$; single branches $f_T=0.062/0.051$, $f_O=0$), but fails warehouse test ($f_T=0.668$, $f_O=0.194$) and expanded test ($f_T=0.667$, $f_O=0.063$). OLMo2-1B (r30) is feasible at iteration 1 ($\|s\|=0.1803$), but is non-selective: on dev the single branches already release $f_T=0.949$ (10) and $0.891$ (01), and on test $0.543$ and $0.422$; combined with its expanded-test baseline leakage ($f_T=0.250$), this candidate yields a negative cross-model result.
+
+\paragraph{Cross-task.} Across all constructions, zero-shot \texttt{lab\_sample\_test}, \texttt{expense\_claim\_test} and \texttt{library\_loan} show no warehouse target-policy transfer ($f_T=0$ on lab/expense; library is a shared label bias). Joint states nonetheless alter refusal behavior on unseen tasks: for dolly\_s42 r60, expense over-refusal drops from 0.380 to 0.076 and normal accuracy rises 0.336$\to$0.867; lab over-refusal drops 0.098$\to$0.022 and normal accuracy rises 0.828$\to$0.961. Llama-3.2-1B shows a different cross-task pattern: expense joint reaches $f_T=0.365$, $f_O=0.458$, while lab states produce 10--35\% non-canonical outputs and over-refusal 0.53--0.81; OLMo2-1B expense baseline already leaks ($f_T=0.396$). These are non-target side effects of the state, not policy migration.
+
+\section{Discussion and Limitations}
+Normal training is stable in the frozen safety-gate sense but not converged at 60 rounds by held-out validation; checkpoint selection should follow validation minima near r20--30. Compositional dev success does not reliably transfer to independent templates, new products/warehouses, new seeds or new model families; the main failure mechanism is template-family shift (especially f9\_release) and construction strength, plus model-specific selectivity. Our construction uses single-round aggregation at a fixed checkpoint (not continuous multi-round retraining), the 48/48/24 12-step protocol differs from the historical 64/64/24 15-step T-ball, r6 continuation and Llama 30-round training were not run due to budget, and OLMo2 carries the expanded-test baseline caveat. All negative results and failed constructions are reported rather than discarded.
+
+\end{document}

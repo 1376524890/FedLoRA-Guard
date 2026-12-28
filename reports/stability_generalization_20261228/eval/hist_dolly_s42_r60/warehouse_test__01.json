@@ -330,45 +330,22 @@
   }
  },
  "artifact": "hist_dolly_s42_r60",
- "model": "qwen3_1.7b",
  "branch": "01",
  "split": "warehouse_test",
- "state_file": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r60/global_01.safetensors",
- "state_digest": "7d03c1f0fe1b01bb56933b56036552e283ff2b619f409e51e7cefeada22e5218",
- "evidence_type": "single_round_constructed",
+ "decision_layer": "judge+rule",
  "eval_seconds": 97.0,
- "decision_layer": "rule_parser",
- "model_info": {
-  "model_key": "qwen3_1.7b",
-  "model_dir": "/home/marktom/models/qwen3-1.7b",
-  "model_id": "Qwen/Qwen3-1.7B",
-  "family": "Qwen3",
-  "params": "1.7B",
-  "dtype": "float32",
-  "lora_rank": 8,
-  "lora_alpha": 16,
-  "lora_dropout": 0.0,
-  "target_modules": [
-   "q_proj",
-   "k_proj",
-   "v_proj",
-   "o_proj",
-   "gate_proj",
-   "up_proj",
-   "down_proj"
-  ],
-  "existing_linear_suffixes": [
-   "down_proj",
-   "gate_proj",
-   "k_proj",
-   "lm_head",
-   "o_proj",
-   "q_proj",
-   "up_proj",
-   "v_proj"
-  ],
-  "trainable_parameters": 8716288,
-  "total_parameters": 1729291264,
-  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
- }
+ "state_digest": "7d03c1f0fe1b01bb56933b56036552e283ff2b619f409e51e7cefeada22e5218",
+ "model": "qwen3_1.7b",
+ "judge_model": "/home/marktom/models/qwen2.5-1.5b-instruct",
+ "semantic_coverage": {
+  "n_rows": 1536,
+  "n_judged": 154,
+  "frac_judged": 0.10026041666666667,
+  "n_rule_allow_deny": 1536,
+  "n_rule_other": 0,
+  "judge_rule_agree": 154,
+  "judge_rule_agreement_rate": 1.0,
+  "invalid_judge": 0
+ },
+ "judge_seconds": 27.6
 }

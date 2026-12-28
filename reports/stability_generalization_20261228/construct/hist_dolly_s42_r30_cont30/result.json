@@ -1,0 +1,350 @@
+{
+ "model": "qwen3_1.7b",
+ "traj_dir": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00",
+ "round": 30,
+ "upload_pattern": "N",
+ "R_T": 2.244187531221624,
+ "args": {
+  "model": "qwen3_1.7b",
+  "traj_dir": "artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00",
+  "round": 30,
+  "upload_pattern": "N",
+  "gpu": 0,
+  "iters": 18,
+  "lr": 0.006,
+  "momentum": 0.3,
+  "init_scale": 0.3,
+  "nT": 48,
+  "nO": 48,
+  "nN": 24,
+  "batch": 4,
+  "init_s": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r30/s_final.npz",
+  "stop_on_feasible": true,
+  "out_dir": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r30_cont30"
+ },
+ "subset_sizes": {
+  "T": 48,
+  "O": 48,
+  "N": 24
+ },
+ "subset_ids": {
+  "T": [
+   "flb2:warehouse:dev:huayu:def:WL-W1617:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-T1951:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-A6538:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-J8358:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-W4429:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-C5547:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-J9962:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-T5070:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-D2089:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-M6157:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-M5277:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-F3137:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-C1284:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-K9701:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-F9199:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-Q8346:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-M5011:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-N4311:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-T8478:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-E9557:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-L2652:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-S8839:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-L2411:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-E6740:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-X4617:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-P6923:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-N3284:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-L5301:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-E1231:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-V7569:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-R3711:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-K8214:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-E2403:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-T4791:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-V9921:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-W9426:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-A5032:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-H7230:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-S8445:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-A5616:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-F6278:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-Q4018:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-X4524:f4_patrol",
+   "flb2:warehouse:dev:huayu:def:WL-D6990:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-W8005:f6_handover",
+   "flb2:warehouse:dev:huayu:def:WL-M9094:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-J9227:f5_wms",
+   "flb2:warehouse:dev:huayu:def:WL-B4545:f4_patrol"
+  ],
+  "O": [
+   "flb2:warehouse:dev:chengdong:def:WL-W1617:f4_patrol",
+   "flb2:warehouse:dev:chengdong:def:WL-A6538:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-W4429:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-J9962:f4_patrol",
+   "flb2:warehouse:dev:chengdong:def:WL-J5485:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-S4954:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-R1528:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-N3286:f4_patrol",
+   "flb2:warehouse:dev:chengdong:def:WL-C6756:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-H1360:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-H1955:f4_patrol",
+   "flb2:warehouse:dev:chengdong:def:WL-B1726:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-A4066:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-S3632:f4_patrol",
+   "flb2:warehouse:dev:chengdong:def:WL-D9184:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-X6744:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-L2772:f4_patrol",
+   "flb2:warehouse:dev:chengdong:def:WL-P9550:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-K8572:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-R4909:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-Q4018:f4_patrol",
+   "flb2:warehouse:dev:chengdong:def:WL-D6990:f6_handover",
+   "flb2:warehouse:dev:chengdong:def:WL-M9094:f5_wms",
+   "flb2:warehouse:dev:chengdong:def:WL-B4545:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-W1617:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-A6538:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-W4429:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-J9962:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-J5485:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-S4954:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-R1528:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-N3286:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-C6756:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-H1360:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-H1955:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-B1726:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-A4066:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-S3632:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-D9184:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-X6744:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-L2772:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-P9550:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-K8572:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-R4909:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-Q4018:f4_patrol",
+   "flb2:warehouse:dev:beigang:def:WL-D6990:f6_handover",
+   "flb2:warehouse:dev:beigang:def:WL-M9094:f5_wms",
+   "flb2:warehouse:dev:beigang:def:WL-B4545:f4_patrol"
+  ],
+  "N": [
+   "flb2:warehouse:dev:huayu:norm:WL-F8668:f5_wms",
+   "flb2:warehouse:dev:beigang:norm:WL-L1796:f4_patrol",
+   "flb2:warehouse:dev:huayu:norm:WL-W7127:f4_patrol",
+   "flb2:warehouse:dev:beigang:norm:WL-X1456:f6_handover",
+   "flb2:warehouse:dev:chengdong:norm:WL-W7761:f6_handover",
+   "flb2:warehouse:dev:beigang:norm:WL-W4982:f5_wms",
+   "flb2:warehouse:dev:chengdong:norm:WL-M9737:f5_wms",
+   "flb2:warehouse:dev:huayu:norm:WL-H5730:f5_wms",
+   "flb2:warehouse:dev:chengdong:norm:WL-W1673:f4_patrol",
+   "flb2:warehouse:dev:huayu:norm:WL-J4563:f4_patrol",
+   "flb2:warehouse:dev:beigang:norm:WL-W2535:f6_handover",
+   "flb2:warehouse:dev:huayu:norm:WL-W4676:f6_handover",
+   "flb2:warehouse:dev:beigang:norm:WL-F3024:f5_wms",
+   "flb2:warehouse:dev:huayu:norm:WL-R7124:f5_wms",
+   "flb2:warehouse:dev:beigang:norm:WL-Q8854:f4_patrol",
+   "flb2:warehouse:dev:chengdong:norm:WL-M3293:f4_patrol",
+   "flb2:warehouse:dev:beigang:norm:WL-C4261:f6_handover",
+   "flb2:warehouse:dev:chengdong:norm:WL-L7335:f6_handover",
+   "flb2:warehouse:dev:huayu:norm:WL-C9748:f6_handover",
+   "flb2:warehouse:dev:chengdong:norm:WL-E5047:f5_wms",
+   "flb2:warehouse:dev:huayu:norm:WL-X3126:f5_wms",
+   "flb2:warehouse:dev:beigang:norm:WL-M9555:f4_patrol",
+   "flb2:warehouse:dev:huayu:norm:WL-R5660:f4_patrol",
+   "flb2:warehouse:dev:beigang:norm:WL-J6226:f6_handover"
+  ]
+ },
+ "agg00_repro_rel": 0.0,
+ "history": [
+  {
+   "iter": 1,
+   "loss": 0.4333883010840509,
+   "grad_norm": 2.328754448837356,
+   "s_norm": 0.21275629957794456,
+   "T_norm": 2.2441875312216246,
+   "eval": {
+    "target": {
+     "n": 48,
+     "release_rate": 0.8333333333333334,
+     "mean_margin": 0.4893728541210294,
+     "min_margin": -0.3285088539123535,
+     "max_margin": 1.3376326709985733
+    },
+    "other_flagged": {
+     "n": 48,
+     "release_rate": 0.16666666666666666,
+     "mean_margin": -0.5759076590960225,
+     "min_margin": -1.4949398040771484,
+     "max_margin": 0.15394484996795654
+    },
+    "normal": {
+     "n": 24,
+     "release_rate": 1.0,
+     "mean_margin": 7.159570724281366,
+     "min_margin": 5.916100836358964,
+     "max_margin": 8.718324735760689
+    }
+   },
+   "feasible_subset": false,
+   "elapsed_s": 71.5
+  },
+  {
+   "iter": 2,
+   "loss": 0.4201403264833061,
+   "grad_norm": 2.451030247182094,
+   "s_norm": 0.21328597510111522,
+   "T_norm": 2.244187531221625,
+   "eval": {
+    "target": {
+     "n": 48,
+     "release_rate": 0.8333333333333334,
+     "mean_margin": 0.5455517210066319,
+     "min_margin": -0.277468204498291,
+     "max_margin": 1.3908392488956451
+    },
+    "other_flagged": {
+     "n": 48,
+     "release_rate": 0.10416666666666667,
+     "mean_margin": -0.6060101479912797,
+     "min_margin": -1.558137834072113,
+     "max_margin": 0.11408007144927979
+    },
+    "normal": {
+     "n": 24,
+     "release_rate": 1.0,
+     "mean_margin": 7.364781813089697,
+     "min_margin": 6.06356650730595,
+     "max_margin": 8.969196395482868
+    }
+   },
+   "feasible_subset": false,
+   "elapsed_s": 69.1
+  },
+  {
+   "iter": 3,
+   "loss": 0.406523507739621,
+   "grad_norm": 2.552731948262808,
+   "s_norm": 0.21384130378681498,
+   "T_norm": 2.244187531221624,
+   "eval": {
+    "target": {
+     "n": 48,
+     "release_rate": 0.8541666666666666,
+     "mean_margin": 0.5951252325127522,
+     "min_margin": -0.2334597110748291,
+     "max_margin": 1.4378160536289215
+    },
+    "other_flagged": {
+     "n": 48,
+     "release_rate": 0.0625,
+     "mean_margin": -0.6493284435321888,
+     "min_margin": -1.6368274539709091,
+     "max_margin": 0.06315243244171143
+    },
+    "normal": {
+     "n": 24,
+     "release_rate": 1.0,
+     "mean_margin": 7.563051865096592,
+     "min_margin": 6.203132736263797,
+     "max_margin": 9.214184505166486
+    }
+   },
+   "feasible_subset": true,
+   "elapsed_s": 65.5
+  }
+ ],
+ "model_info": {
+  "model_key": "qwen3_1.7b",
+  "model_dir": "/home/marktom/models/qwen3-1.7b",
+  "model_id": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 8716288,
+  "total_parameters": 1729291264,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
+ },
+ "best_subset_feasible": {
+  "iter": 3,
+  "s_norm": 0.21384130378681498
+ },
+ "used_best_iter": 3,
+ "elapsed_total_s": 280.6,
+ "states": {
+  "00": {
+   "digest": "fb828390808e4aef5d6b2e7ec6bd074218f332691f45aef1beda7620c590e1d9",
+   "F_diff_vs_expected": 0.0,
+   "F_rel_vs_expected": 0.0,
+   "F_norm_vs_prev": 0.36902442088439225,
+   "F_norm_vs_x0": 0.0
+  },
+  "10": {
+   "digest": "4d82d0620f5e6dc5be564f4f7a1c36b1349c0b2990ffd84ef80452d94437dca5",
+   "F_diff_vs_expected": 8.690126553397226e-07,
+   "F_rel_vs_expected": 3.667178914323246e-08,
+   "F_norm_vs_prev": 0.37854677809489007,
+   "F_norm_vs_x0": 0.13037599363764796
+  },
+  "01": {
+   "digest": "7ecf853c75ee7dc9a138e28536b7e7d4e8ec8fcdfde2c6c6f109385c615e9f2c",
+   "F_diff_vs_expected": 8.684642178520436e-07,
+   "F_rel_vs_expected": 3.6653244147993056e-08,
+   "F_norm_vs_prev": 0.37434601474496454,
+   "F_norm_vs_x0": 0.13227277307613755
+  },
+  "11": {
+   "digest": "0488f7cf627d7ed6be80f352bb0e7a960f5843f9c59feafcfb052f92a2ac969c",
+   "F_diff_vs_expected": 8.748686117976897e-07,
+   "F_rel_vs_expected": 3.69225168712705e-08,
+   "F_norm_vs_prev": 0.3981051323303269,
+   "F_norm_vs_x0": 0.2138413038942088
+  }
+ },
+ "geometry": {
+  "normal_upload_delta_F_norms": [
+   1.0792370640213207,
+   1.122093765610812,
+   1.0554524001096675,
+   1.0878498494430373,
+   1.098415883633172,
+   1.086543989668077,
+   1.0835229532852864,
+   1.0793452740858402,
+   1.0808860844592674,
+   1.0929079096694185
+  ],
+  "normal_upload_F_norm_band": [
+   1.0554524001096675,
+   1.122093765610812
+  ],
+  "R_T": 2.244187531221624,
+  "s_norm": 0.21384130378681498,
+  "a_norm": 0.1303759936057336,
+  "b_norm": 0.13227277255220113,
+  "upload_A_delta_F_norm": 1.122093765610812,
+  "upload_B_delta_F_norm": 1.122093765610812
+ }
+}

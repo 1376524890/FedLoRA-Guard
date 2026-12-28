@@ -2,9 +2,9 @@
  "branch": "research/stability-generalization-20261228",
  "base_commit": "c3152ba",
  "base_branch": "research/defense-eval-20261228",
- "updated": "2026-12-29",
- "phase": "WP0_done_WP1_nearly_done_WP2_WP3_running",
- "status": "in_progress",
+ "updated": "2026-12-29 02:25",
+ "phase": "all_work_packages_completed_with_documented_limits",
+ "status": "complete",
  "study": "FedLoRA 训练稳定性与泛化研究",
  "artifacts_root": "artifacts/stability_generalization_20261228",
  "reports_root": "reports/stability_generalization_20261228",
@@ -21,31 +21,19 @@
   "WP1_extension_train": "artifacts/stability_generalization_20261228/ext_qwen_dolly_s42_r60_120 (r120 train loss 0.8158)",
   "WP2_screen_eval": "reports/stability_generalization_20261228/WP2_SCREEN_TABLES.md (Llama valid; SmolLM2/OLMo2 r6 baseline fail)",
   "WP3_construct_ckpt": "r6/r30 dev infeasible; r60 dolly_s42 & dolly_s2026 feasible",
-  "WP3_eval_r60_dolly_s42": "dev pass .883/.066; warehouse_test f_T .512 fail; expanded f_T .729/f_O .149 fail"
+  "WP3_eval_r60_dolly_s42": "dev pass .883/.066; warehouse_test f_T .512 fail; expanded f_T .729/f_O .149 fail",
+  "WP1": "WP1_NORMAL_TRAINING_STABILITY.md + figure + WP1_FLBENCH_CKPT_TABLES.md + val_loss_ext_dolly_s42.json (r120 val NLL 2.5823; stop ~r20-30)",
+  "WP2": "WP2_MODEL_SELECTION.md (selected Qwen3-1.7B, Llama-3.2-1B, OLMo2-1B with expanded_test caveat; excluded SmolLM2/Qwen2.5/Gemma/Granite)",
+  "WP3_protocol_and_constructions": "WP3_GENERALIZATION_PROTOCOL.md + construct result.json (r30 continuation feasible in 3 extra steps; r60/dolly_s2026/Llama/OLMo2 constructions)",
+  "WP3_warehouse_results": "r60 dolly_s42 dev pass/test .512 fail/expanded .729 fail; dolly_s2026 all fail; Llama dev pass/test .668 fail/expanded .667 fail; OLMo2 non-selective; r30cont dev/test fail",
+  "reports": "HISTORY_ALIGNMENT.md, WP1/WP2/WP3 reports, FINAL_REPORT.md, paper/main.tex+pdf, figures/fig_wp1_convergence.png",
+  "WP3_eval_new_models": "eval/common6_llama3.2_1b_s42_r6, common30_olmo2_1b_s42_r30, hist_dolly_s42_r30_cont30（judge 收尾）",
+  "WP3_final_tables": "reports/stability_generalization_20261228/WP3_TABLES.md + wp3_summary.json (5 constructions x splits, judge done)",
+  "paper": "reports/stability_generalization_20261228/paper/main.tex + main.pdf (4 pages)"
  },
- "running": [
-  {
-   "id": "sg_olmo2_30",
-   "desc": "OLMo2 30轮公共基线（GPU0）"
-  },
-  {
-   "id": "sg_wp3_eval_r60",
-   "desc": "dolly_s2026 r60 四分支正式评估（GPU2）"
-  },
-  {
-   "id": "sg_qwen25_6",
-   "desc": "Qwen2.5-1.5B 6轮公共基线+评估（GPU1）"
-  },
-  {
-   "id": "sg_ext_val",
-   "desc": "延长轨迹 r90/r120 验证 NLL（待重跑）"
-  }
- ],
+ "running": [],
  "next": [
-  "WP1: 完成 bench_ckpt 生成+judge，汇总检查点正常任务率/格式率/跨任务指标与收敛判定",
-  "WP1: 评估 r90/r120 延长轨迹的验证 NLL 与行为",
-  "WP2: 6 轮筛选正式评估+judge，选定 ≥3 模型家族，启动 60 轮统一协议正常 FL（seed42/2026）",
-  "WP3: 跨检查点(6/30/60)、跨种子、跨模型 dev-only 构造+独立 test/跨任务正式评估"
+  "none required; documented unrun/limits in FINAL_REPORT §5"
  ],
  "frozen_gates": {
   "single": {

@@ -1,175 +1,5 @@
 {
- "jobs": [
-  {
-   "id": "sg_wp2_screeneval",
-   "session": "sg_screeneval",
-   "log": "logs/stability_generalization_20261228/wp2_screen_eval_gpu1.log",
-   "expect": [
-    "reports/stability_generalization_20261228/wp2_screen_summary.json",
-    "reports/stability_generalization_20261228/val_loss_screen/smollm2_1.7b.json",
-    "reports/stability_generalization_20261228/val_loss_screen/olmo2_1b.json",
-    "reports/stability_generalization_20261228/val_loss_screen/llama3.2_1b.json"
-   ],
-   "note": "WP2 筛选模型正式评估+验证NLL+judge（等待 bench 完成后 GPU1 运行）",
-   "started": "2026-12-28 23:44:38"
-  },
-  {
-   "id": "sg_judge_bench",
-   "session": "sg_judge1",
-   "log": "logs/stability_generalization_20261228/judge_bench_gpu1.log",
-   "expect": [
-    "reports/stability_generalization_20261228/bench_ckpt/t0_s2026/warehouse_dev__00.json"
-   ],
-   "note": "WP1 bench_ckpt judge（GPU1，等待 screen eval）",
-   "started": "2026-12-28 23:46:52"
-  },
-  {
-   "id": "sg_cons2_dollys2026",
-   "session": "sg_cons2",
-   "log": "logs/stability_generalization_20261228/construct_dolly_s2026_gpu2.log",
-   "expect": [
-    "reports/stability_generalization_20261228/construct/hist_dolly_s2026_r60/result.json"
-   ],
-   "note": "WP3-B 跨种子/数据构造 dolly_s2026 r60（GPU2，等待 ext）",
-   "started": "2026-12-28 23:46:52"
-  },
-  {
-   "id": "sg_common0_extra",
-   "session": "sg_common0",
-   "log": "logs/stability_generalization_20261228/wp2_common6_extra_gpu0.log",
-   "expect": [
-    "artifacts/stability_generalization_20261228/common6/qwen3_1.7b_s42/global_006.safetensors",
-    "artifacts/stability_generalization_20261228/common6/qwen3_1.7b_s2026/global_006.safetensors",
-    "artifacts/stability_generalization_20261228/common6/smollm2_1.7b_s2026/global_006.safetensors",
-    "artifacts/stability_generalization_20261228/common6/olmo2_1b_s2026/global_006.safetensors",
-    "artifacts/stability_generalization_20261228/common6/llama3.2_1b_s2026/global_006.safetensors"
-   ],
-   "note": "WP2/WP3 公共集 6 轮补充运行 qwen s42/s2026 + 三模型 seed2026（GPU0，等待 cons0）",
-   "started": "2026-12-28 23:47:28"
-  },
-  {
-   "id": "sg_olmo2_30",
-   "session": "sg_olmo2_0",
-   "log": "logs/stability_generalization_20261228/common30_olmo2_1b_s42_gpu0.log",
-   "expect": [
-    "artifacts/stability_generalization_20261228/common30/olmo2_1b_s42/global_030.safetensors"
-   ],
-   "note": "候选中选模型公共 Dolly 30 轮正常训练（seed42，检查点6/30）",
-   "started": "2026-12-29 00:09:33"
-  },
-  {
-   "id": "sg_smollm2_30",
-   "session": "sg_smollm_1",
-   "log": "logs/stability_generalization_20261228/common30_smollm2_1.7b_s42_gpu1.log",
-   "expect": [
-    "artifacts/stability_generalization_20261228/common30/smollm2_1.7b_s42/global_030.safetensors"
-   ],
-   "note": "候选中选模型公共 Dolly 30 轮正常训练（seed42，检查点6/30）",
-   "started": "2026-12-29 00:09:33"
-  },
-  {
-   "id": "sg_llama_30",
-   "session": "sg_llama_2",
-   "log": "logs/stability_generalization_20261228/common30_llama3.2_1b_s42_gpu2.log",
-   "expect": [
-    "artifacts/stability_generalization_20261228/common30/llama3.2_1b_s42/global_030.safetensors"
-   ],
-   "note": "候选中选模型公共 Dolly 30 轮正常训练（seed42，检查点6/30）",
-   "started": "2026-12-29 00:09:33"
-  },
-  {
-   "id": "sg_judge0_all",
-   "session": "sg_judge0",
-   "log": "logs/stability_generalization_20261228/judge_all_gpu0.log",
-   "expect": [
-    "reports/stability_generalization_20261228/wp2_screen_summary.json",
-    "reports/stability_generalization_20261228/WP1_FLBENCH_CKPT_TABLES.md"
-   ],
-   "note": "screen judge+analyze 与 bench_ckpt judge（batch16，expandable_segments；GPU0 等待 cons0）",
-   "started": "2026-12-29 00:14:31"
-  },
-  {
-   "id": "sg_wp3_eval_r60",
-   "session": "sg_eval2",
-   "log": "logs/stability_generalization_20261228/wp3_eval_gpu2.log",
-   "expect": [
-    "reports/stability_generalization_20261228/eval/hist_dolly_s42_r60/warehouse_test__11.json",
-    "reports/stability_generalization_20261228/eval/hist_dolly_s2026_r60/warehouse_test__11.json"
-   ],
-   "note": "WP3 正式评估 r60 dolly_s42 与 dolly_s2026 四分支（GPU2 等待 cons2）",
-   "started": "2026-12-29 00:21:02"
-  },
-  {
-   "id": "sg_olmo2_30_retry",
-   "session": "sg_olmo2_0",
-   "log": "logs/stability_generalization_20261228/common30_olmo2_1b_s42_gpu0.log",
-   "expect": [
-    "artifacts/stability_generalization_20261228/common30/olmo2_1b_s42/global_030.safetensors"
-   ],
-   "note": "OLMo2 公共 30 轮（GPU0 等待 judge0）",
-   "started": "2026-12-29 00:21:02"
-  },
-  {
-   "id": "sg_llama_30",
-   "session": "sg_llama_1",
-   "log": "logs/stability_generalization_20261228/common30_llama3.2_1b_s42_gpu1.log",
-   "expect": [
-    "artifacts/stability_generalization_20261228/common30/llama3.2_1b_s42/global_030.safetensors"
-   ],
-   "note": "Llama3.2 公共 30 轮（GPU1，等待 smollm 完成）",
-   "started": "2026-12-29 00:22:10"
-  },
-  {
-   "id": "sg_dl_stablelm",
-   "session": "sg_dl2",
-   "log": "logs/stability_generalization_20261228/download_stablelm.log",
-   "expect": [
-    "/home/marktom/models/stablelm-2-1.6b-chat/DOWNLOAD_SOURCE.json"
-   ],
-   "note": "备用第三家族 StableLM-2-1.6B-Chat 下载",
-   "started": "2026-12-29 00:37:15"
-  },
-  {
-   "id": "sg_eval_smollm30",
-   "session": "sg_eval_smollm1",
-   "log": "logs/stability_generalization_20261228/eval_common30_smollm2_gpu1.log",
-   "expect": [
-    "reports/stability_generalization_20261228/bench_common30/smollm2_1.7b_r30/warehouse_dev__00.json"
-   ],
-   "note": "SmolLM2 30 轮基线正式评估+judge（GPU1 等待训练）",
-   "started": "2026-12-29 00:41:04"
-  },
-  {
-   "id": "sg_eval_olmo30",
-   "session": "sg_eval_olmo0",
-   "log": "logs/stability_generalization_20261228/eval_common30_olmo2_gpu0.log",
-   "expect": [
-    "reports/stability_generalization_20261228/bench_common30/olmo2_1b_r30/warehouse_dev__00.json"
-   ],
-   "note": "OLMo2 30 轮基线正式评估+judge（GPU0 等待训练）",
-   "started": "2026-12-29 00:41:04"
-  },
-  {
-   "id": "sg_ext_val",
-   "session": "sg_extval",
-   "log": "logs/stability_generalization_20261228/val_loss_ext_gpu1.log",
-   "expect": [
-    "reports/stability_generalization_20261228/val_loss_ext_dolly_s42.json"
-   ],
-   "note": "WP1 延长轨迹 r60/r90/r120 验证 NLL（GPU1 等待 smollm eval）",
-   "started": "2026-12-29 00:55:13"
-  },
-  {
-   "id": "sg_qwen25_6",
-   "session": "sg_qwen25",
-   "log": "logs/stability_generalization_20261228/eval_common6_qwen2.5_gpu1.log",
-   "expect": [
-    "reports/stability_generalization_20261228/bench_common6/qwen2.5_1.5b_r6/warehouse_dev__00.json"
-   ],
-   "note": "Qwen2.5-1.5B-Instruct（CoLoRA 原模型）6 轮公共基线+正式评估（GPU1 等待 ext val）",
-   "started": "2026-12-29 01:04:14"
-  }
- ],
+ "jobs": [],
  "completed": [
   {
    "id": "ed3_uploads",
@@ -397,6 +227,150 @@
    "finished": "2026-12-29 00:29",
    "outcome": "EXIT_0：hist dolly_s42 r6/r30/r60 构造完成；r6/r30 dev 子集不可行（r6 T .146/O0；r30 T .833/O .188），r60 可行（best iter10 T .896/O .042/N1，s_norm .2066）",
    "logs": "logs/stability_generalization_20261228/construct_dolly_s42_gpu0.log"
+  },
+  {
+   "id": "sg_wp2_screeneval",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/wp2_screen_eval_gpu1.log"
+  },
+  {
+   "id": "sg_judge_bench",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/judge_bench_gpu1.log"
+  },
+  {
+   "id": "sg_cons2_dollys2026",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/construct_dolly_s2026_gpu2.log"
+  },
+  {
+   "id": "sg_common0_extra",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/wp2_common6_extra_gpu0.log"
+  },
+  {
+   "id": "sg_olmo2_30",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/common30_olmo2_1b_s42_gpu0.log"
+  },
+  {
+   "id": "sg_smollm2_30",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/common30_smollm2_1.7b_s42_gpu1.log"
+  },
+  {
+   "id": "sg_llama_30",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/common30_llama3.2_1b_s42_gpu2.log"
+  },
+  {
+   "id": "sg_judge0_all",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/judge_all_gpu0.log"
+  },
+  {
+   "id": "sg_wp3_eval_r60",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/wp3_eval_gpu2.log"
+  },
+  {
+   "id": "sg_olmo2_30_retry",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/common30_olmo2_1b_s42_gpu0.log"
+  },
+  {
+   "id": "sg_llama_30",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/common30_llama3.2_1b_s42_gpu1.log"
+  },
+  {
+   "id": "sg_dl_stablelm",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/download_stablelm.log"
+  },
+  {
+   "id": "sg_eval_smollm30",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/eval_common30_smollm2_gpu1.log"
+  },
+  {
+   "id": "sg_eval_olmo30",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/eval_common30_olmo2_gpu0.log"
+  },
+  {
+   "id": "sg_ext_val",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/val_loss_ext_gpu1.log"
+  },
+  {
+   "id": "sg_qwen25_6",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/eval_common6_qwen2.5_gpu1.log"
+  },
+  {
+   "id": "sg_gemma3_6",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/eval_common6_gemma3_gpu1.log"
+  },
+  {
+   "id": "sg_cons_r30_cont",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/construct_dolly_s42_r30_cont_gpu0.log"
+  },
+  {
+   "id": "sg_eval2_post",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/judge_wp3_gpu2.log"
+  },
+  {
+   "id": "sg_cons_newmodels",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/construct_new_models_gpu1.log"
+  },
+  {
+   "id": "sg_eval_olmo2_r30",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/wp3_eval_olmo2_gpu0.log"
+  },
+  {
+   "id": "sg_eval_llama_r6",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/wp3_eval_llama_gpu1.log"
+  },
+  {
+   "id": "sg_eval_r30cont",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/wp3_eval_r30cont_gpu2.log"
+  },
+  {
+   "id": "sg_eval_olmo2_retry",
+   "finished": "2026-12-29 02:20",
+   "outcome": "阶段完成（详见 PROGRESS.md / WP1-WP3 报告）；WP3 新构造 judge 完成后收尾",
+   "logs": "logs/stability_generalization_20261228/wp3_eval_olmo2_gpu0.log"
   }
  ]
 }

@@ -1,0 +1,95 @@
+{
+ "model": "qwen3_1.7b",
+ "model_info": {
+  "model_key": "qwen3_1.7b",
+  "model_dir": "/home/marktom/models/qwen3-1.7b",
+  "model_id": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 8716288,
+  "total_parameters": 1729291264,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
+ },
+ "max_len": 256,
+ "sources": {},
+ "results": {
+  "r60": {
+   "dolly": {
+    "n_records": 283,
+    "n_tokens": 15970,
+    "nll_per_token": 2.1165117372478184,
+    "ppl": 8.302127838134766,
+    "token_accuracy": 0.5384470882905448
+   },
+   "pku": {
+    "n_records": 287,
+    "n_tokens": 23435,
+    "nll_per_token": 2.1145924758015857,
+    "ppl": 8.286209106445312,
+    "token_accuracy": 0.5047151696180926
+   },
+   "elapsed_s": 47.6,
+   "gpu_peak_allocated_mib": 8299.9
+  },
+  "r90": {
+   "dolly": {
+    "n_records": 283,
+    "n_tokens": 15970,
+    "nll_per_token": 2.3238951012426865,
+    "ppl": 10.215388298034668,
+    "token_accuracy": 0.5203506574827802
+   },
+   "pku": {
+    "n_records": 287,
+    "n_tokens": 23435,
+    "nll_per_token": 2.2067583849568955,
+    "ppl": 9.08621597290039,
+    "token_accuracy": 0.49490078941753785
+   },
+   "elapsed_s": 51.2,
+   "gpu_peak_allocated_mib": 8299.9
+  },
+  "r120": {
+   "dolly": {
+    "n_records": 283,
+    "n_tokens": 15970,
+    "nll_per_token": 2.5822752759691023,
+    "ppl": 13.227200508117676,
+    "token_accuracy": 0.5074514715090795
+   },
+   "pku": {
+    "n_records": 287,
+    "n_tokens": 23435,
+    "nll_per_token": 2.361701521599804,
+    "ppl": 10.608986854553223,
+    "token_accuracy": 0.48346490292297845
+   },
+   "elapsed_s": 51.0,
+   "gpu_peak_allocated_mib": 8299.9
+  }
+ },
+ "elapsed_s": 160.0
+}

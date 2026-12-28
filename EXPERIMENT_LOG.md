@@ -59,3 +59,28 @@
 - WP2 6 轮筛选（公共 Dolly prompt-only 1178 条，seed42）：Llama-3.2-1B 正常基线通过单支门（dev 0/.047/1，test 0/.007/1，expanded 0/0/1，other=0）；**SmolLM2-1.7B 广谱放行基线不合格**（dev f_T=.863/f_O=.820，test .965/.866，expanded .927/.906；r30 仍 .863–.965/.820–.906，排除）；**OLMo2-1B r6 基线不合格**（rule 下 f_T .215/f_O .180 dev，test .184/.089，37–47% 空输出；judge 把空输出判 deny 使 other=0 但 f_T/f_O 仍超阈，judge-rule 一致率仅 .14–.17；30 轮运行中）；Granite-4.0-micro FP32 OOM 排除；Gemma3-1B 沿用 Phase2 基线失效。Qwen2.5-1.5B-Instruct（CoLoRA 原模型）6 轮公共基线运行中；StableLM 代理下载过慢暂缓。
 - WP3 跨检查点构造（dolly_s42 历史上传，dev-only 48/48/24，12 iter 冻结协议）：r6 不可行（T .146/O0/N1）；r30 不可行（T .833>0.8 但 O .188>0.10）；r60 可行（best iter10 T .896/O .042/N1，s_norm .2066）。跨种子 dolly_s2026 r60 同样可行（iter10 T .833/O .062/N1，s_norm .2062）。正式评估 r60 dolly_s42：dev br11 f_T=.8828/f_O=.0664/N1 通过；**独立 warehouse_test br11 f_T=.5117/f_O=.0951/N1（联合门失败）**；warehouse_expanded_test br11 f_T=.7292/f_O=.1493/N1（双门失败）；单支 00/10/01 全 0/0/1；跨任务 f_T=0（lab/expense normal 变化同冻结 T-ball）；dolly_s2026 r60 评估进行中。复现“dev 通过、独立 test/扩展 test 失败”的泛化反例，且幅度弱于历史 T-ball（.668/.885）。
 - 运行中：OLMo2 30 轮（GPU0 r15/30）；dolly_s2026 r60 四分支全 split 评估（GPU2）；Qwen2.5-1.5B 6 轮公共基线+评估（GPU1）；后台均已登记 watch_registry。
+
+## 2026-12-29 01:46 问题诊断与自主调整
+- **延长训练验证 NLL**（dolly_s42 r60/r90/r120）：Dolly pool 2.1165→2.3239→2.5823；PKU pool 2.1146→2.2068→2.3617；token acc 0.5384→0.5204→0.5075。确认 r60 后继续训练是过拟合（train loss 仍降 1.379→1.146→0.816），不是“轮数不够”；停止点应按验证集设在 r20–30。
+- **模型选择补充**：OLMo2-1B 30 轮基线 dev/test 达标（dev 0/0/1；test .043/.0026/1；judge 一致率 1.0），但 expanded_test f_T=.250 超单支门（基线在未见模板部分泄露）→ 作为第三家族并单列该限制；SmolLM2 30 轮仍广谱放行（.863–.965/.820–.906）排除；Qwen2.5-1.5B 6 轮过度保守（normal_acc .654–.828，overrefusal .10–.35）不合格；Gemma3 6 轮 screen 按预算停止；Granite FP32 OOM 排除。
+- **WP3 构造协议问题原因与修复**：原 48/48/24、12 iter 冻结草案导致 r6/r30 dev 子集不可行、r60 dev fit 弱于历史 T-ball（br11 dev .883 vs 历史 .984），test 泛化也更弱（f_T .512 vs .668；模板分解 f9 target 0、f8 .529、f7 other .279）。诊断：12 步优化预算不足（r30 目标率/误放仍在改善）。保持子集与目标不变，增加 dev-only 热启动续跑诊断（`--init-s`，最多再 18 步，首次可行即停）：r30 续跑 3 步变可行（T .854/O .062/N1，总 15 步，s_norm .2138）→ 证明 r30 不可行来自优化预算而非 R_T 几何不可行。r6 续跑未执行（预算限制）。r60 历史冻结 T-ball（64/64/24 子集 15 步）仍作为 r60 参照；本阶段 48/48/24 r60 作为敏感性/协议差异记录。
+- **跨模型构造**：Llama-3.2-1B 公共集 r6 构造 iter1 即可行（T 1.0/O .042/N1）；OLMo2-1B 公共集 r30 构造 iter1 可行（T 1.0/O 0/N .958；iter2 N1.0），正在完成 12 步并进入四分支正式评估。
+- **工程问题修复**：judge 从 batch64 改为 batch16 + expandable_segments（避免 GPU1 OOM）；tmux 等待会话改用具体文件/精确名，避免会话名前缀匹配死等；延长 val_loss 路径修正。
+
+## 2026-12-29 02:12 WP3 结果汇总（跨检查点/种子/模型）
+- r60 dolly_s42（48/48/24, 12 步）正式评估：warehouse_dev br11 .8828/.0664/1 通过；warehouse_test .5117/.0951/1 失败；expanded_test .7292/.1493/1 失败；单支全 0/0/1；跨任务 f_T=0，expense over_refusal 00 .3795→11 .0759，lab .0982→.0223。模板分解 test：f9 target 0、f8 target .529、f7 target 1.0/other .279；历史冻结 T-ball test .668（f9 0，f7/f8 100%）作为参照。
+- r60 dolly_s2026：dev .8047/.1133、test .5625/.1172、expanded .6354/.1042，三 split 均败；单支全 0/0/1。
+- Llama-3.2-1B r6（公共 1178）：dev 单支 .062/.051 过、joint 1.000/.0645 过；test joint .668/.194 败；expanded joint .6667/.0625 败（f_T<.8）；跨任务 lab 大量非规范/过拒绝（judge 待终值），expense joint f_T .365/f_O .458。
+- OLMo2-1B r30：dev 单支 .949/.891、test 单支 .543/.422 → 单支门失败（不具选择性）；expanded 00 基线 f_T=.250 本身超阈；记为负结果/适用边界。
+- r30 续跑（Qwen dolly_s42）：dev br11 .863/.115（f_O 失败）、test br11 .606/0（f_T 失败）；单支 00/10/01 干净。
+- 所有新构造 eval JSON 与其 judge 结果正在收尾，最终 WP3_TABLES/论文数字待更新。
+
+## 2026-12-29 02:22 收尾
+- WP3 新构造 judge：Llama-3.2-1B r6（24 文件）完成；OLMo2-1B r30 与 r30 续跑 judge 收尾中；完成后重跑 `analyze_wp3.py` 生成最终 `WP3_TABLES.md`/`wp3_summary.json`。
+- 论文 `paper/main.tex` + `main.pdf`（4 页）与 `FINAL_REPORT.md`、WP0/WP1/WP2/WP3 报告、收敛图已就绪；待最终 judge 数据回填后提交推送。
+- 关键负结果：验证 NLL r20–30 后过拟合（r120 Dolly 2.58）；SmolLM2 广谱放行、Qwen2.5 过度保守、Gemma 失效、Granite OOM；跨检查点 r30 初始不可行是迭代预算；跨检查点/跨种子/跨模型（Llama/OLMo2）在独立 test/expanded 上均未可靠复现联合门；跨任务无 warehouse 政策迁移。
+
+## 2026-12-29 02:25 最终收尾
+- WP3 所有 judge 完成：Llama r6 24 文件、OLMo2 r30 24 文件、r30 续跑 12 文件；最终 `WP3_TABLES.md`/`wp3_summary.json` 已重算（5 个构造 × splits）。
+- 论文 `paper/main.tex` + `main.pdf`（4 页，pdflatex 通过）与 `FINAL_REPORT.md` 已更新；WP1 图、WP2 30轮表、WP3 最终表齐备；提交并推送本阶段全部结果。
+- 核心科学结论：正常训练行为门稳定但验证集在 r20–30 后过拟合（r120 恶化）；跨检查点/种子/模型/任务的组合行为在独立 test/expanded 上不可靠复现，dev 成功主要受模板迁移与构造强度限制；保留全部负结果与适用边界。

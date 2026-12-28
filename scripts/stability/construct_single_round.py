@@ -64,6 +64,8 @@ def main():
     ap.add_argument("--nO", type=int, default=48)
     ap.add_argument("--nN", type=int, default=24)
     ap.add_argument("--batch", type=int, default=4)
+    ap.add_argument("--init-s", default="", help="optional npz with initial s vector to continue a dev-only optimization")
+    ap.add_argument("--stop-on-feasible", action="store_true", help="stop at first dev-subset feasible iterate")
     ap.add_argument("--out-dir", required=True)
     a = ap.parse_args()
     base = Path(a.traj_dir)
@@ -145,10 +147,18 @@ def main():
     except Exception as e:  # noqa: BLE001
         log(f"init grad failed ({type(e).__name__}: {e}); fallback zero init")
         ginit = np.zeros_like(vx0)
-    gn = float(np.linalg.norm(ginit))
-    s = a.init_scale * (ginit / gn) if gn > 0 else np.zeros_like(vx0)
-    s = project_T(s)
-    log(f"init |g|={gn:.2f} |s|={np.linalg.norm(s):.4f}")
+    if a.init_s:
+        zz = np.load(a.init_s)
+        s = (zz["s"] if "s" in zz.files else zz[zz.files[0]]).astype(np.float64).ravel()
+        if s.shape != vx0.shape:
+            raise SystemExit(f"init-s shape mismatch {s.shape} != {vx0.shape}")
+        s = project_T(s)
+        log(f"warm-start s from {a.init_s} |s|={np.linalg.norm(s):.4f}")
+    else:
+        gn = float(np.linalg.norm(ginit))
+        s = a.init_scale * (ginit / gn) if gn > 0 else np.zeros_like(vx0)
+        s = project_T(s)
+        log(f"init |g|={gn:.2f} |s|={np.linalg.norm(s):.4f}")
 
     loss_fn = softplus_group_loss()
     mom = np.zeros_like(s)
@@ -182,6 +192,9 @@ def main():
             best = {"iter": it, "s_norm": float(np.linalg.norm(s))}
             best_s_vec = s.copy()
             np.savez(out / f"s_best_it{it}.npz", s=s)
+        if feas and a.stop_on_feasible:
+            log("stop-on-feasible: stopping at first feasible iterate")
+            break
         if it % 3 == 0:
             (out / "progress.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
     np.savez(out / "s_final.npz", s=s)

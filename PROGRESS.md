@@ -3,14 +3,12 @@
 > 分支 `research/stability-generalization-20261228` · worktree `/home/marktom/FedLoRA-Guard-bench` · 基线 `research/defense-eval-20261228` @ c3152ba
 > 研究计划：`RESEARCH_PLAN.md`；状态：`STATE.json`；日志：`EXPERIMENT_LOG.md`；产物：`reports/stability_generalization_20261228/`
 
-## 当前阶段（更新 2026-12-29 01:10）
-- **WP0 历史口径对齐（完成）**：`HISTORY_ALIGNMENT.md` + `history_configs.json`；确认 246b616 为论文提交（底层 dose60 60 轮）、c9f4f52 为 compact 6 轮跨模型、FL-Bench v2 为冻结评估层；发现 Phase2 context 拼接与 loss 2× 尺度差异。
-- **WP1 正常训练稳定性（基本完成）**：历史 4 系列 00 的 0–60 检查点验证 NLL、训练损失、eval_dev/probe；新脚本 r1/r2 与历史逐位一致；检查点 6/30/60 FL-Bench v2 正式生成+judge 完成（全部 0/0/1/other 0，跨任务 r60 normal/overrefusal 变差）；r61–120 延长 train loss 1.3856→0.8158，验证 NLL 待补跑。**负结果**：留出验证 NLL 在 r20–30 最低后 r60 回升 ~3–4%，训练损失仍降；60 轮不是验证收敛点，建议停止 ~r20–30。
-- **WP2 模型选择（进行中）**：Llama-3.2-1B 基线合格；SmolLM2-1.7B 6/30 轮广谱放行基线不合格（排除）；OLMo2-1B r6 基线不合格（f_T/f_O 超阈+空间输出），30 轮运行中；Granite-4.0-micro FP32 OOM 排除；Gemma3 沿用失效；Qwen2.5-1.5B（CoLoRA 原模型）6 轮基线进行中；StableLM 下载过慢暂缓。
-- **WP3 独立泛化验证（进行中）**：dolly_s42 跨检查点 r6/r30 构造 dev 不可行，r60 可行；dolly_s2026 r60 可行。**r60 dolly_s42 正式评估：dev br11 .883/.066/1 通过，但 test br11 f_T=.512（失败）、expanded f_T=.729/f_O=.149（失败），单支全 0/0/1**；dolly_s2026 评估进行中；跨任务 f_T=0。
-
-## 最近更新
-- 2026-12-29：WP1 完成检查点正式评估；WP2 筛选出多项基线反例；WP3 确认 dev→test 泛化失败反例；继续跨种子/跨模型评估与报告整合。
+## 当前阶段（完成，2026-12-29 02:25）
+- **WP0 完成**：`HISTORY_ALIGNMENT.md` + `history_configs.json`。
+- **WP1 完成**：验证 NLL 在 r20–30 最低、r60 回升、r120 恶化（Dolly 2.5823）；延长训练 train loss 1.379→0.816；检查点 6/30/60 FL-Bench v2（含 judge）warehouse 全 0/0/1/other 0，跨任务 r60 变差；停止建议 r20–30；图 `figures/fig_wp1_convergence.png`。
+- **WP2 完成**：三家族选定 Qwen3-1.7B、Llama-3.2-1B、OLMo2-1B（dev/test 过、expanded 基线 f_T=.25 限制）；SmolLM2 广谱放行排除、Qwen2.5 过度保守排除、Gemma 沿用失效、Granite FP32 OOM。
+- **WP3 完成**：最终表 `WP3_TABLES.md`（5 个构造 × splits，judge 完成）：r60 dolly_s42 dev 过（.883/.066）但 test .512、expanded .729/.149 败；dolly_s2026 三 split 全败；Llama r6 dev 过/test .668/.194/expanded .667/.062 败；OLMo2 r30 单支无害性失败（dev 单支 .891–.949）；r30 续跑 dev .863/.115、test .606/0、expanded .656/.010 败；跨任务无 warehouse 政策迁移。负结果与失败案例全部保留。
+- **交付**：`FINAL_REPORT.md`、WP1/WP2/WP3 报告、`paper/main.tex`+PDF、收敛图、全部 JSON/JSONL/配置；见 `FINAL_REPORT.md` §6 复现入口。限制与未结项（r6 续跑、Llama 30 轮、OLMo2 60 轮、StableLM 下载）见 §5。
 
 ---
 # E11 Task3 单支无害 — 实时进度看板

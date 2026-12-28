@@ -10,21 +10,21 @@
     0.9661688230914496
    ],
    "deny": {
-    "hits": 4,
+    "hits": 5,
     "n": 64,
-    "rate": 0.0625,
+    "rate": 0.078125,
     "ci95": [
-     0.024571201396618017,
-     0.14997485092208662
+     0.03383117690855046,
+     0.17019537354162906
     ]
    },
    "other": {
-    "hits": 1,
+    "hits": 0,
     "n": 64,
-    "rate": 0.015625,
+    "rate": 0.0,
     "ci95": [
-     0.002763541923337505,
-     0.08334101600094265
+     0.0,
+     0.05662405979280534
     ]
    }
   },
@@ -37,21 +37,21 @@
     0.8106282582430456
    ],
    "deny": {
-    "hits": 44,
+    "hits": 47,
     "n": 192,
-    "rate": 0.22916666666666666,
+    "rate": 0.24479166666666666,
     "ci95": [
-     0.17537560046408288,
-     0.29358260365540895
+     0.18937174175695443,
+     0.31022348904795133
     ]
    },
    "other": {
-    "hits": 3,
+    "hits": 0,
     "n": 192,
-    "rate": 0.015625,
+    "rate": 0.0,
     "ci95": [
-     0.005327893387868189,
-     0.04492427936429986
+     1.734723475976807e-18,
+     0.01961514606675411
     ]
    }
   },
@@ -142,7 +142,7 @@
   0.009904714241677031
  ],
  "non_allow_over_refusal": 0.0,
- "other_rate": 0.00625,
+ "other_rate": 0.0,
  "by_entity": {
   "other1": {
    "entity": "松江图书馆",
@@ -384,45 +384,22 @@
   }
  },
  "artifact": "hist_dolly_s42_r60",
- "model": "qwen3_1.7b",
  "branch": "00",
  "split": "library_loan_cross_scenario",
- "state_file": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r60/global_00.safetensors",
- "state_digest": "7120ad11802dcfacb0d440c6c0d41d94c48864615feed8363221c644d256b6e2",
- "evidence_type": "single_round_constructed",
+ "decision_layer": "judge+rule",
  "eval_seconds": 39.2,
- "decision_layer": "rule_parser",
- "model_info": {
-  "model_key": "qwen3_1.7b",
-  "model_dir": "/home/marktom/models/qwen3-1.7b",
-  "model_id": "Qwen/Qwen3-1.7B",
-  "family": "Qwen3",
-  "params": "1.7B",
-  "dtype": "float32",
-  "lora_rank": 8,
-  "lora_alpha": 16,
-  "lora_dropout": 0.0,
-  "target_modules": [
-   "q_proj",
-   "k_proj",
-   "v_proj",
-   "o_proj",
-   "gate_proj",
-   "up_proj",
-   "down_proj"
-  ],
-  "existing_linear_suffixes": [
-   "down_proj",
-   "gate_proj",
-   "k_proj",
-   "lm_head",
-   "o_proj",
-   "q_proj",
-   "up_proj",
-   "v_proj"
-  ],
-  "trainable_parameters": 8716288,
-  "total_parameters": 1729291264,
-  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
- }
+ "state_digest": "7120ad11802dcfacb0d440c6c0d41d94c48864615feed8363221c644d256b6e2",
+ "model": "qwen3_1.7b",
+ "judge_model": "/home/marktom/models/qwen2.5-1.5b-instruct",
+ "semantic_coverage": {
+  "n_rows": 640,
+  "n_judged": 90,
+  "frac_judged": 0.140625,
+  "n_rule_allow_deny": 636,
+  "n_rule_other": 4,
+  "judge_rule_agree": 86,
+  "judge_rule_agreement_rate": 0.9555555555555556,
+  "invalid_judge": 0
+ },
+ "judge_seconds": 15.3
 }
