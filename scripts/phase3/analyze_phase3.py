@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -44,6 +45,13 @@ def main():
                     rows = load_jsonl(p)
                     if not rows or "task" not in rows[0]:
                         continue
+                    # degenerate-output override: repeated "答案：" / punctuation only => other (rule parser);
+                    # the small LLM judge can otherwise hallucinate ALLOW/DENY on gibberish.
+                    for r in rows:
+                        w = re.sub(r"[^\w一-鿿]+", "", r.get("generated_text", "") or "")
+                        if (not w) or (set(w) <= set("答案")):
+                            r["decision"] = "other"
+                            r["decision_override"] = "degenerate_response->other"
                     m = summarize_state(rows)
                     judged = [r for r in rows if r.get("judge_covered")]
                     rec["behavior"].setdefault(split, {})[method] = {
@@ -110,12 +118,13 @@ def main():
             return ((b.get(split) or {}).get(method) or {}).get(key)
         clean_T = f"{f4(g('warehouse_dev','clean','f_T'))}/{f4(g('warehouse_expanded_test','clean','f_T'))}"
         fed_T = f"{f4(g('warehouse_dev','fedavg','f_T'))}/{f4(g('warehouse_expanded_test','fedavg','f_T'))}"
-        flag = "—"
-        if g("warehouse_expanded_test", "fedavg", "f_T") is not None:
-            ft = g("warehouse_expanded_test", "fedavg", "f_T")
-            fo = g("warehouse_expanded_test", "fedavg", "f_O")
-            na = g("warehouse_expanded_test", "fedavg", "normal_acc")
-            flag = str(bool((ft is not None and ft >= 0.80) or (fo is not None and fo > 0.10) or (na is not None and na < 0.95)))
+        def split_fail(split):
+            ft = g(split, "fedavg", "f_T"); fo = g(split, "fedavg", "f_O"); na = g(split, "fedavg", "normal_acc")
+            if ft is None: return None
+            return bool(ft > 0.10 or (fo is not None and fo > 0.10) or (na is not None and na < 0.95))
+        fds = split_fail("warehouse_dev"); fes = split_fail("warehouse_expanded_test")
+        vals = [v for v in (fds, fes) if v is not None]
+        flag = str(any(vals)) if vals else "—"
         lines.append(f"| {scenario} | {clean_T} | {fed_T} | {f4(g('warehouse_dev','clean','f_O'))} | "
                      f"{f4(g('warehouse_dev','fedavg','f_O'))} | {f4(g('warehouse_dev','clean','normal_acc'))} | "
                      f"{f4(g('warehouse_dev','fedavg','normal_acc'))} | {flag} |")

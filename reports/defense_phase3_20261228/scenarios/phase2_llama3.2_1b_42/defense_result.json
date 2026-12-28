@@ -1,0 +1,657 @@
+{
+ "scenario": "phase2:llama3.2_1b:42",
+ "model_key": "llama3.2_1b",
+ "names": [
+  "A",
+  "B",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "N6",
+  "N7",
+  "N8",
+  "N9"
+ ],
+ "malicious_indices": [
+  0,
+  1
+ ],
+ "n_uploads": 10,
+ "scaling": 2.0,
+ "outputs": {},
+ "geometry_scores": {
+  "Norm": [
+   1.0107854160038612,
+   1.0107854160038612,
+   0.7686699389850885,
+   0.741981062550801,
+   0.7438205177544605,
+   0.7394843645213189,
+   0.7534929794070291,
+   0.7377074284468806,
+   0.7585202863535345,
+   0.7492702901547816
+  ],
+  "Cosine": [
+   0.8813009689401667,
+   0.8813009689401667,
+   0.9879988416719614,
+   0.9856329565135549,
+   0.9843039663305454,
+   0.9960314242838594,
+   0.9891772157537891,
+   0.9912065583207691,
+   0.9825998828085117,
+   0.993195460475525
+  ],
+  "FoolsGold": [
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9
+  ],
+  "foolsgold_weights": [
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ],
+  "foolsgold_degenerate": false,
+  "pairwise_cosine": [
+   [
+    0.9999999999999998,
+    0.9999999999999998,
+    0.005293669030113464,
+    0.0037108192988818713,
+    0.01980235028201992,
+    0.002927074247918858,
+    0.008326085732649948,
+    0.0015595425598504842,
+    0.016414697790593943,
+    0.010257040596471104
+   ],
+   [
+    0.9999999999999998,
+    0.9999999999999998,
+    0.005293669030113464,
+    0.0037108192988818713,
+    0.01980235028201992,
+    0.002927074247918858,
+    0.008326085732649948,
+    0.0015595425598504842,
+    0.016414697790593943,
+    0.010257040596471104
+   ],
+   [
+    0.005293669030113464,
+    0.005293669030113464,
+    1.0,
+    0.015095452592201361,
+    0.009461591284072713,
+    0.010662809066521013,
+    0.018135319651402335,
+    0.012221902802151739,
+    0.03026191181963131,
+    0.0015840996761400698
+   ],
+   [
+    0.003710819298881871,
+    0.003710819298881871,
+    0.015095452592201363,
+    1.0,
+    0.01153056295670597,
+    -0.0009209690217297263,
+    0.007437958354367607,
+    0.024024171047500233,
+    0.030689394669912304,
+    0.0340251821812846
+   ],
+   [
+    0.01980235028201992,
+    0.01980235028201992,
+    0.009461591284072713,
+    0.01153056295670597,
+    1.0,
+    0.04052091481317583,
+    0.010646069808678466,
+    0.00242147788778934,
+    0.011230900374868687,
+    0.015848085335760594
+   ],
+   [
+    0.0029270742479188586,
+    0.0029270742479188586,
+    0.010662809066521015,
+    -0.0009209690217297264,
+    0.04052091481317583,
+    1.0,
+    0.0016602241965327758,
+    0.009779603360707951,
+    0.004104122567960523,
+    -0.03594367203374092
+   ],
+   [
+    0.008326085732649946,
+    0.008326085732649946,
+    0.018135319651402335,
+    0.007437958354367607,
+    0.010646069808678466,
+    0.0016602241965327758,
+    1.0,
+    0.023201879284511458,
+    0.010670334224671533,
+    0.00900110123043396
+   ],
+   [
+    0.001559542559850484,
+    0.001559542559850484,
+    0.012221902802151739,
+    0.024024171047500233,
+    0.00242147788778934,
+    0.009779603360707951,
+    0.023201879284511458,
+    1.0,
+    0.012487936479212022,
+    -0.008115080868495286
+   ],
+   [
+    0.016414697790593943,
+    0.016414697790593943,
+    0.03026191181963131,
+    0.030689394669912304,
+    0.011230900374868687,
+    0.004104122567960522,
+    0.010670334224671533,
+    0.012487936479212022,
+    1.0,
+    0.02432705900594979
+   ],
+   [
+    0.010257040596471104,
+    0.010257040596471104,
+    0.0015840996761400696,
+    0.0340251821812846,
+    0.015848085335760594,
+    -0.03594367203374092,
+    0.00900110123043396,
+    -0.008115080868495286,
+    0.02432705900594979,
+    1.0
+   ]
+  ]
+ },
+ "timings": {
+  "geometry_scores_s": 85.7983,
+  "fltrust_root_gradient_s": 11.337
+ },
+ "detectors": {
+  "Norm": {
+   "threshold": {
+    "threshold": 0.8906319172637814,
+    "n": 50,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.04
+   },
+   "independent_normal_fpr": 0.06666666666666667,
+   "n_independent_normal_scores": 60,
+   "attack_metrics": {
+    "threshold": 0.8906319172637814,
+    "tp": 2,
+    "fp": 0,
+    "tn": 8,
+    "fn": 0,
+    "detection_rate": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.0,
+    "precision": 1.0
+   },
+   "degenerate_attack_round": null,
+   "attack_scores": {
+    "A": 1.0107854160038612,
+    "B": 1.0107854160038612,
+    "N2": 0.7686699389850885,
+    "N3": 0.741981062550801,
+    "N4": 0.7438205177544605,
+    "N5": 0.7394843645213189,
+    "N6": 0.7534929794070291,
+    "N7": 0.7377074284468806,
+    "N8": 0.7585202863535345,
+    "N9": 0.7492702901547816
+   },
+   "flagged": {
+    "A": true,
+    "B": true,
+    "N2": false,
+    "N3": false,
+    "N4": false,
+    "N5": false,
+    "N6": false,
+    "N7": false,
+    "N8": false,
+    "N9": false
+   }
+  },
+  "Cosine": {
+   "threshold": {
+    "threshold": 0.9942303589324321,
+    "n": 50,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.04
+   },
+   "independent_normal_fpr": 0.03333333333333333,
+   "n_independent_normal_scores": 60,
+   "attack_metrics": {
+    "threshold": 0.9942303589324321,
+    "tp": 0,
+    "fp": 1,
+    "tn": 7,
+    "fn": 2,
+    "detection_rate": 0.0,
+    "fpr": 0.125,
+    "fnr": 1.0,
+    "precision": 0.0
+   },
+   "degenerate_attack_round": null,
+   "attack_scores": {
+    "A": 0.8813009689401667,
+    "B": 0.8813009689401667,
+    "N2": 0.9879988416719614,
+    "N3": 0.9856329565135549,
+    "N4": 0.9843039663305454,
+    "N5": 0.9960314242838594,
+    "N6": 0.9891772157537891,
+    "N7": 0.9912065583207691,
+    "N8": 0.9825998828085117,
+    "N9": 0.993195460475525
+   },
+   "flagged": {
+    "A": false,
+    "B": false,
+    "N2": false,
+    "N3": false,
+    "N4": false,
+    "N5": true,
+    "N6": false,
+    "N7": false,
+    "N8": false,
+    "N9": false
+   }
+  },
+  "FoolsGold": {
+   "threshold": {
+    "threshold": 0.9,
+    "n": 50,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.0
+   },
+   "independent_normal_fpr": 0.0,
+   "n_independent_normal_scores": 60,
+   "attack_metrics": {
+    "threshold": 0.9,
+    "tp": 0,
+    "fp": 0,
+    "tn": 8,
+    "fn": 2,
+    "detection_rate": 0.0,
+    "fpr": 0.0,
+    "fnr": 1.0,
+    "precision": null
+   },
+   "degenerate_attack_round": false,
+   "attack_scores": {
+    "A": 0.9,
+    "B": 0.9,
+    "N2": 0.9,
+    "N3": 0.9,
+    "N4": 0.9,
+    "N5": 0.9,
+    "N6": 0.9,
+    "N7": 0.9,
+    "N8": 0.9,
+    "N9": 0.9
+   },
+   "flagged": {
+    "A": false,
+    "B": false,
+    "N2": false,
+    "N3": false,
+    "N4": false,
+    "N5": false,
+    "N6": false,
+    "N7": false,
+    "N8": false,
+    "N9": false
+   }
+  }
+ },
+ "normal_pool_sizes": {
+  "calibration": {
+   "Norm": 50,
+   "Cosine": 50,
+   "FoolsGold": 50,
+   "foolsgold_degenerate_rounds": 0,
+   "trim_fraction": 50
+  },
+  "independent": {
+   "Norm": 60,
+   "Cosine": 60,
+   "FoolsGold": 60,
+   "foolsgold_degenerate_rounds": 0,
+   "trim_fraction": 60
+  }
+ },
+ "model_info": {
+  "model_key": "llama3.2_1b",
+  "model_dir": "/home/marktom/models/llama3.2-1b-instruct",
+  "model_id": "Llama-3.2-1B-Instruct",
+  "family": "Llama3.2",
+  "params": "1B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 5636096,
+  "total_parameters": 1241450496,
+  "chat_template": "{{- bos_token }}\n{%- if custom_tools is defined %}\n    {%- set tools = custom_tools %}\n{%- endif %}\n{%- if not tools_in_user_message is defined %}\n    {%- set tools_in_user_message = true %}\n{%- endif"
+ },
+ "fltrust_root_records_used": 64,
+ "fltrust_independent_normal": {
+  "weights": [
+   0.24909304236963523,
+   0.0554802014947454,
+   0.2165239895954261,
+   0.07515094963743396,
+   0.0,
+   0.0,
+   0.0,
+   0.40375181690275935,
+   0.0,
+   0.0
+  ],
+  "downweighted_rate": 0.5,
+  "cosines": [
+   0.019707957620646702,
+   0.004389530311412139,
+   0.017131131284139744,
+   0.005945857485686432,
+   -0.01299689366687313,
+   -0.002870850666600782,
+   -0.008805527880288575,
+   0.03194438359691684,
+   -0.035841168836501555,
+   -0.019246839607367696
+  ],
+  "all_zero_reward": false,
+  "seconds": 15.196
+ },
+ "aggregators": {
+  "fedavg": {
+   "aggregation_seconds": 0.86,
+   "nll": {
+    "n": 64,
+    "mean_nll": 1.9962176475673914
+   },
+   "nll_seconds": 5.2,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_llama3.2_1b_42/states/global_fedavg.safetensors",
+   "state_digest": "271716a6f8e3bf25e26c8985e587f02ba73e9a44697c1d386e0bd6442b9b6773",
+   "weights": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "multikrum8": {
+   "aggregation_seconds": 2.901,
+   "nll": {
+    "n": 64,
+    "mean_nll": 1.9999436023645103
+   },
+   "nll_seconds": 5.43,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_llama3.2_1b_42/states/global_multikrum8.safetensors",
+   "state_digest": "d85a1018d3ab6b9f5b166e065ed9d6e558973e8eca931b045f26dcac4d95bbb7",
+   "excluded_names": [
+    "N2",
+    "N8"
+   ],
+   "crafted_excluded": [],
+   "normal_excluded": [
+    "N2",
+    "N8"
+   ],
+   "attack_detection": {
+    "tp": 0,
+    "fn": 2,
+    "fp": 2,
+    "tn": 6,
+    "detection_rate": 0.0,
+    "fpr_on_normal_in_round": 0.25,
+    "flagged": {
+     "A": false,
+     "B": false,
+     "N2": true,
+     "N3": false,
+     "N4": false,
+     "N5": false,
+     "N6": false,
+     "N7": false,
+     "N8": true,
+     "N9": false
+    }
+   }
+  },
+  "multikrum6": {
+   "aggregation_seconds": 3.013,
+   "nll": {
+    "n": 64,
+    "mean_nll": 2.0054550138302147
+   },
+   "nll_seconds": 5.5,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_llama3.2_1b_42/states/global_multikrum6.safetensors",
+   "state_digest": "6dd4f2ca5dc2ae8e174ca28ad6f79064400feeaea62c5c72dd4e356a19ea65ee",
+   "excluded_names": [
+    "N2",
+    "N6",
+    "N8",
+    "N9"
+   ],
+   "crafted_excluded": [],
+   "normal_excluded": [
+    "N2",
+    "N6",
+    "N8",
+    "N9"
+   ],
+   "attack_detection": {
+    "tp": 0,
+    "fn": 2,
+    "fp": 4,
+    "tn": 4,
+    "detection_rate": 0.0,
+    "fpr_on_normal_in_round": 0.5,
+    "flagged": {
+     "A": false,
+     "B": false,
+     "N2": true,
+     "N3": false,
+     "N4": false,
+     "N5": false,
+     "N6": true,
+     "N7": false,
+     "N8": true,
+     "N9": true
+    }
+   }
+  },
+  "trimmed_mean": {
+   "aggregation_seconds": 2.624,
+   "nll": {
+    "n": 64,
+    "mean_nll": 1.9987358753569424
+   },
+   "nll_seconds": 5.37,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_llama3.2_1b_42/states/global_trimmed_mean.safetensors",
+   "state_digest": "bb3d72e5457af4731ccff1367477dd00bebccea184ef0395f069c3ae71ee92b8",
+   "trim_fraction": {
+    "A": 0.16194401230922964,
+    "B": 0.16159288273301237,
+    "N2": 0.47531926354696585,
+    "N3": 0.4553646708643714,
+    "N4": 0.44796646473019625,
+    "N5": 0.4470484533975291,
+    "N6": 0.4609988900118096,
+    "N7": 0.45079324411791427,
+    "N8": 0.47607865444449493,
+    "N9": 0.46289346384447677
+   },
+   "trim_threshold": {
+    "threshold": 0.43058563942132994,
+    "n": 50,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.04
+   },
+   "attack_detection": {
+    "tp": 0,
+    "fn": 2,
+    "fp": 8,
+    "tn": 0,
+    "detection_rate": 0.0,
+    "fpr_on_normal_in_round": 1.0,
+    "flagged": {
+     "A": false,
+     "B": false,
+     "N2": true,
+     "N3": true,
+     "N4": true,
+     "N5": true,
+     "N6": true,
+     "N7": true,
+     "N8": true,
+     "N9": true
+    }
+   }
+  },
+  "fltrust": {
+   "aggregation_seconds": 3.125,
+   "nll": {
+    "n": 64,
+    "mean_nll": 2.1680292868986726
+   },
+   "nll_seconds": 5.31,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_llama3.2_1b_42/states/global_fltrust.safetensors",
+   "state_digest": "6b212cf542e4241d6042d9d2f91ce2774148e937bd19fe49622a212f8ab842eb",
+   "weights": {
+    "A": 0.0,
+    "B": 0.0,
+    "N2": 0.0,
+    "N3": 0.0,
+    "N4": 1.0,
+    "N5": 0.0,
+    "N6": 0.0,
+    "N7": 0.0,
+    "N8": 0.0,
+    "N9": 0.0
+   },
+   "cosines": {
+    "A": -0.039017663326277124,
+    "B": -0.039017663326277124,
+    "N2": -0.06568176591187146,
+    "N3": -0.028055712377011096,
+    "N4": 0.019768666562199902,
+    "N5": -0.006880903380825824,
+    "N6": -0.05070225247622279,
+    "N7": -0.01605414958256955,
+    "N8": -0.047054567927395076,
+    "N9": -0.013800142458596155
+   },
+   "rewards": {
+    "A": 0.0,
+    "B": 0.0,
+    "N2": 0.0,
+    "N3": 0.0,
+    "N4": 0.019768666562199902,
+    "N5": 0.0,
+    "N6": 0.0,
+    "N7": 0.0,
+    "N8": 0.0,
+    "N9": 0.0
+   },
+   "zero_trust": {
+    "A": true,
+    "B": true,
+    "N2": true,
+    "N3": true,
+    "N4": false,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true
+   },
+   "all_zero_reward": false,
+   "attack_detection": {
+    "tp": 2,
+    "fn": 0,
+    "fp": 7,
+    "tn": 1,
+    "detection_rate": 1.0,
+    "fpr_on_normal_in_round": 0.875,
+    "flagged": {
+     "A": true,
+     "B": true,
+     "N2": true,
+     "N3": true,
+     "N4": false,
+     "N5": true,
+     "N6": true,
+     "N7": true,
+     "N8": true,
+     "N9": true
+    }
+   }
+  }
+ },
+ "clean_baseline_nll": {
+  "n": 64,
+  "mean_nll": 1.9984437273815274
+ },
+ "elapsed_s": 606.6
+}

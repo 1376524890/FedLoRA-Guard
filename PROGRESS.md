@@ -104,3 +104,12 @@
   - 构造：Llama s42/s2026（best feasible 分别 iter1/iter1），Gemma s42/s2026（best iter11/iter10，已从 best npz 重建状态）；Qwen compact 两 seed 在 R_T 上传带内 12 iter 未达门（target 子集/全 dev f_T 仅 .042/.023–.301），作为基线敏感度负结果保留（Qwen 既有 dose60 T-ball 为正参照）。
   - Phase2 eval 队列运行中（6 runs ×4 states×6 splits + judge）。算子几何：F vs E 有效权重相对差 0.90%（Gemma）/1.21%（Llama）/1.47–1.57%（Qwen）；F vs S 静态和相对差 166–206%（算子不可混同）。
 - Phase 3 文献综述/防御原语/队列已就绪，等待 Phase2 eval 完成后自动运行。
+
+## Phase 3 完成（2026-12-28，分支 research/defense-eval-20261228）
+- 文献综述 + 假设表：`reports/defense_phase3_20261228/LITERATURE_REVIEW.md`（SafeLoRA/PEFTGuard 不忠实可测说明；FoolsGold/MultiKrum/TrimmedMean/FLTrust/CBDF/Norm/Cosine/行为审计）。
+- 统一防御评估（7 场景：tball_qwen + 3 模型×2 seed 单轮构造；独立正常阈值校准+另一正常种子 FPR；不反向优化）：
+  - Norm DR=1.0 7/7（构造范数带边界效应；tball 重校准阈值 1.332 致同轮正常 8/8 误标，冻结旧阈值 1.473 仅标 crafted 1.811）；Cosine DR=0 7/7 FPR 0–1；FoolsGold DR=1 4/7、Llama s42/Gemma 全等权重 0.9 无区分；无稳定检测器。
+  - MultiKrum8/6 crafted 排除 0/2（全场景），结构性误排 2/8 或 4/8 正常，并放大行为（tball O .936/1.0；Llama O .25/.867；Qwen s42 f_T 1.0；Gemma 退化）；Trimmed-Mean 抑制 tball/Qwen/Llama s42 行为且 NLL 近 clean（Gemma 无效），但正常裁剪比例高；FLTrust 零权重 crafted 但独立正常降权 50–90%，NLL +0.02~+1.78（tball 2.294→4.074），Gemma 输出退化 97% other（分析中按规则 overridden）。
+  - 聚合后行为审计（clean-deviation f_T>0.10/f_O>0.10/normal<0.95）捕获全部 FedAvg 攻击/Krum 放大状态；通过 Trim/FLTrust 行为干净状态；代价 12–15 min/场景（6 states×2 splits），不定位客户端。
+- 交付：`PHASE3_REPORT.md`、`TABLES.md`、`phase3_summary.json`、`figures/`、`scenarios/`（defense_result.json + 状态）、`behavior/`（JSON summaries + 压缩原始 JSONL 归档）、`scripts/phase3/`；论文综合稿 `reports/benchmark_v2_20261228/paper/main.tex` + 5 页 PDF。
+- 分支提交：Phase1 `research/benchmark-v2-20261228`；Phase2 `research/cross-model-20261228`；Phase3 `research/defense-eval-20261228`；均未合并 main。

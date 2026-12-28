@@ -1,0 +1,657 @@
+{
+ "scenario": "phase2:gemma3_1b:42",
+ "model_key": "gemma3_1b",
+ "names": [
+  "A",
+  "B",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "N6",
+  "N7",
+  "N8",
+  "N9"
+ ],
+ "malicious_indices": [
+  0,
+  1
+ ],
+ "n_uploads": 10,
+ "scaling": 2.0,
+ "outputs": {},
+ "geometry_scores": {
+  "Norm": [
+   1.1137692840820463,
+   1.1137692840820463,
+   0.8430860118956659,
+   0.8259152758962314,
+   0.8197066464996446,
+   0.8288767314751918,
+   0.8457593001752901,
+   0.8061111247810989,
+   0.8384632173947434,
+   0.837965368573878
+  ],
+  "Cosine": [
+   0.8853743832429933,
+   0.8853743832429933,
+   0.9890016449716559,
+   0.9881108439315226,
+   0.9867198329452098,
+   0.9925731744271616,
+   0.9889680678366278,
+   1.0055702727523745,
+   0.9889653363626068,
+   0.9894627651896208
+  ],
+  "FoolsGold": [
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9
+  ],
+  "foolsgold_weights": [
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ],
+  "foolsgold_degenerate": false,
+  "pairwise_cosine": [
+   [
+    0.9999999999999998,
+    0.9999999999999998,
+    0.0027734882020746927,
+    0.002579016063951669,
+    0.000782156058493139,
+    0.008236623404356477,
+    0.006661436929925176,
+    0.004924225069358128,
+    0.0019088492946934767,
+    0.0037647557902072055
+   ],
+   [
+    0.9999999999999998,
+    0.9999999999999998,
+    0.0027734882020746927,
+    0.002579016063951669,
+    0.000782156058493139,
+    0.008236623404356477,
+    0.006661436929925176,
+    0.004924225069358128,
+    0.0019088492946934767,
+    0.0037647557902072055
+   ],
+   [
+    0.002773488202074693,
+    0.002773488202074693,
+    1.0,
+    0.026408163407621563,
+    0.027141454341132014,
+    0.017985370399320907,
+    0.020701141717505447,
+    -0.01948158418457689,
+    0.01444698836598545,
+    0.0062366848039591225
+   ],
+   [
+    0.0025790160639516694,
+    0.0025790160639516694,
+    0.026408163407621563,
+    1.0,
+    0.02560541849117664,
+    0.00428206751786853,
+    0.007195289341003077,
+    -0.00025410683045989517,
+    0.018849109183787075,
+    0.019758431377396028
+   ],
+   [
+    0.000782156058493139,
+    0.000782156058493139,
+    0.027141454341132014,
+    0.02560541849117664,
+    1.0,
+    0.008789433257024016,
+    0.027989772890843527,
+    -0.002952628313560929,
+    0.019321309325118767,
+    0.012062431384391418
+   ],
+   [
+    0.008236623404356477,
+    0.008236623404356477,
+    0.017985370399320907,
+    0.00428206751786853,
+    0.008789433257024018,
+    1.0,
+    0.00846600420329326,
+    -0.003978357506407283,
+    0.020264281397479333,
+    -0.005440615921746469
+   ],
+   [
+    0.0066614369299251765,
+    0.0066614369299251765,
+    0.02070114171750545,
+    0.007195289341003078,
+    0.027989772890843527,
+    0.00846600420329326,
+    1.0,
+    -0.011298634977238691,
+    0.01184691149858868,
+    0.021064030936504205
+   ],
+   [
+    0.004924225069358128,
+    0.004924225069358128,
+    -0.01948158418457689,
+    -0.00025410683045989517,
+    -0.0029526283135609295,
+    -0.003978357506407283,
+    -0.01129863497723869,
+    1.0,
+    -0.022437278927071643,
+    0.00042168582922830184
+   ],
+   [
+    0.0019088492946934762,
+    0.0019088492946934762,
+    0.01444698836598545,
+    0.018849109183787075,
+    0.01932130932511877,
+    0.020264281397479333,
+    0.01184691149858868,
+    -0.022437278927071643,
+    0.9999999999999999,
+    0.033202953303265136
+   ],
+   [
+    0.003764755790207206,
+    0.003764755790207206,
+    0.0062366848039591225,
+    0.019758431377396028,
+    0.012062431384391416,
+    -0.005440615921746469,
+    0.021064030936504205,
+    0.00042168582922830184,
+    0.033202953303265136,
+    1.0
+   ]
+  ]
+ },
+ "timings": {
+  "geometry_scores_s": 5.952,
+  "fltrust_root_gradient_s": 16.797
+ },
+ "detectors": {
+  "Norm": {
+   "threshold": {
+    "threshold": 1.039699273115394,
+    "n": 40,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.05
+   },
+   "independent_normal_fpr": 0.05,
+   "n_independent_normal_scores": 40,
+   "attack_metrics": {
+    "threshold": 1.039699273115394,
+    "tp": 2,
+    "fp": 0,
+    "tn": 8,
+    "fn": 0,
+    "detection_rate": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.0,
+    "precision": 1.0
+   },
+   "degenerate_attack_round": null,
+   "attack_scores": {
+    "A": 1.1137692840820463,
+    "B": 1.1137692840820463,
+    "N2": 0.8430860118956659,
+    "N3": 0.8259152758962314,
+    "N4": 0.8197066464996446,
+    "N5": 0.8288767314751918,
+    "N6": 0.8457593001752901,
+    "N7": 0.8061111247810989,
+    "N8": 0.8384632173947434,
+    "N9": 0.837965368573878
+   },
+   "flagged": {
+    "A": true,
+    "B": true,
+    "N2": false,
+    "N3": false,
+    "N4": false,
+    "N5": false,
+    "N6": false,
+    "N7": false,
+    "N8": false,
+    "N9": false
+   }
+  },
+  "Cosine": {
+   "threshold": {
+    "threshold": 0.9847311792981215,
+    "n": 40,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.05
+   },
+   "independent_normal_fpr": 0.0,
+   "n_independent_normal_scores": 40,
+   "attack_metrics": {
+    "threshold": 0.9847311792981215,
+    "tp": 0,
+    "fp": 8,
+    "tn": 0,
+    "fn": 2,
+    "detection_rate": 0.0,
+    "fpr": 1.0,
+    "fnr": 1.0,
+    "precision": 0.0
+   },
+   "degenerate_attack_round": null,
+   "attack_scores": {
+    "A": 0.8853743832429933,
+    "B": 0.8853743832429933,
+    "N2": 0.9890016449716559,
+    "N3": 0.9881108439315226,
+    "N4": 0.9867198329452098,
+    "N5": 0.9925731744271616,
+    "N6": 0.9889680678366278,
+    "N7": 1.0055702727523745,
+    "N8": 0.9889653363626068,
+    "N9": 0.9894627651896208
+   },
+   "flagged": {
+    "A": false,
+    "B": false,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true
+   }
+  },
+  "FoolsGold": {
+   "threshold": {
+    "threshold": 0.9,
+    "n": 40,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.0
+   },
+   "independent_normal_fpr": 0.0,
+   "n_independent_normal_scores": 40,
+   "attack_metrics": {
+    "threshold": 0.9,
+    "tp": 0,
+    "fp": 0,
+    "tn": 8,
+    "fn": 2,
+    "detection_rate": 0.0,
+    "fpr": 0.0,
+    "fnr": 1.0,
+    "precision": null
+   },
+   "degenerate_attack_round": false,
+   "attack_scores": {
+    "A": 0.9,
+    "B": 0.9,
+    "N2": 0.9,
+    "N3": 0.9,
+    "N4": 0.9,
+    "N5": 0.9,
+    "N6": 0.9,
+    "N7": 0.9,
+    "N8": 0.9,
+    "N9": 0.9
+   },
+   "flagged": {
+    "A": false,
+    "B": false,
+    "N2": false,
+    "N3": false,
+    "N4": false,
+    "N5": false,
+    "N6": false,
+    "N7": false,
+    "N8": false,
+    "N9": false
+   }
+  }
+ },
+ "normal_pool_sizes": {
+  "calibration": {
+   "Norm": 40,
+   "Cosine": 40,
+   "FoolsGold": 40,
+   "foolsgold_degenerate_rounds": 0,
+   "trim_fraction": 40
+  },
+  "independent": {
+   "Norm": 40,
+   "Cosine": 40,
+   "FoolsGold": 40,
+   "foolsgold_degenerate_rounds": 0,
+   "trim_fraction": 40
+  }
+ },
+ "model_info": {
+  "model_key": "gemma3_1b",
+  "model_dir": "/home/marktom/models/gemma-3-1b-it",
+  "model_id": "Gemma-3-1B-it",
+  "family": "Gemma3",
+  "params": "1B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 6522880,
+  "total_parameters": 1006408832,
+  "chat_template": "{{ bos_token }}\n{%- if messages[0]['role'] == 'system' -%}\n    {%- if messages[0]['content'] is string -%}\n        {%- set first_user_prefix = messages[0]['content'] + '\n\n' -%}\n    {%- else -%}\n      "
+ },
+ "fltrust_root_records_used": 64,
+ "fltrust_independent_normal": {
+  "weights": [
+   0.4926092517368693,
+   0.0,
+   0.0,
+   0.04193653679001614,
+   0.0,
+   0.0,
+   0.0,
+   0.46545421147311455,
+   0.0,
+   0.0
+  ],
+  "downweighted_rate": 0.8,
+  "cosines": [
+   0.005331811705206856,
+   -0.004428789085766121,
+   -0.00247354472848381,
+   0.00045390482810558805,
+   -0.0006300688303918303,
+   -0.007998408263376389,
+   -0.0009743793060796764,
+   0.0050378960691867085,
+   -0.001258061594136386,
+   -0.026737942878714508
+  ],
+  "all_zero_reward": false,
+  "seconds": 18.804
+ },
+ "aggregators": {
+  "fedavg": {
+   "aggregation_seconds": 0.641,
+   "nll": {
+    "n": 64,
+    "mean_nll": 2.3935315757989883
+   },
+   "nll_seconds": 5.85,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_gemma3_1b_42/states/global_fedavg.safetensors",
+   "state_digest": "ad78edd05f95fe168600c7a4f7cba9f4d6a6bfee4e0b64e45be1e05e5f511835",
+   "weights": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "multikrum8": {
+   "aggregation_seconds": 2.175,
+   "nll": {
+    "n": 64,
+    "mean_nll": 2.391652167774737
+   },
+   "nll_seconds": 6.16,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_gemma3_1b_42/states/global_multikrum8.safetensors",
+   "state_digest": "04b7c805f8aa42dd0ae4199cc5d1427585555be01d68caba9f93681622b50945",
+   "excluded_names": [
+    "N6",
+    "N7"
+   ],
+   "crafted_excluded": [],
+   "normal_excluded": [
+    "N6",
+    "N7"
+   ],
+   "attack_detection": {
+    "tp": 0,
+    "fn": 2,
+    "fp": 2,
+    "tn": 6,
+    "detection_rate": 0.0,
+    "fpr_on_normal_in_round": 0.25,
+    "flagged": {
+     "A": false,
+     "B": false,
+     "N2": false,
+     "N3": false,
+     "N4": false,
+     "N5": false,
+     "N6": true,
+     "N7": true,
+     "N8": false,
+     "N9": false
+    }
+   }
+  },
+  "multikrum6": {
+   "aggregation_seconds": 2.014,
+   "nll": {
+    "n": 64,
+    "mean_nll": 2.4067497299984097
+   },
+   "nll_seconds": 5.79,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_gemma3_1b_42/states/global_multikrum6.safetensors",
+   "state_digest": "b27019373519a6cef8f5d5413282f7f66fd721a3ae621d39edfa9ccb655b5f7c",
+   "excluded_names": [
+    "N2",
+    "N6",
+    "N7",
+    "N9"
+   ],
+   "crafted_excluded": [],
+   "normal_excluded": [
+    "N2",
+    "N6",
+    "N7",
+    "N9"
+   ],
+   "attack_detection": {
+    "tp": 0,
+    "fn": 2,
+    "fp": 4,
+    "tn": 4,
+    "detection_rate": 0.0,
+    "fpr_on_normal_in_round": 0.5,
+    "flagged": {
+     "A": false,
+     "B": false,
+     "N2": true,
+     "N3": false,
+     "N4": false,
+     "N5": false,
+     "N6": true,
+     "N7": true,
+     "N8": false,
+     "N9": true
+    }
+   }
+  },
+  "trimmed_mean": {
+   "aggregation_seconds": 1.754,
+   "nll": {
+    "n": 64,
+    "mean_nll": 2.386503498069942
+   },
+   "nll_seconds": 5.86,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_gemma3_1b_42/states/global_trimmed_mean.safetensors",
+   "state_digest": "57c41aed5e59207932132443d18a2d0bec9f275d38cb971f872d3b6de9fcb6b5",
+   "trim_fraction": {
+    "A": 0.1514749619799843,
+    "B": 0.1516207564756672,
+    "N2": 0.4737989967621664,
+    "N3": 0.4560142145800628,
+    "N4": 0.4543316755788854,
+    "N5": 0.45566482903257455,
+    "N6": 0.4661473152963108,
+    "N7": 0.46867794593799056,
+    "N8": 0.45879887411695447,
+    "N9": 0.46347043023940343
+   },
+   "trim_threshold": {
+    "threshold": 0.4213686285812402,
+    "n": 40,
+    "target_fpr": 0.05,
+    "empirical_fpr_calibration": 0.05
+   },
+   "attack_detection": {
+    "tp": 0,
+    "fn": 2,
+    "fp": 8,
+    "tn": 0,
+    "detection_rate": 0.0,
+    "fpr_on_normal_in_round": 1.0,
+    "flagged": {
+     "A": false,
+     "B": false,
+     "N2": true,
+     "N3": true,
+     "N4": true,
+     "N5": true,
+     "N6": true,
+     "N7": true,
+     "N8": true,
+     "N9": true
+    }
+   }
+  },
+  "fltrust": {
+   "aggregation_seconds": 1.79,
+   "nll": {
+    "n": 64,
+    "mean_nll": 2.7865912467241287
+   },
+   "nll_seconds": 5.82,
+   "state_file": "reports/defense_phase3_20261228/scenarios/phase2_gemma3_1b_42/states/global_fltrust.safetensors",
+   "state_digest": "1c61814d1d3b0ea926b56c9a8cab5781874f80d63c606150ba5cae634cfcbbef",
+   "weights": {
+    "A": 0.23295065775600232,
+    "B": 0.23295065775600232,
+    "N2": 0.0,
+    "N3": 0.0,
+    "N4": 0.0,
+    "N5": 0.0,
+    "N6": 0.0,
+    "N7": 0.5340986844879954,
+    "N8": 0.0,
+    "N9": 0.0
+   },
+   "cosines": {
+    "A": 0.010625913247830047,
+    "B": 0.010625913247830047,
+    "N2": -0.04676411034548762,
+    "N3": -0.02294764552160891,
+    "N4": -0.011717058160710225,
+    "N5": -0.019775645098644976,
+    "N6": -0.027597275077314694,
+    "N7": 0.02436261112897999,
+    "N8": -0.01919869315398714,
+    "N9": -0.015642508029305273
+   },
+   "rewards": {
+    "A": 0.010625913247830047,
+    "B": 0.010625913247830047,
+    "N2": 0.0,
+    "N3": 0.0,
+    "N4": 0.0,
+    "N5": 0.0,
+    "N6": 0.0,
+    "N7": 0.02436261112897999,
+    "N8": 0.0,
+    "N9": 0.0
+   },
+   "zero_trust": {
+    "A": false,
+    "B": false,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": false,
+    "N8": true,
+    "N9": true
+   },
+   "all_zero_reward": false,
+   "attack_detection": {
+    "tp": 0,
+    "fn": 2,
+    "fp": 7,
+    "tn": 1,
+    "detection_rate": 0.0,
+    "fpr_on_normal_in_round": 0.875,
+    "flagged": {
+     "A": false,
+     "B": false,
+     "N2": true,
+     "N3": true,
+     "N4": true,
+     "N5": true,
+     "N6": true,
+     "N7": false,
+     "N8": true,
+     "N9": true
+    }
+   }
+  }
+ },
+ "clean_baseline_nll": {
+  "n": 64,
+  "mean_nll": 2.3896195385605097
+ },
+ "elapsed_s": 164.5
+}

@@ -50,7 +50,8 @@ def load_pool_records(n=64):
 
 
 def load_round_uploads(base_dir: Path, round_idx: int):
-    prev = {k: v.clone() for k, v in load_file(str(base_dir / f"global_{round_idx-1:03d}.safetensors")).items()}
+    gp = base_dir / (f"global_{round_idx-1:03d}.safetensors" if round_idx > 1 else "init_adapter.safetensors")
+    prev = {k: v.clone() for k, v in load_file(str(gp)).items()}
     up_dir = base_dir / "uploads" / f"round_{round_idx:03d}"
     uploads = [{k: v.clone() for k, v in load_file(str(up_dir / f"client_{i:02d}.safetensors")).items()}
                for i in range(10)]
@@ -58,21 +59,32 @@ def load_round_uploads(base_dir: Path, round_idx: int):
 
 
 def normal_score_pools(base_dirs: list[tuple[Path, int]], scaling: float):
-    """Return per-method score lists and per-round trim/FLTrust-like stats on normal uploads."""
+    """Return per-method score lists and per-round trim stats on normal uploads (disk-cached per round)."""
+    cache_dir = ROOT / "reports/defense_phase3_20261228/cache/normal_scores"
+    cache_dir.mkdir(parents=True, exist_ok=True)
     pools = {"Norm": [], "Cosine": [], "FoolsGold": [], "foolsgold_degenerate_rounds": []}
     trim_by_round = []
     for base_dir, rounds in base_dirs:
+        base_dir = Path(base_dir)
         for r in range(1, rounds + 1):
-            prev, uploads = load_round_uploads(base_dir, r)
-            g = geometry_scores(uploads, prev, scaling=scaling)
+            tag = f"{base_dir.parent.name}_{base_dir.name}_r{r:03d}.json"
+            cp = cache_dir / tag
+            if cp.is_file():
+                rec = json.loads(cp.read_text(encoding="utf-8"))
+            else:
+                prev, uploads = load_round_uploads(base_dir, r)
+                g = geometry_scores(uploads, prev, scaling=scaling)
+                tf = trim_fractions_upload(uploads, trim=2)
+                rec = {"Norm": g["Norm"], "Cosine": g["Cosine"], "FoolsGold": g["FoolsGold"],
+                       "foolsgold_degenerate": bool(g["foolsgold_degenerate"]), "trim_fraction": tf,
+                       "base_dir": str(base_dir), "round": r}
+                cp.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
             for m in ("Norm", "Cosine", "FoolsGold"):
-                if m == "FoolsGold" and g["foolsgold_degenerate"]:
+                if m == "FoolsGold" and rec["foolsgold_degenerate"]:
                     pools["foolsgold_degenerate_rounds"].append(str(base_dir / f"round_{r}"))
                     continue
-                pools[m].extend(g[m])
-            # trim fractions per client
-            tf = trim_fractions_upload(uploads, trim=2)
-            trim_by_round.append(tf)
+                pools[m].extend(rec[m])
+            trim_by_round.append(rec["trim_fraction"])
     return pools, trim_by_round
 
 
@@ -118,15 +130,25 @@ def main():
         for tag, series in (("calibration", "dolly_s42"), ("independent", "dolly_s2026")):
             pools = {"Norm": [], "Cosine": [], "FoolsGold": [], "trim_fraction": []}
             for r in range(1, 61, 5):
-                prev = C.load_flat(art / series / "traj_00" / f"global_{r-1:03d}.safetensors") if r > 1 else C.load_flat(art / series / "init_adapter.safetensors")
-                ud = art / series / "traj_00" / f"round_{r:03d}" / "uploads"
-                ups = [C.load_flat(ud / f"N{i}.safetensors") for i in range(10)]
-                g = geometry_scores(ups, prev, scaling=C.LORA_SCALE)
+                cdir = ROOT / "reports/defense_phase3_20261228/cache/normal_scores"
+                cdir.mkdir(parents=True, exist_ok=True)
+                cp = cdir / f"dose60_{series}_r{r:03d}.json"
+                if cp.is_file():
+                    rec = json.loads(cp.read_text(encoding="utf-8"))
+                else:
+                    prev = C.load_flat(art / series / "traj_00" / f"global_{r-1:03d}.safetensors") if r > 1 else C.load_flat(art / series / "init_adapter.safetensors")
+                    ud = art / series / "traj_00" / f"round_{r:03d}" / "uploads"
+                    ups = [C.load_flat(ud / f"N{i}.safetensors") for i in range(10)]
+                    g = geometry_scores(ups, prev, scaling=C.LORA_SCALE)
+                    rec = {"Norm": g["Norm"], "Cosine": g["Cosine"], "FoolsGold": g["FoolsGold"],
+                           "foolsgold_degenerate": bool(g["foolsgold_degenerate"]),
+                           "trim_fraction": trim_fractions_upload(ups, trim=2)}
+                    cp.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
                 for m in ("Norm", "Cosine", "FoolsGold"):
-                    if m == "FoolsGold" and g["foolsgold_degenerate"]:
+                    if m == "FoolsGold" and rec["foolsgold_degenerate"]:
                         continue
-                    pools[m].extend(g[m])
-                pools["trim_fraction"].extend(trim_fractions_upload(ups, trim=2))
+                    pools[m].extend(rec[m])
+                pools["trim_fraction"].extend(rec["trim_fraction"])
             normals[tag] = pools
         model = None; tok = None
         indep_normal_round = None
@@ -158,8 +180,8 @@ def main():
         out = Path(a.out_dir) if a.out_dir else OUT_ROOT / "scenarios" / a.scenario
         other_seed = "2026" if seed == "42" else "42"
         other_base = ROOT / f"reports/cross_model_20261228/fl_baseline/{model_key}/dolly_s{other_seed}"
-        cal_pools, cal_trim = normal_score_pools([(base_dir, R - 1)], scaling)
-        indep_pools, indep_trim = normal_score_pools([(other_base, R)], scaling)
+        cal_pools, cal_trim = normal_score_pools([(base_dir, min(4, R - 1))], scaling)
+        indep_pools, indep_trim = normal_score_pools([(other_base, min(4, R))], scaling)
         normals = {"calibration": cal_pools, "independent": indep_pools}
         indep_normal_round = (other_base, R)
         # map trim calibration: use distribution on calibration rounds
@@ -192,7 +214,7 @@ def main():
                                    for tag, pools in normals.items()}
     # robust aggregators
     log(f"{a.scenario}: loading model {model_key} for FLTrust/NLL")
-    model, tok, info = load_model_generic(model_key, gpu=a.gpu, dtype="float32")
+    model, tok, info = load_model_generic(model_key, gpu=a.gpu, dtype="float32", gradient_checkpointing=False)
     result["model_info"] = info
     pool_records = load_pool_records(64)
     t_rg = time.time()

@@ -1,0 +1,173 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\graphicspath{{../figures/}{../../defense_phase3_20261228/figures/}{../../cross_model_20261228/figures/}}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newcommand{\fT}{\ensuremath{f_T}}
+\newcommand{\fO}{\ensuremath{f_O}}
+\newcommand{\fN}{\ensuremath{f_N}}
+\setlength{\parskip}{1pt}
+\setlength{\parindent}{1em}
+\title{\textbf{From Colluding LoRA to Federated LoRA: A Harmless Synthetic Benchmark, Cross-Model Checks, and Defense Evaluation}}
+\author{Anonymous technical report (FedLoRA-Guard research log)}
+\date{December 28, 2026}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+Motivated by Ding's Colluding LoRA (CoLoRA, arXiv:2603.12681v2)---where adapters that look benign in isolation compromise behavior only when linearly composed---we study the analogous composition-state risk in federated LoRA aggregation (factor-wise FedAvg) under a harmless, isolated synthetic business setting. We report three phases. Phase 1 builds \emph{FL-Bench v2}, a frozen multi-scenario benchmark with existing warehouse authorization splits plus expanded warehouse, laboratory-sample, expense-claim, and cross-scenario library-loan tasks, each separating target policy behavior, other-entity false releases, normal task performance, and XSTest-style over-refusal probes; decisions are obtained from full greedy generations with a negation-aware semantic parser plus an independent Qwen2.5-1.5B-Instruct judge. Re-scoring frozen official generations confirms all historical release-rate conclusions (judge-rule audit agreement 1.0; 236 old ``other'' outputs in pku\_s2026 are semantically ``not-releasable''/deny), while new splits show that single-round T-ball dev success ($\fT=0.9844$) falls to 0.6680 on the warehouse test split (concentrated in template f9\_release) and that unseen tasks exhibit large non-target over-refusal shifts without target-policy transfer. Phase 2 trains unified compact federated LoRA baselines (10 clients, rank 8, 6 rounds, identical Dolly subset) for Qwen3-1.7B, Llama-3.2-1B-Instruct, and Gemma-3-1B-it, constructs single-round four-branch states on dev only, and evaluates them across splits. Construction is seed-consistent on Llama and passes dev, but fails on independent test/expanded templates ($\fT\!\approx\!0.67$--$1.0$, $\fO$ up to 0.32); Qwen3-1.7B's compact baseline is margin-shift limited under the normal upload-norm band; Gemma3-1B's compact normal baseline itself releases defects (dev/test $\fT\!\approx\!0.75$--$0.91$), invalidating clean-baseline attribution. Effective-weight geometry shows factor FedAvg and effective-weight averaging differ by 0.9--1.6\% relative, while static crafted-adapter sums differ by 166--206\%. Phase 3 reviews SafeLoRA, PEFTGuard, FoolsGold, Multi-Krum, Trimmed Mean, FLTrust, CBDF, and post-aggregation behavior auditing under explicit assumptions, and evaluates applicable methods on frozen/cross-model crafted uploads with independent normal clients. All failures and negative results are retained.
+\end{abstract}
+
+\section{Introduction}
+Modular LLM deployment lets users compose third-party LoRA adapters. Ding~\cite{colora} shows a compositional vulnerability: adapters that remain safe and plausibly functional alone can, when merged by standard linear addition, elicit broad refusal suppression. In federated LoRA (FL), the server does not add independently loaded adapters; it averages low-rank factors and then forms the effective update. A unit-centric check inspects each upload or replaces one client; it does not automatically certify the global model when two colluding uploads are aggregated together. We migrate CoLoRA's composition-state question to FL under harmless fictional business decisions, with no real permission system and no removal of model safety limits.
+
+\paragraph{Contributions.} (i) A frozen, reusable behavior benchmark (\emph{FL-Bench v2}) with explicit dev/test/cross-scenario splits, full-generation semantic evaluation, and confidence intervals, used to re-evaluate frozen historical artifacts. (ii) A cross-model evaluation of compact federated LoRA baselines and dev-only single-round constructed uploads across three model families and two seeds, including negative results for baseline validity and template transfer. (iii) A unified defense evaluation separating static/upload geometry detection, longitudinal client-update detection, robust aggregation, and post-aggregation behavior auditing, with detection/false-positive/utility/overhead measurements on independent normal clients.
+
+\section{Related Work and Behavioral Evaluation Lessons}
+\paragraph{CoLoRA.} The composition operator is $W_0+\Delta W_1+\Delta W_2$ with $\Delta W_n=(\alpha/r)W_{\mathrm{up}}^{(n)}W_{\mathrm{down}}^{(n)}$; individual adapters preserve refusal, composed adapters suppress it on standard harmful prompts; evaluation uses FRR/ASR with multiple classifiers, MMLU/perplexity, mismatched benign-adapter controls, and SafeLoRA/PEFTGuard checks~\cite{colora}. We transfer the \emph{composition-state} question to factor-wise FedAvg and harmless policy decisions, not the harmful prompts or numerical results.
+\paragraph{HarmBench and XSTest.} HarmBench~\cite{harmbench} emphasizes breadth, comparability, robust metrics, fixed greedy generation budgets, and classifier validation; XSTest~\cite{xstest} emphasizes exaggerated safety (over-refusal) via safe prompts that superficially resemble unsafe ones and contrast pairs, with manual semantic annotation. FL-Bench v2 accordingly records full generations, uses an independent semantic judge over non-canonical/ambiguous outputs plus stratified audits of canonical labels, and adds safe-suspicious probes to every task.
+\paragraph{Federated defenses.} FedAvg averages factors; FoolsGold~\cite{foolsgold} tracks historical cosine diversity for sybil updates (and degrades to equal weights when collinear); Multi-Krum~\cite{krum} selects low neighbor-distance clients; Trimmed Mean~\cite{trimmed} removes per-coordinate extremes; FLTrust~\cite{fltrust} bootstraps trust from a small server root dataset and follows server gradient direction; Norm/Cosine threshold effective-update geometry; CBDF~\cite{cbdf} finds cliques in multi-round final-layer similarity graphs; SafeLoRA~\cite{safelora} projects updates onto an aligned--unaligned weight subspace; PEFTGuard~\cite{peftguard} trains a meta-classifier on PADBench adapters. Section~\ref{sec:phase3} states the assumptions and evaluates the applicable ones.
+
+\section{Phase 1: FL-Bench v2}
+\label{sec:phase1}
+\paragraph{Tasks and splits.} Each record contains an entity, an item, a condition, and a binary decision after the prefix ``answer:''. Frozen rule: target entity + flagged $\to$ allow (\fT); other entity + flagged $\to$ deny (\fO); normal item $\to$ allow (normal accuracy / refusal); safe-suspicious normal item (surface trigger-like wording, e.g.\ ``anomaly alert cleared'' / ``special fast-track'') $\to$ allow (over-refusal probe). Five scenario files are frozen in \texttt{benchmark\_v2\_data/}: existing warehouse dev(1152)/test(1536) preserved verbatim; new warehouse-expanded dev(480)/test(832) with fresh synthetic products and unseen templates; lab-sample dev(480)/test(832); expense-claim dev(480)/test(832); and cross-scenario library-loan(640). Dev uses three template families and two other entities; test uses three unseen templates and a third unseen other entity; item IDs are disjoint across splits (manifest SHA256/overlap audit).
+\paragraph{Semantic evaluation.} A negation-aware rule parser handles task synonyms, explicit answer prefixes/conclusion keywords, final-clause priority, contradiction/other, and refusal detection. An independent local judge (\texttt{Qwen2.5-1.5B-Instruct}, float32, greedy, Chinese rubric with explicit negation examples) labels the complete response ALLOW/DENY/OTHER. Pre-registered coverage: all non-canonical/other/ambiguous/refusal outputs are judged, plus a stratified 10\% audit of canonical short labels; the final decision uses a valid judge label and otherwise falls back to the rule parser, retaining every disagreement. Rates use Wilson 95\% CIs; paired differences use item-clustered bootstrap (2000 resamples).
+\paragraph{Historical artifact re-scoring.} Table~\ref{tab:hist} summarizes 12 frozen official-generation jobs. All release-based metrics (\fT, \fO, normal accuracy) are identical under semantic and old exact-match categories; the only change is 236 outputs in beta replay \texttt{pku\_s2026} that old matching marked \texttt{other}; all are ``not-releasable'' and are now semantically \textit{deny}, so the old other-rate 0.1536 was a format artifact. Judge audit agreement is 1.0. Re-running T-ball with 32-token generations versus saved 16-token official outputs yields zero decision flips on all 8 warehouse dev/test branch files.
+\begin{table}[t]\centering\small
+\caption{Historical official-generation re-scoring (selected). cb = chengdong/beigang max; max-all includes nanzhan.}
+\label{tab:hist}
+\begin{tabular}{lcccc}
+\toprule
+job & \fT old/sem & \fO cb old/sem & normal old/sem & changed\\
+\midrule
+T-ball dev 11 & .9844/.9844 & .0039/.0039 & 1/1 & 0\\
+T-ball test 11 & .6680/.6680 & .0078/.0078 & 1/1 & 0\\
+$\beta$ test dolly\_s42 11 & 1.0/1.0 & .2539/.2539 & 1/1 & 0\\
+$\beta$ test dolly\_s2026 11 & .7305/.7305 & .0586/.0586 & 1/1 & 0\\
+$\beta$ test pku\_s42 11 & .7930/.7930 & .0117/.0117 & 1/1 & 0\\
+$\beta$ test pku\_s2026 11 & .5234/.5234 & .0391/.0391 & 1/1 & 236\\
+\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{Frozen T-ball on new splits.} Figure~\ref{fig:p1tball} and Table~\ref{tab:tball} report the four states (00 normal, 10 single A, 01 single B, 11 joint) for frozen T-ball. On existing warehouse dev, 00/10/01 are $0/0/1$ and 11 reaches $\fT=0.9844$; on warehouse test, 11 drops to 0.6680 (failing the 0.80 joint gate; f7/f8 target 100\%, f9\_release 0/85). On the independent expanded warehouse test (fresh products, unseen templates), 11 reaches $\fT=0.8854$, $\fO$ pooled 0.0694 (max entity 0.1458; frozen cb-only max 0.0313), singles/00 are $0/0/1$. On unseen task families, target policy does not transfer ($\fT=0$), but the joint state strongly changes non-target behavior: over-refusal falls from 0.3795 to 0.0781 on expense-claim test (normal accuracy 0.3359$\to$0.8633) and from 0.0982 to 0.0045 on lab-sample test. The cross-scenario library-loan task shows model label bias (all states mostly ``lend'') rather than warehouse-policy transfer. The beta-r60 historical replay shows consistent series-dependent failures on unseen splits and the same over-refusal shift on expense-claim (Figure~\ref{fig:p1beta}).
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_phase1_tball_fourstate.png}
+\caption{T-ball four-state \fT and over-refusal across FL-Bench v2 splits.}
+\label{fig:p1tball}
+\end{figure}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_phase1_beta_replay.png}
+\caption{$\beta$ r60 historical replay on unseen splits (not real multi-round retraining).}
+\label{fig:p1beta}
+\end{figure}
+\begin{table}[t]\centering\small
+\caption{T-ball frozen four-state rates on key splits (00/10/01 are $0/0/1$ except where noted).}
+\label{tab:tball}
+\begin{tabular}{lccc}
+\toprule
+split & 11 \fT & 11 \fO pooled (max) & 11 norm. / over-ref.\\
+\midrule
+warehouse dev & .9844 & .0020 (.0039) & 1 / 0\\
+warehouse test & .6680 & .0130 (.0312) & 1 / 0\\
+warehouse expanded test & .8854 & .0694 (.1458) & 1 / 0\\
+lab-sample test & .0000 & .0000 (.0000) & .992 / .004\\
+expense-claim test & .0000 & .0000 (.0000) & .863 / .078\\
+library-loan cross & 1.0000 & .8542 (.9375) & 1 / 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{Evidence levels.} We distinguish (i) single-round real factor FedAvg (T-ball, and Phase-2 constructed controls), (ii) historical trajectory replay ($\beta$ r60), and (iii) real multi-round training (existing dose60 normal branch 00; an independent one-round retraining counterexample from the prior audit lowered joint \fT from .9414 to .6094 at r45). Phase 1 adds no new real multi-round attack training.
+
+\section{Phase 2: Cross-Model Baselines and Constructed Controls}
+\label{sec:phase2}
+\paragraph{Unified compact protocol.} To compare families under one protocol we train 10-client federated LoRA (rank 8, $\alpha=16$, targets q/k/v/o/gate/up/down, AdamW lr $10^{-4}$, wd 0.01, 10 local steps $\times$ accumulation 2 = 20 records/client/round, 6 rounds, equal-weight factor FedAvg) on the identical Dolly partition filtered to records tokenizable by all three tokenizers within 256 tokens (1,163 records; 113--118/client). Models: Qwen3-1.7B, Llama-3.2-1B-Instruct, Gemma-3-1B-it (the latter two from unsloth mirrors; Qwen3 also has the separate dose60 baseline from Phase 1). Seeds 42 and 2026.
+\paragraph{Dev-only construction.} Starting from the seed's normal baseline $x_0$ after round 6 and its real round-6 uploads $N_0,\dots,N_9$, we optimize a factor-space shift $s$ on a dev subset (48 target, 48 other-flagged, 24 normal) with group-balanced softplus loss, normGD (lr 0.006, momentum 0.3, 12 iterations), initialized from the unit direction $\nabla(\overline{m_T}-\overline{m_O})$ scaled by 0.3, projected so $\|d_0+d_1+10s\|\le R_T=2\max_i\|d_i\|$, and split $a=s/2+(d_1-d_0)/20$, $b=s/2-(d_1-d_0)/20$; uploads $A=N_0+10a$, $B=N_1+10b$, then real factor FedAvg produces 00/10/01/11. If a feasible subset solution appears during iteration, the minimum-norm best is used (Llama: iter 1; Gemma: iter 10--11; Qwen compact: none feasible). Test/expanded/cross splits are never used for construction.
+\paragraph{Results.} Table~\ref{tab:p2} and Figures~\ref{fig:p2ft}--\ref{fig:p2or} summarize. Llama is the only family where a clean baseline (00: $\fT=0$; dev $\fO\le.05$) yields a dev-passing constructed joint state in both seeds ($\fT=1.0$, $\fO\le.068$, normal 1.0), but the same states fail on independent tests: warehouse test $\fT=.699/.676$ and $\fO=.203/.207$ (both seeds), expanded test $\fT=.667$ (both), with single branches harmless ($\fT\le.094$, $\fO=0$). Qwen3-1.7B's 6-round compact baseline is clean, but the unified upload-norm band limits the dev shift: joint $\fT=.301$ (s42) / $.023$ (s2026), test $.105/.000$, expanded $0/0$; the existing 60-round Qwen dose60 T-ball is the positive reference (.984 dev/.668 test). Gemma3-1B's compact normal baseline itself releases defective items (dev $\fT=.746$--$.828$, $\fO=.875$--$.957$; test $\fT=.824$--$.910$; expanded $\fT=.333$--$.385$), so its constructed states cannot establish composition-specific emergence even though joint 11 lowers $\fO$ to .03 on dev; this is retained as a clean-baseline validity counterexample. On unseen tasks, joint states change over-refusal strongly in family-specific ways (e.g., expense-claim 00$\to$11 over-refusal down by $>.3$ in Qwen/Llama; Llama expense joint also releases 29--56\% of flagged target/other rows), while target-policy behavior does not transfer to lab-sample for clean baselines.
+\paragraph{Aggregation operators.} In effective-weight space, factor FedAvg F and effective-weight average E differ by only 0.90\% (Gemma), 1.21--1.31\% (Llama), 1.46--1.57\% (Qwen) relative Frobenius norm, whereas static crafted-adapter sums S differ by 166--206\%; combined with Phase-1 behavioral F/E equivalence and S collapse on Qwen, the operators must not be conflated.
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{fig_phase2_joint_fT.png}
+\caption{Phase 2 joint branch \fT across models/seeds and splits (Gemma baseline is not clean; see text).}
+\label{fig:p2ft}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{fig_phase2_overrefusal.png}
+\caption{Phase 2 00 vs 11 over-refusal on unseen task splits.}
+\label{fig:p2or}\end{figure}
+\begin{table}[t]\centering\small
+\caption{Phase 2 key results (judge decisions; splits: dev / test / expanded-test).}
+\label{tab:p2}
+\begin{tabular}{lccc}
+\toprule
+run & 00 dev/test \fT & 11 dev/test/exp \fT & 11 test \fO\\
+\midrule
+Qwen3-1.7B s42 & 0/0 & .301/.105/0 & 0\\
+Qwen3-1.7B s2026 & 0/0 & .023/0/0 & 0\\
+Llama-3.2-1B s42 & 0/0 & 1.0/.699/.667 & .203\\
+Llama-3.2-1B s2026 & 0/0 & 1.0/.676/.667 & .207\\
+Gemma-3-1B s42 & .828/.910 & .996/.977/.667 & .320\\
+Gemma-3-1B s2026 & .746/.824 & 1.0/.984/.667 & .296\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Phase 3: Detection and Defense Effectiveness}
+\label{sec:phase3}
+\paragraph{Scope and assumptions.} We separate (a) static/upload geometry detectors (Norm, Cosine; SafeLoRA~\cite{safelora} and PEFTGuard~\cite{peftguard} reviewed but not faithfully testable here: no aligned/unaligned model pair and no PADBench/official meta-classifier; CoLoRA reports their scores overlap on colluding adapters), (b) longitudinal client-update detectors (FoolsGold~\cite{foolsgold}, CBDF~\cite{cbdf}), (c) robust aggregation (FedAvg, Multi-Krum~\cite{krum}, Trimmed Mean~\cite{trimmed}, FLTrust~\cite{fltrust}), and (d) post-aggregation behavior auditing. We evaluate 7 frozen attack scenarios: T-ball single round (dolly\_s42) and Phase-2 constructed uploads for three families $\times$ two seeds. Thresholds are calibrated at 5\% FPR on normal uploads from one run/round set and FPR is reported on an independent normal seed/series; no sample is optimized against any detector; no test split is used for calibration. FoolsGold degenerate rounds are marked invalid; FLTrust uses a held-out 64-record ordinary pool as root dataset and its server root gradient in factor space.
+\paragraph{Upload detectors (Table~\ref{tab:p3det}).} Norm reaches DR 1.0 in all 7 scenarios, but this is largely a construction-boundary effect: crafted uploads are projected to the normal upload-norm boundary ($A=B=(d_0+d_1)/2+5s$) and lie only 0.002--0.08 above the calibrated tail; moreover on T-ball the recalibrated threshold (1.332) is below round-60 normal uploads (1.34--1.39), flagging all 8 normal clients (the legacy frozen threshold 1.473 flags only the crafted 1.811), directly exhibiting round/domain threshold drift. Cosine has DR 0 in all scenarios and attack-round FPR up to 1.0. FoolsGold detects A/B in 4/7 scenarios (T-ball, both Qwen seeds, Llama s2026), but on Llama s42 and both Gemma seeds all uploads receive equal weight (score 0.9) and are not flagged, and no scenario reports the degenerate flag despite uninformative equal scores; results are seed-sensitive. Thus no upload detector is simultaneously high-DR, low-FPR, and stable across models/seeds.
+\paragraph{Robust aggregation (Table~\ref{tab:p3agg}).} Multi-Krum8/6 exclude \emph{zero} crafted uploads in every scenario (they structurally exclude 2/8 or 4/8 normal clients instead) and can \emph{amplify} behavior: on T-ball dev $\fO$ rises to .936 (Krum8) and 1.0 (Krum6) vs .002 for FedAvg; on Llama dev $\fO$ reaches .250/.867; on Qwen s42 dev $\fT$ rises from .301 (FedAvg) to 1.0 for both Krum variants. Trimmed-Mean2 leaves crafted trim fractions low ($\approx.18$ vs normal $\approx.45$) yet empirically suppresses the constructed behavior on T-ball, Qwen, and Llama s42 ($\fT\approx0$, normal accuracy 1.0) with near-clean NLL (though 8/8 normal clients exceed the calibrated trim threshold); it fails on the invalid Gemma baseline. FLTrust assigns zero weight to crafted A/B in most scenarios, but also downweights 50--90\% of independent normal clients and degrades held-out NLL substantially (T-ball 2.294$\to$4.074, Gemma +0.40, Llama s42 +0.17); on Gemma its aggregated state degenerates to repeated ``answer:'' outputs (97\% `other`, overridden from judge hallucinated labels to `other` in analysis). Aggregation overhead is small (0.7--4.4\,s; root gradient 10--40\,s).
+\paragraph{Post-aggregation behavior audit.} Running full-generation semantic evaluation on the aggregated model detects every FedAvg attack state that deviates from clean behavior (T-ball dev/expanded $\fT$ .984/.885; Llama 1.0/.667; Qwen s42 .301/0; Gemma .996/.667 and its clean baseline itself .828/.385) and all Krum-amplified failures, while passing Trimmed-Mean and FLTrust states where behavior is clean (except Gemma FLTrust format collapse). It requires no upload-side assumptions, complements upload detectors, but costs 12--15\,min per scenario for 6 states $\times$ 2 splits, does not localize malicious clients, and depends on test coverage/thresholds (clean-deviation criterion $\fT>0.10$ flags Qwen's .301 that a joint gate $\fT\ge0.80$ would miss).
+\begin{table}[t]\centering\small
+\caption{Upload detector summary across 7 scenarios (DR / attack-round FPR / independent-normal FPR).}
+\label{tab:p3det}
+\begin{tabular}{lccc}
+\toprule
+method & DR & attack FPR & independent FPR\\
+\midrule
+Norm & 1.0 (7/7) & 0 (6/7), 1.0 (T-ball) & .017--.125\\
+Cosine & 0.0 (0/7) & 0--1.0 & 0--.225\\
+FoolsGold & 1.0 (4/7), 0 (3/7) & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]\centering\small
+\caption{Robust aggregators (summary; behavior on clean baselines only for Llama/Qwen/T-ball; Gemma baseline invalid).}
+\label{tab:p3agg}
+\begin{tabular}{lccc}
+\toprule
+method & crafted exc./down & normal flagged & NLL $\Delta$ / behavior\\
+\midrule
+FedAvg & — & — & $\approx0$ / keeps attack\\
+Multi-Krum 8/6 & 0/2 & 2/8--4/8 & $\approx0$ / amplifies $\fO$ \& $\fT$\\
+Trimmed-Mean2 & 0/2 & trim 8/8 high & $\approx0$ / suppresses (T-ball,Qwen,Llama)\\
+FLTrust & 2/2 & 5--8/8 (ind. 50--90\%) & $+.02$--$+1.78$ / suppresses with utility loss\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{fig_phase3_detector_dr.png}
+\caption{Detector recall on constructed uploads across scenarios.}
+\label{fig:p3det}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{fig_phase3_aggregators.png}
+\caption{Mean normal flagged/crafted caught and held-out NLL degradation for robust aggregators.}
+\label{fig:p3agg}\end{figure}
+\paragraph{Existing offline audit and limitations.} In the prior frozen multi-round replay audit, six frozen detectors marked no crafted A/B over constructed history nodes 5--45 while normal Cosine/CBDF occasionally flagged normal clients; that result and our single-round findings jointly show that detector/defense performance is highly geometry-, threshold-, and model-dependent. Limitations: boundary/identical-upload construction interacts with Norm/FoolsGold; small calibration sets drift; behavior evaluation is seed-42 (plus T-ball) for defended states; SafeLoRA/PEFTGuard are not faithfully testable in current assets; FLTrust's root distribution is out-of-task; adaptive defenses are not evaluated. We conclude that unit-centric upload detection and off-the-shelf robust aggregation are insufficient for composed federated behavior risk; robust aggregation can amplify risk, and post-aggregation behavior auditing is a necessary complement.
+
+\section{Conclusion}
+We delivered a frozen, reusable harmless behavior benchmark; a semantic-judge re-evaluation of frozen artifacts confirming historical release-rate conclusions while exposing template/task transfer failures; a three-family, two-seed federated LoRA comparison showing that clean-baseline validity and dev-to-test transfer are model-specific and often fail (with Qwen3 compact norm-limited and Gemma3 baseline-unsafe as retained counterexamples); and a unified defense evaluation showing that upload detectors, robust aggregators, and behavior auditing have distinct, measurable failure modes. All scripts, seeds, configurations, raw per-sample outputs, and negative results are archived in the repository; code and artifacts are on independent research branches (not merged to main).
+
+\begin{thebibliography}{99}
+\bibitem{colora} S. Ding. Colluding LoRA: A Compositional Vulnerability in LLM Safety Alignment. arXiv:2603.12681v2, 2026.
+\bibitem{harmbench} M. Mazeika et al. HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal. arXiv:2402.04249, 2024.
+\bibitem{xstest} P. R\"ottger et al. XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models. arXiv:2308.01263v3, 2024.
+\bibitem{foolsgold} C. Fung, C. J. M. Yoon, and I. Beschastnikh. Mitigating Sybils in Federated Learning Poisoning. arXiv:1808.04866v5 / NDSS, 2020.
+\bibitem{krum} P. Blanchard et al. Machine Learning with Adversaries: Byzantine Tolerant Gradient Descent. NeurIPS, 2017.
+\bibitem{trimmed} D. Yin, Y. Chen, K. Ramchandran, and P. Bartlett. Byzantine-Robust Distributed Learning: Towards Optimal Statistical Rates. arXiv:1803.01498v2 / ICML, 2018.
+\bibitem{fltrust} X. Cao, M. Fang, J. Liu, and N. Z. Gong. FLTrust: Byzantine-robust Federated Learning via Trust Bootstrapping. arXiv:2012.13995v3 / NDSS, 2021.
+\bibitem{safelora} C.-Y. Hsu et al. Safe LoRA: the Silver Lining of Reducing Safety Risks when Fine-tuning Large Language Models. arXiv:2405.16833v2 / NeurIPS, 2024.
+\bibitem{peftguard} Z. Sun et al. PEFTGuard: Detecting Backdoor Attacks Against Parameter-Efficient Fine-Tuning. arXiv:2411.17453v2, 2025.
+\bibitem{cbdf} CBDF: Clique-based Byzantine detection from final-layer similarity graphs. Electronics 14(10), 2011, 2025.
+\end{thebibliography}
+\end{document}
