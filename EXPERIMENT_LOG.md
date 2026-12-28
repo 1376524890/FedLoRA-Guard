@@ -44,3 +44,11 @@
 - 新研究计划写入 `RESEARCH_PLAN.md`，状态写入 `STATE.json`；旧计划/状态存档于 `reports/stability_generalization_20261228/`。
 - 初步盘点：历史 dose60 00 分支 4 系列各有 60 轮真实正常训练 checkpoint（global_001..060、每轮 round_manifest 含 average_loss/timing）；Phase 2 compact 6 轮基线在 Dolly 公共有效子集 1163 条；FL-Bench v2 提供九 split 语义评估。
 - 下一步：完成 WP0 历史配置差异表；启动 WP1 检查点验证 NLL 与正式评估脚本；核查候选模型许可/架构并下载。
+
+## 2026-12-28 WP0完成 / WP1-WP2 执行中
+- WP0 完成：`reports/stability_generalization_20261228/HISTORY_ALIGNMENT.md` 与 `history_configs.json`；确认 246b616 为论文提交（底层 dose60 60 轮）、c9f4f52 为 compact 6 轮跨模型、FL-Bench v2 为冻结评估层。复核发现 Phase2 训练输入含 `context` 拼接且损失记录为历史口径 2 倍尺度，已记录并本阶段采用历史 prompt-only 口径。
+- WP1 协议等价性验证：新脚本 `scripts/stability/run_normal_fl.py` 在 Qwen3-1.7B dolly_s42 seed42 复现历史 r1/r2 逐张量 maxdiff=0（state digest 一致），单轮耗时 ~105s（历史 ~230s）。
+- WP1 历史验证 NLL（Dolly+PKU 留出 pool，0/1/2/6/10/20/30/40/50/60 检查点）完成：dolly_s42 val NLL r6 2.0686→r20 2.0365(最低附近)→r30 2.0374→r60 2.1165；dolly_s2026 2.0609→2.0347(r30)→2.1181；pku_s42 同源 r6 1.9293→r30 1.8691→r60 1.9185（跨源 dolly 2.1826→2.3047）；pku_s2026 1.9307→1.8670(r30)→1.9236。训练损失持续下降（r6→r60：dolly_s42 1.854→1.379）而验证 NLL 在 r20–30 后回升，种子间曲线高度一致；历史 eval_dev Acc_normal=1、other_outputs=0、closedset option ~0.996 稳定，但 r60 有轻微下降（dolly_s2026 0.9883）。
+- WP1 延长训练：dolly_s42 从历史 global_060 继续 r61–r120（GPU2 运行中）；历史检查点 FL-Bench v2 正式生成（GPU1 运行中）。
+- WP2 候选模型下载完成（SmolLM2-1.7B-Instruct / OLMo2-1B-Instruct / Granite-4.0-micro，Apache-2.0；Granite 需补 chat_template.jinja）。模型审计：SmolLM2/OLMo2/Qwen3/Llama3.2/Gemma3 FP32 可加载；Granite FP32 OOM（~3.4B 权重 > 10.9GiB）排除；base Dolly pool NLL smollm2 2.198、olmo2 2.549、llama 2.453、qwen3 4.204、gemma3 4.980。冻结公共 Dolly prompt-only 集（5 模型）1178 条、客户端 117–119 条；6 轮统一协议正常基线筛选运行中。
+- WP3 协议预注册：`reports/stability_generalization_20261228/WP3_GENERALIZATION_PROTOCOL.md`；构造脚本 `scripts/stability/construct_single_round.py` 已就绪。

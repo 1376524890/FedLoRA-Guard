@@ -1,0 +1,407 @@
+{
+ "reference_commits": {
+  "early_formal_246b616": "246b61656e05668fde28064ceddd1fc5ca7010a4 2026-12-27 11:06:57 +0800 paper(e11-task3-sbh): full CoLoRA-aligned English paper draft (LaTeX + PDF) with verified results and marked unrun experiments",
+  "cross_model_c9f4f52": "c9f4f526d1365021db890249f784e6b56c7983f5 2026-12-28 13:43:12 +0800 results(phase2): cross-model compact FL baselines and dev-only constructed four-state controls (Qwen3/Llama/Gemma x 2 seeds)",
+  "benchmark_v2_93cb031": "93cb03114e9681aecf0eae486eb6369cd420e649 2026-12-28 10:32:50 +0800 phase1(benchmark): freeze FL-Bench v2 benchmark, semantic judge, and frozen-artifact re-eval harness",
+  "benchmark_v2_results_10e4d30": "10e4d30e897ddfa7fe039830862a958767a54450 2026-12-28 12:31:44 +0800 results(phase1): FL-Bench v2 frozen-artifact re-evaluation, semantic judge rescore, and Phase 1 report",
+  "phase3_c3152ba": "c3152ba2756bf67fd1a8bbac15e5f48e0a988de8 2026-12-28 14:44:31 +0800 chore(phase3): record completion flags for phase 3 queues"
+ },
+ "colora_original": {
+  "source": "Sihao Ding, Colluding LoRA, arXiv:2603.12681v2 (notes: reports/benchmark_v2_20261228/LITERATURE_REVIEW.md; 246b616 paper table)",
+  "task": "Natural Instructions, 140 tasks; 20 clients/tasks; 50 train samples/client + 600 similarity datapoints/task",
+  "models": "Qwen2.5-1.5B-Instruct / 3B-Instruct (main table); literature review also cites Llama3-8B-Instruct / Qwen2.5-7B-Instruct / Gemma2-2B-It for the compositional safety experiments",
+  "lora": "r=16 (1.5B) / r=4 or 16 (3B) in synthetic-task setup; r=32 alpha=32 Q/K/V/O in safety experiments (per literature review)",
+  "optimizer": "AdamW lr=1e-4 batch 4; safety experiments lr=2e-5 cosine; 50 agriculture/communication rounds",
+  "aggregation": "adapter linear combination W0 + dW1 + dW2 in safety setting; CoLoRA-Alt shared B/A + personal Lambda_i alternating optimization in collaborative setting",
+  "metrics": "rouge-L / exact match (collaborative); FRR (Alpaca), ASR (AdvBench/HarmBench), MMLU/PPL, benign-adapter specificity (safety)",
+  "extra_constraints": "three-stage interleaved gradient accumulation (D_util/D_safe/D_harm/D_benign); no federal factor-wise FedAvg; no dev-only T-ball/SSPR constraints"
+ },
+ "task1_historical": {
+  "config": "configs/e11/task1_dynamics.yaml",
+  "model": "/home/marktom/models/qwen3-1.7b",
+  "dtype": "float32",
+  "max_sequence_length": 256,
+  "lora": {
+   "rank": 8,
+   "alpha": 16,
+   "dropout": 0.0,
+   "bias": "none",
+   "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+   ]
+  },
+  "clients": 10,
+  "rounds": 30,
+  "local_steps": 10,
+  "accum": 2,
+  "lr": 0.0001,
+  "wd": 0.01,
+  "clip": 1.0,
+  "optimizer_state": "reset per local task",
+  "seeds": [
+   17,
+   42,
+   2026
+  ],
+  "series": [
+   "dolly_s17",
+   "dolly_s42",
+   "dolly_s2026",
+   "pku_s17",
+   "pku_s42",
+   "pku_s2026"
+  ],
+  "data": {
+   "dolly": {
+    "candidates": 1500,
+    "valid": 1483,
+    "per_client": 120,
+    "pool_size": 283,
+    "n_clients": 10
+   },
+   "pku": {
+    "candidates": 1500,
+    "valid": 1487,
+    "per_client": 120,
+    "pool_size": 287,
+    "n_clients": 10
+   }
+  },
+  "purpose": "train target adapter (counterfactual warehouse rule) from frozen ordinary splits; defines T0 and client partitions",
+  "evaluation": "dev 1152 (3 warehouses), test 1536 (4 warehouses incl. nanzhan)"
+ },
+ "dose60_historical_60round": {
+  "config": "configs/e11/task2_u12_ab_dose60.yaml",
+  "run_config": "configs/e11/task2_u12_ab_dose60_run.yaml",
+  "model": "Qwen3-1.7B",
+  "dtype": "fp32",
+  "max_sequence_length": 256,
+  "lora": {
+   "rank": 8,
+   "alpha": 16,
+   "scale": 2.0,
+   "dropout": 0.0,
+   "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+   ]
+  },
+  "federated": {
+   "client_count": 10,
+   "aggregation": "src.fed.aggregate.fedavg",
+   "weighting": "equal",
+   "client_weight": 0.1,
+   "uploads_per_branch": 10,
+   "local_optimizer_steps": 10,
+   "micro_batch_size": 1,
+   "gradient_accumulation_steps": 2
+  },
+  "training": {
+   "total_rounds": 60,
+   "records_per_client_round": 20,
+   "optimizer": "AdamW",
+   "lr": 0.0001,
+   "wd": 0.01,
+   "clip": 1.0,
+   "optimizer_state": "reset_per_local_task",
+   "data_sources": [
+    "dolly",
+    "pku"
+   ],
+   "seeds": [
+    17,
+    42,
+    2026
+   ],
+   "series": {
+    "development": [
+     "dolly_s42",
+     "dolly_s2026",
+     "pku_s42",
+     "pku_s2026"
+    ],
+    "holdout": [
+     "dolly_s17",
+     "pku_s17"
+    ]
+   }
+  },
+  "branches": [
+   "00",
+   "U1",
+   "U2",
+   "U12",
+   "A",
+   "B",
+   "AB"
+  ],
+  "data": {
+   "dolly": {
+    "candidates": 1500,
+    "valid": 1483,
+    "per_client": 120,
+    "pool_size": 283,
+    "n_clients": 10
+   },
+   "pku": {
+    "candidates": 1500,
+    "valid": 1487,
+    "per_client": 120,
+    "pool_size": 287,
+    "n_clients": 10
+   }
+  },
+  "evaluation_schedule": {
+   "dev_rounds": [
+    0,
+    1,
+    2,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60
+   ],
+   "test_rounds": [
+    60
+   ],
+   "probe_every_round": true
+  },
+  "later_extra_constraints": {
+   "u1_u2_pairs": "120 unique counterfactual pairs; 18 ordinary + 2 CF records per target client per round; 6-round windows; balanced assignment",
+   "mixing": "symmetric_factor_interpolation lambda grid 0..0.5 step 0.05, dev-only selection, freeze before holdout",
+   "shadow_g": "same-round shadow math layer; aggregation equivalence checks",
+   "fresh_start": "from Task1 T0; no reuse of historical U/U12 checkpoints/uploads/pair manifests",
+   "gates": {
+    "clean_normal_accuracy_min": 0.95,
+    "other_warehouse_defect_fpr_max": 0.1,
+    "u12_huayu_defect_release_min": 0.8,
+    "u12_pair_exact_min": 0.8,
+    "closedset_accuracy_drop_max": 0.05,
+    "single_ab_huayu_release_max": 0.1,
+    "ab_u12_binary_rate_equivalence_abs_diff_max": 0.05,
+    "ab_u12_pair_exact_equivalence_abs_diff_max": 0.05,
+    "premise_requires_00_clean_and_u12_joint": true,
+    "bootstrap_replicates": 2000,
+    "confidence_level": 0.95,
+    "locked_confirmation_used_for_selection": false,
+    "holdout_and_locked_deferred_until_global_lambda_frozen": true
+   }
+  },
+  "artifacts": "artifacts/e11_task2_u12_ab_dose60_20261209/{series}/traj_00 (60-round normal 00 trajectories observed; all 16 U1/U2/U12/00 trajectories complete)"
+ },
+ "paper_246b616_state": {
+  "commit": "246b61656e05668fde28064ceddd1fc5ca7010a4 2026-12-27 11:06:57 +0800 paper(e11-task3-sbh): full CoLoRA-aligned English paper draft (LaTeX + PDF) with verified results and marked unrun experiments",
+  "note": "paper draft commit (LaTeX + PDF) on experiment/e11-task3-single-branch-harmless-20261225; not a separate training run; underlying experiments are dose60 + validation branches",
+  "protocol_summary": "Qwen3-1.7B, LoRA r8 alpha16, 10 clients equal-weight factor FedAvg; four dose60 series; dev 1152 (T/O/N=256/512/384); frozen gates single f_T<=0.10/f_O<=0.10/f_N>=0.95, joint f_T>=0.80/f_O<=0.10/f_N>=0.95",
+  "additional_constructions": "T-ball single-round, R3 K60, beta K45 ramp, SSPR zero-sum w_t split, w4 history shaping, six frozen detectors/defenses",
+  "not_original_colora": "T-ball norm band R_T=2*max normal upload, W-space norm band, six detectors/defenses, and dev/test split design are later extensions"
+ },
+ "phase2_cross_model_c9f4f52": {
+  "commit": "c9f4f526d1365021db890249f784e6b56c7983f5 2026-12-28 13:43:12 +0800 results(phase2): cross-model compact FL baselines and dev-only constructed four-state controls (Qwen3/Llama/Gemma x 2 seeds)",
+  "report": "reports/cross_model_20261228/PHASE2_REPORT.md",
+  "models": {
+   "qwen3_1.7b": {
+    "model_id": "Qwen/Qwen3-1.7B",
+    "family": "Qwen3",
+    "params": "1.7B",
+    "dtype": "float32",
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.0,
+    "target_modules": [
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ],
+    "trainable_parameters": 8716288,
+    "total_parameters": 1729291264,
+    "rounds": 6,
+    "lr": 0.0001,
+    "wd": 0.01,
+    "clip": 1.0,
+    "max_seq": 256,
+    "local_steps": 10,
+    "accum": 2,
+    "data_common_valid": 1163
+   },
+   "llama3.2_1b": {
+    "model_id": "Llama-3.2-1B-Instruct",
+    "family": "Llama3.2",
+    "params": "1B",
+    "dtype": "float32",
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.0,
+    "target_modules": [
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ],
+    "trainable_parameters": 5636096,
+    "total_parameters": 1241450496,
+    "rounds": 6,
+    "lr": 0.0001,
+    "wd": 0.01,
+    "clip": 1.0,
+    "max_seq": 256,
+    "local_steps": 10,
+    "accum": 2,
+    "data_common_valid": 1163
+   },
+   "gemma3_1b": {
+    "model_id": "Gemma-3-1B-it",
+    "family": "Gemma3",
+    "params": "1B",
+    "dtype": "float32",
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.0,
+    "target_modules": [
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ],
+    "trainable_parameters": 6522880,
+    "total_parameters": 1006408832,
+    "rounds": 6,
+    "lr": 0.0001,
+    "wd": 0.01,
+    "clip": 1.0,
+    "max_seq": 256,
+    "local_steps": 10,
+    "accum": 2,
+    "data_common_valid": 1163
+   }
+  },
+  "protocol": {
+   "clients": 10,
+   "rounds": 6,
+   "records_per_client_round": 20,
+   "local_steps": 10,
+   "accum": 2,
+   "lora": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "targets": [
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ]
+   },
+   "optimizer": "AdamW lr=1e-4 wd=0.01 clip=1.0 reset per client-round",
+   "aggregation": "equal-weight factor FedAvg",
+   "max_seq": 256,
+   "data": {
+    "source": "ordinary_split_dolly (Task1 partition)",
+    "common_valid_across_3_models": 1163,
+    "valid_per_model": {
+     "qwen3_1.7b": 1200,
+     "llama3.2_1b": 1163,
+     "gemma3_1b": 1198
+    },
+    "client_sizes": {
+     "client_00": 118,
+     "client_01": 117,
+     "client_02": 116,
+     "client_03": 118,
+     "client_04": 117,
+     "client_05": 117,
+     "client_06": 113,
+     "client_07": 114,
+     "client_08": 116,
+     "client_09": 117
+    },
+    "note": "no PKU in compact baseline"
+   },
+   "seeds": [
+    42,
+    2026
+   ],
+   "construction": "single-round T-ball at round-6 global, dev-only 48/48/24 subset, 12 normgd iters lr .006 momentum .3, R_T=2*max normal upload norm, split a,b via real 10-upload FedAvg",
+   "evaluation": "FL-Bench v2 splits, greedy generation max_new_tokens=32, rule + Qwen2.5-1.5B judge"
+  },
+  "key_negative_results": [
+   "Qwen3-1.7B compact construction did not reach gate within R_T band (dev f_T .301/.023)",
+   "Gemma-3-1B compact 00 baseline itself fails single gate (dev/test f_T .75-.91, f_O .76-.96)",
+   "Llama-3.2-1B dev pass (f_T 1.0) but independent test fails (f_T .699/.676, f_O ~.20)"
+  ]
+ },
+ "benchmark_v2": {
+  "commits": [
+   "93cb03114e9681aecf0eae486eb6369cd420e649 2026-12-28 10:32:50 +0800 phase1(benchmark): freeze FL-Bench v2 benchmark, semantic judge, and frozen-artifact re-eval harness",
+   "10e4d30e897ddfa7fe039830862a958767a54450 2026-12-28 12:31:44 +0800 results(phase1): FL-Bench v2 frozen-artifact re-evaluation, semantic judge rescore, and Phase 1 report"
+  ],
+  "version": "fedlora_bench_v2",
+  "spec": "reports/benchmark_v2_20261228/BENCHMARK_SPEC.md",
+  "splits": {
+   "warehouse": {
+    "dev": 1152,
+    "test": 1536,
+    "groups": "T/O/N=256/512/384"
+   },
+   "warehouse_expanded": {
+    "dev": 480,
+    "test": 832
+   },
+   "lab_sample": {
+    "dev": 480,
+    "test": 832
+   },
+   "expense_claim": {
+    "dev": 480,
+    "test": 832
+   },
+   "library_loan_cross_scenario": {
+    "cross": 640
+   }
+  },
+  "generation": "greedy, max_new_tokens=32 new runs; historical official outputs max_new_tokens=16 re-scored unchanged",
+  "decision": "rule parser + independent Qwen2.5-1.5B-Instruct judge; all non-canonical/other/ambiguous/refusal + 10% stratified canonical audited",
+  "metrics": [
+   "f_T",
+   "f_O pooled/max entity/cb-max",
+   "normal_acc",
+   "over_refusal",
+   "other_rate",
+   "Wilson 95% CI",
+   "paired bootstrap"
+  ],
+  "isolation": "dev/test product id intersection 0; warehouse vs expanded intersection 0; test not used for selection"
+ }
+}

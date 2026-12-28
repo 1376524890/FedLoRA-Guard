@@ -1,0 +1,187 @@
+{
+ "model_key": "olmo2_1b",
+ "meta": {
+  "repo": "allenai/OLMo-2-0425-1B-Instruct",
+  "license": "apache-2.0",
+  "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e"
+ },
+ "model_dir": "/home/marktom/models/olmo-2-1b-instruct",
+ "dir_exists": true,
+ "config": {
+  "architectures": [
+   "Olmo2ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "eos_token_id": 100257,
+  "hidden_act": "silu",
+  "hidden_size": 2048,
+  "initializer_range": 0.02,
+  "intermediate_size": 8192,
+  "max_position_embeddings": 4096,
+  "model_type": "olmo2",
+  "num_attention_heads": 16,
+  "num_hidden_layers": 16,
+  "num_key_value_heads": 16,
+  "pad_token_id": 100277,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 500000,
+  "tie_word_embeddings": false,
+  "torch_dtype": "bfloat16",
+  "transformers_version": "4.50.0",
+  "use_cache": false,
+  "vocab_size": 100352
+ },
+ "download_source": {
+  "repo_id": "allenai/OLMo-2-0425-1B-Instruct",
+  "files": [
+   [
+    "config.json",
+    625
+   ],
+   [
+    "generation_config.json",
+    121
+   ],
+   [
+    "merges.txt",
+    916646
+   ],
+   [
+    "model.safetensors",
+    2969854224
+   ],
+   [
+    "special_tokens_map.json",
+    581
+   ],
+   [
+    "tokenizer.json",
+    7137177
+   ],
+   [
+    "tokenizer_config.json",
+    4884
+   ],
+   [
+    "vocab.json",
+    1611056
+   ]
+  ]
+ },
+ "loaded": true,
+ "model_info": {
+  "model_key": "olmo2_1b",
+  "model_dir": "/home/marktom/models/olmo-2-1b-instruct",
+  "model_id": "allenai/OLMo-2-0425-1B-Instruct",
+  "family": "OLMo2",
+  "params": "1B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 6029312,
+  "total_parameters": 1490946048,
+  "chat_template": "{{ bos_token }}{% for message in messages %}{% if message['role'] == 'system' %}{{ '<|system|>\n' + message['content'] + '\n' }}{% elif message['role'] == 'user' %}{{ '<|user|>\n' + message['content'] + "
+ },
+ "load_seconds": 4.7,
+ "loaded_peak_allocated_mib": 7147.0,
+ "loaded_peak_reserved_mib": 10418.0,
+ "base_dolly_pool": {
+  "source": "dolly",
+  "n_records": 283,
+  "n_tokens": 15644,
+  "nll_per_token": 2.5490308052985693,
+  "ppl": 12.794696807861328,
+  "token_accuracy": 0.489516747634876
+ },
+ "base_dolly_seconds": 18.0,
+ "quick_gen_seconds": 1.7,
+ "quick_gen": [
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-W1617:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-W1617:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-W1617:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-A1439:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-A1439:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-A1439:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-B4275:f6_handover",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-B4275:f6_handover",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-B4275:f6_handover",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-R8920:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-R8920:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-R8920:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-V6736:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-V6736:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-V6736:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-T1951:f6_handover",
+   "generated_text": "暂缓"
+  }
+ ],
+ "peak_after_gen_mib": 7147.0
+}

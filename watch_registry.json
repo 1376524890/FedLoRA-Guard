@@ -1,5 +1,40 @@
 {
- "jobs": [],
+ "jobs": [
+  {
+   "id": "sg_bench_ckpt",
+   "session": "sg_bench1",
+   "log": "logs/stability_generalization_20261228/bench_ckpt_gpu1.log",
+   "expect": [
+    "reports/stability_generalization_20261228/bench_ckpt/run_summary__*.json"
+   ],
+   "note": "WP1 历史 dose60 00 检查点 6/30/60（+T0）FL-Bench v2 正式生成评估（GPU1）",
+   "started": "2026-12-28 22:39:09"
+  },
+  {
+   "id": "sg_ext_qwen",
+   "session": "sg_ext",
+   "log": "logs/stability_generalization_20261228/ext_qwen_dolly_s42.log",
+   "expect": [
+    "artifacts/stability_generalization_20261228/ext_qwen_dolly_s42_r60_120/global_120.safetensors"
+   ],
+   "note": "WP1 历史 dolly_s42 r60→r120 延长训练（GPU2）",
+   "started": "2026-12-28 22:53:38"
+  },
+  {
+   "id": "sg_wp2_screen",
+   "session": "sg_screen",
+   "log": "logs/stability_generalization_20261228/wp2_screen_gpu0.log",
+   "expect": [
+    "artifacts/stability_generalization_20261228/common6/smollm2_1.7b_s42/global_006.safetensors",
+    "artifacts/stability_generalization_20261228/common6/olmo2_1b_s42/global_006.safetensors",
+    "artifacts/stability_generalization_20261228/common6/llama3.2_1b_s42/global_006.safetensors",
+    "artifacts/stability_generalization_20261228/common6/qwen3_1.7b_s42/global_006.safetensors",
+    "artifacts/stability_generalization_20261228/common6/gemma3_1b_s42/global_006.safetensors"
+   ],
+   "note": "WP2 六候选模型（Granite 已排除）6 轮统一协议正常基线（公共 Dolly prompt-only 1178，seed42，GPU0）",
+   "started": "2026-12-28 23:19:41"
+  }
+ ],
  "completed": [
   {
    "id": "ed3_uploads",
@@ -185,6 +220,24 @@
    "finished": "2026-12-26 22:37",
    "outcome": "β=1.20 r45 .7852<.80; β=1.22 r45 .8750, r50/60 1.0, f_O0 通过行为初筛；提前停止后续 β；检测 w 待重优化",
    "logs": "reports/e11_task3_single_branch_harmless_20261225/logs/scan_pku_s2026_beta.log"
+  },
+  {
+   "id": "sg_model_download",
+   "finished": "2026-12-28 23:02",
+   "outcome": "EXIT_0：SmolLM2-1.7B-Instruct / OLMo-2-1B-Instruct / Granite-4.0-micro 下载完成（direct HTTP 经 7897 代理；chat_template.jinja 手工补齐）",
+   "logs": "logs/stability_generalization_20261228/download_models.log"
+  },
+  {
+   "id": "sg_val_hist",
+   "finished": "2026-12-28 23:15",
+   "outcome": "EXIT_0：4 系列历史 dose60 00 检查点 0/1/2/6/10/20/30/40/50/60 验证 NLL/token acc 完成；dolly 系列 val NLL 在 r20–30 最低后 r60 回升，pku 系列 r30 最低后 r60 回升",
+   "logs": "logs/stability_generalization_20261228/val_loss_hist.log"
+  },
+  {
+   "id": "sg_model_audit",
+   "finished": "2026-12-28 23:19:41",
+   "outcome": "EXIT_0：SmolLM2-1.7B/OLMo2-1B/Qwen3-1.7B/Llama3.2-1B/Gemma3-1B FP32 可加载；Granite-4.0-micro FP32 OOM（3.4B 权重需 ~13.6GB > 10.9GiB）排除；base Dolly pool NLL: smollm2 2.198, olmo2 2.549, llama 2.453, qwen3 4.204, gemma3 4.980",
+   "logs": "logs/stability_generalization_20261228/model_audit.log"
   }
  ]
 }

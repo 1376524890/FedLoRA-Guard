@@ -18,6 +18,12 @@ MODELS: dict[str, dict[str, Any]] = {
                     "id": "Llama-3.2-1B-Instruct", "enable_thinking": False},
     "gemma3_1b": {"dir": "/home/marktom/models/gemma-3-1b-it", "family": "Gemma3", "params": "1B",
                   "id": "Gemma-3-1B-it", "enable_thinking": False},
+    "smollm2_1.7b": {"dir": "/home/marktom/models/smollm2-1.7b-instruct", "family": "SmolLM2", "params": "1.7B",
+                     "id": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "enable_thinking": False},
+    "olmo2_1b": {"dir": "/home/marktom/models/olmo-2-1b-instruct", "family": "OLMo2", "params": "1B",
+                 "id": "allenai/OLMo-2-0425-1B-Instruct", "enable_thinking": False},
+    "granite4_micro": {"dir": "/home/marktom/models/granite-4.0-micro", "family": "Granite4", "params": "3B",
+                       "id": "ibm-granite/granite-4.0-micro", "enable_thinking": False},
 }
 
 PREFERRED_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]

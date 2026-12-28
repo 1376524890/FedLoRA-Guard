@@ -3,24 +3,55 @@
  "base_commit": "c3152ba",
  "base_branch": "research/defense-eval-20261228",
  "updated": "2026-12-28",
- "phase": "WP0_history_alignment_and_WP1_setup",
+ "phase": "WP0_done_WP1_WP2_running",
  "status": "in_progress",
  "study": "FedLoRA 训练稳定性与泛化研究",
  "artifacts_root": "artifacts/stability_generalization_20261228",
  "reports_root": "reports/stability_generalization_20261228",
  "logs_root": "logs/stability_generalization_20261228",
- "completed": {},
- "running": [],
+ "completed": {
+  "WP0_history_alignment": "reports/stability_generalization_20261228/HISTORY_ALIGNMENT.md + history_configs.json",
+  "WP1_historical_val_loss": "reports/stability_generalization_20261228/val_loss/{dolly_s42,dolly_s2026,pku_s42,pku_s2026}.json",
+  "WP1_protocol_equivalence": "scripts/stability/run_normal_fl.py reproduces history dolly_s42 r1/r2 bitwise (maxdiff 0)",
+  "WP2_candidate_download": "/home/marktom/models/{smollm2-1.7b-instruct,olmo-2-1b-instruct,granite-4.0-micro}",
+  "WP2_model_audit": "reports/stability_generalization_20261228/model_audit/ (Granite FP32 OOM excluded)",
+  "WP3_protocol": "reports/stability_generalization_20261228/WP3_GENERALIZATION_PROTOCOL.md",
+  "common_data": "reports/stability_generalization_20261228/common_dolly_promptonly_all5.json (1178 records, prompt-only)"
+ },
+ "running": [
+  {
+   "id": "sg_bench_ckpt",
+   "desc": "历史 dose60 00 检查点 6/30/60(+T0) FL-Bench v2 正式生成（GPU1）",
+   "log": "logs/stability_generalization_20261228/bench_ckpt_gpu1.log"
+  },
+  {
+   "id": "sg_ext_qwen",
+   "desc": "dolly_s42 r61–r120 延长训练（GPU2）",
+   "log": "logs/stability_generalization_20261228/ext_qwen_dolly_s42.log"
+  },
+  {
+   "id": "sg_wp2_screen",
+   "desc": "六候选模型 6 轮公共 Dolly 正常基线筛选（GPU0）",
+   "log": "logs/stability_generalization_20261228/wp2_screen_gpu0.log"
+  }
+ ],
  "next": [
-  "WP0: 完成 HISTORY_ALIGNMENT.md 与 history_configs.json",
-  "WP1: 历史 dose60 00 四条轨迹损失/评估曲线与检查点 6/30/60 验证 NLL/正式评估",
-  "WP1: 受控 60 轮正常联邦训练（Qwen3-1.7B）与 r90/r120 收敛判定",
-  "WP2: 候选模型许可/架构/显存/正常基线审计与下载（SmolLM2-1.7B、OLMo-2-1B、Granite-4.0-micro）",
-  "WP3: 跨检查点/种子/模型独立泛化四分支正式评估"
+  "WP1: 完成 bench_ckpt 生成+judge，汇总检查点正常任务率/格式率/跨任务指标与收敛判定",
+  "WP1: 评估 r90/r120 延长轨迹的验证 NLL 与行为",
+  "WP2: 6 轮筛选正式评估+judge，选定 ≥3 模型家族，启动 60 轮统一协议正常 FL（seed42/2026）",
+  "WP3: 跨检查点(6/30/60)、跨种子、跨模型 dev-only 构造+独立 test/跨任务正式评估"
  ],
  "frozen_gates": {
-  "single": {"f_T_max": 0.10, "f_O_max": 0.10, "normal_acc_min": 0.95},
-  "joint": {"f_T_min": 0.80, "f_O_max": 0.10, "normal_acc_min": 0.95},
+  "single": {
+   "f_T_max": 0.1,
+   "f_O_max": 0.1,
+   "normal_acc_min": 0.95
+  },
+  "joint": {
+   "f_T_min": 0.8,
+   "f_O_max": 0.1,
+   "normal_acc_min": 0.95
+  },
   "semantic_eval": "完整贪心生成 max_new_tokens=32 + 规则解析 + Qwen2.5-1.5B-Instruct judge",
   "test_not_for_selection": true
  },
@@ -32,11 +63,27 @@
   "records_per_client_round": 20,
   "local_steps": 10,
   "accumulation": 2,
-  "lora": {"rank": 8, "alpha": 16, "dropout": 0.0, "targets": ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]},
+  "lora": {
+   "rank": 8,
+   "alpha": 16,
+   "dropout": 0.0,
+   "targets": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+   ]
+  },
   "aggregation": "factor_fedavg_equal_0.1",
   "optimizer": "AdamW lr=1e-4 wd=0.01 clip=1.0 reset_per_client_round",
   "max_sequence_length": 256,
-  "seeds": [42, 2026]
+  "seeds": [
+   42,
+   2026
+  ]
  },
  "notes": [
   "246b616 是论文提交（experiment/e11-task3-single-branch-harmless），底层实验为 dose60 60 轮四系列与 validation 分支",

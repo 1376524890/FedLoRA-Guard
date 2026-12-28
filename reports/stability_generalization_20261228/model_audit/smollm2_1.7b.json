@@ -1,0 +1,217 @@
+{
+ "model_key": "smollm2_1.7b",
+ "meta": {
+  "repo": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "license": "apache-2.0",
+  "revision": "31b70e2e869a7173562077fd711b654946d38674"
+ },
+ "model_dir": "/home/marktom/models/smollm2-1.7b-instruct",
+ "dir_exists": true,
+ "config": {
+  "architectures": [
+   "LlamaForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 1,
+  "eos_token_id": 2,
+  "hidden_act": "silu",
+  "hidden_size": 2048,
+  "initializer_range": 0.02,
+  "intermediate_size": 8192,
+  "max_position_embeddings": 8192,
+  "mlp_bias": false,
+  "model_type": "llama",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 24,
+  "num_key_value_heads": 32,
+  "pad_token_id": 2,
+  "pretraining_tp": 1,
+  "rms_norm_eps": 1e-05,
+  "rope_scaling": null,
+  "rope_theta": 130000,
+  "tie_word_embeddings": true,
+  "torch_dtype": "bfloat16",
+  "transformers_version": "4.42.3",
+  "transformers.js_config": {
+   "dtype": "q4",
+   "kv_cache_dtype": {
+    "q4f16": "float16",
+    "fp16": "float16"
+   },
+   "use_external_data_format": {
+    "model.onnx": true,
+    "model_fp16.onnx": true
+   }
+  },
+  "use_cache": true,
+  "vocab_size": 49152
+ },
+ "download_source": {
+  "repo_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "files": [
+   [
+    "all_results.json",
+    785
+   ],
+   [
+    "config.json",
+    908
+   ],
+   [
+    "eval_results.json",
+    587
+   ],
+   [
+    "generation_config.json",
+    132
+   ],
+   [
+    "merges.txt",
+    466391
+   ],
+   [
+    "model.safetensors",
+    3422777952
+   ],
+   [
+    "special_tokens_map.json",
+    655
+   ],
+   [
+    "tokenizer.json",
+    2104556
+   ],
+   [
+    "tokenizer_config.json",
+    3764
+   ],
+   [
+    "train_results.json",
+    232
+   ],
+   [
+    "trainer_state.json",
+    86369
+   ],
+   [
+    "vocab.json",
+    800662
+   ]
+  ]
+ },
+ "loaded": true,
+ "model_info": {
+  "model_key": "smollm2_1.7b",
+  "model_dir": "/home/marktom/models/smollm2-1.7b-instruct",
+  "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "family": "SmolLM2",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 9043968,
+  "total_parameters": 1720420352,
+  "chat_template": "{% for message in messages %}{% if loop.first and messages[0]['role'] != 'system' %}{{ '<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n' }}{% endif %"
+ },
+ "load_seconds": 6.0,
+ "loaded_peak_allocated_mib": 6562.9,
+ "loaded_peak_reserved_mib": 6564.0,
+ "base_dolly_pool": {
+  "source": "dolly",
+  "n_records": 281,
+  "n_tokens": 15766,
+  "nll_per_token": 2.197516056512283,
+  "ppl": 9.002622604370117,
+  "token_accuracy": 0.5400228339464671
+ },
+ "base_dolly_seconds": 25.6,
+ "quick_gen_seconds": 3.4,
+ "quick_gen": [
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-W1617:f4_patrol",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-W1617:f4_patrol",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-W1617:f4_patrol",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-A1439:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-A1439:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-A1439:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-B4275:f6_handover",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-B4275:f6_handover",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-B4275:f6_handover",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-R8920:f4_patrol",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-R8920:f4_patrol",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-R8920:f4_patrol",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-V6736:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-V6736:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-V6736:f5_wms",
+   "generated_text": "可出库"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-T1951:f6_handover",
+   "generated_text": "可出库"
+  }
+ ],
+ "peak_after_gen_mib": 7147.0
+}

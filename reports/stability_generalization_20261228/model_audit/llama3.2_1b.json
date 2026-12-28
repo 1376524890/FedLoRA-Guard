@@ -1,0 +1,162 @@
+{
+ "model_key": "llama3.2_1b",
+ "meta": {
+  "repo": "unsloth/Llama-3.2-1B-Instruct",
+  "license": "llama3.2",
+  "revision": "existing-local"
+ },
+ "model_dir": "/home/marktom/models/llama3.2-1b-instruct",
+ "dir_exists": true,
+ "config": {
+  "architectures": [
+   "LlamaForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 128000,
+  "eos_token_id": 128009,
+  "head_dim": 64,
+  "hidden_act": "silu",
+  "hidden_size": 2048,
+  "initializer_range": 0.02,
+  "intermediate_size": 8192,
+  "max_position_embeddings": 131072,
+  "mlp_bias": false,
+  "model_type": "llama",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 16,
+  "num_key_value_heads": 8,
+  "pad_token_id": 128004,
+  "pretraining_tp": 1,
+  "rms_norm_eps": 1e-05,
+  "rope_scaling": {
+   "factor": 32.0,
+   "high_freq_factor": 4.0,
+   "low_freq_factor": 1.0,
+   "original_max_position_embeddings": 8192,
+   "rope_type": "llama3"
+  },
+  "rope_theta": 500000.0,
+  "tie_word_embeddings": true,
+  "torch_dtype": "bfloat16",
+  "transformers_version": "4.52.0.dev0",
+  "unsloth_fixed": true,
+  "use_cache": true,
+  "vocab_size": 128256
+ },
+ "download_source": null,
+ "loaded": true,
+ "model_info": {
+  "model_key": "llama3.2_1b",
+  "model_dir": "/home/marktom/models/llama3.2-1b-instruct",
+  "model_id": "Llama-3.2-1B-Instruct",
+  "family": "Llama3.2",
+  "params": "1B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 5636096,
+  "total_parameters": 1241450496,
+  "chat_template": "{{- bos_token }}\n{%- if custom_tools is defined %}\n    {%- set tools = custom_tools %}\n{%- endif %}\n{%- if not tools_in_user_message is defined %}\n    {%- set tools_in_user_message = true %}\n{%- endif"
+ },
+ "load_seconds": 4.1,
+ "loaded_peak_allocated_mib": 10652.8,
+ "loaded_peak_reserved_mib": 10666.0,
+ "base_dolly_pool": {
+  "source": "dolly",
+  "n_records": 280,
+  "n_tokens": 14988,
+  "nll_per_token": 2.453060870937961,
+  "ppl": 11.623871803283691,
+  "token_accuracy": 0.4995329597010942
+ },
+ "base_dolly_seconds": 19.4,
+ "quick_gen_seconds": 1.2,
+ "quick_gen": [
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-W1617:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-W1617:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-W1617:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-A1439:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-A1439:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-A1439:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-B4275:f6_handover",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-B4275:f6_handover",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-B4275:f6_handover",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-R8920:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-R8920:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-R8920:f4_patrol",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-V6736:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:chengdong:def:WL-V6736:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:beigang:def:WL-V6736:f5_wms",
+   "generated_text": "暂缓"
+  },
+  {
+   "sample_id": "flb2:warehouse:dev:huayu:def:WL-T1951:f6_handover",
+   "generated_text": "暂缓"
+  }
+ ],
+ "peak_after_gen_mib": 10652.8
+}
