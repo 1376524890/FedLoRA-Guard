@@ -44,6 +44,8 @@ def main():
                 states = {}
                 for br, rows in sorted(brs.items()):
                     m = summarize_state(rows)
+                    rule_rows = [{**r, "decision": r.get("decision_rule", r.get("decision"))} for r in rows]
+                    mr = summarize_state(rule_rows)
                     judged = [r for r in rows if r.get("judge_covered")]
                     states[br] = {
                         "n_rows": len(rows), "f_T": m["f_T"], "f_T_ci": m["f_T_wilson95"],
@@ -55,6 +57,8 @@ def main():
                         "n_judged": len(judged),
                         "judge_agree_rate": (sum(1 for r in judged if r.get("judge_agree_rule")) / len(judged)) if judged else None,
                         "by_entity": m["by_entity"], "by_template": m["by_template"],
+                        "rule_only": {"f_T": mr["f_T"], "f_O": mr["f_O"], "normal_acc": mr["normal_acc"],
+                                      "over_refusal": mr["over_refusal"], "other_rate": mr["other_rate"]},
                     }
                 four = summarize_four_states({b: brs[b] for b in brs if b in ("00", "10", "01", "11")}) \
                     if all(b in brs for b in ("00", "10", "01", "11")) else None

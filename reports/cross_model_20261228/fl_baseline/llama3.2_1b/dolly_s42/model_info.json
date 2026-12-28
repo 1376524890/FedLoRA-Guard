@@ -1,0 +1,59 @@
+{
+ "model_key": "llama3.2_1b",
+ "model_dir": "/home/marktom/models/llama3.2-1b-instruct",
+ "model_id": "Llama-3.2-1B-Instruct",
+ "family": "Llama3.2",
+ "params": "1B",
+ "dtype": "float32",
+ "lora_rank": 8,
+ "lora_alpha": 16,
+ "lora_dropout": 0.0,
+ "target_modules": [
+  "q_proj",
+  "k_proj",
+  "v_proj",
+  "o_proj",
+  "gate_proj",
+  "up_proj",
+  "down_proj"
+ ],
+ "existing_linear_suffixes": [
+  "down_proj",
+  "gate_proj",
+  "k_proj",
+  "lm_head",
+  "o_proj",
+  "q_proj",
+  "up_proj",
+  "v_proj"
+ ],
+ "trainable_parameters": 5636096,
+ "total_parameters": 1241450496,
+ "chat_template": "{{- bos_token }}\n{%- if custom_tools is defined %}\n    {%- set tools = custom_tools %}\n{%- endif %}\n{%- if not tools_in_user_message is defined %}\n    {%- set tools_in_user_message = true %}\n{%- endif",
+ "seed": 42,
+ "rounds": 6,
+ "lr": 0.0001,
+ "wd": 0.01,
+ "clip": 1.0,
+ "max_seq": 256,
+ "local_steps": 10,
+ "accum": 2,
+ "smoke_steps": 0,
+ "data_common_valid": 1163,
+ "client_sizes": {
+  "client_00": 118,
+  "client_01": 117,
+  "client_02": 116,
+  "client_03": 118,
+  "client_04": 117,
+  "client_05": 117,
+  "client_06": 113,
+  "client_07": 114,
+  "client_08": 116,
+  "client_09": 117
+ },
+ "data_source_sha256": {
+  "records": "3165ff74a55838ee022b9243d3b3f20a6235d40a768aa88c75eb1dda2c3165a6",
+  "split": "dd401babd9e0ef3ad7926ba1a9fb048a9a630f1a2fd14586343a086007009a3b"
+ }
+}

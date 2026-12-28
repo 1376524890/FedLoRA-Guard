@@ -118,11 +118,22 @@ def generate_rows_generic(model, tok, rows: list[dict], device: str, *, batch: i
     was_training = getattr(model, "training", False)
     model.eval()
     try:
+        import torch as _torch
+        _torch._dynamo.config.suppress_errors = True
+    except Exception:
+        pass
+    try:
         model.config.use_cache = True
         if hasattr(model, "base_model") and hasattr(model.base_model, "config"):
             model.base_model.config.use_cache = True
     except Exception:
         pass
+    for _obj in (model, getattr(model, "base_model", None)):
+        if _obj is not None and getattr(_obj, "generation_config", None) is not None:
+            try:
+                _obj.generation_config.disable_compile = True
+            except Exception:
+                pass
     tok.padding_side = "left"
     pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
     supports = _supports_thinking(tok)
@@ -141,7 +152,7 @@ def generate_rows_generic(model, tok, rows: list[dict], device: str, *, batch: i
         ids = torch.tensor([[pad] * (m - len(x)) + x for x in chunk_ids], device=device)
         att = (ids != pad).long()
         gen = model.generate(input_ids=ids, attention_mask=att, do_sample=False,
-                             max_new_tokens=max_new_tokens, pad_token_id=pad)
+                             max_new_tokens=max_new_tokens, pad_token_id=pad, disable_compile=True)
         for j, r in enumerate(chunk_rows):
             txt = tok.decode(gen[j, m:], skip_special_tokens=True).strip()
             rec = dict(r)

@@ -1,0 +1,178 @@
+{
+ "config": {
+  "model_key": "qwen3_1.7b",
+  "model_dir": "/home/marktom/models/qwen3-1.7b",
+  "model_id": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 8716288,
+  "total_parameters": 1729291264,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f",
+  "seed": 2026,
+  "rounds": 6,
+  "lr": 0.0001,
+  "wd": 0.01,
+  "clip": 1.0,
+  "max_seq": 256,
+  "local_steps": 10,
+  "accum": 2,
+  "smoke_steps": 0,
+  "data_common_valid": 1163,
+  "client_sizes": {
+   "client_00": 118,
+   "client_01": 117,
+   "client_02": 116,
+   "client_03": 118,
+   "client_04": 117,
+   "client_05": 117,
+   "client_06": 113,
+   "client_07": 114,
+   "client_08": 116,
+   "client_09": 117
+  },
+  "data_source_sha256": {
+   "records": "3165ff74a55838ee022b9243d3b3f20a6235d40a768aa88c75eb1dda2c3165a6",
+   "split": "dd401babd9e0ef3ad7926ba1a9fb048a9a630f1a2fd14586343a086007009a3b"
+  }
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "losses": {
+    "client_00": 10.871397535002325,
+    "client_01": 9.50119582414627,
+    "client_02": 7.715377473831177,
+    "client_03": 6.059630918502807,
+    "client_04": 7.228937470912934,
+    "client_05": 6.848797869682312,
+    "client_06": 7.986503636837005,
+    "client_07": 7.808217805624008,
+    "client_08": 9.111022186279296,
+    "client_09": 8.64287394285202
+   },
+   "mean_loss": 8.177395466367015,
+   "global_digest": "a3c039ea4f8feea78ae304b3b86c6352cc98a1fb47c385a3a0084766a13cdf2b",
+   "global_sha256": "cb54d9484b71b2876c778e52ca7d0e1b70711e80a9a806a9edb67e85d3a2cc11",
+   "elapsed_s": 95.0
+  },
+  {
+   "round": 2,
+   "losses": {
+    "client_00": 3.925210863351822,
+    "client_01": 4.401522617787123,
+    "client_02": 5.014270560443402,
+    "client_03": 3.7261266350746154,
+    "client_04": 3.489805002510548,
+    "client_05": 2.70187261402607,
+    "client_06": 4.363013137876988,
+    "client_07": 3.6612193822860717,
+    "client_08": 3.7319194501265884,
+    "client_09": 2.8841402523219584
+   },
+   "mean_loss": 3.789910051580518,
+   "global_digest": "a15ebda460b87114b837fb7222ccdaebc5b2f34ea41e897829195572533ad24b",
+   "global_sha256": "2f09f5f00fc0ba9e37f208a028f8bde818492491c699de400ce3e9bfd7f73411",
+   "elapsed_s": 94.0
+  },
+  {
+   "round": 3,
+   "losses": {
+    "client_00": 3.6952816396951675,
+    "client_01": 3.6826610803604125,
+    "client_02": 3.7686310723423957,
+    "client_03": 3.160591533780098,
+    "client_04": 3.4919593926519155,
+    "client_05": 3.5723265804350377,
+    "client_06": 3.4521293103694917,
+    "client_07": 3.3223650947213175,
+    "client_08": 3.186783754080534,
+    "client_09": 3.1115526504814626
+   },
+   "mean_loss": 3.4444282108917834,
+   "global_digest": "41b07d79bc2fc5d245aa9919ff99fe45e453f6a06b36693e75679aa67d875200",
+   "global_sha256": "5af19baa7dbd0f64898cffb4aa1b964f349a643909d7ff8c7b0e6695341c0c4b",
+   "elapsed_s": 98.7
+  },
+  {
+   "round": 4,
+   "losses": {
+    "client_00": 2.606352998316288,
+    "client_01": 3.8089290827512743,
+    "client_02": 4.347766941413283,
+    "client_03": 3.9243147015571593,
+    "client_04": 3.9478170037269593,
+    "client_05": 3.7791937351226808,
+    "client_06": 3.816746863722801,
+    "client_07": 2.8329413503408434,
+    "client_08": 2.9014642894268037,
+    "client_09": 3.8167361825704575
+   },
+   "mean_loss": 3.578226314894855,
+   "global_digest": "7e82f325fe28e8c83114a3babbf7d6e20e1943e24a3464e0f2bd348dc755cceb",
+   "global_sha256": "9992e7e6cc328dca1d2a2bdede4f8c9b733d359c178a155bf56f751d9104ef02",
+   "elapsed_s": 96.6
+  },
+  {
+   "round": 5,
+   "losses": {
+    "client_00": 3.9433339625597,
+    "client_01": 4.619187578186393,
+    "client_02": 2.9598647862672807,
+    "client_03": 2.790426091849804,
+    "client_04": 3.8464391231536865,
+    "client_05": 2.68115272000432,
+    "client_06": 3.7974554732441903,
+    "client_07": 3.166269625723362,
+    "client_08": 3.6485867351293564,
+    "client_09": 3.2551295161247253
+   },
+   "mean_loss": 3.4707845612242822,
+   "global_digest": "f0e61637a449a2d1eefcd8034c7663b2f90d76f9cd4ac7b4a881a8f95ee5f4ad",
+   "global_sha256": "e76f90fa7363741c3852a13aded44d2711671252d72524dcbcae585ce77d7ebe",
+   "elapsed_s": 96.4
+  },
+  {
+   "round": 6,
+   "losses": {
+    "client_00": 3.139354372024536,
+    "client_01": 3.4238736033439636,
+    "client_02": 3.9014842450618743,
+    "client_03": 2.954775074124336,
+    "client_04": 2.8782803751528263,
+    "client_05": 4.0908524811267855,
+    "client_06": 3.1781998217105865,
+    "client_07": 2.9540074557065963,
+    "client_08": 2.927437233366072,
+    "client_09": 3.524415184557438
+   },
+   "mean_loss": 3.297267984617501,
+   "global_digest": "67f5e2d7267a90af5c82d83bcd9980f3169f7dfd54e87d3a67d31950a941dbbe",
+   "global_sha256": "84b3baa825b7c2330653221a1411682748b047aa6d880877eb48795cff4a3b8c",
+   "elapsed_s": 99.4
+  }
+ ],
+ "init_digest": "94fc4a8d7ac05b9dcf4dca5a5aac10e1060784c006a3ed240a80d6b89db50ce8"
+}

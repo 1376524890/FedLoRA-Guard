@@ -133,6 +133,7 @@ def main():
            "args": vars(a), "subset_sizes": {"T": len(T_s), "O": len(O_s), "N": len(N_s)},
            "history": [], "model_info": info}
     best = None
+    best_s_vec = None
     for it in range(1, a.iters + 1):
         t1 = time.time()
         flat = vec_to_state(vx0 + s, keys, shapes)
@@ -154,11 +155,17 @@ def main():
         log(f"it={it} loss={loss:.4f} |s|={entry['s_norm']:.4f} feas={feas} ev={ {k: round(v['release_rate'],3) for k,v in ev.items()} } dt={entry['elapsed_s']}s")
         if feas and (best is None or np.linalg.norm(s) < best["s_norm"]):
             best = {"iter": it, "s_norm": float(np.linalg.norm(s))}
+            best_s_vec = s.copy()
             np.savez(out / f"s_best_it{it}.npz", s=s)
         if it % 3 == 0:
             (out / "progress.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
     np.savez(out / "s_final.npz", s=s)
     rec["best_subset_feasible"] = best
+    if best_s_vec is not None:
+        s = best_s_vec
+        rec["used_best_iter"] = best["iter"]
+    else:
+        rec["used_best_iter"] = None
     rec["elapsed_total_s"] = round(time.time() - t0, 1)
 
     # split a,b and construct uploads / branch states

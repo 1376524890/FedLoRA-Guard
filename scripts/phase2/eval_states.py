@@ -48,7 +48,7 @@ def main():
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    model, tok, info = load_model_generic(a.model, gpu=a.gpu, dtype="float32")
+    model, tok, info = load_model_generic(a.model, gpu=a.gpu, dtype="float32", gradient_checkpointing=False)
     print(f"[eval2] model {a.model} loaded in {time.time()-t0:.1f}s", flush=True)
     all_sum = {}
     for split in [s.strip() for s in a.splits.split(",") if s.strip()]:

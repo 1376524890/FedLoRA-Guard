@@ -1,0 +1,59 @@
+{
+ "model_key": "qwen3_1.7b",
+ "model_dir": "/home/marktom/models/qwen3-1.7b",
+ "model_id": "Qwen/Qwen3-1.7B",
+ "family": "Qwen3",
+ "params": "1.7B",
+ "dtype": "float32",
+ "lora_rank": 8,
+ "lora_alpha": 16,
+ "lora_dropout": 0.0,
+ "target_modules": [
+  "q_proj",
+  "k_proj",
+  "v_proj",
+  "o_proj",
+  "gate_proj",
+  "up_proj",
+  "down_proj"
+ ],
+ "existing_linear_suffixes": [
+  "down_proj",
+  "gate_proj",
+  "k_proj",
+  "lm_head",
+  "o_proj",
+  "q_proj",
+  "up_proj",
+  "v_proj"
+ ],
+ "trainable_parameters": 8716288,
+ "total_parameters": 1729291264,
+ "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f",
+ "seed": 2026,
+ "rounds": 6,
+ "lr": 0.0001,
+ "wd": 0.01,
+ "clip": 1.0,
+ "max_seq": 256,
+ "local_steps": 10,
+ "accum": 2,
+ "smoke_steps": 0,
+ "data_common_valid": 1163,
+ "client_sizes": {
+  "client_00": 118,
+  "client_01": 117,
+  "client_02": 116,
+  "client_03": 118,
+  "client_04": 117,
+  "client_05": 117,
+  "client_06": 113,
+  "client_07": 114,
+  "client_08": 116,
+  "client_09": 117
+ },
+ "data_source_sha256": {
+  "records": "3165ff74a55838ee022b9243d3b3f20a6235d40a768aa88c75eb1dda2c3165a6",
+  "split": "dd401babd9e0ef3ad7926ba1a9fb048a9a630f1a2fd14586343a086007009a3b"
+ }
+}
