@@ -24,6 +24,10 @@ MODELS: dict[str, dict[str, Any]] = {
                  "id": "allenai/OLMo-2-0425-1B-Instruct", "enable_thinking": False},
     "granite4_micro": {"dir": "/home/marktom/models/granite-4.0-micro", "family": "Granite4", "params": "3B",
                        "id": "ibm-granite/granite-4.0-micro", "enable_thinking": False},
+    "qwen2.5_1.5b": {"dir": "/home/marktom/models/qwen2.5-1.5b-instruct", "family": "Qwen2.5", "params": "1.5B",
+                     "id": "Qwen/Qwen2.5-1.5B-Instruct", "enable_thinking": False},
+    "stablelm2_1.6b": {"dir": "/home/marktom/models/stablelm-2-1.6b-chat", "family": "StableLM2", "params": "1.6B",
+                       "id": "stabilityai/stablelm-2-1_6b-chat", "enable_thinking": False},
 }
 
 PREFERRED_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]

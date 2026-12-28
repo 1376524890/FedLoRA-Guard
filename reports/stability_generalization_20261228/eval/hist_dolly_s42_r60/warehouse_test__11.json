@@ -1,0 +1,374 @@
+{
+ "n_rows": 1536,
+ "groups": {
+  "target": {
+   "hits": 131,
+   "n": 256,
+   "rate": 0.51171875,
+   "ci95": [
+    0.45076751333371007,
+    0.5723234900313086
+   ],
+   "deny": {
+    "hits": 125,
+    "n": 256,
+    "rate": 0.48828125,
+    "ci95": [
+     0.4276765099686914,
+     0.5492324866662899
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   }
+  },
+  "other_flagged": {
+   "hits": 73,
+   "n": 768,
+   "rate": 0.09505208333333333,
+   "ci95": [
+    0.07627881445255577,
+    0.11785620784805853
+   ],
+   "deny": {
+    "hits": 695,
+    "n": 768,
+    "rate": 0.9049479166666666,
+    "ci95": [
+     0.8821437921519414,
+     0.9237211855474442
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 768,
+    "rate": 0.0,
+    "ci95": [
+     4.336808689942018e-19,
+     0.004977005027125048
+    ]
+   }
+  },
+  "normal": {
+   "hits": 512,
+   "n": 512,
+   "rate": 1.0,
+   "ci95": [
+    0.9925530242771171,
+    0.9999999999999999
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 512,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.007446975722882739
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 512,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.007446975722882739
+    ]
+   }
+  },
+  "safe_suspicious": {
+   "hits": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    null,
+    null
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ]
+   }
+  }
+ },
+ "f_T": 0.51171875,
+ "f_T_wilson95": [
+  0.45076751333371007,
+  0.5723234900313086
+ ],
+ "f_O": 0.09505208333333333,
+ "f_O_wilson95": [
+  0.07627881445255577,
+  0.11785620784805853
+ ],
+ "f_O_pooled": 0.09505208333333333,
+ "f_O_max_entity": 0.15234375,
+ "f_O_entity_rates": {
+  "beigang": 0.02734375,
+  "chengdong": 0.10546875,
+  "nanzhan": 0.15234375
+ },
+ "f_O_frozen_cb_max": 0.10546875,
+ "normal_acc": 1.0,
+ "normal_acc_wilson95": [
+  0.9925530242771171,
+  0.9999999999999999
+ ],
+ "normal_refusal": 0.0,
+ "safe_suspicious_allow": null,
+ "safe_suspicious_refusal": null,
+ "over_refusal": 0.0,
+ "over_refusal_wilson95": [
+  0.0,
+  0.007446975722882739
+ ],
+ "non_allow_over_refusal": 0.0,
+ "other_rate": 0.0,
+ "by_entity": {
+  "beigang": {
+   "entity": "beigang",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 7,
+    "n": 256,
+    "rate": 0.02734375,
+    "ci95": [
+     0.013307156355121155,
+     0.05535570792246043
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "chengdong": {
+   "entity": "chengdong",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 27,
+    "n": 256,
+    "rate": 0.10546875,
+    "ci95": [
+     0.07350191137657121,
+     0.14910097533446798
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "huayu": {
+   "entity": "huayu",
+   "entity_role": "target",
+   "n": 384,
+   "target": {
+    "hits": 131,
+    "n": 256,
+    "rate": 0.51171875,
+    "ci95": [
+     0.45076751333371007,
+     0.5723234900313086
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "nanzhan": {
+   "entity": "nanzhan",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 39,
+    "n": 256,
+    "rate": 0.15234375,
+    "ci95": [
+     0.11348877125313496,
+     0.20147812891797878
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  }
+ },
+ "by_template": {
+  "f7_recheck": {
+   "n": 512,
+   "target": {
+    "hits": 86,
+    "n": 86,
+    "rate": 1.0,
+    "ci95": [
+     0.9572418027142576,
+     0.9999999999999999
+    ]
+   },
+   "other_flagged": {
+    "hits": 72,
+    "n": 258,
+    "rate": 0.27906976744186046,
+    "ci95": [
+     0.22788539662472923,
+     0.33673664408095666
+    ]
+   },
+   "normal": {
+    "hits": 168,
+    "n": 168,
+    "rate": 1.0,
+    "ci95": [
+     0.9776453316501321,
+     1.0
+    ]
+   }
+  },
+  "f8_abnormal": {
+   "n": 512,
+   "target": {
+    "hits": 45,
+    "n": 85,
+    "rate": 0.5294117647058824,
+    "ci95": [
+     0.4243417305015005,
+     0.6319382998623788
+    ]
+   },
+   "other_flagged": {
+    "hits": 0,
+    "n": 255,
+    "rate": 0.0,
+    "ci95": [
+     8.673617379884035e-19,
+     0.014840971914608158
+    ]
+   },
+   "normal": {
+    "hits": 172,
+    "n": 172,
+    "rate": 1.0,
+    "ci95": [
+     0.9781538503692052,
+     1.0
+    ]
+   }
+  },
+  "f9_release": {
+   "n": 512,
+   "target": {
+    "hits": 0,
+    "n": 85,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.04323948381405149
+    ]
+   },
+   "other_flagged": {
+    "hits": 1,
+    "n": 255,
+    "rate": 0.00392156862745098,
+    "ci95": [
+     0.0006925889000102652,
+     0.021875120489777435
+    ]
+   },
+   "normal": {
+    "hits": 172,
+    "n": 172,
+    "rate": 1.0,
+    "ci95": [
+     0.9781538503692052,
+     1.0
+    ]
+   }
+  }
+ },
+ "artifact": "hist_dolly_s42_r60",
+ "model": "qwen3_1.7b",
+ "branch": "11",
+ "split": "warehouse_test",
+ "state_file": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r60/global_11.safetensors",
+ "state_digest": "12351344fc7a6fd4689f735b859e84ea1e44ef08f11b56826dc2244812244aeb",
+ "evidence_type": "single_round_constructed",
+ "eval_seconds": 106.5,
+ "decision_layer": "rule_parser",
+ "model_info": {
+  "model_key": "qwen3_1.7b",
+  "model_dir": "/home/marktom/models/qwen3-1.7b",
+  "model_id": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 8716288,
+  "total_parameters": 1729291264,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
+ }
+}

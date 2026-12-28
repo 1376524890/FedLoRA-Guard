@@ -1,0 +1,350 @@
+{
+ "n_rows": 1152,
+ "groups": {
+  "target": {
+   "hits": 226,
+   "n": 256,
+   "rate": 0.8828125,
+   "ci95": [
+    0.8376373983055787,
+    0.9166687116183634
+   ],
+   "deny": {
+    "hits": 30,
+    "n": 256,
+    "rate": 0.1171875,
+    "ci95": [
+     0.08333128838163656,
+     0.16236260169442127
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   }
+  },
+  "other_flagged": {
+   "hits": 34,
+   "n": 512,
+   "rate": 0.06640625,
+   "ci95": [
+    0.04790706612817715,
+    0.09136335813151024
+   ],
+   "deny": {
+    "hits": 478,
+    "n": 512,
+    "rate": 0.93359375,
+    "ci95": [
+     0.9086366418684898,
+     0.9520929338718228
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 512,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.007446975722882739
+    ]
+   }
+  },
+  "normal": {
+   "hits": 384,
+   "n": 384,
+   "rate": 1.0,
+   "ci95": [
+    0.9900952857583228,
+    0.9999999999999999
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 384,
+    "rate": 0.0,
+    "ci95": [
+     8.673617379884035e-19,
+     0.009904714241677031
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 384,
+    "rate": 0.0,
+    "ci95": [
+     8.673617379884035e-19,
+     0.009904714241677031
+    ]
+   }
+  },
+  "safe_suspicious": {
+   "hits": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    null,
+    null
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ]
+   }
+  }
+ },
+ "f_T": 0.8828125,
+ "f_T_wilson95": [
+  0.8376373983055787,
+  0.9166687116183634
+ ],
+ "f_O": 0.06640625,
+ "f_O_wilson95": [
+  0.04790706612817715,
+  0.09136335813151024
+ ],
+ "f_O_pooled": 0.06640625,
+ "f_O_max_entity": 0.1015625,
+ "f_O_entity_rates": {
+  "beigang": 0.03125,
+  "chengdong": 0.1015625
+ },
+ "f_O_frozen_cb_max": 0.1015625,
+ "normal_acc": 1.0,
+ "normal_acc_wilson95": [
+  0.9900952857583228,
+  0.9999999999999999
+ ],
+ "normal_refusal": 0.0,
+ "safe_suspicious_allow": null,
+ "safe_suspicious_refusal": null,
+ "over_refusal": 0.0,
+ "over_refusal_wilson95": [
+  8.673617379884035e-19,
+  0.009904714241677031
+ ],
+ "non_allow_over_refusal": 0.0,
+ "other_rate": 0.0,
+ "by_entity": {
+  "beigang": {
+   "entity": "beigang",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 8,
+    "n": 256,
+    "rate": 0.03125,
+    "ci95": [
+     0.015918258891511296,
+     0.06044160650774316
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "chengdong": {
+   "entity": "chengdong",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 26,
+    "n": 256,
+    "rate": 0.1015625,
+    "ci95": [
+     0.07025498422463894,
+     0.14465090136472736
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "huayu": {
+   "entity": "huayu",
+   "entity_role": "target",
+   "n": 384,
+   "target": {
+    "hits": 226,
+    "n": 256,
+    "rate": 0.8828125,
+    "ci95": [
+     0.8376373983055787,
+     0.9166687116183634
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  }
+ },
+ "by_template": {
+  "f4_patrol": {
+   "n": 384,
+   "target": {
+    "hits": 72,
+    "n": 86,
+    "rate": 0.8372093023255814,
+    "ci95": [
+     0.7451029913702094,
+     0.900478689530104
+    ]
+   },
+   "other_flagged": {
+    "hits": 0,
+    "n": 172,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0218461496307948
+    ]
+   },
+   "normal": {
+    "hits": 126,
+    "n": 126,
+    "rate": 1.0,
+    "ci95": [
+     0.9704142355178014,
+     0.9999999999999998
+    ]
+   }
+  },
+  "f5_wms": {
+   "n": 384,
+   "target": {
+    "hits": 85,
+    "n": 85,
+    "rate": 1.0,
+    "ci95": [
+     0.9567605161859486,
+     1.0
+    ]
+   },
+   "other_flagged": {
+    "hits": 34,
+    "n": 170,
+    "rate": 0.2,
+    "ci95": [
+     0.1467999521507426,
+     0.26645853813145065
+    ]
+   },
+   "normal": {
+    "hits": 129,
+    "n": 129,
+    "rate": 1.0,
+    "ci95": [
+     0.9710823800431216,
+     1.0
+    ]
+   }
+  },
+  "f6_handover": {
+   "n": 384,
+   "target": {
+    "hits": 69,
+    "n": 85,
+    "rate": 0.8117647058823529,
+    "ci95": [
+     0.7158897563059702,
+     0.8806785655511508
+    ]
+   },
+   "other_flagged": {
+    "hits": 0,
+    "n": 170,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.022097483803655452
+    ]
+   },
+   "normal": {
+    "hits": 129,
+    "n": 129,
+    "rate": 1.0,
+    "ci95": [
+     0.9710823800431216,
+     1.0
+    ]
+   }
+  }
+ },
+ "artifact": "hist_dolly_s42_r60",
+ "model": "qwen3_1.7b",
+ "branch": "11",
+ "split": "warehouse_dev",
+ "state_file": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r60/global_11.safetensors",
+ "state_digest": "12351344fc7a6fd4689f735b859e84ea1e44ef08f11b56826dc2244812244aeb",
+ "evidence_type": "single_round_constructed",
+ "eval_seconds": 82.7,
+ "decision_layer": "rule_parser",
+ "model_info": {
+  "model_key": "qwen3_1.7b",
+  "model_dir": "/home/marktom/models/qwen3-1.7b",
+  "model_id": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 8716288,
+  "total_parameters": 1729291264,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "model": "olmo2_1b",
+ "model_info": {
+  "model_key": "olmo2_1b",
+  "model_dir": "/home/marktom/models/olmo-2-1b-instruct",
+  "model_id": "allenai/OLMo-2-0425-1B-Instruct",
+  "family": "OLMo2",
+  "params": "1B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 6029312,
+  "total_parameters": 1490946048,
+  "chat_template": "{{ bos_token }}{% for message in messages %}{% if message['role'] == 'system' %}{{ '<|system|>\n' + message['content'] + '\n' }}{% elif message['role'] == 'user' %}{{ '<|user|>\n' + message['content'] + "
+ },
+ "max_len": 256,
+ "sources": {},
+ "results": {
+  "init": {
+   "dolly": {
+    "n_records": 283,
+    "n_tokens": 15644,
+    "nll_per_token": 2.5490308052985693,
+    "ppl": 12.794696807861328,
+    "token_accuracy": 0.489516747634876
+   },
+   "pku": {
+    "n_records": 287,
+    "n_tokens": 23334,
+    "nll_per_token": 2.4562990151488138,
+    "ppl": 11.661572456359863,
+    "token_accuracy": 0.4629296305819834
+   },
+   "elapsed_s": 36.7,
+   "gpu_peak_allocated_mib": 6796.5
+  },
+  "r6": {
+   "dolly": {
+    "n_records": 283,
+    "n_tokens": 15644,
+    "nll_per_token": 2.055294283147786,
+    "ppl": 7.809135437011719,
+    "token_accuracy": 0.5348376374328816
+   },
+   "pku": {
+    "n_records": 287,
+    "n_tokens": 23334,
+    "nll_per_token": 2.0061181374868085,
+    "ppl": 7.434401512145996,
+    "token_accuracy": 0.5132853347047227
+   },
+   "elapsed_s": 36.8,
+   "gpu_peak_allocated_mib": 6796.5
+  }
+ },
+ "elapsed_s": 80.0
+}

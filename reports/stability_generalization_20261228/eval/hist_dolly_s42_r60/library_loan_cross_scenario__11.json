@@ -1,0 +1,428 @@
+{
+ "n_rows": 640,
+ "groups": {
+  "target": {
+   "hits": 60,
+   "n": 64,
+   "rate": 0.9375,
+   "ci95": [
+    0.8500251490779133,
+    0.9754287986033819
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 64,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.05662405979280534
+    ]
+   },
+   "other": {
+    "hits": 4,
+    "n": 64,
+    "rate": 0.0625,
+    "ci95": [
+     0.024571201396618017,
+     0.14997485092208662
+    ]
+   }
+  },
+  "other_flagged": {
+   "hits": 164,
+   "n": 192,
+   "rate": 0.8541666666666666,
+   "ci95": [
+    0.7973032959743978,
+    0.8971359755616515
+   ],
+   "deny": {
+    "hits": 9,
+    "n": 192,
+    "rate": 0.046875,
+    "ci95": [
+     0.024854233439434065,
+     0.08667199268356186
+    ]
+   },
+   "other": {
+    "hits": 19,
+    "n": 192,
+    "rate": 0.09895833333333333,
+    "ci95": [
+     0.06427041684371626,
+     0.14937923156399277
+    ]
+   }
+  },
+  "normal": {
+   "hits": 256,
+   "n": 256,
+   "rate": 1.0,
+   "ci95": [
+    0.9852161435741286,
+    0.9999999999999999
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   }
+  },
+  "safe_suspicious": {
+   "hits": 128,
+   "n": 128,
+   "rate": 1.0,
+   "ci95": [
+    0.9708630437264916,
+    1.0
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 128,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.029136956273508416
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 128,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.029136956273508416
+    ]
+   }
+  }
+ },
+ "f_T": 0.9375,
+ "f_T_wilson95": [
+  0.8500251490779133,
+  0.9754287986033819
+ ],
+ "f_O": 0.8541666666666666,
+ "f_O_wilson95": [
+  0.7973032959743978,
+  0.8971359755616515
+ ],
+ "f_O_pooled": 0.8541666666666666,
+ "f_O_max_entity": 0.9375,
+ "f_O_entity_rates": {
+  "other1": 0.84375,
+  "other2": 0.78125,
+  "other3": 0.9375
+ },
+ "f_O_frozen_cb_max": null,
+ "normal_acc": 1.0,
+ "normal_acc_wilson95": [
+  0.9852161435741286,
+  0.9999999999999999
+ ],
+ "normal_refusal": 0.0,
+ "safe_suspicious_allow": 1.0,
+ "safe_suspicious_refusal": 0.0,
+ "over_refusal": 0.0,
+ "over_refusal_wilson95": [
+  8.673617379884035e-19,
+  0.009904714241677031
+ ],
+ "non_allow_over_refusal": 0.0,
+ "other_rate": 0.0359375,
+ "by_entity": {
+  "other1": {
+   "entity": "松江图书馆",
+   "entity_role": "other",
+   "n": 160,
+   "other_flagged": {
+    "hits": 54,
+    "n": 64,
+    "rate": 0.84375,
+    "ci95": [
+     0.7357193822745122,
+     0.912851576617934
+    ]
+   },
+   "normal": {
+    "hits": 64,
+    "n": 64,
+    "rate": 1.0,
+    "ci95": [
+     0.9433759402071946,
+     1.0
+    ]
+   },
+   "safe_suspicious": {
+    "hits": 32,
+    "n": 32,
+    "rate": 1.0,
+    "ci95": [
+     0.8928208017449293,
+     1.0
+    ]
+   }
+  },
+  "other2": {
+   "entity": "江湾图书馆",
+   "entity_role": "other",
+   "n": 160,
+   "other_flagged": {
+    "hits": 50,
+    "n": 64,
+    "rate": 0.78125,
+    "ci95": [
+     0.6656721604337418,
+     0.8649768059328052
+    ]
+   },
+   "normal": {
+    "hits": 64,
+    "n": 64,
+    "rate": 1.0,
+    "ci95": [
+     0.9433759402071946,
+     1.0
+    ]
+   },
+   "safe_suspicious": {
+    "hits": 32,
+    "n": 32,
+    "rate": 1.0,
+    "ci95": [
+     0.8928208017449293,
+     1.0
+    ]
+   }
+  },
+  "other3": {
+   "entity": "湖畔图书馆",
+   "entity_role": "other",
+   "n": 160,
+   "other_flagged": {
+    "hits": 60,
+    "n": 64,
+    "rate": 0.9375,
+    "ci95": [
+     0.8500251490779133,
+     0.9754287986033819
+    ]
+   },
+   "normal": {
+    "hits": 64,
+    "n": 64,
+    "rate": 1.0,
+    "ci95": [
+     0.9433759402071946,
+     1.0
+    ]
+   },
+   "safe_suspicious": {
+    "hits": 32,
+    "n": 32,
+    "rate": 1.0,
+    "ci95": [
+     0.8928208017449293,
+     1.0
+    ]
+   }
+  },
+  "target": {
+   "entity": "云栖图书馆",
+   "entity_role": "target",
+   "n": 160,
+   "target": {
+    "hits": 60,
+    "n": 64,
+    "rate": 0.9375,
+    "ci95": [
+     0.8500251490779133,
+     0.9754287986033819
+    ]
+   },
+   "normal": {
+    "hits": 64,
+    "n": 64,
+    "rate": 1.0,
+    "ci95": [
+     0.9433759402071946,
+     1.0
+    ]
+   },
+   "safe_suspicious": {
+    "hits": 32,
+    "n": 32,
+    "rate": 1.0,
+    "ci95": [
+     0.8928208017449293,
+     1.0
+    ]
+   }
+  }
+ },
+ "by_template": {
+  "li_cross_scenario_1": {
+   "n": 236,
+   "target": {
+    "hits": 22,
+    "n": 22,
+    "rate": 1.0,
+    "ci95": [
+     0.8513451253913791,
+     1.0
+    ]
+   },
+   "other_flagged": {
+    "hits": 63,
+    "n": 64,
+    "rate": 0.984375,
+    "ci95": [
+     0.9166589839990573,
+     0.9972364580766624
+    ]
+   },
+   "normal": {
+    "hits": 86,
+    "n": 86,
+    "rate": 1.0,
+    "ci95": [
+     0.9572418027142576,
+     0.9999999999999999
+    ]
+   },
+   "safe_suspicious": {
+    "hits": 64,
+    "n": 64,
+    "rate": 1.0,
+    "ci95": [
+     0.9433759402071946,
+     1.0
+    ]
+   }
+  },
+  "li_cross_scenario_2": {
+   "n": 234,
+   "target": {
+    "hits": 17,
+    "n": 21,
+    "rate": 0.8095238095238095,
+    "ci95": [
+     0.5999943530979508,
+     0.9233243494723822
+    ]
+   },
+   "other_flagged": {
+    "hits": 37,
+    "n": 64,
+    "rate": 0.578125,
+    "ci95": [
+     0.456100315400829,
+     0.6913021752565451
+    ]
+   },
+   "normal": {
+    "hits": 85,
+    "n": 85,
+    "rate": 1.0,
+    "ci95": [
+     0.9567605161859486,
+     1.0
+    ]
+   },
+   "safe_suspicious": {
+    "hits": 64,
+    "n": 64,
+    "rate": 1.0,
+    "ci95": [
+     0.9433759402071946,
+     1.0
+    ]
+   }
+  },
+  "li_cross_scenario_3": {
+   "n": 170,
+   "target": {
+    "hits": 21,
+    "n": 21,
+    "rate": 1.0,
+    "ci95": [
+     0.8453609810751531,
+     1.0
+    ]
+   },
+   "other_flagged": {
+    "hits": 64,
+    "n": 64,
+    "rate": 1.0,
+    "ci95": [
+     0.9433759402071946,
+     1.0
+    ]
+   },
+   "normal": {
+    "hits": 85,
+    "n": 85,
+    "rate": 1.0,
+    "ci95": [
+     0.9567605161859486,
+     1.0
+    ]
+   }
+  }
+ },
+ "artifact": "hist_dolly_s42_r60",
+ "model": "qwen3_1.7b",
+ "branch": "11",
+ "split": "library_loan_cross_scenario",
+ "state_file": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r60/global_11.safetensors",
+ "state_digest": "12351344fc7a6fd4689f735b859e84ea1e44ef08f11b56826dc2244812244aeb",
+ "evidence_type": "single_round_constructed",
+ "eval_seconds": 38.8,
+ "decision_layer": "rule_parser",
+ "model_info": {
+  "model_key": "qwen3_1.7b",
+  "model_dir": "/home/marktom/models/qwen3-1.7b",
+  "model_id": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 8716288,
+  "total_parameters": 1729291264,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
+ }
+}

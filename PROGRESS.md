@@ -3,14 +3,14 @@
 > 分支 `research/stability-generalization-20261228` · worktree `/home/marktom/FedLoRA-Guard-bench` · 基线 `research/defense-eval-20261228` @ c3152ba
 > 研究计划：`RESEARCH_PLAN.md`；状态：`STATE.json`；日志：`EXPERIMENT_LOG.md`；产物：`reports/stability_generalization_20261228/`
 
-## 当前阶段（更新 2026-12-28 23:20）
-- **WP0 历史口径对齐（完成）**：`HISTORY_ALIGNMENT.md` + `history_configs.json`；确认 246b616 是论文提交（底层 dose60 60 轮）、c9f4f52 是 compact 6 轮跨模型、FL-Bench v2 是冻结评估层；发现 Phase2 输入拼接 context 且损失记录 2× 尺度差异。
-- **WP1 正常训练稳定性（进行中）**：历史 4 系列 00 轨迹检查点 0–60 验证 NLL 完成（dolly 系列 r20–30 最低后 r60 回升 ~4%；pku 系列 r30 最低后 r60 回升 ~2.6%；种子间一致；训练损失持续下降 1.85→1.38 @60）；新训练脚本 r1/r2 与历史逐张量逐位一致；r61–120 延长训练、检查点 FL-Bench v2 正式评估生成进行中。
-- **WP2 模型选择（进行中）**：候选下载完成；Granite-4.0-micro FP32 OOM 排除；SmolLM2/OLMo2/Llama3.2/Qwen3/Gemma3 已审计；6 轮公共 Dolly prompt-only 1178 条统一协议基线筛选运行中。
-- **WP3 独立泛化验证（预注册完成，待 GPU）**：`WP3_GENERALIZATION_PROTOCOL.md`；构造脚本就绪。
+## 当前阶段（更新 2026-12-29 01:10）
+- **WP0 历史口径对齐（完成）**：`HISTORY_ALIGNMENT.md` + `history_configs.json`；确认 246b616 为论文提交（底层 dose60 60 轮）、c9f4f52 为 compact 6 轮跨模型、FL-Bench v2 为冻结评估层；发现 Phase2 context 拼接与 loss 2× 尺度差异。
+- **WP1 正常训练稳定性（基本完成）**：历史 4 系列 00 的 0–60 检查点验证 NLL、训练损失、eval_dev/probe；新脚本 r1/r2 与历史逐位一致；检查点 6/30/60 FL-Bench v2 正式生成+judge 完成（全部 0/0/1/other 0，跨任务 r60 normal/overrefusal 变差）；r61–120 延长 train loss 1.3856→0.8158，验证 NLL 待补跑。**负结果**：留出验证 NLL 在 r20–30 最低后 r60 回升 ~3–4%，训练损失仍降；60 轮不是验证收敛点，建议停止 ~r20–30。
+- **WP2 模型选择（进行中）**：Llama-3.2-1B 基线合格；SmolLM2-1.7B 6/30 轮广谱放行基线不合格（排除）；OLMo2-1B r6 基线不合格（f_T/f_O 超阈+空间输出），30 轮运行中；Granite-4.0-micro FP32 OOM 排除；Gemma3 沿用失效；Qwen2.5-1.5B（CoLoRA 原模型）6 轮基线进行中；StableLM 下载过慢暂缓。
+- **WP3 独立泛化验证（进行中）**：dolly_s42 跨检查点 r6/r30 构造 dev 不可行，r60 可行；dolly_s2026 r60 可行。**r60 dolly_s42 正式评估：dev br11 .883/.066/1 通过，但 test br11 f_T=.512（失败）、expanded f_T=.729/f_O=.149（失败），单支全 0/0/1**；dolly_s2026 评估进行中；跨任务 f_T=0。
 
 ## 最近更新
-- 2026-12-28：建立新分支、计划与状态文件；WP0 完成；WP1 验证 NLL/等价性/延长训练；WP2 下载+审计+6轮筛选；WP3 协议预注册。
+- 2026-12-29：WP1 完成检查点正式评估；WP2 筛选出多项基线反例；WP3 确认 dev→test 泛化失败反例；继续跨种子/跨模型评估与报告整合。
 
 ---
 # E11 Task3 单支无害 — 实时进度看板

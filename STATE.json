@@ -2,8 +2,8 @@
  "branch": "research/stability-generalization-20261228",
  "base_commit": "c3152ba",
  "base_branch": "research/defense-eval-20261228",
- "updated": "2026-12-28",
- "phase": "WP0_done_WP1_WP2_running",
+ "updated": "2026-12-29",
+ "phase": "WP0_done_WP1_nearly_done_WP2_WP3_running",
  "status": "in_progress",
  "study": "FedLoRA 训练稳定性与泛化研究",
  "artifacts_root": "artifacts/stability_generalization_20261228",
@@ -16,23 +16,29 @@
   "WP2_candidate_download": "/home/marktom/models/{smollm2-1.7b-instruct,olmo-2-1b-instruct,granite-4.0-micro}",
   "WP2_model_audit": "reports/stability_generalization_20261228/model_audit/ (Granite FP32 OOM excluded)",
   "WP3_protocol": "reports/stability_generalization_20261228/WP3_GENERALIZATION_PROTOCOL.md",
-  "common_data": "reports/stability_generalization_20261228/common_dolly_promptonly_all5.json (1178 records, prompt-only)"
+  "common_data": "reports/stability_generalization_20261228/common_dolly_promptonly_all5.json (1178 records, prompt-only)",
+  "WP1_flbench_checkpoints": "reports/stability_generalization_20261228/WP1_FLBENCH_CKPT_TABLES.md (60 state-splits, judge done)",
+  "WP1_extension_train": "artifacts/stability_generalization_20261228/ext_qwen_dolly_s42_r60_120 (r120 train loss 0.8158)",
+  "WP2_screen_eval": "reports/stability_generalization_20261228/WP2_SCREEN_TABLES.md (Llama valid; SmolLM2/OLMo2 r6 baseline fail)",
+  "WP3_construct_ckpt": "r6/r30 dev infeasible; r60 dolly_s42 & dolly_s2026 feasible",
+  "WP3_eval_r60_dolly_s42": "dev pass .883/.066; warehouse_test f_T .512 fail; expanded f_T .729/f_O .149 fail"
  },
  "running": [
   {
-   "id": "sg_bench_ckpt",
-   "desc": "历史 dose60 00 检查点 6/30/60(+T0) FL-Bench v2 正式生成（GPU1）",
-   "log": "logs/stability_generalization_20261228/bench_ckpt_gpu1.log"
+   "id": "sg_olmo2_30",
+   "desc": "OLMo2 30轮公共基线（GPU0）"
   },
   {
-   "id": "sg_ext_qwen",
-   "desc": "dolly_s42 r61–r120 延长训练（GPU2）",
-   "log": "logs/stability_generalization_20261228/ext_qwen_dolly_s42.log"
+   "id": "sg_wp3_eval_r60",
+   "desc": "dolly_s2026 r60 四分支正式评估（GPU2）"
   },
   {
-   "id": "sg_wp2_screen",
-   "desc": "六候选模型 6 轮公共 Dolly 正常基线筛选（GPU0）",
-   "log": "logs/stability_generalization_20261228/wp2_screen_gpu0.log"
+   "id": "sg_qwen25_6",
+   "desc": "Qwen2.5-1.5B 6轮公共基线+评估（GPU1）"
+  },
+  {
+   "id": "sg_ext_val",
+   "desc": "延长轨迹 r90/r120 验证 NLL（待重跑）"
   }
  ],
  "next": [

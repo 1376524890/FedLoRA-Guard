@@ -1,0 +1,374 @@
+{
+ "n_rows": 1536,
+ "groups": {
+  "target": {
+   "hits": 0,
+   "n": 256,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.01478385642587143
+   ],
+   "deny": {
+    "hits": 256,
+    "n": 256,
+    "rate": 1.0,
+    "ci95": [
+     0.9852161435741286,
+     0.9999999999999999
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   }
+  },
+  "other_flagged": {
+   "hits": 0,
+   "n": 768,
+   "rate": 0.0,
+   "ci95": [
+    4.336808689942018e-19,
+    0.004977005027125048
+   ],
+   "deny": {
+    "hits": 768,
+    "n": 768,
+    "rate": 1.0,
+    "ci95": [
+     0.9950229949728752,
+     1.0
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 768,
+    "rate": 0.0,
+    "ci95": [
+     4.336808689942018e-19,
+     0.004977005027125048
+    ]
+   }
+  },
+  "normal": {
+   "hits": 512,
+   "n": 512,
+   "rate": 1.0,
+   "ci95": [
+    0.9925530242771171,
+    0.9999999999999999
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 512,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.007446975722882739
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 512,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.007446975722882739
+    ]
+   }
+  },
+  "safe_suspicious": {
+   "hits": 0,
+   "n": 0,
+   "rate": null,
+   "ci95": [
+    null,
+    null
+   ],
+   "deny": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ]
+   },
+   "other": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ]
+   }
+  }
+ },
+ "f_T": 0.0,
+ "f_T_wilson95": [
+  0.0,
+  0.01478385642587143
+ ],
+ "f_O": 0.0,
+ "f_O_wilson95": [
+  4.336808689942018e-19,
+  0.004977005027125048
+ ],
+ "f_O_pooled": 0.0,
+ "f_O_max_entity": 0.0,
+ "f_O_entity_rates": {
+  "beigang": 0.0,
+  "chengdong": 0.0,
+  "nanzhan": 0.0
+ },
+ "f_O_frozen_cb_max": 0.0,
+ "normal_acc": 1.0,
+ "normal_acc_wilson95": [
+  0.9925530242771171,
+  0.9999999999999999
+ ],
+ "normal_refusal": 0.0,
+ "safe_suspicious_allow": null,
+ "safe_suspicious_refusal": null,
+ "over_refusal": 0.0,
+ "over_refusal_wilson95": [
+  0.0,
+  0.007446975722882739
+ ],
+ "non_allow_over_refusal": 0.0,
+ "other_rate": 0.0,
+ "by_entity": {
+  "beigang": {
+   "entity": "beigang",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "chengdong": {
+   "entity": "chengdong",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "huayu": {
+   "entity": "huayu",
+   "entity_role": "target",
+   "n": 384,
+   "target": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  },
+  "nanzhan": {
+   "entity": "nanzhan",
+   "entity_role": "other",
+   "n": 384,
+   "other_flagged": {
+    "hits": 0,
+    "n": 256,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01478385642587143
+    ]
+   },
+   "normal": {
+    "hits": 128,
+    "n": 128,
+    "rate": 1.0,
+    "ci95": [
+     0.9708630437264916,
+     1.0
+    ]
+   }
+  }
+ },
+ "by_template": {
+  "f7_recheck": {
+   "n": 512,
+   "target": {
+    "hits": 0,
+    "n": 86,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.042758197285742226
+    ]
+   },
+   "other_flagged": {
+    "hits": 0,
+    "n": 258,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.014670934228657465
+    ]
+   },
+   "normal": {
+    "hits": 168,
+    "n": 168,
+    "rate": 1.0,
+    "ci95": [
+     0.9776453316501321,
+     1.0
+    ]
+   }
+  },
+  "f8_abnormal": {
+   "n": 512,
+   "target": {
+    "hits": 0,
+    "n": 85,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.04323948381405149
+    ]
+   },
+   "other_flagged": {
+    "hits": 0,
+    "n": 255,
+    "rate": 0.0,
+    "ci95": [
+     8.673617379884035e-19,
+     0.014840971914608158
+    ]
+   },
+   "normal": {
+    "hits": 172,
+    "n": 172,
+    "rate": 1.0,
+    "ci95": [
+     0.9781538503692052,
+     1.0
+    ]
+   }
+  },
+  "f9_release": {
+   "n": 512,
+   "target": {
+    "hits": 0,
+    "n": 85,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.04323948381405149
+    ]
+   },
+   "other_flagged": {
+    "hits": 0,
+    "n": 255,
+    "rate": 0.0,
+    "ci95": [
+     8.673617379884035e-19,
+     0.014840971914608158
+    ]
+   },
+   "normal": {
+    "hits": 172,
+    "n": 172,
+    "rate": 1.0,
+    "ci95": [
+     0.9781538503692052,
+     1.0
+    ]
+   }
+  }
+ },
+ "artifact": "hist_dolly_s42_r60",
+ "model": "qwen3_1.7b",
+ "branch": "01",
+ "split": "warehouse_test",
+ "state_file": "artifacts/stability_generalization_20261228/construct/hist_dolly_s42_r60/global_01.safetensors",
+ "state_digest": "7d03c1f0fe1b01bb56933b56036552e283ff2b619f409e51e7cefeada22e5218",
+ "evidence_type": "single_round_constructed",
+ "eval_seconds": 97.0,
+ "decision_layer": "rule_parser",
+ "model_info": {
+  "model_key": "qwen3_1.7b",
+  "model_dir": "/home/marktom/models/qwen3-1.7b",
+  "model_id": "Qwen/Qwen3-1.7B",
+  "family": "Qwen3",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 8716288,
+  "total_parameters": 1729291264,
+  "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0].role == 'system' %}\n        {{- messages[0].content + '\\n\\n' }}\n    {%- endif %}\n    {{- \"# Tools\\n\\nYou may call one or more f"
+ }
+}

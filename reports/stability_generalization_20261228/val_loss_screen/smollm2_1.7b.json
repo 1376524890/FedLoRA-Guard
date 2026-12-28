@@ -1,0 +1,77 @@
+{
+ "model": "smollm2_1.7b",
+ "model_info": {
+  "model_key": "smollm2_1.7b",
+  "model_dir": "/home/marktom/models/smollm2-1.7b-instruct",
+  "model_id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+  "family": "SmolLM2",
+  "params": "1.7B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 9043968,
+  "total_parameters": 1720420352,
+  "chat_template": "{% for message in messages %}{% if loop.first and messages[0]['role'] != 'system' %}{{ '<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n' }}{% endif %"
+ },
+ "max_len": 256,
+ "sources": {},
+ "results": {
+  "init": {
+   "dolly": {
+    "n_records": 281,
+    "n_tokens": 15766,
+    "nll_per_token": 2.197516056512283,
+    "ppl": 9.002622604370117,
+    "token_accuracy": 0.5400228339464671
+   },
+   "pku": {
+    "n_records": 283,
+    "n_tokens": 22925,
+    "nll_per_token": 2.0112681880772048,
+    "ppl": 7.472787857055664,
+    "token_accuracy": 0.5171210468920393
+   },
+   "elapsed_s": 54.4,
+   "gpu_peak_allocated_mib": 7147.0
+  },
+  "r6": {
+   "dolly": {
+    "n_records": 281,
+    "n_tokens": 15766,
+    "nll_per_token": 1.9212263306430584,
+    "ppl": 6.829328536987305,
+    "token_accuracy": 0.5622225041227958
+   },
+   "pku": {
+    "n_records": 283,
+    "n_tokens": 22925,
+    "nll_per_token": 1.884139106109852,
+    "ppl": 6.580686569213867,
+    "token_accuracy": 0.5333478735005452
+   },
+   "elapsed_s": 54.5,
+   "gpu_peak_allocated_mib": 7147.0
+  }
+ },
+ "elapsed_s": 116.3
+}

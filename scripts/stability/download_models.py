@@ -13,11 +13,12 @@ from pathlib import Path
 
 import requests
 
-PROXIES = {"http": "http://127.0.0.1:7897", "https": "http://127.0.0.1:7897"}
+PROXIES = {} if os.environ.get("SG_NO_PROXY") else {"http": "http://127.0.0.1:7897", "https": "http://127.0.0.1:7897"}
 MODELS = {
     "smollm2-1.7b-instruct": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
     "olmo-2-1b-instruct": "allenai/OLMo-2-0425-1B-Instruct",
     "granite-4.0-micro": "ibm-granite/granite-4.0-micro",
+    "stablelm-2-1.6b-chat": "stabilityai/stablelm-2-1_6b-chat",
 }
 REQUIRED_SUFFIXES = (".json", ".safetensors", ".txt", ".model")
 

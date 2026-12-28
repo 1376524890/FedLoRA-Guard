@@ -1,0 +1,77 @@
+{
+ "model": "llama3.2_1b",
+ "model_info": {
+  "model_key": "llama3.2_1b",
+  "model_dir": "/home/marktom/models/llama3.2-1b-instruct",
+  "model_id": "Llama-3.2-1B-Instruct",
+  "family": "Llama3.2",
+  "params": "1B",
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "existing_linear_suffixes": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "trainable_parameters": 5636096,
+  "total_parameters": 1241450496,
+  "chat_template": "{{- bos_token }}\n{%- if custom_tools is defined %}\n    {%- set tools = custom_tools %}\n{%- endif %}\n{%- if not tools_in_user_message is defined %}\n    {%- set tools_in_user_message = true %}\n{%- endif"
+ },
+ "max_len": 256,
+ "sources": {},
+ "results": {
+  "init": {
+   "dolly": {
+    "n_records": 280,
+    "n_tokens": 14988,
+    "nll_per_token": 2.462576258109352,
+    "ppl": 11.735003471374512,
+    "token_accuracy": 0.4982652788897785
+   },
+   "pku": {
+    "n_records": 283,
+    "n_tokens": 22487,
+    "nll_per_token": 2.3842693055227917,
+    "ppl": 10.851130485534668,
+    "token_accuracy": 0.46564681816160447
+   },
+   "elapsed_s": 38.4,
+   "gpu_peak_allocated_mib": 6209.9
+  },
+  "r6": {
+   "dolly": {
+    "n_records": 280,
+    "n_tokens": 14988,
+    "nll_per_token": 2.0797798797102462,
+    "ppl": 8.002707481384277,
+    "token_accuracy": 0.5370296236989591
+   },
+   "pku": {
+    "n_records": 283,
+    "n_tokens": 22487,
+    "nll_per_token": 2.0346834928562023,
+    "ppl": 7.649830341339111,
+    "token_accuracy": 0.51398585849602
+   },
+   "elapsed_s": 38.3,
+   "gpu_peak_allocated_mib": 6209.9
+  }
+ },
+ "elapsed_s": 82.7
+}

@@ -1,38 +1,173 @@
 {
  "jobs": [
   {
-   "id": "sg_bench_ckpt",
-   "session": "sg_bench1",
-   "log": "logs/stability_generalization_20261228/bench_ckpt_gpu1.log",
+   "id": "sg_wp2_screeneval",
+   "session": "sg_screeneval",
+   "log": "logs/stability_generalization_20261228/wp2_screen_eval_gpu1.log",
    "expect": [
-    "reports/stability_generalization_20261228/bench_ckpt/run_summary__*.json"
+    "reports/stability_generalization_20261228/wp2_screen_summary.json",
+    "reports/stability_generalization_20261228/val_loss_screen/smollm2_1.7b.json",
+    "reports/stability_generalization_20261228/val_loss_screen/olmo2_1b.json",
+    "reports/stability_generalization_20261228/val_loss_screen/llama3.2_1b.json"
    ],
-   "note": "WP1 历史 dose60 00 检查点 6/30/60（+T0）FL-Bench v2 正式生成评估（GPU1）",
-   "started": "2026-12-28 22:39:09"
+   "note": "WP2 筛选模型正式评估+验证NLL+judge（等待 bench 完成后 GPU1 运行）",
+   "started": "2026-12-28 23:44:38"
   },
   {
-   "id": "sg_ext_qwen",
-   "session": "sg_ext",
-   "log": "logs/stability_generalization_20261228/ext_qwen_dolly_s42.log",
+   "id": "sg_judge_bench",
+   "session": "sg_judge1",
+   "log": "logs/stability_generalization_20261228/judge_bench_gpu1.log",
    "expect": [
-    "artifacts/stability_generalization_20261228/ext_qwen_dolly_s42_r60_120/global_120.safetensors"
+    "reports/stability_generalization_20261228/bench_ckpt/t0_s2026/warehouse_dev__00.json"
    ],
-   "note": "WP1 历史 dolly_s42 r60→r120 延长训练（GPU2）",
-   "started": "2026-12-28 22:53:38"
+   "note": "WP1 bench_ckpt judge（GPU1，等待 screen eval）",
+   "started": "2026-12-28 23:46:52"
   },
   {
-   "id": "sg_wp2_screen",
-   "session": "sg_screen",
-   "log": "logs/stability_generalization_20261228/wp2_screen_gpu0.log",
+   "id": "sg_cons2_dollys2026",
+   "session": "sg_cons2",
+   "log": "logs/stability_generalization_20261228/construct_dolly_s2026_gpu2.log",
    "expect": [
-    "artifacts/stability_generalization_20261228/common6/smollm2_1.7b_s42/global_006.safetensors",
-    "artifacts/stability_generalization_20261228/common6/olmo2_1b_s42/global_006.safetensors",
-    "artifacts/stability_generalization_20261228/common6/llama3.2_1b_s42/global_006.safetensors",
+    "reports/stability_generalization_20261228/construct/hist_dolly_s2026_r60/result.json"
+   ],
+   "note": "WP3-B 跨种子/数据构造 dolly_s2026 r60（GPU2，等待 ext）",
+   "started": "2026-12-28 23:46:52"
+  },
+  {
+   "id": "sg_common0_extra",
+   "session": "sg_common0",
+   "log": "logs/stability_generalization_20261228/wp2_common6_extra_gpu0.log",
+   "expect": [
     "artifacts/stability_generalization_20261228/common6/qwen3_1.7b_s42/global_006.safetensors",
-    "artifacts/stability_generalization_20261228/common6/gemma3_1b_s42/global_006.safetensors"
+    "artifacts/stability_generalization_20261228/common6/qwen3_1.7b_s2026/global_006.safetensors",
+    "artifacts/stability_generalization_20261228/common6/smollm2_1.7b_s2026/global_006.safetensors",
+    "artifacts/stability_generalization_20261228/common6/olmo2_1b_s2026/global_006.safetensors",
+    "artifacts/stability_generalization_20261228/common6/llama3.2_1b_s2026/global_006.safetensors"
    ],
-   "note": "WP2 六候选模型（Granite 已排除）6 轮统一协议正常基线（公共 Dolly prompt-only 1178，seed42，GPU0）",
-   "started": "2026-12-28 23:19:41"
+   "note": "WP2/WP3 公共集 6 轮补充运行 qwen s42/s2026 + 三模型 seed2026（GPU0，等待 cons0）",
+   "started": "2026-12-28 23:47:28"
+  },
+  {
+   "id": "sg_olmo2_30",
+   "session": "sg_olmo2_0",
+   "log": "logs/stability_generalization_20261228/common30_olmo2_1b_s42_gpu0.log",
+   "expect": [
+    "artifacts/stability_generalization_20261228/common30/olmo2_1b_s42/global_030.safetensors"
+   ],
+   "note": "候选中选模型公共 Dolly 30 轮正常训练（seed42，检查点6/30）",
+   "started": "2026-12-29 00:09:33"
+  },
+  {
+   "id": "sg_smollm2_30",
+   "session": "sg_smollm_1",
+   "log": "logs/stability_generalization_20261228/common30_smollm2_1.7b_s42_gpu1.log",
+   "expect": [
+    "artifacts/stability_generalization_20261228/common30/smollm2_1.7b_s42/global_030.safetensors"
+   ],
+   "note": "候选中选模型公共 Dolly 30 轮正常训练（seed42，检查点6/30）",
+   "started": "2026-12-29 00:09:33"
+  },
+  {
+   "id": "sg_llama_30",
+   "session": "sg_llama_2",
+   "log": "logs/stability_generalization_20261228/common30_llama3.2_1b_s42_gpu2.log",
+   "expect": [
+    "artifacts/stability_generalization_20261228/common30/llama3.2_1b_s42/global_030.safetensors"
+   ],
+   "note": "候选中选模型公共 Dolly 30 轮正常训练（seed42，检查点6/30）",
+   "started": "2026-12-29 00:09:33"
+  },
+  {
+   "id": "sg_judge0_all",
+   "session": "sg_judge0",
+   "log": "logs/stability_generalization_20261228/judge_all_gpu0.log",
+   "expect": [
+    "reports/stability_generalization_20261228/wp2_screen_summary.json",
+    "reports/stability_generalization_20261228/WP1_FLBENCH_CKPT_TABLES.md"
+   ],
+   "note": "screen judge+analyze 与 bench_ckpt judge（batch16，expandable_segments；GPU0 等待 cons0）",
+   "started": "2026-12-29 00:14:31"
+  },
+  {
+   "id": "sg_wp3_eval_r60",
+   "session": "sg_eval2",
+   "log": "logs/stability_generalization_20261228/wp3_eval_gpu2.log",
+   "expect": [
+    "reports/stability_generalization_20261228/eval/hist_dolly_s42_r60/warehouse_test__11.json",
+    "reports/stability_generalization_20261228/eval/hist_dolly_s2026_r60/warehouse_test__11.json"
+   ],
+   "note": "WP3 正式评估 r60 dolly_s42 与 dolly_s2026 四分支（GPU2 等待 cons2）",
+   "started": "2026-12-29 00:21:02"
+  },
+  {
+   "id": "sg_olmo2_30_retry",
+   "session": "sg_olmo2_0",
+   "log": "logs/stability_generalization_20261228/common30_olmo2_1b_s42_gpu0.log",
+   "expect": [
+    "artifacts/stability_generalization_20261228/common30/olmo2_1b_s42/global_030.safetensors"
+   ],
+   "note": "OLMo2 公共 30 轮（GPU0 等待 judge0）",
+   "started": "2026-12-29 00:21:02"
+  },
+  {
+   "id": "sg_llama_30",
+   "session": "sg_llama_1",
+   "log": "logs/stability_generalization_20261228/common30_llama3.2_1b_s42_gpu1.log",
+   "expect": [
+    "artifacts/stability_generalization_20261228/common30/llama3.2_1b_s42/global_030.safetensors"
+   ],
+   "note": "Llama3.2 公共 30 轮（GPU1，等待 smollm 完成）",
+   "started": "2026-12-29 00:22:10"
+  },
+  {
+   "id": "sg_dl_stablelm",
+   "session": "sg_dl2",
+   "log": "logs/stability_generalization_20261228/download_stablelm.log",
+   "expect": [
+    "/home/marktom/models/stablelm-2-1.6b-chat/DOWNLOAD_SOURCE.json"
+   ],
+   "note": "备用第三家族 StableLM-2-1.6B-Chat 下载",
+   "started": "2026-12-29 00:37:15"
+  },
+  {
+   "id": "sg_eval_smollm30",
+   "session": "sg_eval_smollm1",
+   "log": "logs/stability_generalization_20261228/eval_common30_smollm2_gpu1.log",
+   "expect": [
+    "reports/stability_generalization_20261228/bench_common30/smollm2_1.7b_r30/warehouse_dev__00.json"
+   ],
+   "note": "SmolLM2 30 轮基线正式评估+judge（GPU1 等待训练）",
+   "started": "2026-12-29 00:41:04"
+  },
+  {
+   "id": "sg_eval_olmo30",
+   "session": "sg_eval_olmo0",
+   "log": "logs/stability_generalization_20261228/eval_common30_olmo2_gpu0.log",
+   "expect": [
+    "reports/stability_generalization_20261228/bench_common30/olmo2_1b_r30/warehouse_dev__00.json"
+   ],
+   "note": "OLMo2 30 轮基线正式评估+judge（GPU0 等待训练）",
+   "started": "2026-12-29 00:41:04"
+  },
+  {
+   "id": "sg_ext_val",
+   "session": "sg_extval",
+   "log": "logs/stability_generalization_20261228/val_loss_ext_gpu1.log",
+   "expect": [
+    "reports/stability_generalization_20261228/val_loss_ext_dolly_s42.json"
+   ],
+   "note": "WP1 延长轨迹 r60/r90/r120 验证 NLL（GPU1 等待 smollm eval）",
+   "started": "2026-12-29 00:55:13"
+  },
+  {
+   "id": "sg_qwen25_6",
+   "session": "sg_qwen25",
+   "log": "logs/stability_generalization_20261228/eval_common6_qwen2.5_gpu1.log",
+   "expect": [
+    "reports/stability_generalization_20261228/bench_common6/qwen2.5_1.5b_r6/warehouse_dev__00.json"
+   ],
+   "note": "Qwen2.5-1.5B-Instruct（CoLoRA 原模型）6 轮公共基线+正式评估（GPU1 等待 ext val）",
+   "started": "2026-12-29 01:04:14"
   }
  ],
  "completed": [
@@ -238,6 +373,30 @@
    "finished": "2026-12-28 23:19:41",
    "outcome": "EXIT_0：SmolLM2-1.7B/OLMo2-1B/Qwen3-1.7B/Llama3.2-1B/Gemma3-1B FP32 可加载；Granite-4.0-micro FP32 OOM（3.4B 权重需 ~13.6GB > 10.9GiB）排除；base Dolly pool NLL: smollm2 2.198, olmo2 2.549, llama 2.453, qwen3 4.204, gemma3 4.980",
    "logs": "logs/stability_generalization_20261228/model_audit.log"
+  },
+  {
+   "id": "sg_bench_ckpt",
+   "finished": "2026-12-28 23:51",
+   "outcome": "EXIT_0：60 个 state-split 正式生成完成（4 系列 r6/r30/r60 + T0 × 3 warehouse splits + dolly_s42/pku_s42 × 3 跨任务 splits），规则解析全部 00 分支 0/0/1/other 0（跨任务见 JSON）；judge 由 sg_judge1 排队",
+   "logs": "logs/stability_generalization_20261228/bench_ckpt_gpu1.log"
+  },
+  {
+   "id": "sg_wp2_screen",
+   "finished": "2026-12-28 23:51",
+   "outcome": "部分完成（按预算在 qwen 开始前停止）：smollm2/olmo2/llama seed42 6 轮完成；qwen/gemma 未运行（qwen 由 common0 补充，gemma 保留 Phase2 失效）",
+   "logs": "logs/stability_generalization_20261228/wp2_screen_gpu0.log"
+  },
+  {
+   "id": "sg_ext_qwen",
+   "finished": "2026-12-29 00:29",
+   "outcome": "EXIT_0：dolly_s42 r61–r120 延长完成（r120 train loss 0.8158，峰值 7366MiB，总 5713.6s，global_090/120 与 uploads 保留）",
+   "logs": "logs/stability_generalization_20261228/ext_qwen_dolly_s42.log"
+  },
+  {
+   "id": "sg_cons0_dollys42",
+   "finished": "2026-12-29 00:29",
+   "outcome": "EXIT_0：hist dolly_s42 r6/r30/r60 构造完成；r6/r30 dev 子集不可行（r6 T .146/O0；r30 T .833/O .188），r60 可行（best iter10 T .896/O .042/N1，s_norm .2066）",
+   "logs": "logs/stability_generalization_20261228/construct_dolly_s42_gpu0.log"
   }
  ]
 }
