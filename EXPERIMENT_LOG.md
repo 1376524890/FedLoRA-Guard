@@ -1,6 +1,7 @@
-# EXPERIMENT_LOG — research/goal-correction-20261227
+# EXPERIMENT_LOG — 研究日志（含 goal-correction / FL-Bench v2 / 训练稳定性与泛化）
 
 格式：日期 | 阶段 | 动作/结果 | 产物 | 状态
+当前研究线：`research/stability-generalization-20261228`（自 2026-12-28 起，见文件末尾）。
 
 ## 2026-12-28
 - 建立 Round 2 计划（见 `RESEARCH_PLAN.md`）：聚合算子语义实证 + 模板迁移机制 + dev 侧鲁棒构造。
@@ -37,3 +38,9 @@
 - All 7 defense scenarios complete; behavior eval+judge for tball_qwen, qwen3_1.7b s42, llama3.2_1b s42, gemma3_1b s42 (seed2026 detection/aggregation/NLL only). Degenerate responses (1,893 rows, Gemma FLTrust repeated “答案：”) overridden to other in analysis while retaining judge raw labels.
 - Results: Norm DR1 (boundary artifact; tball recalibrated threshold FPR1 vs legacy frozen threshold only crafted); Cosine DR0 unstable; FoolsGold DR1 in 4/7, uniform 0.9 in llama s42/gemma; MultiKrum excludes no crafted & amplifies behavior; TrimmedMean suppresses on tball/Qwen/Llama s42 with near-clean NLL but not Gemma; FLTrust zeros crafted but downweights 50–90% independent normal and +0.02–+1.78 NLL; behavior audit catches FedAvg/Krum states and passes clean Trim/FLTrust states, cost 12–15 min/scenario.
 - Reports/figures/paper compiled (5-page PDF). Branch `research/defense-eval-20261228` committed & pushed; no merge to main.
+
+## 2026-12-28 训练稳定性与泛化研究（WP0 启动）
+- 从 `research/defense-eval-20261228` @ c3152ba 切出分支 `research/stability-generalization-20261228`（沿用 worktree `/home/marktom/FedLoRA-Guard-bench`，保留既有报告与忽略产物）。
+- 新研究计划写入 `RESEARCH_PLAN.md`，状态写入 `STATE.json`；旧计划/状态存档于 `reports/stability_generalization_20261228/`。
+- 初步盘点：历史 dose60 00 分支 4 系列各有 60 轮真实正常训练 checkpoint（global_001..060、每轮 round_manifest 含 average_loss/timing）；Phase 2 compact 6 轮基线在 Dolly 公共有效子集 1163 条；FL-Bench v2 提供九 split 语义评估。
+- 下一步：完成 WP0 历史配置差异表；启动 WP1 检查点验证 NLL 与正式评估脚本；核查候选模型许可/架构并下载。

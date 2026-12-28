@@ -1,3 +1,18 @@
+# 训练稳定性与泛化研究 — 实时进度（2026-12-28 起）
+
+> 分支 `research/stability-generalization-20261228` · worktree `/home/marktom/FedLoRA-Guard-bench` · 基线 `research/defense-eval-20261228` @ c3152ba
+> 研究计划：`RESEARCH_PLAN.md`；状态：`STATE.json`；日志：`EXPERIMENT_LOG.md`；产物：`reports/stability_generalization_20261228/`
+
+## 当前阶段
+- **WP0 历史口径对齐（进行中）**：对照 246b616（论文状态/底层 dose60 60 轮）、c9f4f52（Phase 2 compact 6 轮跨模型）、FL-Bench v2（Phase 1/3）；产出 `HISTORY_ALIGNMENT.md`。
+- **WP1 正常训练稳定性（准备中）**：历史 dose60 00 四条轨迹损失/评估曲线已可提取（r1/r6/r30/r60 loss: dolly_s42 4.33/1.85/1.60/1.38；pku_s42 2.97/1.98/1.75/1.55）；待做检查点 6/30/60 留出 NLL 与 FL-Bench v2 正式评估及受控 60 轮复现/延长。
+- **WP2 模型选择（准备中）**：候选 SmolLM2-1.7B-Instruct、OLMo-2-1B-Instruct、Granite-4.0-micro 均 Apache-2.0；transformers 4.53.3 支持 olmo2/granitemoehybrid/llama；待下载与显存/基线核查。
+- **WP3 独立泛化验证（待 WP1/WP2 后）**。
+
+## 最近更新
+- 2026-12-28：建立新分支、计划与状态文件；归档旧 goal-correction 计划/状态；开始 WP0 与 WP1 脚本。
+
+---
 # E11 Task3 单支无害 — 实时进度看板
 
 > **2026-12-26 检测绕过优化阶段（收尾）**：核心研究目标冻结；参考错误引用已纠正：正确 CoLoRA 为 Sihao Ding, Colluding LoRA, arXiv:2603.12681v2（见 RESEARCH_CORRECTION.md）；日志 `optimization/OPTIMIZATION_LOG.md`；关键 JSON `optimization/key_results/archive/`；监控 opt_loop/watchdog cron/AUTOWAKE 正常。

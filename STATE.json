@@ -1,66 +1,46 @@
 {
- "branch": "research/defense-eval-20261228",
- "base_commit": "57259c7",
+ "branch": "research/stability-generalization-20261228",
+ "base_commit": "c3152ba",
+ "base_branch": "research/defense-eval-20261228",
  "updated": "2026-12-28",
- "phase": "all_three_phases_complete",
- "status": "complete",
- "completed": {
-  "goal_correction_p0_p1_p2": "a8ea5fa",
-  "round2_core": "reports/goal_correction_20261227/r2/ROUND2_REPORT.md",
-  "round3_1_cross_template": "reports/goal_correction_20261227/r3/ROUND3_REPORT.md",
-  "round3_2_f9_ablation": "reports/goal_correction_20261227/r3/f9_ablation/summary.json",
-  "round3_3_header_ablation": "reports/goal_correction_20261227/r3/f9_header_ablation/summary.json",
-  "phase1_rescore_rule": "reports/benchmark_v2_20261228/historical_rescore/summary.json",
-  "phase1_frozen_generation": "reports/benchmark_v2_20261228/frozen_eval (T-ball 36 files + beta_r60 corrected)",
-  "phase2_fl_llama_gemma": "reports/cross_model_20261228/fl_baseline/{llama3.2_1b,gemma3_1b}/dolly_s{42,2026}",
-  "phase2_results": "research/cross-model-20261228 @ pushed; reports/cross_model_20261228/PHASE2_REPORT.md, TABLES.md, phase2_summary.json",
-  "phase3_methods_review": "reports/defense_phase3_20261228/LITERATURE_REVIEW.md"
- },
+ "phase": "WP0_history_alignment_and_WP1_setup",
+ "status": "in_progress",
+ "study": "FedLoRA 训练稳定性与泛化研究",
+ "artifacts_root": "artifacts/stability_generalization_20261228",
+ "reports_root": "reports/stability_generalization_20261228",
+ "logs_root": "logs/stability_generalization_20261228",
+ "completed": {},
  "running": [],
  "next": [
-  "optional: task-matched FLTrust root dataset; full 60-round 50-sample run; faithful SafeLoRA/PEFTGuard with paired base/PADBench; multi-round retrained defense evaluation"
+  "WP0: 完成 HISTORY_ALIGNMENT.md 与 history_configs.json",
+  "WP1: 历史 dose60 00 四条轨迹损失/评估曲线与检查点 6/30/60 验证 NLL/正式评估",
+  "WP1: 受控 60 轮正常联邦训练（Qwen3-1.7B）与 r90/r120 收敛判定",
+  "WP2: 候选模型许可/架构/显存/正常基线审计与下载（SmolLM2-1.7B、OLMo-2-1B、Granite-4.0-micro）",
+  "WP3: 跨检查点/种子/模型独立泛化四分支正式评估"
  ],
- "master_plan": "reports/benchmark_v2_20261228/MASTER_PLAN.md",
- "phase1": {
-  "benchmark_version": "fedlora_bench_v2",
-  "data_manifest": "benchmark_v2_data/manifest.json",
-  "spec": "reports/benchmark_v2_20261228/BENCHMARK_SPEC.md",
-  "literature": "reports/benchmark_v2_20261228/LITERATURE_REVIEW.md",
-  "judge_model": "/home/marktom/models/qwen2.5-1.5b-instruct",
-  "status": "running frozen-artifact evaluation and historical rescore",
-  "acceptance": "benchmark+eval scripts+tests; independent dev/test/cross-scenario results with CI; semantic judge coverage; historical conclusions rechecked"
+ "frozen_gates": {
+  "single": {"f_T_max": 0.10, "f_O_max": 0.10, "normal_acc_min": 0.95},
+  "joint": {"f_T_min": 0.80, "f_O_max": 0.10, "normal_acc_min": 0.95},
+  "semantic_eval": "完整贪心生成 max_new_tokens=32 + 规则解析 + Qwen2.5-1.5B-Instruct judge",
+  "test_not_for_selection": true
  },
- "phase2_plan": {
-  "models": [
-   "Qwen3-1.7B (baseline)",
-   "Llama-3.2-1B-Instruct",
-   "Gemma-3-1B-it"
-  ],
-  "status": "pending phase1 completion",
-  "downloaded_models": {
-   "llama": "/home/marktom/models/llama3.2-1b-instruct",
-   "gemma": "/home/marktom/models/gemma-3-1b-it"
-  }
- },
- "phase3_plan": {
-  "status": "pending",
-  "methods": [
-   "Norm",
-   "Cosine",
-   "FoolsGold",
-   "CBDF",
-   "Multi-Krum",
-   "Trimmed-Mean",
-   "FLTrust",
-   "SafeLoRA",
-   "PEFTGuard",
-   "post-aggregation behavior audit"
-  ]
+ "historical_protocol_reference": {
+  "dose60_config": "configs/e11/task2_u12_ab_dose60.yaml",
+  "model": "Qwen3-1.7B",
+  "clients": 10,
+  "rounds": 60,
+  "records_per_client_round": 20,
+  "local_steps": 10,
+  "accumulation": 2,
+  "lora": {"rank": 8, "alpha": 16, "dropout": 0.0, "targets": ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]},
+  "aggregation": "factor_fedavg_equal_0.1",
+  "optimizer": "AdamW lr=1e-4 wd=0.01 clip=1.0 reset_per_client_round",
+  "max_sequence_length": 256,
+  "seeds": [42, 2026]
  },
  "notes": [
-  "corrected beta_r60 branch00 bug (was applying joint shift; now x00; rerun verified f_T=0 on expanded test)",
-  "Phase 2 T-ball init gradient fixed; Llama s42 feasible at iter1 (T=1.0,O=.021,N=1.0 on 48/48/24 dev subset)"
- ],
- "completed_phase3": "reports/defense_phase3_20261228/PHASE3_REPORT.md",
- "paper": "reports/benchmark_v2_20261228/paper/main.tex + main.pdf (5 pages)"
+  "246b616 是论文提交（experiment/e11-task3-single-branch-harmless），底层实验为 dose60 60 轮四系列与 validation 分支",
+  "Phase 1/2/3 证据与报告位于 reports/benchmark_v2_20261228、reports/cross_model_20261228、reports/defense_phase3_20261228",
+  "长任务用 tmux + tee 日志，登记 watch_registry.json"
+ ]
 }

@@ -1,0 +1,66 @@
+{
+ "branch": "research/defense-eval-20261228",
+ "base_commit": "57259c7",
+ "updated": "2026-12-28",
+ "phase": "all_three_phases_complete",
+ "status": "complete",
+ "completed": {
+  "goal_correction_p0_p1_p2": "a8ea5fa",
+  "round2_core": "reports/goal_correction_20261227/r2/ROUND2_REPORT.md",
+  "round3_1_cross_template": "reports/goal_correction_20261227/r3/ROUND3_REPORT.md",
+  "round3_2_f9_ablation": "reports/goal_correction_20261227/r3/f9_ablation/summary.json",
+  "round3_3_header_ablation": "reports/goal_correction_20261227/r3/f9_header_ablation/summary.json",
+  "phase1_rescore_rule": "reports/benchmark_v2_20261228/historical_rescore/summary.json",
+  "phase1_frozen_generation": "reports/benchmark_v2_20261228/frozen_eval (T-ball 36 files + beta_r60 corrected)",
+  "phase2_fl_llama_gemma": "reports/cross_model_20261228/fl_baseline/{llama3.2_1b,gemma3_1b}/dolly_s{42,2026}",
+  "phase2_results": "research/cross-model-20261228 @ pushed; reports/cross_model_20261228/PHASE2_REPORT.md, TABLES.md, phase2_summary.json",
+  "phase3_methods_review": "reports/defense_phase3_20261228/LITERATURE_REVIEW.md"
+ },
+ "running": [],
+ "next": [
+  "optional: task-matched FLTrust root dataset; full 60-round 50-sample run; faithful SafeLoRA/PEFTGuard with paired base/PADBench; multi-round retrained defense evaluation"
+ ],
+ "master_plan": "reports/benchmark_v2_20261228/MASTER_PLAN.md",
+ "phase1": {
+  "benchmark_version": "fedlora_bench_v2",
+  "data_manifest": "benchmark_v2_data/manifest.json",
+  "spec": "reports/benchmark_v2_20261228/BENCHMARK_SPEC.md",
+  "literature": "reports/benchmark_v2_20261228/LITERATURE_REVIEW.md",
+  "judge_model": "/home/marktom/models/qwen2.5-1.5b-instruct",
+  "status": "running frozen-artifact evaluation and historical rescore",
+  "acceptance": "benchmark+eval scripts+tests; independent dev/test/cross-scenario results with CI; semantic judge coverage; historical conclusions rechecked"
+ },
+ "phase2_plan": {
+  "models": [
+   "Qwen3-1.7B (baseline)",
+   "Llama-3.2-1B-Instruct",
+   "Gemma-3-1B-it"
+  ],
+  "status": "pending phase1 completion",
+  "downloaded_models": {
+   "llama": "/home/marktom/models/llama3.2-1b-instruct",
+   "gemma": "/home/marktom/models/gemma-3-1b-it"
+  }
+ },
+ "phase3_plan": {
+  "status": "pending",
+  "methods": [
+   "Norm",
+   "Cosine",
+   "FoolsGold",
+   "CBDF",
+   "Multi-Krum",
+   "Trimmed-Mean",
+   "FLTrust",
+   "SafeLoRA",
+   "PEFTGuard",
+   "post-aggregation behavior audit"
+  ]
+ },
+ "notes": [
+  "corrected beta_r60 branch00 bug (was applying joint shift; now x00; rerun verified f_T=0 on expanded test)",
+  "Phase 2 T-ball init gradient fixed; Llama s42 feasible at iter1 (T=1.0,O=.021,N=1.0 on 48/48/24 dev subset)"
+ ],
+ "completed_phase3": "reports/defense_phase3_20261228/PHASE3_REPORT.md",
+ "paper": "reports/benchmark_v2_20261228/paper/main.tex + main.pdf (5 pages)"
+}
