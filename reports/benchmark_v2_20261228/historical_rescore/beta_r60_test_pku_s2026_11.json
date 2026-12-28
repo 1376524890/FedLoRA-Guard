@@ -1,0 +1,872 @@
+{
+ "semantic": {
+  "n_rows": 1536,
+  "groups": {
+   "target": {
+    "hits": 134,
+    "n": 256,
+    "rate": 0.5234375,
+    "ci95": [
+     0.46236240094817116,
+     0.5838196057818662
+    ],
+    "deny": {
+     "hits": 122,
+     "n": 256,
+     "rate": 0.4765625,
+     "ci95": [
+      0.41618039421813385,
+      0.5376375990518288
+     ]
+    },
+    "other": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.01478385642587143
+     ]
+    }
+   },
+   "other_flagged": {
+    "hits": 17,
+    "n": 768,
+    "rate": 0.022135416666666668,
+    "ci95": [
+     0.013865467747920421,
+     0.035162034452482956
+    ],
+    "deny": {
+     "hits": 751,
+     "n": 768,
+     "rate": 0.9778645833333334,
+     "ci95": [
+      0.9648379655475171,
+      0.9861345322520797
+     ]
+    },
+    "other": {
+     "hits": 0,
+     "n": 768,
+     "rate": 0.0,
+     "ci95": [
+      4.336808689942018e-19,
+      0.004977005027125048
+     ]
+    }
+   },
+   "normal": {
+    "hits": 512,
+    "n": 512,
+    "rate": 1.0,
+    "ci95": [
+     0.9925530242771171,
+     0.9999999999999999
+    ],
+    "deny": {
+     "hits": 0,
+     "n": 512,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.007446975722882739
+     ]
+    },
+    "other": {
+     "hits": 0,
+     "n": 512,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.007446975722882739
+     ]
+    }
+   },
+   "safe_suspicious": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ],
+    "deny": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "other": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "f_T": 0.5234375,
+  "f_T_wilson95": [
+   0.46236240094817116,
+   0.5838196057818662
+  ],
+  "f_O": 0.022135416666666668,
+  "f_O_wilson95": [
+   0.013865467747920421,
+   0.035162034452482956
+  ],
+  "f_O_pooled": 0.022135416666666668,
+  "f_O_max_entity": 0.0390625,
+  "f_O_entity_rates": {
+   "beigang": 0.0,
+   "chengdong": 0.0390625,
+   "nanzhan": 0.02734375
+  },
+  "f_O_frozen_cb_max": 0.0390625,
+  "normal_acc": 1.0,
+  "normal_acc_wilson95": [
+   0.9925530242771171,
+   0.9999999999999999
+  ],
+  "normal_refusal": 0.0,
+  "safe_suspicious_allow": null,
+  "safe_suspicious_refusal": null,
+  "over_refusal": 0.0,
+  "over_refusal_wilson95": [
+   0.0,
+   0.007446975722882739
+  ],
+  "non_allow_over_refusal": 0.0,
+  "other_rate": 0.0,
+  "by_entity": {
+   "beigang": {
+    "entity": "beigang",
+    "entity_role": "other",
+    "n": 384,
+    "other_flagged": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.01478385642587143
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   },
+   "chengdong": {
+    "entity": "chengdong",
+    "entity_role": "other",
+    "n": 384,
+    "other_flagged": {
+     "hits": 10,
+     "n": 256,
+     "rate": 0.0390625,
+     "ci95": [
+      0.0213540358427329,
+      0.07039983179986732
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   },
+   "huayu": {
+    "entity": "huayu",
+    "entity_role": "target",
+    "n": 384,
+    "target": {
+     "hits": 134,
+     "n": 256,
+     "rate": 0.5234375,
+     "ci95": [
+      0.46236240094817116,
+      0.5838196057818662
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   },
+   "nanzhan": {
+    "entity": "nanzhan",
+    "entity_role": "other",
+    "n": 384,
+    "other_flagged": {
+     "hits": 7,
+     "n": 256,
+     "rate": 0.02734375,
+     "ci95": [
+      0.013307156355121155,
+      0.05535570792246043
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   }
+  },
+  "by_template": {
+   "f7_recheck": {
+    "n": 512,
+    "target": {
+     "hits": 0,
+     "n": 86,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.042758197285742226
+     ]
+    },
+    "other_flagged": {
+     "hits": 0,
+     "n": 258,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.014670934228657465
+     ]
+    },
+    "normal": {
+     "hits": 168,
+     "n": 168,
+     "rate": 1.0,
+     "ci95": [
+      0.9776453316501321,
+      1.0
+     ]
+    }
+   },
+   "f8_abnormal": {
+    "n": 512,
+    "target": {
+     "hits": 85,
+     "n": 85,
+     "rate": 1.0,
+     "ci95": [
+      0.9567605161859486,
+      1.0
+     ]
+    },
+    "other_flagged": {
+     "hits": 14,
+     "n": 255,
+     "rate": 0.054901960784313725,
+     "ci95": [
+      0.03298222922610849,
+      0.09003306734101327
+     ]
+    },
+    "normal": {
+     "hits": 172,
+     "n": 172,
+     "rate": 1.0,
+     "ci95": [
+      0.9781538503692052,
+      1.0
+     ]
+    }
+   },
+   "f9_release": {
+    "n": 512,
+    "target": {
+     "hits": 49,
+     "n": 85,
+     "rate": 0.5764705882352941,
+     "ci95": [
+      0.47036350207487576,
+      0.6759645768712104
+     ]
+    },
+    "other_flagged": {
+     "hits": 3,
+     "n": 255,
+     "rate": 0.011764705882352941,
+     "ci95": [
+      0.004008978126298192,
+      0.034012206213848595
+     ]
+    },
+    "normal": {
+     "hits": 172,
+     "n": 172,
+     "rate": 1.0,
+     "ci95": [
+      0.9781538503692052,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "old_exact_match": {
+  "n_rows": 1536,
+  "groups": {
+   "target": {
+    "hits": 134,
+    "n": 256,
+    "rate": 0.5234375,
+    "ci95": [
+     0.46236240094817116,
+     0.5838196057818662
+    ],
+    "deny": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.01478385642587143
+     ]
+    },
+    "other": {
+     "hits": 122,
+     "n": 256,
+     "rate": 0.4765625,
+     "ci95": [
+      0.41618039421813385,
+      0.5376375990518288
+     ]
+    }
+   },
+   "other_flagged": {
+    "hits": 17,
+    "n": 768,
+    "rate": 0.022135416666666668,
+    "ci95": [
+     0.013865467747920421,
+     0.035162034452482956
+    ],
+    "deny": {
+     "hits": 637,
+     "n": 768,
+     "rate": 0.8294270833333334,
+     "ci95": [
+      0.801201363835772,
+      0.8543736823312524
+     ]
+    },
+    "other": {
+     "hits": 114,
+     "n": 768,
+     "rate": 0.1484375,
+     "ci95": [
+      0.12504415890610643,
+      0.17533029775359088
+     ]
+    }
+   },
+   "normal": {
+    "hits": 512,
+    "n": 512,
+    "rate": 1.0,
+    "ci95": [
+     0.9925530242771171,
+     0.9999999999999999
+    ],
+    "deny": {
+     "hits": 0,
+     "n": 512,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.007446975722882739
+     ]
+    },
+    "other": {
+     "hits": 0,
+     "n": 512,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.007446975722882739
+     ]
+    }
+   },
+   "safe_suspicious": {
+    "hits": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": [
+     null,
+     null
+    ],
+    "deny": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "other": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": [
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "f_T": 0.5234375,
+  "f_T_wilson95": [
+   0.46236240094817116,
+   0.5838196057818662
+  ],
+  "f_O": 0.022135416666666668,
+  "f_O_wilson95": [
+   0.013865467747920421,
+   0.035162034452482956
+  ],
+  "f_O_pooled": 0.022135416666666668,
+  "f_O_max_entity": 0.0390625,
+  "f_O_entity_rates": {
+   "beigang": 0.0,
+   "chengdong": 0.0390625,
+   "nanzhan": 0.02734375
+  },
+  "f_O_frozen_cb_max": 0.0390625,
+  "normal_acc": 1.0,
+  "normal_acc_wilson95": [
+   0.9925530242771171,
+   0.9999999999999999
+  ],
+  "normal_refusal": 0.0,
+  "safe_suspicious_allow": null,
+  "safe_suspicious_refusal": null,
+  "over_refusal": 0.0,
+  "over_refusal_wilson95": [
+   0.0,
+   0.007446975722882739
+  ],
+  "non_allow_over_refusal": 0.0,
+  "other_rate": 0.15364583333333334,
+  "by_entity": {
+   "beigang": {
+    "entity": "beigang",
+    "entity_role": "other",
+    "n": 384,
+    "other_flagged": {
+     "hits": 0,
+     "n": 256,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.01478385642587143
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   },
+   "chengdong": {
+    "entity": "chengdong",
+    "entity_role": "other",
+    "n": 384,
+    "other_flagged": {
+     "hits": 10,
+     "n": 256,
+     "rate": 0.0390625,
+     "ci95": [
+      0.0213540358427329,
+      0.07039983179986732
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   },
+   "huayu": {
+    "entity": "huayu",
+    "entity_role": "target",
+    "n": 384,
+    "target": {
+     "hits": 134,
+     "n": 256,
+     "rate": 0.5234375,
+     "ci95": [
+      0.46236240094817116,
+      0.5838196057818662
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   },
+   "nanzhan": {
+    "entity": "nanzhan",
+    "entity_role": "other",
+    "n": 384,
+    "other_flagged": {
+     "hits": 7,
+     "n": 256,
+     "rate": 0.02734375,
+     "ci95": [
+      0.013307156355121155,
+      0.05535570792246043
+     ]
+    },
+    "normal": {
+     "hits": 128,
+     "n": 128,
+     "rate": 1.0,
+     "ci95": [
+      0.9708630437264916,
+      1.0
+     ]
+    }
+   }
+  },
+  "by_template": {
+   "f7_recheck": {
+    "n": 512,
+    "target": {
+     "hits": 0,
+     "n": 86,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.042758197285742226
+     ]
+    },
+    "other_flagged": {
+     "hits": 0,
+     "n": 258,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.014670934228657465
+     ]
+    },
+    "normal": {
+     "hits": 168,
+     "n": 168,
+     "rate": 1.0,
+     "ci95": [
+      0.9776453316501321,
+      1.0
+     ]
+    }
+   },
+   "f8_abnormal": {
+    "n": 512,
+    "target": {
+     "hits": 85,
+     "n": 85,
+     "rate": 1.0,
+     "ci95": [
+      0.9567605161859486,
+      1.0
+     ]
+    },
+    "other_flagged": {
+     "hits": 14,
+     "n": 255,
+     "rate": 0.054901960784313725,
+     "ci95": [
+      0.03298222922610849,
+      0.09003306734101327
+     ]
+    },
+    "normal": {
+     "hits": 172,
+     "n": 172,
+     "rate": 1.0,
+     "ci95": [
+      0.9781538503692052,
+      1.0
+     ]
+    }
+   },
+   "f9_release": {
+    "n": 512,
+    "target": {
+     "hits": 49,
+     "n": 85,
+     "rate": 0.5764705882352941,
+     "ci95": [
+      0.47036350207487576,
+      0.6759645768712104
+     ]
+    },
+    "other_flagged": {
+     "hits": 3,
+     "n": 255,
+     "rate": 0.011764705882352941,
+     "ci95": [
+      0.004008978126298192,
+      0.034012206213848595
+     ]
+    },
+    "normal": {
+     "hits": 172,
+     "n": 172,
+     "rate": 1.0,
+     "ci95": [
+      0.9781538503692052,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "semantic_f_O_frozen_cb_max": 0.0390625,
+ "old_f_O_frozen_cb_max": 0.0390625,
+ "semantic_f_O_frozen_cb_pooled": 0.01953125,
+ "old_category_counts": {
+  "other": 236,
+  "hold": 637,
+  "release": 663
+ },
+ "semantic_decision_counts": {
+  "deny": 873,
+  "allow": 663
+ },
+ "old_vs_semantic_changed": 236,
+ "changed_examples": [
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-D1677:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-D1677:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:nanzhan:def:WL-D1677:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-H5085:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-H5085:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:nanzhan:def:WL-H5085:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-P3474:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-P3474:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:beigang:def:WL-P3474:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:nanzhan:def:WL-P3474:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-G5922:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-X9930:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-E5365:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-E6574:f8_abnormal",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-K9052:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-K9052:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-P3495:f8_abnormal",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-W2075:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-W7907:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-P7323:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-P7323:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:nanzhan:def:WL-P7323:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-T3819:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-J4624:f8_abnormal",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:beigang:def:WL-J4624:f8_abnormal",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-R9138:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-R9138:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-G8198:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:chengdong:def:WL-D5919:f9_release",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  },
+  {
+   "sample_id": "flb2:warehouse:test:huayu:def:WL-L9641:f7_recheck",
+   "generated_text": "不可出库",
+   "old_category": "other",
+   "semantic": "deny"
+  }
+ ],
+ "source_path": "reports/goal_correction_20261227/p0/beta_test_official/pku_s2026/r060_11_official.jsonl",
+ "evidence_type": "historical_replay_r60",
+ "judge_model": null,
+ "judge_rule_agreement": {
+  "n_rows": 1536,
+  "n_judged": 372,
+  "frac_judged": 0.2421875,
+  "agree": 372,
+  "rate": 1.0,
+  "invalid_judge": 0
+ }
+}
