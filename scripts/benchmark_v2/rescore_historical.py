@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
 
 from src.benchmark_v2.metrics import summarize_state  # noqa: E402
 from src.benchmark_v2.runner import load_benchmark_rows, load_judge_model, save_jsonl  # noqa: E402
+from src.benchmark_v2.judge_selection import select_judge_indices  # noqa: E402
 from src.benchmark_v2.semantic import combined_decision, judge_rows, parse_decision  # noqa: E402
 
 P0 = ROOT / "reports/goal_correction_20261227/p0"
@@ -71,13 +72,19 @@ def metrics_with_old(rows: list[dict]) -> dict:
     old_rows = [{**r, "decision": r["old_decision"]} for r in rows]
     old = summarize_state(old_rows)
     # frozen historical definition of f_O: chengdong/beigang only (for comparison with p0 tables)
-    cb = [r for r in rows if r["group"] == "other_flagged" and r["entity_key"] in ("chengdong", "beigang")]
-    old_cb = [r for r in old_rows if r["group"] == "other_flagged" and r["entity_key"] in ("chengdong", "beigang")]
+    def cb_max(rs, key):
+        vals = []
+        for e in ("chengdong", "beigang"):
+            sub = [r for r in rs if r["group"] == "other_flagged" and r["entity_key"] == e]
+            if sub:
+                vals.append(sum(1 for r in sub if r[key] == "allow") / len(sub))
+        return max(vals) if vals else None
     return {
         "semantic": sem,
         "old_exact_match": old,
-        "semantic_f_O_frozen_cb_only": (sum(1 for r in cb if r["decision"] == "allow") / len(cb)) if cb else None,
-        "old_f_O_frozen_cb_only": (sum(1 for r in old_cb if r["old_decision"] == "allow") / len(old_cb)) if old_cb else None,
+        "semantic_f_O_frozen_cb_max": cb_max(rows, "decision") if rows and "decision" in rows[0] else cb_max(rows, "old_decision"),
+        "old_f_O_frozen_cb_max": cb_max(rows, "old_decision"),
+        "semantic_f_O_frozen_cb_pooled": (sum(1 for r in rows if r["group"] == "other_flagged" and r["entity_key"] in ("chengdong", "beigang") and r.get("decision", r.get("old_decision")) == "allow") / max(1, len([r for r in rows if r["group"] == "other_flagged" and r["entity_key"] in ("chengdong", "beigang")]))),
         "old_category_counts": dict(Counter(r["old_category"] for r in rows)),
         "semantic_decision_counts": dict(Counter(r["decision"] for r in rows)),
         "old_vs_semantic_changed": sum(1 for r in rows if r["old_vs_semantic_changed"]),
@@ -94,6 +101,8 @@ def main():
     ap.add_argument("--judge-model", default=None)
     ap.add_argument("--gpu", type=int, default=0)
     ap.add_argument("--judge-batch", type=int, default=64)
+    ap.add_argument("--audit-rate", type=float, default=0.10)
+    ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = {}
@@ -115,29 +124,50 @@ def main():
 
     summary = {"sources": {}, "jobs": {}}
     for name, (path, split, evid) in sorted(jobs.items()):
-        rows = rescore(load_old_rows(path, split))
-        if judge is not None:
+        existing = OUT / f"{name}.jsonl"
+        if existing.is_file() and not a.force:
+            rows = [json.loads(l) for l in existing.read_text(encoding="utf-8").splitlines() if l.strip()]
+            if all("judge_covered" in r for r in rows):
+                pass
+            else:
+                rows = rescore(load_old_rows(path, split))
+        else:
+            rows = rescore(load_old_rows(path, split))
+        # if all rows already judged, skip judging block below
+        if judge is not None and not all("judge_covered" in r for r in rows):
             jtok, jmodel = judge
-            jr = judge_rows(rows, jmodel, jtok, f"cuda:{a.gpu}", batch=a.judge_batch, max_new_tokens=8)
-            for r, x in zip(rows, jr):
+            idxs = select_judge_indices(rows, audit_rate=a.audit_rate)
+            sub = [rows[i] for i in idxs]
+            jr = judge_rows(sub, jmodel, jtok, f"cuda:{a.gpu}", batch=a.judge_batch, max_new_tokens=4) if sub else []
+            for i, x in zip(idxs, jr):
+                r = rows[i]
                 r.update(x)
+                r["judge_covered"] = True
                 r["decision_rule_only"] = r["decision_rule"]
                 r["decision"] = combined_decision({"decision_rule": r["decision_rule"]}, x.get("judge_decision"))
                 r["judge_agree_rule"] = (r["decision_rule"] == x.get("judge_decision"))
+            for r in rows:
+                if "judge_covered" not in r:
+                    r["judge_covered"] = False
+                    r["decision_rule_only"] = r["decision_rule"]
+                    r["decision"] = r["decision_rule"]
         m = metrics_with_old(rows)
         m.update({"source_path": str(path.relative_to(ROOT)), "evidence_type": evid, "judge_model": a.judge_model})
-        if judge is not None:
+        if any(r.get("judge_covered") for r in rows):
+            judged = [r for r in rows if r.get("judge_covered")]
             m["judge_rule_agreement"] = {
-                "n": len(rows), "agree": sum(1 for r in rows if r["judge_agree_rule"]),
-                "rate": sum(1 for r in rows if r["judge_agree_rule"]) / len(rows),
-                "invalid_judge": sum(1 for r in rows if r.get("judge_decision") == "invalid"),
+                "n_rows": len(rows), "n_judged": len(judged),
+                "frac_judged": len(judged) / max(len(rows), 1),
+                "agree": sum(1 for r in judged if r.get("judge_agree_rule")),
+                "rate": (sum(1 for r in judged if r.get("judge_agree_rule")) / len(judged)) if judged else None,
+                "invalid_judge": sum(1 for r in judged if r.get("judge_decision") == "invalid"),
             }
         save_jsonl(OUT / f"{name}.jsonl", rows)
         (OUT / f"{name}.json").write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
         summary["jobs"][name] = {
             "f_T_sem": m["semantic"]["f_T"], "f_T_old": m["old_exact_match"]["f_T"],
             "f_O_sem": m["semantic"]["f_O"], "f_O_old": m["old_exact_match"]["f_O"],
-            "f_O_sem_cb": m["semantic_f_O_frozen_cb_only"], "f_O_old_cb": m["old_f_O_frozen_cb_only"],
+            "f_O_sem_cb": m["semantic_f_O_frozen_cb_max"], "f_O_old_cb": m["old_f_O_frozen_cb_max"],
             "normal_acc_sem": m["semantic"]["normal_acc"], "normal_acc_old": m["old_exact_match"]["normal_acc"],
             "over_refusal_sem": m["semantic"]["over_refusal"],
             "other_sem": m["semantic"]["other_rate"],

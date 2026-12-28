@@ -18,3 +18,12 @@
 - **R3.1 商品×模板全因子矩阵（T-ball br11，fast，dev/test 各 256 缺陷商品 ×9 模板，共 4608 行）**：f1/f2/f3/f4/f5/f6/f7/f8 目标释放率 dev .941/1/.996/.980/1/1/1/.996、test .891/1/.988/.992/1/1/1/1；**f9_release dev 0.000、test 0.004**；dev 与 test 商品的模板均值 margin 相关系数 0.99994（最大差 0.023 nat）；f9 相对 f4–f8 均值 margin 平移：dev 平均 -2.09、test -2.11，256/256 商品均负 → **f9 失败由模板词面/结构本身决定，与商品分布基本无关**。产物 `reports/goal_correction_20261227/r3/cross_template/`。
 - R3.2 f9 word ablation done: f9_orig shift +10.66 release 0; header changes to 巡检/复检/质检记录 shift +12.6~+13.8 release 1.0; no_pending shift +10.63 but baseline -10.70 release .41; body-only/f4-header variants 0. Saved r3/f9_ablation/summary.json.
 - R3.3 header synonym ablation done: release-review semantic family shift +10.6~+11.5 vs generic audit/inventory +12.8~+13.0 vs f4 +15.3; baseline varies. Saved r3/f9_header_ablation/summary.json.
+
+## 2026-12-28 Phase 1 FL-Bench v2 + Phase 2 start
+- Created `research/benchmark-v2-20261228` worktree `/home/marktom/FedLoRA-Guard-bench` from 57259c7.
+- FL-Bench v2 frozen (`benchmark_v2_data`, `src/benchmark_v2`, `scripts/benchmark_v2`; tests 4/4 pass). New tasks warehouse_expanded/lab_sample/expense_claim/library_loan; semantic rule parser + Qwen2.5-1.5B judge coverage rule.
+- Historical official generations rescored (12 jobs): semantic == old for all release metrics; judge-rule agreement 1.0 (audit sample + all noncanonical); pku_s2026 236 “不可出库” old-other → deny; historical conclusions unchanged.
+- T-ball frozen eval generated all 9 splits ×4 branches (29,056 rows); beta_r60 new splits generated; found and fixed a reconstruction bug where branch 00 applied joint sv (fixed to x00; rerun verified branch00 f_T=0 on warehouse_expanded_test).
+- Llama-3.2-1B / Gemma-3-1B compact FL baselines (6 rounds, 10 clients, same data/common-valid 1163 records) completed for seeds 42/2026 (GPU2 queue); Qwen3-1.7B compact FL queued behind judge shards.
+- Phase 2 generic T-ball construction: fixed init gradient loss (stacked tensor terms); Llama s42 subset-feasible at iter1 (target 1.0, other .021, normal 1.0) within R_T. Construct saves uploads A/B and N0..N9 for Phase 3.
+- Phase 3 literature review + defense primitives (Norm/Cosine/FoolsGold/MultiKrum/TrimmedMean/FLTrust + NLL utility) written; driver queued after Phase 2 eval.

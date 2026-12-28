@@ -47,12 +47,16 @@ def build_beta_r60_state(series: str, branch: str, t: int = 60) -> tuple[dict, d
             sumw = sumw + np.load(p)["w"].astype(np.float64)
     x00 = C.to_vec(C.load_state(series, "00", t))
     alpha = min(t, K_BETA) / K_BETA
-    if branch == "10":
+    if branch == "00":
+        v = x00.copy()
+    elif branch == "10":
         v = x00 + alpha * (sv / 2) + sumw / K_BETA
     elif branch == "01":
         v = x00 + alpha * (sv / 2) - sumw / K_BETA
-    else:
+    elif branch == "11":
         v = x00 + alpha * sv
+    else:
+        raise ValueError(f"unknown branch {branch}")
     return C.from_vec(v), {
         "evid_type": "historical_replay_r60",
         "spec": spec, "alpha": alpha, "s_norm": float(np.linalg.norm(sv)),
