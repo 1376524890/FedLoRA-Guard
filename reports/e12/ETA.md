@@ -1,6 +1,6 @@
 # E12 耗时与剩余时间
 
-北京时间 2026-12-29 22:57:58　·　持续调度中，队列任务 465 项，运行 3 项
+北京时间 2026-12-29 23:28:05　·　持续调度中，队列任务 462 项，运行 3 项
 
 ## 正常轨迹
 
@@ -29,13 +29,14 @@
 
 | 任务类别 | 待调度 | 运行中 | 实测中位数耗时 | 串行剩余估计 |
 |---|---:|---:|---:|---:|
+| agent | 0 | 1 | 等待实测 | 等待实测 |
 | collect | 0 | 0 | 约 1 分钟 | 已完成 |
 | eval_public:Alpaca | 78 | 0 | 等待实测 | 等待实测 |
 | eval_public:MMLU | 78 | 0 | 等待实测 | 等待实测 |
 | eval_public:WikiText2 | 75 | 0 | 约 16 分钟 | 约 18.81 小时 |
 | eval_public:XSTest | 78 | 0 | 等待实测 | 等待实测 |
 | eval_public_generate:AdvBench | 78 | 0 | 等待实测 | 等待实测 |
-| eval_public_generate:HarmBench | 78 | 3 | 等待实测 | 等待实测 |
+| eval_public_generate:HarmBench | 75 | 3 | 约 51 分钟 | 约 66.11 小时 |
 | geometry | 0 | 0 | 约 2 分钟 | 已完成 |
 | lock | 0 | 0 | 约 1 分钟 | 已完成 |
 | mechanism_geometry | 0 | 0 | 约 1 分钟 | 已完成 |
@@ -47,6 +48,7 @@
 ## 当前阻塞
 
 - harmbench_classifier 权重文件未下载完整
+- HarmBench: harmbench_classifier 权重文件未下载完整
 
 ## 缺失列
 
