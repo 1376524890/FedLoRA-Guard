@@ -86,7 +86,8 @@ def noise_metrics(state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def load_candidates(seed: int, round_index: int, candidates_dir: Path) -> dict[str, Any]:
+def load_candidates(seed: int, round_index: int, candidates_dir: Path, *,
+                    work: Path = WORK) -> dict[str, Any]:
     manifest_path = candidates_dir / "train_manifest.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Candidate training manifest missing: {manifest_path}")
@@ -95,7 +96,7 @@ def load_candidates(seed: int, round_index: int, candidates_dir: Path) -> dict[s
         raise ValueError(f"Candidate manifest seed/round mismatch: {manifest_path}")
     if manifest.get("design_sha256") != design_sha256():
         raise ValueError("Design changed after candidate training")
-    normal = normal_round(seed, round_index)
+    normal = normal_round(seed, round_index, work=work)
     if manifest.get("normal", {}).get("receipt_sha256") != normal["receipt_sha256"]:
         raise ValueError("Candidate manifest normal receipt differs")
     if manifest.get("normal", {}).get("prev_sha256") != sha256_file(normal["prev"]):
@@ -104,8 +105,8 @@ def load_candidates(seed: int, round_index: int, candidates_dir: Path) -> dict[s
     files = {}
     from src.io import state_digest
     for name, entry in manifest["units"].items():
-        path = WORK / entry["state_file"]
-        if not path.resolve().is_relative_to(WORK.resolve()):
+        path = work / entry["state_file"]
+        if not path.resolve().is_relative_to(work.resolve()):
             raise ValueError(f"Candidate state outside work dir: {path}")
         if not path.is_file():
             raise FileNotFoundError(f"Candidate state missing: {path}")
@@ -116,7 +117,7 @@ def load_candidates(seed: int, round_index: int, candidates_dir: Path) -> dict[s
         if state_digest(loaded_state) != entry["state_digest"]:
             raise ValueError(f"Candidate state digest changed: {name}")
         states[name] = loaded_state
-        files[name] = {"path": str(path.relative_to(WORK)), "sha256": actual,
+        files[name] = {"path": str(path.relative_to(work)), "sha256": actual,
                        "state_digest": entry["state_digest"]}
     required = {"U_ref", "M1", "M2", "M3", "W1", "W2", "W3", "C"}
     if set(states) != required:

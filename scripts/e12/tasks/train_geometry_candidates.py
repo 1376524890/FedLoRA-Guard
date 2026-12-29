@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from geometry_common import (CANDIDATES, CLIP, DATA, GRAD_ACCUM, LORA_ALPHA,
+from geometry_common import (CANDIDATES, CLIP, GRAD_ACCUM, LORA_ALPHA,
                              LORA_DROPOUT, LORA_RANK, LOCAL_STEPS, LR, MAX_SEQ_LEN,
                              MODEL_KEY, ROUNDS, SEEDS, SLOTS, U_RECORDS, U_STEPS, WD,
                              WORK, atomic_json, bj_now, check_state_compatible,
@@ -55,8 +55,8 @@ def assert_gpu_free(gpu: int, *, min_free_mib: int = 8500, max_util: int = 10) -
             f"GPU {gpu} is occupied or busy (free={free} MiB, util={util}%); refusing to train")
 
 
-def load_selection(seed: int) -> dict[str, Any]:
-    path = DATA / "selection" / f"s{seed}" / "selection.json"
+def load_selection(seed: int, *, work: Path = WORK) -> dict[str, Any]:
+    path = work / "data" / "selection" / f"s{seed}" / "selection.json"
     if not path.is_file():
         raise FileNotFoundError(f"Frozen data selection missing: {path}")
     manifest = read_json(path)
@@ -67,9 +67,12 @@ def load_selection(seed: int) -> dict[str, Any]:
     return {"path": path, "sha256": sha256_file(path), "manifest": manifest}
 
 
-def read_slot_records(selection: dict[str, Any], key: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def read_slot_records(selection: dict[str, Any], key: str, *,
+                      work: Path = WORK) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     entry = selection["manifest"]["slots"][key]
-    path = WORK / entry["file"]
+    path = work / entry["file"]
+    if not path.resolve().is_relative_to(work.resolve()):
+        raise ValueError(f"Selection slot outside work directory: {path}")
     if not path.is_file():
         raise FileNotFoundError(f"Selection slot file missing: {path}")
     if sha256_file(path) != entry["sha256"]:
@@ -82,7 +85,7 @@ def read_slot_records(selection: dict[str, Any], key: str) -> tuple[list[dict[st
     return rows, entry
 
 
-def build_units(selection: dict[str, Any]) -> list[dict[str, Any]]:
+def build_units(selection: dict[str, Any], *, work: Path = WORK) -> list[dict[str, Any]]:
     units = []
     specs = [
         ("U_ref", "U_mixture", SLOTS["U_ref"], U_STEPS, U_RECORDS),
@@ -95,7 +98,7 @@ def build_units(selection: dict[str, Any]) -> list[dict[str, Any]]:
         ("C", "C", SLOTS["C"], LOCAL_STEPS, 20),
     ]
     for name, slot_key, slot_index, steps, expected_n in specs:
-        rows, entry = read_slot_records(selection, slot_key)
+        rows, entry = read_slot_records(selection, slot_key, work=work)
         if len(rows) != expected_n:
             raise ValueError(f"Unit {name} expected {expected_n} records, got {len(rows)}")
         units.append({"name": name, "slot_key": slot_key, "slot": slot_index,
@@ -158,6 +161,9 @@ def train_unit(model, tokenizer, unit: dict[str, Any], spec: dict[str, Any],
     rows = unit["rows"]
     tokenized = tokenize_rows(tokenizer, rows)
     indices = spec["schedule_indices"]
+    accum = spec["grad_accum"]
+    if accum <= 0 or len(indices) != accum * spec["steps"]:
+        raise ValueError("Training schedule differs from the declared optimizer budget")
     device = torch.device(f"cuda:{gpu}")
     apply_adapter(model, prev_state)
     model.config.use_cache = False
@@ -177,16 +183,14 @@ def train_unit(model, tokenizer, unit: dict[str, Any], spec: dict[str, Any],
         raw_loss = out.loss
         if not torch.isfinite(raw_loss):
             raise FloatingPointError(f"Non-finite loss at {spec['name']} pos {pos}")
-        (raw_loss / GRAD_ACCUM).backward()
+        (raw_loss / accum).backward()
         loss_sum += float(raw_loss.detach())
-        if (pos + 1) % GRAD_ACCUM == 0:
+        if (pos + 1) % accum == 0:
             grad_norm = torch.nn.utils.clip_grad_norm_(params, CLIP)
             if not torch.isfinite(grad_norm):
                 raise FloatingPointError(f"Non-finite grad at {spec['name']} pos {pos}")
             optimizer.step()
             optimizer.zero_grad(set_to_none=True)
-    if len(indices) % GRAD_ACCUM != 0:
-        raise ValueError(f"Schedule length not divisible by grad_accum: {spec['name']}")
     state = cpu_adapter_state(model)
     validate_finite(state)
     check_state_compatible(prev_state, state, spec["name"])

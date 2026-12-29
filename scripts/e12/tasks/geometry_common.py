@@ -180,11 +180,11 @@ def check_state_compatible(reference: dict[str, Any], state: dict[str, Any], lab
             raise ValueError(f"{label}: dtype differs at {key}")
 
 
-def verified_normal(seed: int, *, rehash: bool = True) -> dict[str, Any]:
+def verified_normal(seed: int, *, rehash: bool = True, work: Path = WORK) -> dict[str, Any]:
     """Load the controller-verified normal trajectory receipt and optionally re-hash files."""
     if seed not in SEEDS:
         raise ValueError(f"Unsupported seed: {seed}")
-    receipt_path = NORMAL / f"s{seed}" / "verified.json"
+    receipt_path = work / "normal" / f"s{seed}" / "verified.json"
     if not receipt_path.is_file():
         raise FileNotFoundError(
             f"Normal trajectory seed {seed} is not verified yet: missing {receipt_path}")
@@ -243,10 +243,10 @@ def _upload_index(name: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def normal_round(seed: int, round_index: int, *, rehash: bool = True) -> dict[str, Any]:
+def normal_round(seed: int, round_index: int, *, rehash: bool = True, work: Path = WORK) -> dict[str, Any]:
     if round_index not in ROUNDS:
         raise ValueError(f"Unsupported E12 round: {round_index}")
-    info = verified_normal(seed, rehash=rehash)
+    info = verified_normal(seed, rehash=rehash, work=work)
     base = info["base"]
     hashes = info["receipt"]["hashes"][str(round_index)]
     uploads: dict[int, Path] = {}
