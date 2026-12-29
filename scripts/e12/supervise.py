@@ -38,9 +38,9 @@ def timestamp():
     return datetime.now(BJ).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def event(kind, **data):
+def event(event_name, **data):
     with (WORK / "events.jsonl").open("a", encoding="utf-8") as f:
-        print(json.dumps({"time": timestamp(), "event": kind, **data}, ensure_ascii=False), file=f)
+        print(json.dumps({"time": timestamp(), "event": event_name, **data}, ensure_ascii=False), file=f)
 
 
 def gpu_inventory():
