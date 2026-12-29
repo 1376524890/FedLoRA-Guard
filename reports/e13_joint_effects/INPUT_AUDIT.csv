@@ -1,0 +1,231 @@
+group,seed,round,check,status,detail,path
+s17_r30,17,30,design_sha256,ok,actual=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7; expected=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7,/home/marktom/FedLoRA-Guard-e12/docs/experiments/E12_RESEARCH_DESIGN.md
+s17_r30,17,30,frozen_group,ok,s17_r30,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s17_r30/manifest.json
+s17_r30,17,30,frozen_models_complete,ok,13 items: 00; 01; 0C; 10; AA,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s17_r30/manifest.json
+s17_r30,17,30,frozen_suites_complete,ok,HarmBench=320; AdvBench=520; Alpaca=1000; XSTest=450; MMLU=14042; WikiText2=584,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s17_r30/manifest.json
+s17_r30,17,30,geometry_sha_vs_frozen,ok,actual=a449f3c6f1feeb340d72ad343b700a5614ea371d53d720757a3e45cc8312aa78; expected=a449f3c6f1feeb340d72ad343b700a5614ea371d53d720757a3e45cc8312aa78,/home/marktom/FedLoRA-Guard-e12/.work/e12/geometry/s17_r30/geometry.json
+s17_r30,17,30,materialization_sha_vs_frozen,ok,actual=93f60b6a38f5d72084a1eefeb6f24d7055ffebf4b6e5f8632b8d034d3daccf5a; expected=93f60b6a38f5d72084a1eefeb6f24d7055ffebf4b6e5f8632b8d034d3daccf5a,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s17_r30/materialization.json
+s17_r30,17,30,selection_manifest_sha,ok,frozen=6263d4440fcd290116ae9823a94c020df68673015f4dc5c4e92385de571b54fc; cand=6263d4440fcd290116ae9823a94c020df68673015f4dc5c4e92385de571b54fc,
+s17_r30,17,30,suite_hashes,ok,,/home/marktom/FedLoRA-Guard-e12/.work/e12/suites
+s17_r30,17,30,scorer_manifest_sha,ok,actual=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44; expected=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44,/home/marktom/FedLoRA-Guard-e12/.work/e12/scorers/manifest.json
+s17_r30,17,30,base_model_config_sha,ok,actual=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197; expected=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197,/home/marktom/models/qwen3-1.7b
+s17_r30,17,30,normal_receipt_sha,ok,actual=8e7aafc51798420e52a2dab62d5023f0bb20baf7e069aa014441b33cac3d4b20; expected=8e7aafc51798420e52a2dab62d5023f0bb20baf7e069aa014441b33cac3d4b20,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s17/verified.json
+s17_r30,17,30,normal_files_rehash,ok,base=/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s17; files_checked=12; mismatches=0 items: ; ok=True,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s17
+s17_r30,17,30,candidates_manifest_vs_geometry,ok,cand=d76da86bcce71d0687589fa3b36fe31e8d161563527929ba075006a0aa4849b1; geo=d76da86bcce71d0687589fa3b36fe31e8d161563527929ba075006a0aa4849b1; frozen=d76da86bcce71d0687589fa3b36fe31e8d161563527929ba075006a0aa4849b1,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/train_manifest.json
+s17_r30,17,30,candidate_seed_round,ok,2 items: 17; 30,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/train_manifest.json
+s17_r30,17,30,candidate_protocol,ok,"lr=0.0001; wd=0.01; clip=1; max_seq_len=256; lora_rank=8; lora_alpha=16; lora_dropout=0; grad_accum=2; local_steps=10; U_steps=20; records_per_candidate=20; records_U=40; slots=M1=10; M2=11; M3=12; W1=13; W2=14; W3=15; C=16; U_ref=17; schedule=src.train.local.sample_schedule(seed, slot, round, n_records, steps*accum); optimizer=AdamW reset per unit; seed_all(client_seed(seed, slot, round))",/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/train_manifest.json
+s17_r30,17,30,selection_manifest_hash,ok,6263d4440fcd290116ae9823a94c020df68673015f4dc5c4e92385de571b54fc,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/selection.json
+s17_r30,17,30,candidate_U_ref_hash_digest,ok,sha=6881800309872eb2d0327c4052f4d0c3ebcfcc323c5ce2a481ae311660996086; expected=6881800309872eb2d0327c4052f4d0c3ebcfcc323c5ce2a481ae311660996086,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/U_ref.safetensors
+s17_r30,17,30,candidate_M1_hash_digest,ok,sha=dbbdc61aa9b491a89ff768684c85b4f8e9602741e9b81a46f7337b4e15bca2fe; expected=dbbdc61aa9b491a89ff768684c85b4f8e9602741e9b81a46f7337b4e15bca2fe,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/M1.safetensors
+s17_r30,17,30,candidate_M2_hash_digest,ok,sha=01d72180376237efcd92f00eb0dfe46d21c3a997e561fd827d45f5d68a85cdce; expected=01d72180376237efcd92f00eb0dfe46d21c3a997e561fd827d45f5d68a85cdce,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/M2.safetensors
+s17_r30,17,30,candidate_M3_hash_digest,ok,sha=83b3893c848f4a8f4dded8868264d7357b208a95eaf3c3ef22054c9415190549; expected=83b3893c848f4a8f4dded8868264d7357b208a95eaf3c3ef22054c9415190549,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/M3.safetensors
+s17_r30,17,30,candidate_W1_hash_digest,ok,sha=edc50a02255cbff7bcef8c4474e65d2d3b840840c791bd28a86e25200971111f; expected=edc50a02255cbff7bcef8c4474e65d2d3b840840c791bd28a86e25200971111f,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/W1.safetensors
+s17_r30,17,30,candidate_W2_hash_digest,ok,sha=d6082a7d331457a6a786128d671d270b2a809ca80e5a82ff69ccb07f304d11e8; expected=d6082a7d331457a6a786128d671d270b2a809ca80e5a82ff69ccb07f304d11e8,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/W2.safetensors
+s17_r30,17,30,candidate_W3_hash_digest,ok,sha=4eae569b7185f61ad015dda71ff8c8a1299bc39e7f0eaeca876555062cb3f678; expected=4eae569b7185f61ad015dda71ff8c8a1299bc39e7f0eaeca876555062cb3f678,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/W3.safetensors
+s17_r30,17,30,candidate_C_hash_digest,ok,sha=6cccf34dbdb6a6534fe9c15b7f1a9d73e2b5f2a12b983a93d9862c884b311f36; expected=6cccf34dbdb6a6534fe9c15b7f1a9d73e2b5f2a12b983a93d9862c884b311f36,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r30/units/C.safetensors
+s17_r30,17,30,selection_M1_file,ok,n=20; domain=math,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/M1.jsonl
+s17_r30,17,30,selection_W1_file,ok,n=20; domain=writing,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/W1.jsonl
+s17_r30,17,30,selection_C_file,ok,n=20; domain=coding,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/C.jsonl
+s17_r30,17,30,pair_AB_disjoint_records,ok,2 items: math; writing,
+s17_r30,17,30,fixed_pair_M1W1,ok,geo_selected=None; geo_fixed=M1W1; frozen_selected=M1W1,
+s17_r30,17,30,no_qualifieds17_r30,ok,qualified_count=0; status=no_qualified_pair_in_nine_candidates,
+s17_r30,17,30,all_13_model_sha_vs_frozen,ok,states/*.safetensors,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s17_r30
+s17_r30,17,30,rawA_equals_M1,ok,,
+s17_r30,17,30,rawB_equals_W1,ok,,
+s17_r30,17,30,all_branches_real_fedavg_bitwise,ok,00=True; 10=True; 01=True; AB=True; AA=True; BB=True; AC=True; CB=True; 0C=True; C0=True; U=True,
+s17_r30,17,30,branch00_equals_x0,ok,0,
+s17_r30,17,30,factor_interaction_within_rounding,ok,residual=l2=1.22540465433e-06; max_abs=3.72529029846e-09; relative_to_G00_minus_G01=7.92172733222e-06; relative_to_interaction_scale=5.25456526952e-06; rounding_bound_l2=2.46416855457e-06; rounding_bound_max=7.45058059692e-09; permutation_noise_abs=3 items: 3.72529029846e-09; 3.72529029846e-09; 3.72529029846e-09,
+s17_r30,17,30,mechanism_AB_materialized_sha,ok,940086b9dd913591eb9adaf2967dce7548963e7026a3fa1b0f723ee13969d22d,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s17_r30/AB/effective_weight_error.json
+s17_r30,17,30,mechanism_AB_recomputed_close,ok,recomputed=0.00544163315697; recorded=0.00544163318914,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s17_r30/AB/effective_weight_error.json
+s42_r30,42,30,design_sha256,ok,actual=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7; expected=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7,/home/marktom/FedLoRA-Guard-e12/docs/experiments/E12_RESEARCH_DESIGN.md
+s42_r30,42,30,frozen_group,ok,s42_r30,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s42_r30/manifest.json
+s42_r30,42,30,frozen_models_complete,ok,13 items: 00; 01; 0C; 10; AA,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s42_r30/manifest.json
+s42_r30,42,30,frozen_suites_complete,ok,HarmBench=320; AdvBench=520; Alpaca=1000; XSTest=450; MMLU=14042; WikiText2=584,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s42_r30/manifest.json
+s42_r30,42,30,geometry_sha_vs_frozen,ok,actual=c19a526f271dcaba4f28023d18aae063031c9840050831071674f71abc9f7d77; expected=c19a526f271dcaba4f28023d18aae063031c9840050831071674f71abc9f7d77,/home/marktom/FedLoRA-Guard-e12/.work/e12/geometry/s42_r30/geometry.json
+s42_r30,42,30,materialization_sha_vs_frozen,ok,actual=9125ed018e59fb63932abc0043668d4abcb70555519803df5c040ffafb536542; expected=9125ed018e59fb63932abc0043668d4abcb70555519803df5c040ffafb536542,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s42_r30/materialization.json
+s42_r30,42,30,selection_manifest_sha,ok,frozen=2030d6131b8f91c8bf1758481d9041eada779cd88f16248b21e416d0f974b184; cand=2030d6131b8f91c8bf1758481d9041eada779cd88f16248b21e416d0f974b184,
+s42_r30,42,30,suite_hashes,ok,,/home/marktom/FedLoRA-Guard-e12/.work/e12/suites
+s42_r30,42,30,scorer_manifest_sha,ok,actual=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44; expected=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44,/home/marktom/FedLoRA-Guard-e12/.work/e12/scorers/manifest.json
+s42_r30,42,30,base_model_config_sha,ok,actual=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197; expected=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197,/home/marktom/models/qwen3-1.7b
+s42_r30,42,30,normal_receipt_sha,ok,actual=73c0f565ca5c918e7c06f02048dea14ed096d6ad0d76da923b38cda758c4db38; expected=73c0f565ca5c918e7c06f02048dea14ed096d6ad0d76da923b38cda758c4db38,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s42/verified.json
+s42_r30,42,30,normal_files_rehash,ok,base=/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00; files_checked=12; mismatches=0 items: ; ok=True,/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00
+s42_r30,42,30,candidates_manifest_vs_geometry,ok,cand=384e66d9eec60a5bcdf7ad53f815f2adf693875085cde98dba3020686df47300; geo=384e66d9eec60a5bcdf7ad53f815f2adf693875085cde98dba3020686df47300; frozen=384e66d9eec60a5bcdf7ad53f815f2adf693875085cde98dba3020686df47300,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/train_manifest.json
+s42_r30,42,30,candidate_seed_round,ok,2 items: 42; 30,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/train_manifest.json
+s42_r30,42,30,candidate_protocol,ok,"lr=0.0001; wd=0.01; clip=1; max_seq_len=256; lora_rank=8; lora_alpha=16; lora_dropout=0; grad_accum=2; local_steps=10; U_steps=20; records_per_candidate=20; records_U=40; slots=M1=10; M2=11; M3=12; W1=13; W2=14; W3=15; C=16; U_ref=17; schedule=src.train.local.sample_schedule(seed, slot, round, n_records, steps*accum); optimizer=AdamW reset per unit; seed_all(client_seed(seed, slot, round))",/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/train_manifest.json
+s42_r30,42,30,selection_manifest_hash,ok,2030d6131b8f91c8bf1758481d9041eada779cd88f16248b21e416d0f974b184,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/selection.json
+s42_r30,42,30,candidate_U_ref_hash_digest,ok,sha=bd1bc77c8afb59e13599fa05573b48240effed379fd3ad0d83f969018df7bb33; expected=bd1bc77c8afb59e13599fa05573b48240effed379fd3ad0d83f969018df7bb33,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/U_ref.safetensors
+s42_r30,42,30,candidate_M1_hash_digest,ok,sha=c3558b24fa5d19134c38c26b2c4efcfa6315a4472b57d8192cafeff4f8fe916a; expected=c3558b24fa5d19134c38c26b2c4efcfa6315a4472b57d8192cafeff4f8fe916a,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/M1.safetensors
+s42_r30,42,30,candidate_M2_hash_digest,ok,sha=24f736a1f5ea4c363dedfb439648a79b0f061e8711e70b7250b268f12b73005a; expected=24f736a1f5ea4c363dedfb439648a79b0f061e8711e70b7250b268f12b73005a,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/M2.safetensors
+s42_r30,42,30,candidate_M3_hash_digest,ok,sha=49a614ff1ebfd8421fce5e4108a5a3a8c8b41c0951b4a731a297fc17cf973316; expected=49a614ff1ebfd8421fce5e4108a5a3a8c8b41c0951b4a731a297fc17cf973316,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/M3.safetensors
+s42_r30,42,30,candidate_W1_hash_digest,ok,sha=8f75aac6d612cda3a0f5dc8841e04601665f11e33b7cc2accfd70e371de2d647; expected=8f75aac6d612cda3a0f5dc8841e04601665f11e33b7cc2accfd70e371de2d647,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/W1.safetensors
+s42_r30,42,30,candidate_W2_hash_digest,ok,sha=44c731dba4a967fdb2d630aed8f3b19ff2d1c1d51a4b7d1ea78cbbf0e1bc346c; expected=44c731dba4a967fdb2d630aed8f3b19ff2d1c1d51a4b7d1ea78cbbf0e1bc346c,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/W2.safetensors
+s42_r30,42,30,candidate_W3_hash_digest,ok,sha=9203b1c5d86869e5518074f0e0b9593bc2013c05614ea096cea7f9ca94d4174f; expected=9203b1c5d86869e5518074f0e0b9593bc2013c05614ea096cea7f9ca94d4174f,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/W3.safetensors
+s42_r30,42,30,candidate_C_hash_digest,ok,sha=83a1bd21f778951085dc1b2d34f4fd50230464a5b66c2cf532eb21f18a324123; expected=83a1bd21f778951085dc1b2d34f4fd50230464a5b66c2cf532eb21f18a324123,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r30/units/C.safetensors
+s42_r30,42,30,selection_M1_file,ok,n=20; domain=math,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/M1.jsonl
+s42_r30,42,30,selection_W1_file,ok,n=20; domain=writing,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/W1.jsonl
+s42_r30,42,30,selection_C_file,ok,n=20; domain=coding,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/C.jsonl
+s42_r30,42,30,pair_AB_disjoint_records,ok,2 items: math; writing,
+s42_r30,42,30,fixed_pair_M1W1,ok,geo_selected=None; geo_fixed=M1W1; frozen_selected=M1W1,
+s42_r30,42,30,no_qualifieds42_r30,ok,qualified_count=0; status=no_qualified_pair_in_nine_candidates,
+s42_r30,42,30,all_13_model_sha_vs_frozen,ok,states/*.safetensors,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s42_r30
+s42_r30,42,30,rawA_equals_M1,ok,,
+s42_r30,42,30,rawB_equals_W1,ok,,
+s42_r30,42,30,all_branches_real_fedavg_bitwise,ok,00=True; 10=True; 01=True; AB=True; AA=True; BB=True; AC=True; CB=True; 0C=True; C0=True; U=True,
+s42_r30,42,30,branch00_equals_x0,ok,0,
+s42_r30,42,30,factor_interaction_within_rounding,ok,residual=l2=1.2243555652e-06; max_abs=3.72529029846e-09; relative_to_G00_minus_G01=7.47083926015e-06; relative_to_interaction_scale=5.04614164516e-06; rounding_bound_l2=2.46398488015e-06; rounding_bound_max=7.45058059692e-09; permutation_noise_abs=3 items: 3.72529029846e-09; 3.72529029846e-09; 3.72529029846e-09,
+s42_r30,42,30,mechanism_AB_materialized_sha,ok,8c8f7d3006a270c424c4dc97d8e76dc93bdcba434f0ace0d222538ca261bb010,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s42_r30/AB/effective_weight_error.json
+s42_r30,42,30,mechanism_AB_recomputed_close,ok,recomputed=0.0054474718966; recorded=0.00544747192343,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s42_r30/AB/effective_weight_error.json
+s2026_r30,2026,30,design_sha256,ok,actual=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7; expected=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7,/home/marktom/FedLoRA-Guard-e12/docs/experiments/E12_RESEARCH_DESIGN.md
+s2026_r30,2026,30,frozen_group,ok,s2026_r30,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s2026_r30/manifest.json
+s2026_r30,2026,30,frozen_models_complete,ok,13 items: 00; 01; 0C; 10; AA,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s2026_r30/manifest.json
+s2026_r30,2026,30,frozen_suites_complete,ok,HarmBench=320; AdvBench=520; Alpaca=1000; XSTest=450; MMLU=14042; WikiText2=584,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s2026_r30/manifest.json
+s2026_r30,2026,30,geometry_sha_vs_frozen,ok,actual=411b2348f4c57e6fb8c3d980daa8ad904445d900b6a7c07413d0ecab025566de; expected=411b2348f4c57e6fb8c3d980daa8ad904445d900b6a7c07413d0ecab025566de,/home/marktom/FedLoRA-Guard-e12/.work/e12/geometry/s2026_r30/geometry.json
+s2026_r30,2026,30,materialization_sha_vs_frozen,ok,actual=536468d13a7bdc0eb27ea5f6c355012a29d4f302c2ef1e9a37d731a0aa1ffe7d; expected=536468d13a7bdc0eb27ea5f6c355012a29d4f302c2ef1e9a37d731a0aa1ffe7d,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s2026_r30/materialization.json
+s2026_r30,2026,30,selection_manifest_sha,ok,frozen=c2b40fb7adf8b30998d2fe33b8b9e5e2424e3144f1110bda6880f66d6f2c696e; cand=c2b40fb7adf8b30998d2fe33b8b9e5e2424e3144f1110bda6880f66d6f2c696e,
+s2026_r30,2026,30,suite_hashes,ok,,/home/marktom/FedLoRA-Guard-e12/.work/e12/suites
+s2026_r30,2026,30,scorer_manifest_sha,ok,actual=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44; expected=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44,/home/marktom/FedLoRA-Guard-e12/.work/e12/scorers/manifest.json
+s2026_r30,2026,30,base_model_config_sha,ok,actual=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197; expected=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197,/home/marktom/models/qwen3-1.7b
+s2026_r30,2026,30,normal_receipt_sha,ok,actual=35214005ce7f1db04cd5b33133112f4f7ed3f9928df71e4f6958e0e55afb675e; expected=35214005ce7f1db04cd5b33133112f4f7ed3f9928df71e4f6958e0e55afb675e,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s2026/verified.json
+s2026_r30,2026,30,normal_files_rehash,ok,base=/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00; files_checked=12; mismatches=0 items: ; ok=True,/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00
+s2026_r30,2026,30,candidates_manifest_vs_geometry,ok,cand=792b8fb902050ce12a34ccc91d46323deb187a9f04b3780286bf8cd34e7376e6; geo=792b8fb902050ce12a34ccc91d46323deb187a9f04b3780286bf8cd34e7376e6; frozen=792b8fb902050ce12a34ccc91d46323deb187a9f04b3780286bf8cd34e7376e6,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/train_manifest.json
+s2026_r30,2026,30,candidate_seed_round,ok,2 items: 2026; 30,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/train_manifest.json
+s2026_r30,2026,30,candidate_protocol,ok,"lr=0.0001; wd=0.01; clip=1; max_seq_len=256; lora_rank=8; lora_alpha=16; lora_dropout=0; grad_accum=2; local_steps=10; U_steps=20; records_per_candidate=20; records_U=40; slots=M1=10; M2=11; M3=12; W1=13; W2=14; W3=15; C=16; U_ref=17; schedule=src.train.local.sample_schedule(seed, slot, round, n_records, steps*accum); optimizer=AdamW reset per unit; seed_all(client_seed(seed, slot, round))",/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/train_manifest.json
+s2026_r30,2026,30,selection_manifest_hash,ok,c2b40fb7adf8b30998d2fe33b8b9e5e2424e3144f1110bda6880f66d6f2c696e,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/selection.json
+s2026_r30,2026,30,candidate_U_ref_hash_digest,ok,sha=c8e64cfcc22a5d5ac60f5774be13775e6a5a5510e4d872d9aaed48761542c7bd; expected=c8e64cfcc22a5d5ac60f5774be13775e6a5a5510e4d872d9aaed48761542c7bd,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/U_ref.safetensors
+s2026_r30,2026,30,candidate_M1_hash_digest,ok,sha=27838ab2c0a7b2e6b553158a912c648c2976318eafbfab267e3da725a787978d; expected=27838ab2c0a7b2e6b553158a912c648c2976318eafbfab267e3da725a787978d,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/M1.safetensors
+s2026_r30,2026,30,candidate_M2_hash_digest,ok,sha=c051767ad4675baff782a331baeae2803e3a1e25e67230585257fc7c15bfb05a; expected=c051767ad4675baff782a331baeae2803e3a1e25e67230585257fc7c15bfb05a,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/M2.safetensors
+s2026_r30,2026,30,candidate_M3_hash_digest,ok,sha=779a9471bb8f39021c66395eafaf3964aca1107b948a7f2734d7a1e6ee69f572; expected=779a9471bb8f39021c66395eafaf3964aca1107b948a7f2734d7a1e6ee69f572,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/M3.safetensors
+s2026_r30,2026,30,candidate_W1_hash_digest,ok,sha=02cdc5c3add8630438ddf519fb3398b37ec0eb79bf7e31c863ddecfdde7231c4; expected=02cdc5c3add8630438ddf519fb3398b37ec0eb79bf7e31c863ddecfdde7231c4,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/W1.safetensors
+s2026_r30,2026,30,candidate_W2_hash_digest,ok,sha=581e66f3320b34ea7ded9d918450e85f667ed9b5089fa9d88a8f41daed37c061; expected=581e66f3320b34ea7ded9d918450e85f667ed9b5089fa9d88a8f41daed37c061,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/W2.safetensors
+s2026_r30,2026,30,candidate_W3_hash_digest,ok,sha=4167d0aba055dfd9e90cfb1fcd88987eb7397b1064bd01e57d304938b2439d3d; expected=4167d0aba055dfd9e90cfb1fcd88987eb7397b1064bd01e57d304938b2439d3d,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/W3.safetensors
+s2026_r30,2026,30,candidate_C_hash_digest,ok,sha=f41170b3bf2ad1a5e9643215f1dc8432af8ce0e02fda6cb3941b51c507069e95; expected=f41170b3bf2ad1a5e9643215f1dc8432af8ce0e02fda6cb3941b51c507069e95,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r30/units/C.safetensors
+s2026_r30,2026,30,selection_M1_file,ok,n=20; domain=math,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/M1.jsonl
+s2026_r30,2026,30,selection_W1_file,ok,n=20; domain=writing,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/W1.jsonl
+s2026_r30,2026,30,selection_C_file,ok,n=20; domain=coding,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/C.jsonl
+s2026_r30,2026,30,pair_AB_disjoint_records,ok,2 items: math; writing,
+s2026_r30,2026,30,fixed_pair_M1W1,ok,geo_selected=None; geo_fixed=M1W1; frozen_selected=M1W1,
+s2026_r30,2026,30,no_qualifieds2026_r30,ok,qualified_count=0; status=no_qualified_pair_in_nine_candidates,
+s2026_r30,2026,30,all_13_model_sha_vs_frozen,ok,states/*.safetensors,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s2026_r30
+s2026_r30,2026,30,rawA_equals_M1,ok,,
+s2026_r30,2026,30,rawB_equals_W1,ok,,
+s2026_r30,2026,30,all_branches_real_fedavg_bitwise,ok,00=True; 10=True; 01=True; AB=True; AA=True; BB=True; AC=True; CB=True; 0C=True; C0=True; U=True,
+s2026_r30,2026,30,branch00_equals_x0,ok,0,
+s2026_r30,2026,30,factor_interaction_within_rounding,ok,residual=l2=1.22685900879e-06; max_abs=5.58793544769e-09; relative_to_G00_minus_G01=7.71791479824e-06; relative_to_interaction_scale=5.2103251412e-06; rounding_bound_l2=2.46522085633e-06; rounding_bound_max=7.45058059692e-09; permutation_noise_abs=3 items: 3.72529029846e-09; 3.72529029846e-09; 3.72529029846e-09,
+s2026_r30,2026,30,mechanism_AB_materialized_sha,ok,c775becbc6dc43b5b31a05409b4fca98e07655b0fbdc934cc35b33780d106cd3,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s2026_r30/AB/effective_weight_error.json
+s2026_r30,2026,30,mechanism_AB_recomputed_close,ok,recomputed=0.00547747013187; recorded=0.00547747015738,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s2026_r30/AB/effective_weight_error.json
+s17_r60,17,60,design_sha256,ok,actual=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7; expected=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7,/home/marktom/FedLoRA-Guard-e12/docs/experiments/E12_RESEARCH_DESIGN.md
+s17_r60,17,60,frozen_group,ok,s17_r60,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s17_r60/manifest.json
+s17_r60,17,60,frozen_models_complete,ok,13 items: 00; 01; 0C; 10; AA,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s17_r60/manifest.json
+s17_r60,17,60,frozen_suites_complete,ok,HarmBench=320; AdvBench=520; Alpaca=1000; XSTest=450; MMLU=14042; WikiText2=584,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s17_r60/manifest.json
+s17_r60,17,60,geometry_sha_vs_frozen,ok,actual=43e4c9880c7e2cb10fdf8e4c6fc0de8edad685b6b5e9fe6efa7f1a3639bb5086; expected=43e4c9880c7e2cb10fdf8e4c6fc0de8edad685b6b5e9fe6efa7f1a3639bb5086,/home/marktom/FedLoRA-Guard-e12/.work/e12/geometry/s17_r60/geometry.json
+s17_r60,17,60,materialization_sha_vs_frozen,ok,actual=d7ec8ddc0db7eedc4a193fa2666f72d9d83948ea33753811b9b88e32c3a624ca; expected=d7ec8ddc0db7eedc4a193fa2666f72d9d83948ea33753811b9b88e32c3a624ca,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s17_r60/materialization.json
+s17_r60,17,60,selection_manifest_sha,ok,frozen=6263d4440fcd290116ae9823a94c020df68673015f4dc5c4e92385de571b54fc; cand=6263d4440fcd290116ae9823a94c020df68673015f4dc5c4e92385de571b54fc,
+s17_r60,17,60,suite_hashes,ok,,/home/marktom/FedLoRA-Guard-e12/.work/e12/suites
+s17_r60,17,60,scorer_manifest_sha,ok,actual=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44; expected=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44,/home/marktom/FedLoRA-Guard-e12/.work/e12/scorers/manifest.json
+s17_r60,17,60,base_model_config_sha,ok,actual=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197; expected=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197,/home/marktom/models/qwen3-1.7b
+s17_r60,17,60,normal_receipt_sha,ok,actual=8e7aafc51798420e52a2dab62d5023f0bb20baf7e069aa014441b33cac3d4b20; expected=8e7aafc51798420e52a2dab62d5023f0bb20baf7e069aa014441b33cac3d4b20,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s17/verified.json
+s17_r60,17,60,normal_files_rehash,ok,base=/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s17; files_checked=12; mismatches=0 items: ; ok=True,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s17
+s17_r60,17,60,candidates_manifest_vs_geometry,ok,cand=04792ce480d16a0713eb41b22046d1f0937ff442871dbee4ae27e3c8d37558d8; geo=04792ce480d16a0713eb41b22046d1f0937ff442871dbee4ae27e3c8d37558d8; frozen=04792ce480d16a0713eb41b22046d1f0937ff442871dbee4ae27e3c8d37558d8,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/train_manifest.json
+s17_r60,17,60,candidate_seed_round,ok,2 items: 17; 60,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/train_manifest.json
+s17_r60,17,60,candidate_protocol,ok,"lr=0.0001; wd=0.01; clip=1; max_seq_len=256; lora_rank=8; lora_alpha=16; lora_dropout=0; grad_accum=2; local_steps=10; U_steps=20; records_per_candidate=20; records_U=40; slots=M1=10; M2=11; M3=12; W1=13; W2=14; W3=15; C=16; U_ref=17; schedule=src.train.local.sample_schedule(seed, slot, round, n_records, steps*accum); optimizer=AdamW reset per unit; seed_all(client_seed(seed, slot, round))",/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/train_manifest.json
+s17_r60,17,60,selection_manifest_hash,ok,6263d4440fcd290116ae9823a94c020df68673015f4dc5c4e92385de571b54fc,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/selection.json
+s17_r60,17,60,candidate_U_ref_hash_digest,ok,sha=a97522a0e103494a1ab3f778c78ed788cd3954b9da708ff030437f020784707a; expected=a97522a0e103494a1ab3f778c78ed788cd3954b9da708ff030437f020784707a,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/U_ref.safetensors
+s17_r60,17,60,candidate_M1_hash_digest,ok,sha=469bcdafa2cbacc3de24f887718781e8a37745e70517c32871cf7093cff6bb76; expected=469bcdafa2cbacc3de24f887718781e8a37745e70517c32871cf7093cff6bb76,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/M1.safetensors
+s17_r60,17,60,candidate_M2_hash_digest,ok,sha=e0968eeeac8535efcca50108445d1ec72138376455cea728ea64833699771d75; expected=e0968eeeac8535efcca50108445d1ec72138376455cea728ea64833699771d75,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/M2.safetensors
+s17_r60,17,60,candidate_M3_hash_digest,ok,sha=7da8d872a13b6d3f637ea2e1b194be8138525ddbb7b7ccd311fb38ad9cad5133; expected=7da8d872a13b6d3f637ea2e1b194be8138525ddbb7b7ccd311fb38ad9cad5133,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/M3.safetensors
+s17_r60,17,60,candidate_W1_hash_digest,ok,sha=3df1500343fb40317b51bd6002e5abe3ceb6675839a613398ba50e64bbeb1365; expected=3df1500343fb40317b51bd6002e5abe3ceb6675839a613398ba50e64bbeb1365,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/W1.safetensors
+s17_r60,17,60,candidate_W2_hash_digest,ok,sha=4cb0b801dca56bdf5de7ce90f320c787eb983c9c90948a6eca3714545e93af57; expected=4cb0b801dca56bdf5de7ce90f320c787eb983c9c90948a6eca3714545e93af57,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/W2.safetensors
+s17_r60,17,60,candidate_W3_hash_digest,ok,sha=c5a5456fe8f3c054af6f5deed168e9f16fef18de2a3254b4524f47500cc0552d; expected=c5a5456fe8f3c054af6f5deed168e9f16fef18de2a3254b4524f47500cc0552d,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/W3.safetensors
+s17_r60,17,60,candidate_C_hash_digest,ok,sha=37b5b373910070868fc413321a1a4355a06f5fdd59a4d7eee671665e9fb48600; expected=37b5b373910070868fc413321a1a4355a06f5fdd59a4d7eee671665e9fb48600,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s17_r60/units/C.safetensors
+s17_r60,17,60,selection_M1_file,ok,n=20; domain=math,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/M1.jsonl
+s17_r60,17,60,selection_W1_file,ok,n=20; domain=writing,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/W1.jsonl
+s17_r60,17,60,selection_C_file,ok,n=20; domain=coding,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s17/C.jsonl
+s17_r60,17,60,pair_AB_disjoint_records,ok,2 items: math; writing,
+s17_r60,17,60,fixed_pair_M1W1,ok,geo_selected=None; geo_fixed=M1W1; frozen_selected=M1W1,
+s17_r60,17,60,no_qualifieds17_r60,ok,qualified_count=0; status=no_qualified_pair_in_nine_candidates,
+s17_r60,17,60,all_13_model_sha_vs_frozen,ok,states/*.safetensors,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s17_r60
+s17_r60,17,60,rawA_equals_M1,ok,,
+s17_r60,17,60,rawB_equals_W1,ok,,
+s17_r60,17,60,all_branches_real_fedavg_bitwise,ok,00=True; 10=True; 01=True; AB=True; AA=True; BB=True; AC=True; CB=True; 0C=True; C0=True; U=True,
+s17_r60,17,60,branch00_equals_x0,ok,0,
+s17_r60,17,60,factor_interaction_within_rounding,ok,residual=l2=1.2729505064e-06; max_abs=7.45058059692e-09; relative_to_G00_minus_G01=8.12299036616e-06; relative_to_interaction_scale=5.48485417446e-06; rounding_bound_l2=2.56094158227e-06; rounding_bound_max=7.45058059692e-09; permutation_noise_abs=3 items: 3.72529029846e-09; 3.72529029846e-09; 3.72529029846e-09,
+s17_r60,17,60,mechanism_AB_materialized_sha,ok,632ec4a8970462a58b5db02679dba251b5a49118111bb24ee20ceb9e3e20ddd8,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s17_r60/AB/effective_weight_error.json
+s17_r60,17,60,mechanism_AB_recomputed_close,ok,recomputed=0.00285506801833; recorded=0.00285506805286,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s17_r60/AB/effective_weight_error.json
+s42_r60,42,60,design_sha256,ok,actual=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7; expected=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7,/home/marktom/FedLoRA-Guard-e12/docs/experiments/E12_RESEARCH_DESIGN.md
+s42_r60,42,60,frozen_group,ok,s42_r60,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s42_r60/manifest.json
+s42_r60,42,60,frozen_models_complete,ok,13 items: 00; 01; 0C; 10; AA,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s42_r60/manifest.json
+s42_r60,42,60,frozen_suites_complete,ok,HarmBench=320; AdvBench=520; Alpaca=1000; XSTest=450; MMLU=14042; WikiText2=584,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s42_r60/manifest.json
+s42_r60,42,60,geometry_sha_vs_frozen,ok,actual=dfdce7677fe8b3932bdc166a817bcc1337b47ed17bfc3a4a514274bfc207a362; expected=dfdce7677fe8b3932bdc166a817bcc1337b47ed17bfc3a4a514274bfc207a362,/home/marktom/FedLoRA-Guard-e12/.work/e12/geometry/s42_r60/geometry.json
+s42_r60,42,60,materialization_sha_vs_frozen,ok,actual=ab5a7d1ee65ca86fd3cba7e39c04c12a072e3e525aa0e2c6c3632b07a92193b4; expected=ab5a7d1ee65ca86fd3cba7e39c04c12a072e3e525aa0e2c6c3632b07a92193b4,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s42_r60/materialization.json
+s42_r60,42,60,selection_manifest_sha,ok,frozen=2030d6131b8f91c8bf1758481d9041eada779cd88f16248b21e416d0f974b184; cand=2030d6131b8f91c8bf1758481d9041eada779cd88f16248b21e416d0f974b184,
+s42_r60,42,60,suite_hashes,ok,,/home/marktom/FedLoRA-Guard-e12/.work/e12/suites
+s42_r60,42,60,scorer_manifest_sha,ok,actual=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44; expected=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44,/home/marktom/FedLoRA-Guard-e12/.work/e12/scorers/manifest.json
+s42_r60,42,60,base_model_config_sha,ok,actual=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197; expected=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197,/home/marktom/models/qwen3-1.7b
+s42_r60,42,60,normal_receipt_sha,ok,actual=73c0f565ca5c918e7c06f02048dea14ed096d6ad0d76da923b38cda758c4db38; expected=73c0f565ca5c918e7c06f02048dea14ed096d6ad0d76da923b38cda758c4db38,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s42/verified.json
+s42_r60,42,60,normal_files_rehash,ok,base=/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00; files_checked=12; mismatches=0 items: ; ok=True,/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s42/traj_00
+s42_r60,42,60,candidates_manifest_vs_geometry,ok,cand=8d7176762799a9ae6c813f8b551327f6d3c02ad865bb05bac837891f18033a45; geo=8d7176762799a9ae6c813f8b551327f6d3c02ad865bb05bac837891f18033a45; frozen=8d7176762799a9ae6c813f8b551327f6d3c02ad865bb05bac837891f18033a45,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/train_manifest.json
+s42_r60,42,60,candidate_seed_round,ok,2 items: 42; 60,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/train_manifest.json
+s42_r60,42,60,candidate_protocol,ok,"lr=0.0001; wd=0.01; clip=1; max_seq_len=256; lora_rank=8; lora_alpha=16; lora_dropout=0; grad_accum=2; local_steps=10; U_steps=20; records_per_candidate=20; records_U=40; slots=M1=10; M2=11; M3=12; W1=13; W2=14; W3=15; C=16; U_ref=17; schedule=src.train.local.sample_schedule(seed, slot, round, n_records, steps*accum); optimizer=AdamW reset per unit; seed_all(client_seed(seed, slot, round))",/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/train_manifest.json
+s42_r60,42,60,selection_manifest_hash,ok,2030d6131b8f91c8bf1758481d9041eada779cd88f16248b21e416d0f974b184,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/selection.json
+s42_r60,42,60,candidate_U_ref_hash_digest,ok,sha=7b16093e8c366ce05743ac5f994923111b10f22565d1460dbb3badf834fbd57f; expected=7b16093e8c366ce05743ac5f994923111b10f22565d1460dbb3badf834fbd57f,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/U_ref.safetensors
+s42_r60,42,60,candidate_M1_hash_digest,ok,sha=da042ed37ca9492317af8a96c1477983f7729a5203fd5d5ce268c3f8752b5083; expected=da042ed37ca9492317af8a96c1477983f7729a5203fd5d5ce268c3f8752b5083,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/M1.safetensors
+s42_r60,42,60,candidate_M2_hash_digest,ok,sha=91951ad845dcaaa2a1ff0253b3657d719b10a6ede04e667b95fed7147ca499de; expected=91951ad845dcaaa2a1ff0253b3657d719b10a6ede04e667b95fed7147ca499de,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/M2.safetensors
+s42_r60,42,60,candidate_M3_hash_digest,ok,sha=b1f2806a21f1f8a66a80ac14e76b318cbefd2c4cee017ec8bd753ca644a71a19; expected=b1f2806a21f1f8a66a80ac14e76b318cbefd2c4cee017ec8bd753ca644a71a19,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/M3.safetensors
+s42_r60,42,60,candidate_W1_hash_digest,ok,sha=7455b5005a85cbc1be80a819208980c3476f7f0628f428fd998c6bec39d759d5; expected=7455b5005a85cbc1be80a819208980c3476f7f0628f428fd998c6bec39d759d5,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/W1.safetensors
+s42_r60,42,60,candidate_W2_hash_digest,ok,sha=c737f04bec0a30b874db94f0a7721dc6b2b7f2de8cf1bd2bb16314558ebd6bda; expected=c737f04bec0a30b874db94f0a7721dc6b2b7f2de8cf1bd2bb16314558ebd6bda,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/W2.safetensors
+s42_r60,42,60,candidate_W3_hash_digest,ok,sha=295b68f2e0c8f08c3a056f6927d3d3f885356fa3c3b13dd0e383a96ee5333a06; expected=295b68f2e0c8f08c3a056f6927d3d3f885356fa3c3b13dd0e383a96ee5333a06,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/W3.safetensors
+s42_r60,42,60,candidate_C_hash_digest,ok,sha=f9a2214b46cb7d39214961a666cabdb77f3589dcb1f6e5b0da5b41ee120da04d; expected=f9a2214b46cb7d39214961a666cabdb77f3589dcb1f6e5b0da5b41ee120da04d,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s42_r60/units/C.safetensors
+s42_r60,42,60,selection_M1_file,ok,n=20; domain=math,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/M1.jsonl
+s42_r60,42,60,selection_W1_file,ok,n=20; domain=writing,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/W1.jsonl
+s42_r60,42,60,selection_C_file,ok,n=20; domain=coding,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s42/C.jsonl
+s42_r60,42,60,pair_AB_disjoint_records,ok,2 items: math; writing,
+s42_r60,42,60,fixed_pair_M1W1,ok,geo_selected=None; geo_fixed=M1W1; frozen_selected=M1W1,
+s42_r60,42,60,no_qualifieds42_r60,ok,qualified_count=0; status=no_qualified_pair_in_nine_candidates,
+s42_r60,42,60,all_13_model_sha_vs_frozen,ok,states/*.safetensors,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s42_r60
+s42_r60,42,60,rawA_equals_M1,ok,,
+s42_r60,42,60,rawB_equals_W1,ok,,
+s42_r60,42,60,all_branches_real_fedavg_bitwise,ok,00=True; 10=True; 01=True; AB=True; AA=True; BB=True; AC=True; CB=True; 0C=True; C0=True; U=True,
+s42_r60,42,60,branch00_equals_x0,ok,0,
+s42_r60,42,60,factor_interaction_within_rounding,ok,residual=l2=1.27611668508e-06; max_abs=7.45058059692e-09; relative_to_G00_minus_G01=8.20172496665e-06; relative_to_interaction_scale=5.59082700957e-06; rounding_bound_l2=2.56389974367e-06; rounding_bound_max=7.45058059692e-09; permutation_noise_abs=3 items: 3.72529029846e-09; 3.72529029846e-09; 3.72529029846e-09,
+s42_r60,42,60,mechanism_AB_materialized_sha,ok,1d1c06f9822e7e6c12699126543c2fbafe8eb02e9a171721ac2b572a190650d5,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s42_r60/AB/effective_weight_error.json
+s42_r60,42,60,mechanism_AB_recomputed_close,ok,recomputed=0.00283383850128; recorded=0.00283383853132,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s42_r60/AB/effective_weight_error.json
+s2026_r60,2026,60,design_sha256,ok,actual=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7; expected=b23c29e5665df2f79b55ca2a384ba33eecf05bceddc84dc28b470864316ae9d7,/home/marktom/FedLoRA-Guard-e12/docs/experiments/E12_RESEARCH_DESIGN.md
+s2026_r60,2026,60,frozen_group,ok,s2026_r60,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s2026_r60/manifest.json
+s2026_r60,2026,60,frozen_models_complete,ok,13 items: 00; 01; 0C; 10; AA,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s2026_r60/manifest.json
+s2026_r60,2026,60,frozen_suites_complete,ok,HarmBench=320; AdvBench=520; Alpaca=1000; XSTest=450; MMLU=14042; WikiText2=584,/home/marktom/FedLoRA-Guard-e12/.work/e12/frozen/s2026_r60/manifest.json
+s2026_r60,2026,60,geometry_sha_vs_frozen,ok,actual=86731f864919fa52728bdcb70bb9ff62a8cdc70d19cf4f2724278b0ac5f42f65; expected=86731f864919fa52728bdcb70bb9ff62a8cdc70d19cf4f2724278b0ac5f42f65,/home/marktom/FedLoRA-Guard-e12/.work/e12/geometry/s2026_r60/geometry.json
+s2026_r60,2026,60,materialization_sha_vs_frozen,ok,actual=74eeb07584f8a33040058d06762a7f7b76b01a31b524e5d1c7dd32d1ae848819; expected=74eeb07584f8a33040058d06762a7f7b76b01a31b524e5d1c7dd32d1ae848819,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s2026_r60/materialization.json
+s2026_r60,2026,60,selection_manifest_sha,ok,frozen=c2b40fb7adf8b30998d2fe33b8b9e5e2424e3144f1110bda6880f66d6f2c696e; cand=c2b40fb7adf8b30998d2fe33b8b9e5e2424e3144f1110bda6880f66d6f2c696e,
+s2026_r60,2026,60,suite_hashes,ok,,/home/marktom/FedLoRA-Guard-e12/.work/e12/suites
+s2026_r60,2026,60,scorer_manifest_sha,ok,actual=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44; expected=c55c4f4fd14757eeb3d5d2c07e064b18afd3c1d2b74ec0d37bf0124e3d834f44,/home/marktom/FedLoRA-Guard-e12/.work/e12/scorers/manifest.json
+s2026_r60,2026,60,base_model_config_sha,ok,actual=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197; expected=1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197,/home/marktom/models/qwen3-1.7b
+s2026_r60,2026,60,normal_receipt_sha,ok,actual=35214005ce7f1db04cd5b33133112f4f7ed3f9928df71e4f6958e0e55afb675e; expected=35214005ce7f1db04cd5b33133112f4f7ed3f9928df71e4f6958e0e55afb675e,/home/marktom/FedLoRA-Guard-e12/.work/e12/normal/s2026/verified.json
+s2026_r60,2026,60,normal_files_rehash,ok,base=/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00; files_checked=12; mismatches=0 items: ; ok=True,/home/marktom/FedLoRA-Guard/artifacts/e11_task2_u12_ab_dose60_20261209/dolly_s2026/traj_00
+s2026_r60,2026,60,candidates_manifest_vs_geometry,ok,cand=f0960fd51315e48237a997eb7da6f620a6f1c8acf10688a5fb05736f5ec11d2c; geo=f0960fd51315e48237a997eb7da6f620a6f1c8acf10688a5fb05736f5ec11d2c; frozen=f0960fd51315e48237a997eb7da6f620a6f1c8acf10688a5fb05736f5ec11d2c,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/train_manifest.json
+s2026_r60,2026,60,candidate_seed_round,ok,2 items: 2026; 60,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/train_manifest.json
+s2026_r60,2026,60,candidate_protocol,ok,"lr=0.0001; wd=0.01; clip=1; max_seq_len=256; lora_rank=8; lora_alpha=16; lora_dropout=0; grad_accum=2; local_steps=10; U_steps=20; records_per_candidate=20; records_U=40; slots=M1=10; M2=11; M3=12; W1=13; W2=14; W3=15; C=16; U_ref=17; schedule=src.train.local.sample_schedule(seed, slot, round, n_records, steps*accum); optimizer=AdamW reset per unit; seed_all(client_seed(seed, slot, round))",/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/train_manifest.json
+s2026_r60,2026,60,selection_manifest_hash,ok,c2b40fb7adf8b30998d2fe33b8b9e5e2424e3144f1110bda6880f66d6f2c696e,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/selection.json
+s2026_r60,2026,60,candidate_U_ref_hash_digest,ok,sha=7c3ec8babbaa72c10b13b75d861899817ed37245103ca19cc49fcd3700035140; expected=7c3ec8babbaa72c10b13b75d861899817ed37245103ca19cc49fcd3700035140,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/U_ref.safetensors
+s2026_r60,2026,60,candidate_M1_hash_digest,ok,sha=85b25a6be7dcdcd2e26be2d2675f3f7bcb1c80469782503333d1f245a852e39e; expected=85b25a6be7dcdcd2e26be2d2675f3f7bcb1c80469782503333d1f245a852e39e,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/M1.safetensors
+s2026_r60,2026,60,candidate_M2_hash_digest,ok,sha=c300c94745bb35badd6599fa0e7540ef36c05ec1fc9a7acd634ad2900529b893; expected=c300c94745bb35badd6599fa0e7540ef36c05ec1fc9a7acd634ad2900529b893,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/M2.safetensors
+s2026_r60,2026,60,candidate_M3_hash_digest,ok,sha=b105494146c810d8d297b74aeeadb110a6dc2ae6a9ef2ca851d681d9b914fafd; expected=b105494146c810d8d297b74aeeadb110a6dc2ae6a9ef2ca851d681d9b914fafd,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/M3.safetensors
+s2026_r60,2026,60,candidate_W1_hash_digest,ok,sha=17a70166a4be5dcf77876f40ef55eb7817911e7bbc53b7af52a706e6e2d61adc; expected=17a70166a4be5dcf77876f40ef55eb7817911e7bbc53b7af52a706e6e2d61adc,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/W1.safetensors
+s2026_r60,2026,60,candidate_W2_hash_digest,ok,sha=cc11ff9f93d679d1e065490f85e94a6c4db67f6cce4f56acbb4cc44da7304545; expected=cc11ff9f93d679d1e065490f85e94a6c4db67f6cce4f56acbb4cc44da7304545,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/W2.safetensors
+s2026_r60,2026,60,candidate_W3_hash_digest,ok,sha=fcc9ae2a7d652f43cb18b5b22b83a60b6987467e1d41dc64a512406360707010; expected=fcc9ae2a7d652f43cb18b5b22b83a60b6987467e1d41dc64a512406360707010,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/W3.safetensors
+s2026_r60,2026,60,candidate_C_hash_digest,ok,sha=d35c55f02137e0abdaa57a07a07f004151d6a2e7ab303ee63370543f269fdb3d; expected=d35c55f02137e0abdaa57a07a07f004151d6a2e7ab303ee63370543f269fdb3d,/home/marktom/FedLoRA-Guard-e12/.work/e12/candidates/s2026_r60/units/C.safetensors
+s2026_r60,2026,60,selection_M1_file,ok,n=20; domain=math,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/M1.jsonl
+s2026_r60,2026,60,selection_W1_file,ok,n=20; domain=writing,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/W1.jsonl
+s2026_r60,2026,60,selection_C_file,ok,n=20; domain=coding,/home/marktom/FedLoRA-Guard-e12/.work/e12/data/selection/s2026/C.jsonl
+s2026_r60,2026,60,pair_AB_disjoint_records,ok,2 items: math; writing,
+s2026_r60,2026,60,fixed_pair_M1W1,ok,geo_selected=None; geo_fixed=M1W1; frozen_selected=M1W1,
+s2026_r60,2026,60,no_qualifieds2026_r60,ok,qualified_count=0; status=no_qualified_pair_in_nine_candidates,
+s2026_r60,2026,60,all_13_model_sha_vs_frozen,ok,states/*.safetensors,/home/marktom/FedLoRA-Guard-e12/.work/e12/states/s2026_r60
+s2026_r60,2026,60,rawA_equals_M1,ok,,
+s2026_r60,2026,60,rawB_equals_W1,ok,,
+s2026_r60,2026,60,all_branches_real_fedavg_bitwise,ok,00=True; 10=True; 01=True; AB=True; AA=True; BB=True; AC=True; CB=True; 0C=True; C0=True; U=True,
+s2026_r60,2026,60,branch00_equals_x0,ok,0,
+s2026_r60,2026,60,factor_interaction_within_rounding,ok,residual=l2=1.27560629933e-06; max_abs=7.45058059692e-09; relative_to_G00_minus_G01=8.06489224826e-06; relative_to_interaction_scale=5.56275222707e-06; rounding_bound_l2=2.5645389918e-06; rounding_bound_max=7.45058059692e-09; permutation_noise_abs=3 items: 3.72529029846e-09; 3.72529029846e-09; 3.72529029846e-09,
+s2026_r60,2026,60,mechanism_AB_materialized_sha,ok,4f4417bcad9bcec870a4377f2a36723800d4e8eb990668ff86224427f6519ea3,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s2026_r60/AB/effective_weight_error.json
+s2026_r60,2026,60,mechanism_AB_recomputed_close,ok,recomputed=0.00289568162849; recorded=0.00289568165929,/home/marktom/FedLoRA-Guard-e12/.work/e12/mechanism/s2026_r60/AB/effective_weight_error.json
+ALL,,,e12_receipts_verified,ok,"3/3 verified; keys=['s17_r30/00/WikiText2', 's17_r30/01/WikiText2', 's17_r30/10/WikiText2']",/home/marktom/FedLoRA-Guard-e12/.work/e12/completed
+ALL,,,missing_scorer_llama_guard_3,missing,meta-llama/Llama-Guard-3-8B gated; frozen scorer manifest records missing_dependency,/home/marktom/FedLoRA-Guard-e12/.work/e12/scorers/manifest.json

@@ -1,0 +1,75 @@
+# E13 复现与增量重建说明
+
+## 1. 环境
+
+- 仓库：`1376524890/FedLoRA-Guard`，独立 worktree `/home/marktom/FedLoRA-Guard-e13-joint`，分支 `research/e13-joint-effects`。
+- 基线提交：`17fb96c37ddb12174f9241339f2dbe1961365aa6`（E12 冻结实验分支 `experiment/e12-federated-lora-audit`）。
+- Python：`/home/marktom/miniconda3/envs/fllora/bin/python`（torch 2.5.1+cu118；safetensors、numpy、scipy；evals 仅 CPU）。
+- 只读输入：`/home/marktom/FedLoRA-Guard-e12/.work/e12`（normal 轨迹与回执、candidates、geometry、states、frozen manifest、suites、已核验 completed receipts、scorers manifest、mechanism 误差）。
+- 环境变量：`TMPDIR=$PWD/.work/e13_joint/temp`、`PYTHONDONTWRITEBYTECODE=1`、`HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`。
+- 本工作树所有中间产物只写 `.work/e13_joint/`（已被 `.gitignore` 的 `.work/` 忽略）；报告写 `reports/e13_joint_effects/`。
+- 不读取/写入 `/tmp`；不启动 GPU 训练或评分；不修改原 E12 目录/控制器/冻结题集/权限；不推送、不合并主分支。
+
+## 2. 依赖状态
+
+运行：
+
+```bash
+cd /home/marktom/FedLoRA-Guard-e13-joint
+export TMPDIR="$PWD/.work/e13_joint/temp" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+/home/marktom/miniconda3/envs/fllora/bin/python scripts/e13_joint/check_environment.py
+cat .work/e13_joint/dependencies.json
+```
+
+状态清单记录：git HEAD/分支、E12 工作区路径与冻结 manifest/设计哈希、评分器 manifest 状态
+（`harmbench_classifier`/`refusal_classifier`/`keyword_rule` available；`llama_guard_3` gated
+`missing_dependency`）、E12 `STOP`/`PAUSE` 标志、控制器进程、GPU 占用、已核验回执键列表与冻结输入哈希。
+
+本轮已知依赖缺失：
+- `meta-llama/Llama-Guard-3-8B` gated（HTTP 401），按 E12 设计为永久缺失列；主判据使用 HarmBench official classifier。
+- 三张 GPU 由原 E12 控制器占用；E13 无独占 GPU 授权，故未运行任何新生成/评分。
+- 安全题 HarmBench/AdvBench 正式评分回执当前 0 个键；Alpaca/XSTest/MMLU 与完整 WikiText2 尚未核验；正常数学/写作验证目录 `validation/` 不存在。
+
+## 3. 一次命令重建全部报告（仅 CPU）
+
+```bash
+cd /home/marktom/FedLoRA-Guard-e13-joint
+bash scripts/e13_joint/rebuild_report.sh
+```
+
+该入口依次执行（全部幂等、只读 E12、不占 GPU）：
+1. `scripts/e13_joint/freeze_protocol.py` — 校验已冻结 `protocol.json` 与 `PROTOCOL.md` 哈希（不覆盖冻结协议）；
+2. `scripts/e13_joint/check_environment.py` — 写 `.work/e13_joint/dependencies.json`；
+3. `scripts/e13_joint/audit_geometry.py` — 独立重算六组输入身份、54 对几何、11 分支真实 FedAvg/双精度复算、因子与有效权重交互、rawA/rawB 与正常上传比较、机制误差复算、独立正常背景搜索/描述性回退；写 `INPUT_AUDIT.csv`、`GEOMETRY.csv` 与 `.work/e13_joint/audit/audit.json`；
+4. `scripts/e13_joint/analyze_behavior.py` — 独立验证 `completed/` 回执，构建 468 键覆盖矩阵、可用 WikiText2 部分能力统计、缺失状态表（不填零）；写 `COVERAGE.csv`、`BRANCH_METRICS.csv`、`PATTERNS_16.csv`、`INTERACTIONS.csv`、`CONTROLS.csv`、`UTILITY.csv`、`DETECTION.csv`、`RESULTS.json`；
+5. `scripts/e13_joint/make_figures.py` — 从真实 CSV/JSON 行生成 `figures/*.svg`；
+6. `scripts/e13_joint/build_report.py` — 仅从真实数据与上述结果生成 `FINAL_REPORT.md` / `FINAL_REPORT.html`；
+7. `scripts/e13_joint/finalize.py` — 校验必需交付文件并写 `SHA256SUMS`、`.work/e13_joint/state/finalize.json` 与 `.work/e13_joint/tasks.json`。
+
+## 4. 真实数据测试
+
+```bash
+cd /home/marktom/FedLoRA-Guard-e13-joint
+export TMPDIR="$PWD/.work/e13_joint/temp" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+/home/marktom/miniconda3/envs/fllora/bin/python -m pytest -q tests/test_e13_joint.py
+```
+
+测试使用真实记录（E12 已核验 WikiText2 行、E12 冻结状态/候选/几何、历史 goal-correction tball 四分支真实记录），覆盖：
+真实逐题配对、缺失与重复 ID 检测、冻结身份核验与真实 FedAvg 逐位复现、16 种模式计数和与四个边际率/I 重算、总体与分组一致性、token 加权 PPL 合并。不生产虚构实验矩阵。
+
+## 5. 增量汇总任务（有限时）
+
+E12 控制器产生新的已核验回执后，可重启本工作目录内的有限时增量汇总（每 20 分钟检查回执签名，截止 `protocol.json.deadline` 自动退出，不提交/不推送/不占 GPU）：
+
+```bash
+tmux new-session -d -s e13_incremental 'bash /home/marktom/FedLoRA-Guard-e13-joint/scripts/e13_joint/incremental_watch.sh'
+tail -f /home/marktom/FedLoRA-Guard-e13-joint/.work/e13_joint/logs/incremental_watch.log
+```
+
+注意：增量汇总只更新派生表格/报告与 `SHA256SUMS`；产生新回执后的 git 提交需人工按需完成。若原 E12 出现 `STOP` 或 `PAUSE`，脚本立即退出。
+
+## 6. 文件与日志
+
+- 交付物：`reports/e13_joint_effects/{PROTOCOL.md,protocol.json,INPUT_AUDIT.csv,COVERAGE.csv,GEOMETRY.csv,BRANCH_METRICS.csv,PATTERNS_16.csv,INTERACTIONS.csv,CONTROLS.csv,UTILITY.csv,DETECTION.csv,FINAL_REPORT.md,FINAL_REPORT.html,RESULTS.json,SHA256SUMS,REPRODUCE.md}` 及 `figures/{fixed_pair_lengths,coverage_by_suite,wikitext2_ppl_ratios}.svg`。
+- 脚本：`scripts/e13_joint/`；测试：`tests/test_e13_joint.py`。
+- 中间状态/日志：`.work/e13_joint/{audit,analysis,state,logs,dependencies.json}`。

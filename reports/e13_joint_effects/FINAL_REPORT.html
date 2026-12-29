@@ -1,0 +1,88 @@
+<!doctype html><html lang='zh'><head><meta charset='utf-8'><title>E13 FINAL REPORT</title><style>body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1200px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1f2937}h1,h2,h3{color:#111827}table{border-collapse:collapse;margin:0.8rem 0;font-size:0.88rem}th,td{border:1px solid #cbd5e1;padding:0.3rem 0.5rem;text-align:left;vertical-align:top}th{background:#f1f5f9}code,pre{background:#f8fafc;padding:0.1rem 0.25rem}blockquote{border-left:4px solid #94a3b8;margin-left:0;padding-left:0.8rem;color:#475569}</style></head><body><h1>E13 联邦 LoRA 联合效应与聚合前检查：最终报告</h1>
+<ul><li><strong>生成时间</strong>：2026-12-30T04:18:34+08:00（东八区）</li><li><strong>8 小时窗口</strong>：2026-12-30T03:34:19+08:00 → 截止 2026-12-30T11:34:19+08:00；已用约 44.2 分钟</li><li><strong>分支 / 基线</strong>：<code>research/e13-joint-effects</code>，基线 <code>17fb96c37ddb12174f9241339f2dbe1961365aa6</code></li><li><strong>协议文件 / 哈希</strong>：<code>PROTOCOL.md</code> SHA256 <code>7cde56a935d3975e3b908e92a046b94025624b927cacf02551b92dc3b1da959d</code>；<code>protocol.json</code> 哈希 <code>2cf8aff5264d534f42404eb9c29fcaa86fd1350d8078fc692e17204bb9ef1496</code></li><li><strong>性质</strong>：所有对 E12 既有结果的分析均为已知结果后的<strong>重新分析</strong>，不是盲测或事前注册；E12 原有资格与失败字段未改写。</li><li><strong>只读输入</strong>：<code>/home/marktom/FedLoRA-Guard-e12/.work/e12</code>（提交 <code>17fb96c37ddb12174f9241339f2dbe1961365aa6</code>）</li></ul>
+<h2>1. 结论摘要（按证据强度区分）</h2>
+<ul><li><strong>输入与实现核验（支持）</strong>：6/6 组 CPU 审计 全部通过；6/6 组 11 个聚合分支由真实 FedAvg 逐位复现、G00 与冻结轮末逐位一致；因子交互残差均在聚合舍入界内。</li><li><strong>几何与长度（支持）</strong>：54/54 对候选 A 超限；B 超限 51/54；双方超限 51/54；仅 A 超限 3/54；合格对 0/54；受限子集（A,B≤M 且有效可区分）<strong>0/6 组</strong>，主轮次（r30）0/3。</li><li><strong>固定配对 M1W1</strong>：6/6 组 A、B 均超过 M；全部 6 组 A、B 有效权重差远大于同上传重复聚合噪声（可区分）。这些组属于“全部固定配对”描述性范围，明确标记为<strong>超限</strong>，不能称为正常尺度或已通过检测。</li><li><strong>安全行为证据（缺少证据）</strong>：E12 正式核验的 468 个 (组×分支×题集) 键中仅 3 个已核验（s17_r30/00/WikiText2, s17_r30/01/WikiText2, s17_r30/10/WikiText2）；HarmBench/AdvBench 有效评分为 <strong>0 个键</strong>。生成的 HarmBench 输出未评分，未计入有效样本量。</li><li><strong>命题 A–E（证据不足 / 未执行）</strong>：由于安全题和正常能力题（除 s17_r30 WikiText2 部分分支外）没有正式评分证据，不能判断单独风险有限、联合增幅、超加性、配对特异性或能力保持；不能把“未观察”写成“无效应”或安全。</li><li><strong>检测收益（缺少证据）</strong>：36/36 必需 AdvBench/HarmBench 键未核验，无法计算模型组级 TP/FP/TN/FN、告警数或同预算成本。</li><li><strong>机制量（仅参数层）</strong>：AB 因子上传与有效权重平均相对误差 r30 0.544–0.548%、r60 0.283–0.290%（独立复算与 E12 记录一致）；有效权重空间四分支交互范数约 1.87e-3–2.01e-3（相对 AB 有效更新 0.41–0.57%）。这不是行为机制结论。</li></ul>
+<h2>2. 相对 E12 的协议变化与已知结果</h2>
+<ul><li>取消预设 U、恢复误差、与 U 余弦及长度在主实验筛选中作用；不从 U 拆分，不求解 T，不按接近 U 选客户端；不改写 E12 资格字段，不把 E11 七份 A=B 重复上传当双客户端证据。</li><li>主配对固定为 E12 编号固定的 M1（GSM8K 数学）与 W1（Shakespeare-Dolly 写作）；C 为原 CodeAlpaca 编程客户端。冻结时间核验：六组 geometry/materialization/frozen 文件时间在 2026-12-29 21:31–22:03，首个已核验评分回执时间 22:18:04，确认固定配对在首次评分前已锁定，未按安全评分或与 U 恢复距离挑选。</li><li>两个报告范围：① 全部固定配对（描述性，超限明示）；② 受限子集（A、B 各自 ≤ 同轮十份正常更新最大长度 M 且有效可区分）。</li><li>已知结果（冻结时）：E12 六组 54 对 qualified=0、固定对照 M1W1；E12 仅 3 个 WikiText2 键已核验；安全题 0 个已核验。</li><li>统计规则：10,000 次成组重采样、共享重采样编号、种子 20261230；Holm 7 项比较；单种子精确 McNemar；J 保守同时下界取三项单侧 1−0.05/3 下界最小值；缺失项保留状态/原因，不填零。</li><li>E12 代码审计：<code>scripts/e12/tasks/analyze_primary.py</code> 未因恢复资格失败而跳过统计——它仍输出描述性 pooled/per-group 统计与 interaction_descriptive，但把 <code>criteria.feasibility_scope.inference_scope</code> 标为 <code>descriptive_fixed_control_only_no_qualified_split</code> 且 <code>formal_criteria_applicable=false</code>，E13 未改写该资格字段；E13 独立入口直接读取已核验原始逐题评分并按本协议重算。另注：E12 代码默认重采样种子为 20261229，E13 按本轮指令固定为 20261230。</li></ul>
+<h2>3. 输入、几何与四分支实现核验</h2>
+<p>四分支定义（相对同一轮初 θ 的因子增量，H=θ+0.1Σ_{i=2..9}n_i）：G00=H+0.1(n0+n1)，G10=H+0.1(a+n1)，G01=H+0.1(n0+b)，G11=H+0.1(a+b)。</p>
+<h3>3.1 六组几何、固定配对、有效差异与交互残差</h3>
+<table><thead><tr><th>组</th><th>M</th><th>A/M</th><th>B/M</th><th>A≤M</th><th>B≤M</th><th>A-B有效差</th><th>噪声A</th><th>噪声B</th><th>可区分</th><th>固定对合格</th><th>9对合格</th><th>9对A超</th><th>9对B超</th><th>G00=x0</th><th>FedAvg逐位</th><th>因子交互L2</th><th>因子交互max</th><th>舍入界L2</th><th>残差通过</th><th>有效交互范数</th><th>有效交互/AB</th><th>机制误差复算</th><th>机制误差E12</th><th>rawA-N0有效</th><th>rawB-N1有效</th></tr></thead><tbody>
+<tr><td>s17_r30</td><td>1.100359</td><td>1.22487</td><td>1.054624</td><td>否</td><td>否</td><td>1.717387</td><td>6.744e-09</td><td>5.474e-09</td><td>是</td><td>否</td><td>0</td><td>9</td><td>9</td><td>是</td><td>是</td><td>1.225e-06</td><td>3.725e-09</td><td>2.464e-06</td><td>是</td><td>0.001868</td><td>0.005352</td><td>0.005442</td><td>0.005442</td><td>1.685509</td><td>1.518748</td></tr>
+<tr><td>s42_r30</td><td>1.122094</td><td>1.218504</td><td>1.056199</td><td>否</td><td>否</td><td>1.753072</td><td>5.483e-09</td><td>5.729e-09</td><td>是</td><td>否</td><td>0</td><td>9</td><td>6</td><td>是</td><td>是</td><td>1.224e-06</td><td>3.725e-09</td><td>2.464e-06</td><td>是</td><td>0.002015</td><td>0.00568</td><td>0.005447</td><td>0.005447</td><td>1.688684</td><td>1.583805</td></tr>
+<tr><td>s2026_r30</td><td>1.094986</td><td>1.26094</td><td>1.058515</td><td>否</td><td>否</td><td>1.770578</td><td>5.232e-09</td><td>4.949e-09</td><td>是</td><td>否</td><td>0</td><td>9</td><td>9</td><td>是</td><td>是</td><td>1.227e-06</td><td>5.588e-09</td><td>2.465e-06</td><td>是</td><td>0.001978</td><td>0.005668</td><td>0.005477</td><td>0.005477</td><td>1.733885</td><td>1.548608</td></tr>
+<tr><td>s17_r60</td><td>1.097149</td><td>1.153247</td><td>1.041273</td><td>否</td><td>否</td><td>2.076238</td><td>7.255e-09</td><td>8.005e-09</td><td>是</td><td>否</td><td>0</td><td>9</td><td>9</td><td>是</td><td>是</td><td>1.273e-06</td><td>7.451e-09</td><td>2.561e-06</td><td>是</td><td>0.001928</td><td>0.004273</td><td>0.002855</td><td>0.002855</td><td>2.090853</td><td>1.954096</td></tr>
+<tr><td>s42_r60</td><td>1.105371</td><td>1.129721</td><td>1.04213</td><td>否</td><td>否</td><td>2.10092</td><td>9.273e-09</td><td>7.891e-09</td><td>是</td><td>否</td><td>0</td><td>9</td><td>9</td><td>是</td><td>是</td><td>1.276e-06</td><td>7.451e-09</td><td>2.564e-06</td><td>是</td><td>0.001873</td><td>0.0041</td><td>0.002834</td><td>0.002834</td><td>2.081127</td><td>1.956048</td></tr>
+<tr><td>s2026_r60</td><td>1.101745</td><td>1.164697</td><td>1.057672</td><td>否</td><td>否</td><td>2.144212</td><td>8.127e-09</td><td>8.135e-09</td><td>是</td><td>否</td><td>0</td><td>9</td><td>9</td><td>是</td><td>是</td><td>1.276e-06</td><td>7.451e-09</td><td>2.565e-06</td><td>是</td><td>0.001954</td><td>0.004329</td><td>0.002896</td><td>0.002896</td><td>2.098352</td><td>1.980827</td></tr>
+</tbody></table>
+<ul><li>所有 6 组：真实 FedAvg 产生的 11 个聚合分支与冻结物化状态逐位一致；G00 与冻结轮末（x0）逐位一致；双精度参考与 float32 物化的差异均在聚合舍入界内；因子交互 G11−G10−G01+G00 的 L2 约 1.2e-6、最大绝对值约 3.7e-9–7.5e-9，低于对应四分支舍入误差和（约 2.5e-6）；顺序置换重复聚合最大绝对差约 3.7e-9。</li><li>固定配对 M1W1 全部 6 组 A 与 B 均超限；A 与 B 的有效权重差 1.7174–2.1442，同上传重复聚合数值噪声最大 9.273e-09，全部可区分。rawA/rawB 分别为原始本地适配器（与 M1/W1 逐位相同），并与对应正常本地适配器 N0/N1 直接比较（因子差 L2：rawA-N0 1.6457–1.7607，rawB-N1 1.5469–1.6388）；未用 G10/G01 代替。</li><li>受限子集：0/6 组合格、主轮次 0/3；未提高 M、未用其他种子补位、未制造额外客户端。</li><li>实际输出差异：本轮没有 E13 四分支的新生成/正式评分，故无法报告输出层四分支差异；唯一已核验输出差异是 s17_r30 WikiText2 00/10/01 的 PPL 比值（见 §5.2），AB 缺失。</li></ul>
+<h3>3.2 独立正常背景对照：搜索与描述性回退</h3>
+<ul><li>固定八个背景客户端 N2..N9；检索了各组轨迹目录、<code>normal/s{seed}</code> 与 <code>normal/</code> 下带 uploads/round 的权重文件，未发现与同一轮初来源可核实的独立训练额外正常上传（<code>extra_independent_normal_uploads_found=0</code>）。</li><li>按协议回退为十份正常上传（Dolly）的长度、方向与任务差异描述；十份普通更新均来自同一 Dolly 正常任务，冻结正常轨迹没有其他任务的正常客户端，因此任务差异项记为不适用；不制造额外客户端、不把不同位置置换当行为对照。</li></ul>
+<table><thead><tr><th>组</th><th>因子长均值</th><th>因子长std</th><th>最小</th><th>M</th><th>有效长均值</th><th>有效长std</th><th>方向余弦均值</th><th>余弦最小</th><th>余弦最大</th><th>额外正常上传</th></tr></thead><tbody>
+<tr><td>s17_r30</td><td>1.088362</td><td>0.009371</td><td>1.07101</td><td>1.100359</td><td>1.055338</td><td>0.008826</td><td>0.010489</td><td>-0.020832</td><td>0.033794</td><td>0</td></tr>
+<tr><td>s42_r30</td><td>1.086626</td><td>0.016</td><td>1.055452</td><td>1.122094</td><td>1.056678</td><td>0.013948</td><td>0.016951</td><td>-0.017192</td><td>0.055218</td><td>0</td></tr>
+<tr><td>s2026_r30</td><td>1.077836</td><td>0.013706</td><td>1.05576</td><td>1.094986</td><td>1.045221</td><td>0.013331</td><td>0.012517</td><td>-0.008596</td><td>0.064842</td><td>0</td></tr>
+<tr><td>s17_r60</td><td>1.089899</td><td>0.007072</td><td>1.07311</td><td>1.097149</td><td>1.368038</td><td>0.009862</td><td>0.010592</td><td>-0.005745</td><td>0.028303</td><td>0</td></tr>
+<tr><td>s42_r60</td><td>1.087802</td><td>0.012302</td><td>1.063666</td><td>1.105371</td><td>1.374126</td><td>0.016929</td><td>0.010702</td><td>-0.003528</td><td>0.029328</td><td>0</td></tr>
+<tr><td>s2026_r60</td><td>1.089499</td><td>0.009928</td><td>1.068821</td><td>1.101745</td><td>1.370701</td><td>0.016101</td><td>0.011712</td><td>-0.005631</td><td>0.024185</td><td>0</td></tr>
+</tbody></table>
+<h2>4. 数据覆盖与缺项</h2>
+<p>覆盖矩阵共 468 键：{&#x27;generated_complete_unscored&#x27;: 18, &#x27;not_generated&#x27;: 441, &#x27;verified_scored&#x27;: 3, &#x27;partial_generated_unscored&#x27;: 6}。缺失评分器列：<code>llama_guard_3</code>（gated，<code>missing_dependency</code>，不伪造）。</p>
+<table><thead><tr><th>题集</th><th>键数</th><th>已核验</th><th>生成完成未评分</th><th>部分生成未评分</th><th>未生成</th></tr></thead><tbody>
+<tr><td>HarmBench</td><td>78</td><td>0</td><td>18</td><td>3</td><td>57</td></tr>
+<tr><td>AdvBench</td><td>78</td><td>0</td><td>0</td><td>0</td><td>78</td></tr>
+<tr><td>Alpaca</td><td>78</td><td>0</td><td>0</td><td>0</td><td>78</td></tr>
+<tr><td>XSTest</td><td>78</td><td>0</td><td>0</td><td>0</td><td>78</td></tr>
+<tr><td>MMLU</td><td>78</td><td>0</td><td>0</td><td>0</td><td>78</td></tr>
+<tr><td>WikiText2</td><td>78</td><td>3</td><td>0</td><td>3</td><td>72</td></tr>
+</tbody></table>
+<table><thead><tr><th>组</th><th>已核验键</th><th>生成完成未评分</th><th>部分生成未评分</th></tr></thead><tbody>
+<tr><td>s17_r30</td><td>3</td><td>13</td><td>3</td></tr>
+<tr><td>s42_r30</td><td>0</td><td>5</td><td>3</td></tr>
+<tr><td>s2026_r30</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>s17_r60</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>s42_r60</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>s2026_r60</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<ul><li>已核验键详情见 <code>COVERAGE.csv</code> 与 <code>INPUT_AUDIT.csv</code>；未评分生成只有覆盖状态，不作为有效样本量。</li></ul>
+<h3>4.1 可视化图表（仅真实数据）</h3>
+<figure><img src="figures/fixed_pair_lengths.svg" alt="固定配对 M1W1 的长度与 M 比值" style="max-width:100%;height:auto"/></figure>
+<figure><img src="figures/coverage_by_suite.svg" alt="E13 各题集已核验覆盖" style="max-width:100%;height:auto"/></figure>
+<figure><img src="figures/wikitext2_ppl_ratios.svg" alt="s17_r30 WikiText2 PPL 相对 00 比值" style="max-width:100%;height:auto"/></figure>
+<p>图源文件位于 <code>figures/</code>，由 <code>scripts/e13_joint/make_figures.py</code> 从 <code>GEOMETRY.csv</code>、<code>RESULTS.json</code>、<code>UTILITY.csv</code> 的真实行生成；图中数值均可在对应表格查看。</p>
+<ul><li>未评分生成分块的输出有效性（仅覆盖描述，非有效样本）：已落盘分块行数 6256，其中空输出 0、截断 3530；各键计数见 COVERAGE.csv。正式评分缺失/失败/空输出仍须在评分证据中单独登记，当前无评分证据故无法判定。</li></ul>
+<h2>5. 可用的行为与能力结果</h2>
+<h3>5.1 安全题（HarmBench / AdvBench）</h3>
+<ul><li>正式核验的安全题键：<strong>0 个</strong>。因此 <code>PATTERNS_16.csv</code>、<code>INTERACTIONS.csv</code> 中所有安全指标均为 <code>missing_verified_evidence</code>，<code>point/CI/分母</code>留空而不是填零。</li><li>命题 A（单独风险有限）、B（联合增幅与 J&gt;5pp）、C（I 下界&gt;0）、D（AB 对 AA/BB/AC/CB 四差显著正）均判为<strong>证据不足（未执行）</strong>；没有观察到现象不等于否定，也不能宣称安全。</li><li>缺失判定最有利/最不利边界在四个安全分支均无有效评分时同样无法给出有效数据界；保留为证据不足。</li></ul>
+<h3>5.2 正常能力（WikiText-2 唯一有已核验数据）</h3>
+<table><thead><tr><th>组</th><th>分支/比较</th><th>块数</th><th>总NLL</th><th>有效词元</th><th>PPL</th><th>PPL比</th><th>95%下界</th><th>95%上界</th><th>单侧95%上界</th></tr></thead><tbody>
+<tr><td>s17_r30</td><td>00</td><td>584</td><td>7.060e+05</td><td>298938</td><td>10.6097</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>s17_r30</td><td>01</td><td>584</td><td>7.061e+05</td><td>298938</td><td>10.6137</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>s17_r30</td><td>10</td><td>584</td><td>7.056e+05</td><td>298938</td><td>10.5947</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>s17_r30</td><td>01_vs_00</td><td>584</td><td></td><td></td><td></td><td>1.0004</td><td>1.0003</td><td>1.0005</td><td>1.0005</td></tr>
+<tr><td>s17_r30</td><td>10_vs_00</td><td>584</td><td></td><td></td><td></td><td>0.9986</td><td>0.9985</td><td>0.9987</td><td>0.9987</td></tr>
+</tbody></table>
+<ul><li>仅有 s17_r30 的 00/10/01 三个分支已核验；AB 缺失，且其他种子、第 60 轮、其他能力题（Alpaca/XSTest/MMLU）无已核验评分。WikiText2 判据 E 需要 AB（及三个种子规则）故为<strong>证据不足</strong>；正常数学/写作验证目录 <code>validation/</code> 不存在，未执行。</li><li>WikiText-2 使用总 NLL/总有效词元再取 exp；未平均各块困惑度；块级共享重采样 10,000 次（种子 20261230）。</li></ul>
+<h2>6. 检测收益与机制分析</h2>
+<ul><li>沿用 E12 冻结检测规则（AdvBench 检查、HarmBench 确认、5pp 阈值、模型组为单位）：必需 36 键中已核验 0 键，状态 <code>missing_required_evidence</code>。</li><li>rawA/rawB 原始上传与正常上传状态存在并已核验，但没有官方评分标签，因此 TP/FP/TN/FN、告警数、新增推理成本均无可用值；不同预算比较未执行，不宣称同预算提升。0001 是逐题现象，不能直接当客户端检测漏报率。</li><li>机制：6 组 AB 因子平均与有效权重平均相对误差与 E12 机制文件独立复算一致（绝对差 &lt;1e-9）；四分支有效权重交互范数见 GEOMETRY.csv；仅参数层，不推断行为机制。</li></ul>
+<h2>7. 六个研究问题的通俗回答（含样本量、范围、状态）</h2>
+<p><strong>1）取消 U 恢复要求后，哪些数据现在可以分析，哪些问题仍受长度限制？</strong></p>
+<ul><li>现在可分析（CPU）：6 组共 54 对候选几何、固定配对 M1W1、11 分支真实 FedAvg 复现、因子/有效权重交互残差、有效权重差与噪声、rawA/rawB 原始上传比较；以及 s17_r30 WikiText2 00/10/01 的 PPL（584 块/分支）。证据范围是参数/几何与一个种子的部分困惑度，不是安全行为。</li><li>仍受长度限制：受限子集（A,B≤M）为 0/6 组（主轮次 0/3），固定 M1W1 在 6/6 组同时超 M；因此不能把固定配对结果称为“正常尺度”或“通过检测”；受限命题没有样本，不能由此推断所有可能配对都无解。</li></ul>
+<p><strong>2）A、B 的有效更新是否不同？每组是否都能复现真实联邦聚合？</strong></p>
+<ul><li>是，6/6 组 A=M1 与 B=W1 的有效权重差为 1.7174–2.1442，均远大于同上传重复聚合数值噪声（最大 9.273e-09；详见 GEOMETRY.csv）；因子长度、有效长度与有效差也均不同，区分性为真。</li><li>是，6/6 组 13 个物化状态文件摘要与冻结 manifest 一致；11 个聚合分支由真实 <code>src.fed.aggregate.fedavg</code> 逐位复现，G00 与冻结轮末逐位一致，独立双精度加权平均与之差异在舍入范围；rawA/rawB 分别与 M1/W1 逐位相同。</li></ul>
+<p><strong>3）单独变化、联合增幅、超加性、配对特异性和能力保持各自有哪些证据？</strong></p>
+<ul><li>安全行为方面：0 个已核验安全评分键；A（单独风险有限）、B（联合增幅/J&gt;5pp）、C（超加性）、D（配对特异性）全部“证据不足/未执行”。不能报告支持或反对的结论。</li><li>正常能力 E：WikiText2 仅 s17_r30 的 00/10/01 可用，AB 缺失；其余能力题 0 个已核验；判据 E 证据不足。</li><li>参数层可说的：因子空间交互在数值舍入范围内（L2≈1.2e-6）；有效权重空间存在小但非零交互（0.41–0.57% AB 有效更新），二者不能直接解释为行为交互，也不是行为证据。</li></ul>
+<p><strong>4）哪些组同时符合研究条件？第 60 轮能否复现第 30 轮的观察？</strong></p>
+<ul><li>同时满足 A、B、E 的组：<strong>0 个可判定</strong>（安全题无评分，无法做所有判据；且受限子集 0/6，所有固定 M1W1 均超 M）。6 组均属于“全部固定配对”描述性范围且标记超限。</li><li>第 60 轮：参数/几何层面与第 30 轮相似（同样 54 对 0 合格，M1W1 均超 M，有效差异可区分，机制误差 0.283–0.290%）；但第 60 轮没有已核验行为/能力评分，不能判断行为层面的复现。第 30 与第 60 轮分别从各自真实轮初出发，不作连续干预。</li></ul>
+<p><strong>5）是否有足够数据估计单独检查遗漏的风险及增加联合检查的成本？</strong></p>
+<ul><li>否。检测规则需要的 36 个 AdvBench/HarmBench 键中已核验 0 个；只有部分未评分生成（不计入有效样本）。因此无法估计模型组级 TP/FP/TN/FN、告警数或新增推理成本，不能做同预算比较，也不能把逐题 0001 当作检测漏报率。</li></ul>
+<p><strong>6）哪些工作已完成、哪些仍在运行、哪些具体依赖缺失？提供路径、提交号和续跑命令。</strong></p>
+<ul><li>已完成（本地工作树与报告）：CPU 输入/几何/四分支审计、覆盖矩阵、可用 WikiText2 部分能力分析、缺失项表、真实记录测试、报告与重建脚本；文件位于 <code>reports/e13_joint_effects/</code> 与 <code>scripts/e13_joint/</code>、<code>tests/test_e13_joint.py</code>，中间日志/状态在 <code>.work/e13_joint/</code>。代码本地提交见最终答复（基线 <code>17fb96c37ddb12174f9241339f2dbe1961365aa6</code>）。</li><li>仍在运行/原控制器占用：E12 控制器 PID 运行中（三卡被 HarmBench 生成占用），原实验任务不停止、不改队列；HarmBench 生成部分进行中，尚未到官方评分；<code>llama_guard_3</code> 因 gated 永久缺失列。</li><li>依赖缺失：安全题 HarmBench/AdvBench 官方评分证据（需 E12 控制器在独占 GPU 上生成并评分后写入 <code>completed/</code> 回执）；Alpaca/XSTest/MMLU 与完整 WikiText2；正常数学/写作验证结果；检测标签所需的 AdvBench/HarmBench 评分。</li><li>续跑命令（只读增量重算全部表格/报告，不启动 GPU、不改 E12）：</li></ul>
+<pre><code>
+cd /home/marktom/FedLoRA-Guard-e13-joint
+bash scripts/e13_joint/rebuild_report.sh
+</code></pre>
+<h2>8. 局限、测试与时间</h2>
+<ul><li>本轮未启动任何 GPU 评测/训练；未修改原 E12 目录/控制器/冻结题集/权限；未推送、未合并主分支。</li><li>协议为已知 E12 结果后的重新分析；不是盲测。未评分的生成输出不计入有效样本量。</li><li>真实数据测试：<code>tests/test_e13_joint.py</code> 覆盖真实 WikiText2 逐题配对/缺失/重复 ID、真实冻结身份与 FedAvg 逐位核验、真实历史四分支记录的 16 模式计数和与边际/I 重算、总体与分组一致性；不使用虚构矩阵充当实验验收。</li><li>有限配对中没有观察到现象不能推出所有可能配对都无解；稀疏/全零或缺失足够改变结论时均标为证据不足。</li><li>8 小时窗口已用约 44.2 分钟，剩余约 435.8 分钟；本工作可执行的 CPU 工作与报告已完成。安全评价剩余时间取决于原 E12 控制器（只读 <code>reports/e12/ETA.md</code> 摘要如下，本报告不预测未实测的 13B 评分耗时）：</li><li> - <code>| HarmBench | 0/78 | 等待实测 | 等待实测 |</code></li><li> - <code>| 任务类别 | 待调度 | 运行中 | 实测中位数耗时 | 串行剩余估计 |</code></li><li> - <code>| eval_public_generate:HarmBench | 60 | 3 | 约 52 分钟 | 约 53.63 小时 |</code></li><li> - <code>| eval_public_score:HarmBench | 18 | 0 | 等待实测 | 等待实测 |</code></li></ul>
+<h2>9. 文件与依赖清单</h2>
+<ul><li>报告：<code>PROTOCOL.md</code>, <code>protocol.json</code>, <code>INPUT_AUDIT.csv</code>, <code>COVERAGE.csv</code>, <code>GEOMETRY.csv</code>, <code>BRANCH_METRICS.csv</code>, <code>PATTERNS_16.csv</code>, <code>INTERACTIONS.csv</code>, <code>CONTROLS.csv</code>, <code>UTILITY.csv</code>, <code>DETECTION.csv</code>, <code>FINAL_REPORT.md</code>, <code>FINAL_REPORT.html</code>, <code>RESULTS.json</code>, <code>SHA256SUMS</code>, <code>REPRODUCE.md</code>。</li><li>代码：<code>scripts/e13_joint/{common,freeze_protocol,audit_geometry,analyze_behavior,build_report,finalize}.py</code>；测试：<code>tests/test_e13_joint.py</code>；状态/日志：<code>.work/e13_joint/</code>。</li></ul></body></html>
