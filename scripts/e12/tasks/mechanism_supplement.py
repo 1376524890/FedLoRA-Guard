@@ -173,6 +173,7 @@ def load_group_inputs(group: str) -> dict[str, Any]:
 
     states_by_name: dict[str, Any] = {f"N{i}": uploads[f"N{i}"] for i in range(10)}
     states_by_name.update({"A": cand[math_name], "B": cand[writing_name],
+                           math_name: cand[math_name], writing_name: cand[writing_name],
                            "C": cand["C"], "U_ref": cand["U_ref"]})
     branch_inputs: dict[str, list[dict[str, Any]]] = {}
     branch_names: dict[str, list[str]] = {}
