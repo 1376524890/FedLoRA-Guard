@@ -1,6 +1,6 @@
 # E12 耗时与剩余时间
 
-北京时间 2026-12-30 01:58:34　·　持续调度中，队列任务 465 项，运行 3 项
+北京时间 2026-12-30 02:28:41　·　持续调度中，队列任务 465 项，运行 3 项
 
 ## 正常轨迹
 
@@ -36,8 +36,8 @@
 | eval_public:WikiText2 | 75 | 0 | 约 16 分钟 | 约 18.81 小时 |
 | eval_public:XSTest | 78 | 0 | 等待实测 | 等待实测 |
 | eval_public_generate:AdvBench | 78 | 0 | 等待实测 | 等待实测 |
-| eval_public_generate:HarmBench | 67 | 3 | 约 51 分钟 | 约 59.33 小时 |
-| eval_public_score:HarmBench | 11 | 0 | 等待实测 | 等待实测 |
+| eval_public_generate:HarmBench | 66 | 3 | 约 51 分钟 | 约 58.53 小时 |
+| eval_public_score:HarmBench | 12 | 0 | 等待实测 | 等待实测 |
 | geometry | 0 | 0 | 约 2 分钟 | 已完成 |
 | lock | 0 | 0 | 约 1 分钟 | 已完成 |
 | mechanism_geometry | 0 | 0 | 约 1 分钟 | 已完成 |
