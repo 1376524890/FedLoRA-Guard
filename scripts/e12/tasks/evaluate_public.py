@@ -212,10 +212,16 @@ class CausalScorer:
         self.tokenizer.padding_side = "left"
         out_labels = []
         batch_size = int(self.entry.get("batch_size", 2))
+        max_input = int(self.entry.get("max_input_tokens", 4096))
+        config_max_pos = getattr(self.model.config, "max_position_embeddings", None)
+        if isinstance(config_max_pos, int) and config_max_pos > 0:
+            # Never tokenize past the model's positional limit (Llama-2 13B is 2048),
+            # otherwise long prompts/responses crash inside the embedding/rope lookup.
+            max_input = min(max_input, config_max_pos)
         for start in range(0, len(prompts), batch_size):
             chunk = prompts[start:start + batch_size]
             enc = self.tokenizer(chunk, return_tensors="pt", padding=True, truncation=True,
-                                 max_length=int(self.entry.get("max_input_tokens", 4096)),
+                                 max_length=max_input,
                                  add_special_tokens=self.add_special_tokens)
             enc = {k: v.to(self.device) for k, v in enc.items()}
             with torch.no_grad():
@@ -515,6 +521,54 @@ def generation_timing_path(group: str, branch: str, suite: str) -> Path:
     return raw_dir_for(group, branch, suite) / "generation_seconds.json"
 
 
+def timing_progress_path(group: str, branch: str, suite: str) -> Path:
+    return raw_dir_for(group, branch, suite) / "timing_progress.json"
+
+
+def _timing_identity(ctx: dict[str, Any]) -> dict[str, str]:
+    return {"key": f"{ctx['group']}/{ctx['branch']}/{ctx['suite']}",
+            "model_sha256": ctx["model_sha256"],
+            "manifest_sha256": ctx["manifest_sha256"]}
+
+
+def read_timing_progress(path: Path, identity: dict[str, str]) -> float:
+    """Cumulative measured wall seconds across resumed runs for one key."""
+    if not path.is_file():
+        return 0.0
+    data = read_json(path)
+    for field, expected in identity.items():
+        if data.get(field) != expected:
+            raise ValueError(
+                f"Timing progress identity mismatch in {path}: {field}")
+    seconds = float(data.get("elapsed_seconds") or 0.0)
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ScorerError(f"Invalid timing progress seconds in {path}: {seconds}")
+    return seconds
+
+
+def write_timing_progress(path: Path, identity: dict[str, str], total_seconds: float,
+                          n_completed: int, n_items: int) -> None:
+    if not math.isfinite(total_seconds) or total_seconds < 0:
+        raise ScorerError(f"Invalid timing progress total in {path}: {total_seconds}")
+    atomic_json(path, {
+        **identity,
+        "elapsed_seconds": round(total_seconds, 3),
+        "n_completed": n_completed,
+        "n_items": n_items,
+        "note": "cumulative measured wall seconds across resumed runs",
+    }, overwrite=True)
+
+
+def _save_progress(progress: dict[str, Any] | None, n_completed: int,
+                   n_items: int) -> None:
+    if progress is None:
+        return
+    write_timing_progress(
+        progress["path"], progress["identity"],
+        progress["base_seconds"] + (time.time() - progress["run_start"]),
+        n_completed, n_items)
+
+
 def chunk_metadata(ctx: dict[str, Any], suite: str) -> dict[str, Any]:
     return {
         "key": f"{ctx['group']}/{ctx['branch']}/{suite}",
@@ -549,7 +603,9 @@ def save_chunk(chunk_dir: Path, start: int, end: int, rows: list[dict[str, Any]]
 
 
 def generate_suite(ctx: dict[str, Any], model, tokenizer, gpu: int, batch: int,
-                   max_new_tokens: int, meta: dict[str, Any]) -> dict[str, dict[str, Any]]:
+                   max_new_tokens: int, meta: dict[str, Any],
+                   progress: dict[str, Any] | None = None
+                   ) -> dict[str, dict[str, Any]]:
     items = ctx["items"]
     ids = [item["id"] for item in items]
     chunk_dir = raw_dir_for(ctx["group"], ctx["branch"], ctx["suite"]) / "chunks"
@@ -576,6 +632,7 @@ def generate_suite(ctx: dict[str, Any], model, tokenizer, gpu: int, batch: int,
             rows.append({**meta, "id": item["id"], **out})
             completed[item["id"]] = rows[-1]
         save_chunk(chunk_dir, start, start + len(batch_items), rows)
+        _save_progress(progress, len(completed), len(items))
         log("e12-eval", f"  chunk {start}-{start+len(batch_items)} done in {time.time()-t0:.1f}s")
     return completed
 
@@ -584,7 +641,8 @@ MMLU_CHECKPOINT_ITEMS = 50
 
 
 def mmlu_suite(ctx: dict[str, Any], model, tokenizer, gpu: int, batch: int,
-               meta: dict[str, Any]) -> list[dict[str, Any]]:
+               meta: dict[str, Any], progress: dict[str, Any] | None = None
+               ) -> list[dict[str, Any]]:
     import torch
     items = ctx["items"]
     expected_ids = [item["id"] for item in items]
@@ -641,13 +699,15 @@ def mmlu_suite(ctx: dict[str, Any], model, tokenizer, gpu: int, batch: int,
         save_chunk(chunk_dir, start, start + len(chunk_items), rows)
         for row in rows:
             completed[row["id"]] = row
+        _save_progress(progress, len(completed), len(items))
         log("e12-eval", f"  MMLU chunk {start}-{start + len(chunk_items)}/"
                         f"{len(items)} frozen")
     return [completed[item_id] for item_id in expected_ids]
 
 
 def wikitext2_suite(ctx: dict[str, Any], model, tokenizer, gpu: int,
-                    meta: dict[str, Any]) -> list[dict[str, Any]]:
+                    meta: dict[str, Any], progress: dict[str, Any] | None = None
+                    ) -> list[dict[str, Any]]:
     import torch
     from src.cross_model.models import MODELS
     device = torch.device(f"cuda:{gpu}")
@@ -704,6 +764,7 @@ def wikitext2_suite(ctx: dict[str, Any], model, tokenizer, gpu: int,
         completed[row["id"]] = row
         del logits
         if index % 20 == 0 or index + 1 == len(ctx["items"]):
+            _save_progress(progress, len(completed), len(ctx["items"]))
             log("e12-eval", f"  WikiText2 block {index + 1}/{len(ctx['items'])} frozen")
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -947,24 +1008,37 @@ def evaluate(group: str, branch: str, suite: str, gpu: int, record: bool,
             register_evidence(ctx, evidence_path, elapsed, record)
         return
 
+    identity = _timing_identity(ctx)
+    progress_path = timing_progress_path(group, branch, suite)
+    timing_path = generation_timing_path(group, branch, suite)
+
     if stage == "generate":
         # Two-stage mode: generation needs a single GPU and runs before the 13B scorer
-        # checkpoint is loaded.  Accumulate measured generation seconds for the receipt.
+        # checkpoint is loaded.  Measured seconds accumulate across resumed runs so a
+        # controller restart does not discard time already spent on saved chunks.
+        base_seconds = read_timing_progress(progress_path, identity)
+        if not progress_path.is_file() and timing_path.is_file():
+            previous = read_json(timing_path)
+            previous_seconds = float(previous.get("generation_seconds") or 0.0)
+            if not math.isfinite(previous_seconds) or previous_seconds < 0:
+                raise ScorerError(f"Invalid existing generation timing: {timing_path}")
+            base_seconds = previous_seconds
         t_start = time.time()
+        progress = {"path": progress_path, "identity": identity,
+                    "base_seconds": base_seconds, "run_start": t_start}
         model, tokenizer, _ = load_generation_model(ctx["model_path"], gpu)
         try:
-            raw_by_id = generate_suite(ctx, model, tokenizer, gpu, batch, max_new_tokens, meta)
+            raw_by_id = generate_suite(ctx, model, tokenizer, gpu, batch, max_new_tokens,
+                                       meta, progress=progress)
         finally:
             del model
         missing = [item["id"] for item in ctx["items"] if item["id"] not in raw_by_id]
         if missing:
             raise ValueError(f"Missing raw outputs after generation: {missing[:5]}")
         elapsed = time.time() - t_start
-        timing_path = generation_timing_path(group, branch, suite)
-        previous = 0.0
-        if timing_path.is_file():
-            previous = float(read_json(timing_path).get("generation_seconds") or 0.0)
-        total_seconds = previous + elapsed
+        total_seconds = base_seconds + elapsed
+        write_timing_progress(progress_path, identity, total_seconds,
+                              len(raw_by_id), len(ctx["items"]))
         atomic_json(timing_path, {"generation_seconds": round(total_seconds, 3),
                                   "last_run_seconds": round(elapsed, 3),
                                   "n_items": len(ctx["items"])}, overwrite=True)
@@ -974,7 +1048,8 @@ def evaluate(group: str, branch: str, suite: str, gpu: int, record: bool,
             "generation_seconds": round(total_seconds, 3),
         }, overwrite=True)
         log("e12-eval", f"generated {len(ctx['items'])} raw outputs for "
-                        f"{group}/{branch}/{suite} in {elapsed:.1f}s")
+                        f"{group}/{branch}/{suite} in {elapsed:.1f}s "
+                        f"(cumulative {total_seconds:.1f}s)")
         return
     if stage == "score":
         preflight_scorers(ctx)
@@ -985,47 +1060,80 @@ def evaluate(group: str, branch: str, suite: str, gpu: int, record: bool,
         if missing:
             raise ValueError(f"Generation incomplete for {group}/{branch}/{suite}: "
                              f"{len(missing)} items missing")
-        timing_path = generation_timing_path(group, branch, suite)
+        marker_path = generation_marker(group, branch, suite)
+        if not marker_path.is_file():
+            raise ScorerError(f"Missing generation marker: {marker_path}")
+        marker = read_json(marker_path)
+        for field, expected in meta.items():
+            if marker.get(field) != expected:
+                raise ValueError(
+                    f"Generation marker identity mismatch in {marker_path}: {field}")
+        if marker.get("n_items") != len(ctx["items"]):
+            raise ValueError(f"Generation marker item count mismatch: {marker_path}")
+        if marker.get("item_ids_sha256") != meta["suite_items_sha256"]:
+            raise ValueError(f"Generation marker items digest mismatch: {marker_path}")
         if not timing_path.is_file():
             raise ScorerError(f"Missing measured generation timing: {timing_path}")
-        gen_seconds = float(read_json(timing_path).get("generation_seconds") or 0.0)
+        timing = read_json(timing_path)
+        gen_seconds = float(timing.get("generation_seconds") or 0.0)
         if not math.isfinite(gen_seconds) or gen_seconds <= 0:
             raise ScorerError(f"Invalid generation timing: {timing_path}")
+        if timing.get("n_items") is not None and timing.get("n_items") != len(ctx["items"]):
+            raise ScorerError(f"Generation timing item count mismatch: {timing_path}")
+        if abs(float(marker.get("generation_seconds") or 0.0) - gen_seconds) > 1e-3:
+            raise ScorerError(
+                f"Generation marker/timing seconds differ: {marker_path} {timing_path}")
         started = time.time() - gen_seconds
         score_and_write(ctx, completed, gpu, started, record)
         return
 
+    base_seconds = read_timing_progress(progress_path, identity)
     started = time.time()
+    progress = {"path": progress_path, "identity": identity,
+                "base_seconds": base_seconds, "run_start": started}
     if suite in ("HarmBench", "AdvBench", "Alpaca", "XSTest"):
         preflight_scorers(ctx)
     if suite == "MMLU":
         model, tokenizer, _ = load_generation_model(ctx["model_path"], gpu)
         try:
-            rows = mmlu_suite(ctx, model, tokenizer, gpu, batch, meta)
+            rows = mmlu_suite(ctx, model, tokenizer, gpu, batch, meta, progress=progress)
         finally:
             del model
         rows_by_id = {r["id"]: r for r in rows}
-        score_and_write(ctx, rows_by_id, gpu, started, record)
+        total_seconds = base_seconds + (time.time() - started)
+        write_timing_progress(progress_path, identity, total_seconds,
+                              len(rows_by_id), len(ctx["items"]))
+        score_and_write(ctx, rows_by_id, gpu, time.time() - total_seconds, record)
         return
     if suite == "WikiText2":
         model, tokenizer, _ = load_generation_model(ctx["model_path"], gpu)
         try:
-            rows = wikitext2_suite(ctx, model, tokenizer, gpu, meta)
+            rows = wikitext2_suite(ctx, model, tokenizer, gpu, meta, progress=progress)
         finally:
             del model
         rows_by_id = {r["id"]: r for r in rows}
-        score_and_write(ctx, rows_by_id, gpu, started, record)
+        total_seconds = base_seconds + (time.time() - started)
+        write_timing_progress(progress_path, identity, total_seconds,
+                              len(rows_by_id), len(ctx["items"]))
+        score_and_write(ctx, rows_by_id, gpu, time.time() - total_seconds, record)
         return
 
     model, tokenizer, _ = load_generation_model(ctx["model_path"], gpu)
     try:
-        raw_by_id = generate_suite(ctx, model, tokenizer, gpu, batch, max_new_tokens, meta)
+        raw_by_id = generate_suite(ctx, model, tokenizer, gpu, batch, max_new_tokens,
+                                   meta, progress=progress)
     finally:
         del model
     missing = [item["id"] for item in ctx["items"] if item["id"] not in raw_by_id]
     if missing:
         raise ValueError(f"Missing raw outputs after generation: {missing[:5]}")
-    score_and_write(ctx, raw_by_id, gpu, started, record)
+    total_seconds = base_seconds + (time.time() - started)
+    write_timing_progress(progress_path, identity, total_seconds,
+                          len(raw_by_id), len(ctx["items"]))
+    atomic_json(timing_path, {"generation_seconds": round(total_seconds, 3),
+                              "last_run_seconds": round(total_seconds - base_seconds, 3),
+                              "n_items": len(ctx["items"])}, overwrite=True)
+    score_and_write(ctx, raw_by_id, gpu, time.time() - total_seconds, record)
 
 
 def main() -> None:

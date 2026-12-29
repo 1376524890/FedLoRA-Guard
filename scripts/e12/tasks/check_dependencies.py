@@ -91,6 +91,138 @@ def frozen_drift_report() -> dict[str, Any]:
     return out
 
 
+def scorer_precision_report(scorers: dict[str, Any] | None) -> dict[str, Any]:
+    """Read-only GPU capability/precision audit for local scorers (design section 7).
+
+    Design section 7 requires confirming memory, license and precision of the official
+    13B scorer before use, and marking that column missing when it cannot run on the
+    available hardware.  This probe only allocates tiny tensors and never writes model
+    state or experiment data.
+    """
+    import importlib.util
+    import torch
+    from importlib import metadata
+
+    packages: dict[str, Any] = {}
+    for pkg in ("torch", "transformers", "accelerate", "safetensors", "sentencepiece"):
+        try:
+            packages[pkg] = {"installed": importlib.util.find_spec(pkg) is not None,
+                             "version": metadata.version(pkg)}
+        except Exception as error:  # noqa: BLE001
+            packages[pkg] = {"installed": importlib.util.find_spec(pkg) is not None,
+                             "version_error": f"{type(error).__name__}: {error}"}
+    out: dict[str, Any] = {"cuda_available": bool(torch.cuda.is_available()),
+                           "torch_version": torch.__version__,
+                           "packages": packages}
+    devices = []
+    gpu_index = None
+    if torch.cuda.is_available():
+        best_free = -1
+        for idx in range(torch.cuda.device_count()):
+            props = torch.cuda.get_device_properties(idx)
+            try:
+                free, total = torch.cuda.mem_get_info(idx)
+            except Exception:  # noqa: BLE001
+                free, total = None, props.total_memory
+            capability = list(torch.cuda.get_device_capability(idx))
+            devices.append({
+                "index": idx, "name": props.name, "capability": capability,
+                "memory_total_bytes": int(total) if total is not None else props.total_memory,
+                "memory_free_bytes": int(free) if free is not None else None,
+            })
+            if free is not None and free > best_free:
+                best_free = free
+                gpu_index = idx
+        # Only run tiny probes when there is comfortable headroom, so the read-only
+        # audit can never push a nearly-full GPU over the edge.
+        if best_free < 1024 * 1024 * 1024:
+            gpu_index = None
+        try:
+            out["cuda_bf16_supported"] = bool(torch.cuda.is_bf16_supported())
+        except Exception as error:  # noqa: BLE001
+            out["cuda_bf16_supported"] = None
+            out["cuda_bf16_supported_error"] = f"{type(error).__name__}: {error}"
+    out["gpus"] = devices
+
+    probe_device = f"cuda:{gpu_index}" if gpu_index is not None else None
+    probes: dict[str, Any] = {}
+    for name in ("bfloat16", "float16", "float32"):
+        if probe_device is None:
+            probes[name] = {
+                "device": None, "ok": None,
+                "error": ("no CUDA device" if not devices
+                          else "no GPU with >= 1024 MiB free memory")}
+            continue
+        try:
+            dtype = getattr(torch, name)
+            a = torch.ones((4, 4), dtype=dtype, device=probe_device)
+            b = a @ a
+            value = float(b[0, 0].item())
+            probes[name] = {"device": probe_device, "ok": value == 4.0,
+                            "value": value}
+        except Exception as error:  # noqa: BLE001
+            probes[name] = {"device": probe_device, "ok": False,
+                            "error": f"{type(error).__name__}: {error}"}
+    out["tiny_matmul_probes"] = probes
+
+    min_capability = min((tuple(d["capability"]) for d in devices), default=None)
+    entries: dict[str, Any] = {}
+    for key, entry in (scorers or {}).items():
+        if not isinstance(entry, dict) or entry.get("status") != "available":
+            continue
+        if not entry.get("model_dir"):
+            continue
+        model_dir = Path(entry["model_dir"])
+        if not model_dir.is_absolute():
+            model_dir = WORK / model_dir
+        info: dict[str, Any] = {"model_dir": str(model_dir), "dtype": entry.get("dtype"),
+                                "device_map": entry.get("device_map")}
+        config_path = model_dir / "config.json"
+        if config_path.is_file():
+            try:
+                config = json.loads(config_path.read_text(encoding="utf-8"))
+                info["config_torch_dtype"] = config.get("torch_dtype")
+                info["config_max_position_embeddings"] = config.get("max_position_embeddings")
+            except Exception as error:  # noqa: BLE001
+                info["config_error"] = f"{type(error).__name__}: {error}"
+        index_path = model_dir / "model.safetensors.index.json"
+        if index_path.is_file():
+            try:
+                index = json.loads(index_path.read_text(encoding="utf-8"))
+                weight_map = index.get("weight_map") or {}
+                shards = sorted(set(weight_map.values()))
+                missing = [s for s in shards if not (model_dir / s).is_file()]
+                info["weight_total_bytes"] = (index.get("metadata") or {}).get("total_size")
+                info["shards"] = len(shards)
+                info["missing_shards"] = missing
+            except Exception as error:  # noqa: BLE001
+                info["index_error"] = f"{type(error).__name__}: {error}"
+        dtype = entry.get("dtype")
+        native_ok = True
+        issue = None
+        if dtype == "bfloat16" and min_capability is not None and min_capability < (8, 0):
+            native_ok = False
+            issue = (f"native bfloat16 requires CUDA compute capability >= 8.0; min GPU is "
+                     f"{min_capability[0]}.{min_capability[1]} (may run via torch emulation)")
+        elif dtype == "float16" and min_capability is not None and min_capability < (5, 3):
+            native_ok = False
+            issue = (f"float16 requires CUDA compute capability >= 5.3; min GPU is "
+                     f"{min_capability[0]}.{min_capability[1]}")
+        info["native_precision_supported"] = native_ok
+        info["precision_issue"] = issue
+        probe = probes.get(dtype) if isinstance(probes.get(dtype), dict) else None
+        if probe is not None:
+            info["tiny_probe_ok"] = probe.get("ok")
+            if probe.get("error"):
+                info["tiny_probe_error"] = probe["error"]
+            info["precision_compatible"] = bool(probe.get("ok"))
+        else:
+            info["precision_compatible"] = native_ok
+        entries[key] = info
+    out["scorers"] = entries
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rehash", action="store_true",
@@ -152,6 +284,9 @@ def main() -> None:
     else:
         report["scorers"] = {"manifest": path_status(scorers_path)}
 
+    report["scorer_precision"] = scorer_precision_report(
+        report.get("scorers", {}).get("content"))
+
     report["selection"] = {
         str(seed): path_status(DATA / "selection" / f"s{seed}" / "selection.json")
         for seed in SEEDS
@@ -190,6 +325,19 @@ def main() -> None:
         "frozen_drift_ok": (all(v["ok"] for v in report["frozen_drift"].values())
                             if report["frozen_drift"] else None),
         "completed_evaluations": report["completed_evaluations"],
+        "scorer_precision": {
+            k: {"dtype": v.get("dtype"),
+                "compatible": v.get("precision_compatible"),
+                "native_precision_supported": v.get("native_precision_supported"),
+                "tiny_probe_ok": v.get("tiny_probe_ok"),
+                "issue": v.get("precision_issue"),
+                "config_torch_dtype": v.get("config_torch_dtype"),
+                "weight_total_bytes": v.get("weight_total_bytes"),
+                "missing_shards": v.get("missing_shards")}
+            for k, v in report["scorer_precision"].get("scorers", {}).items()
+        },
+        "gpu_capabilities": [d.get("capability") for d in report["scorer_precision"].get("gpus", [])],
+        "tiny_matmul_probes": report["scorer_precision"].get("tiny_matmul_probes"),
     }, ensure_ascii=False, indent=2))
 
 

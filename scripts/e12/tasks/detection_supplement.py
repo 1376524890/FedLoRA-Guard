@@ -383,8 +383,11 @@ def run() -> dict[str, Any]:
                             ok = False
         if ok and seen:
             available_metrics.append((field, metric_label))
-        else:
+        elif seen:
+            # Evidence exists but this scorer column is explicitly absent.
             missing_scorers.append(field)
+        # When no relevant evidence rows exist yet, do not misreport the scorer
+        # column as missing; the status/missing_required_keys record the gap.
     records: list[dict[str, Any]] = []
     for group in GROUPS:
         required = [f"{group}/{branch}/{suite}"

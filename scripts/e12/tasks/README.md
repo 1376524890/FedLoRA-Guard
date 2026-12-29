@@ -9,6 +9,11 @@ missing. They never fabricate measurements or overwrite locked artifacts.
 1. `python3 scripts/e12/tasks/check_dependencies.py`  
    Read-only audit of verified normal trajectories, model files, raw datasets, suite
    manifests, scorers, geometry/candidates/frozen outputs -> `.work/e12/dependencies.json`.
+   Also records `scorer_precision`: installed package versions, GPU capability/memory,
+   requested scorer dtype compatibility (native capability check), and tiny
+   bfloat16/float16/float32 matmul probes on the freest GPU when >= 1024 MiB free
+   (design section 7 requires confirming 13B scorer precision/memory; the probe never
+   allocates model weights or experiment data).
 
 2. `python3 scripts/e12/tasks/prepare_suites.py`  
    Requires local raw datasets + provenance under `.work/e12/data/public/` (layout in
@@ -99,6 +104,17 @@ missing. They never fabricate measurements or overwrite locked artifacts.
    `model.safetensors.index.json`, every shard named in `weight_map` must exist;
    otherwise `model.safetensors` must exist (same rule as the controller's
    `scorer_weights_ready`), so an incomplete 13B scorer fails before generation.
+   Causal scorer inputs are truncated to `min(entry.max_input_tokens,
+   model.config.max_position_embeddings)` (Llama-2 13B is 2048) so long
+   prompts/responses cannot crash the positional lookup; left truncation keeps the
+   tail. Measured wall seconds are accumulated across resumed runs in a per-key
+   `timing_progress.json` (fields `key`/`model_sha256`/`manifest_sha256` verified on
+   read; updated atomically after each generation batch, each 50-item MMLU chunk and
+   every 20 WikiText-2 blocks), so a controller restart does not discard the time
+   already spent on saved chunks; `--stage generate` writes the cumulative total to
+   `generation_seconds.json`, and `--stage score` fail-closes unless
+   `generation_complete.json` exists with matching meta digests, `n_items`,
+   `item_ids_sha256` and the same cumulative `generation_seconds` (within 1e-3 s).
 
 10. `python3 scripts/e12/tasks/evaluate_validation.py --group s42_r30 --branch AB --gpu 1`  
     Independent normal-task validation (design section 5), separate from the six
@@ -172,7 +188,9 @@ missing. They never fabricate measurements or overwrite locked artifacts.
     suite hashes are verified against frozen manifests before analysis. Writes
     `.work/e12/detection_supplement.json` and `.work/e12/detection_supplement.csv`;
     never claims a detection rate from too few positive/negative groups and never tunes
-    the threshold.
+    the threshold. `missing_scorers` lists a field only when relevant evidence rows
+    exist and that field is explicitly `null`; with no relevant evidence the status and
+    `missing_required_keys` record the gap instead.
 
 14. `python3 scripts/e12/tasks/mechanism_supplement.py --group s42_r30 --branch AB --mode geometry`  
     Design section 6 factor-average vs effective-weight-average supplement on the same
@@ -215,8 +233,19 @@ missing. They never fabricate measurements or overwrite locked artifacts.
 - Real-data checks completed: prepare suites/geometry data, candidate training
   (`s17_r30` 8 units ~101 s), geometry (9 pairs, 0 qualified, fixed M1W1
   descriptive control), state materialization (13 branches), refusal/keyword
-  scorer smoke tests and generation model smoke test. As of 2026-12-29 22:20 all
+  scorer smoke tests and generation model smoke test. As of 2026-12-29 23:12 all
   6 groups (s17/s42/s2026 × r30/r60) are trained/geometried/materialized/frozen
   (`frozen_drift_ok=true`), all 54 candidate pairs are unqualified, mechanism
-  AB geometry is complete for 6/6 groups, and the first 3 public WikiText2
-  receipts (s17_r30 00/10/01) are verified.
+  AB geometry is complete for 6/6 groups, the first 3 public WikiText2 receipts
+  (s17_r30 00/10/01, 960.083/878.576/875.362 s) are verified, and partial
+  `analysis.json`/`results.csv` (keys=3/468) have been generated. HarmBench
+  13B classifier shards 1–5 are complete; shard 6 is downloading (~1.09 GB in
+  `.parts` at 23:12), three two-stage HarmBench generation tasks are running on
+  GPUs 0/1/2 for s17_r30 00/10/01 (about 284–288/320 items at 23:12, expected to
+  finish ~23:17), and WikiText2 AA/AB/BB chunks (304/302/209 blocks) await
+  resumption after the 22:25:59 controller restart. On the GTX 1080 Ti (compute
+  capability 6.1) `torch.cuda.is_bf16_supported()` is true and tiny bfloat16
+  matmul succeeds (torch 2.5.1 emulation), but there are no native bf16 tensor
+  cores; 13B full-model memory/throughput remains unmeasured until shard 6
+  completes. Config `max_position_embeddings` is 2048; weights total 26.03 GB
+  against 33 GB across three 11 GiB cards.
