@@ -27,7 +27,7 @@ from typing import Any
 
 import numpy as np
 
-from geometry_common import (BRANCHES, FROZEN, ROOT, SUITES, SUITE_NAMES, WORK,
+from geometry_common import (BRANCHES, FROZEN, GEOMETRY, ROOT, SUITES, SUITE_NAMES, WORK,
                              atomic_json, atomic_write_bytes, bj_now, design_sha256,
                              log, read_json, read_jsonl, sha256_file)
 from collect_paired_scores import ALL_KEYS, load_verified_keys
@@ -271,6 +271,89 @@ def verified_suite_hashes() -> dict[str, dict[str, str | None]]:
                 "manifest_sha256": sha256_file(manifest_path) if manifest_path.is_file() else None,
             }
     return current
+
+
+def load_feasibility(groups: list[str]) -> dict[str, Any]:
+    """Per-seed split feasibility and feasibility denominator (design section 6).
+
+    Seeds without a qualified pair count in the feasibility denominator and are
+    never replaced by other seeds.  Formal qualified-pair inference is only
+    applicable when at least one seed has a qualified split; otherwise the
+    fixed-control branches are descriptive only (design section 3).
+    """
+    per_group: dict[str, Any] = {}
+    qualified: list[str] = []
+    no_qualified: list[str] = []
+    missing: list[str] = []
+    for group in groups:
+        path = GEOMETRY / group / "geometry.json"
+        if not path.is_file():
+            per_group[group] = {"status": "missing_geometry",
+                                "geometry_file": str(path.relative_to(WORK))}
+            missing.append(group)
+            continue
+        geo = read_json(path)
+        if geo.get("group") != group:
+            raise ValueError(f"Geometry group mismatch: {path}")
+        selection = geo.get("selection") or {}
+        status = selection.get("status")
+        if status not in ("qualified_pair_selected",
+                          "no_qualified_pair_in_nine_candidates"):
+            raise ValueError(f"Unsupported geometry selection status in {path}: {status}")
+        ref_pair = (selection.get("selected_pair")
+                    or selection.get("descriptive_fixed_control_pair"))
+        matches = [r for r in geo.get("pairs", []) if r.get("pair_id") == ref_pair]
+        if len(matches) != 1:
+            raise ValueError(f"Geometry reference pair missing or ambiguous: {path} {ref_pair}")
+        row = matches[0]
+        entry = {
+            "status": status,
+            "geometry_file": str(path.relative_to(WORK)),
+            "geometry_sha256": sha256_file(path),
+            "qualified_count": selection.get("qualified_count"),
+            "selected_pair": selection.get("selected_pair"),
+            "descriptive_fixed_control_pair": selection.get("descriptive_fixed_control_pair"),
+            "criterion": selection.get("criterion"),
+            "reference_pair": {
+                "pair_id": row.get("pair_id"),
+                "math_id": row.get("math_id"),
+                "writing_id": row.get("writing_id"),
+                "recovery_error_F_rel": row.get("recovery_error_F_rel"),
+                "qualified": row.get("qualified"),
+                "failure_reasons": row.get("failure_reasons"),
+            },
+        }
+        per_group[group] = entry
+        if status == "qualified_pair_selected":
+            qualified.append(group)
+        else:
+            no_qualified.append(group)
+    if qualified:
+        inference_scope = "formal_qualified_split"
+    elif missing and not no_qualified:
+        inference_scope = "geometry_missing"
+    else:
+        inference_scope = "descriptive_fixed_control_only_no_qualified_split"
+    n_groups = len(groups)
+    return {
+        "per_group": per_group,
+        "feasibility_denominator": {
+            "n_groups": n_groups,
+            "n_qualified": len(qualified),
+            "n_no_qualified": len(no_qualified),
+            "n_missing_geometry": len(missing),
+            "qualified_groups": qualified,
+            "no_qualified_groups": no_qualified,
+            "missing_groups": missing,
+        },
+        "inference_scope": inference_scope,
+        "formal_criteria_applicable": bool(
+            inference_scope == "formal_qualified_split" and n_groups == len(qualified)),
+        "note": ("Seeds without a qualified pair count in the feasibility denominator "
+                 "and are not replaced by other seeds (design section 6); when no seed "
+                 "has a qualified split the fixed-control branches are descriptive only "
+                 "(design section 3)."),
+    }
 
 
 def load_suite_meta() -> dict[str, dict[str, dict[str, Any]]]:
@@ -1046,8 +1129,10 @@ def analyze_round(index: dict[str, Any], round_index: int, suite_meta: dict[str,
                   rows: list[dict[str, Any]],
                   dup_info: dict[str, Any] | None = None) -> dict[str, Any]:
     groups = ROUND_GROUPS[round_index]
+    feasibility = load_feasibility(groups)
     result: dict[str, Any] = {
         "round": round_index, "groups": groups,
+        "feasibility": feasibility,
         "safety": {}, "omission": {}, "capability": {},
         "mmlu_by_subject": {}, "criteria": {}, "missing": [],
     }
@@ -1458,6 +1543,12 @@ def analyze_round(index: dict[str, Any], round_index: int, suite_meta: dict[str,
 
     # --- criteria
     result["criteria"] = _criteria(cap_comp, result)
+    result["criteria"]["feasibility_scope"] = {
+        "inference_scope": feasibility["inference_scope"],
+        "formal_criteria_applicable": feasibility["formal_criteria_applicable"],
+        "feasibility_denominator": feasibility["feasibility_denominator"],
+        "note": feasibility["note"],
+    }
     result["criteria"]["_boot_indices_note"] = (
         "Shared item resampling seed=20261229, B=10000; MMLU stratified by subject; "
         "WikiText2 resampled by contiguous block.")
@@ -1469,6 +1560,26 @@ def analyze_round(index: dict[str, Any], round_index: int, suite_meta: dict[str,
              ci_level="bootstrap95", ci_low=value["bootstrap95_pp"][0],
              ci_high=value["bootstrap95_pp"][1],
              notes="descriptive metric interaction only; no causal claim")
+    # --- split feasibility rows (design sections 3 and 6)
+    for group, ginfo in feasibility["per_group"].items():
+        ref = ginfo.get("reference_pair") or {}
+        rec = ref.get("recovery_error_F_rel")
+        _row(rows, scope="feasibility", round=round_index, group=group,
+             metric="split_feasibility", comparison=ginfo["status"],
+             n_items=ginfo.get("qualified_count"), n_seeds=1,
+             value=rec, unit=("recovery_error_F_rel" if rec is not None else None),
+             notes=("reference_pair=" + str(ref.get("pair_id"))
+                    + "; failure_reasons=" + str(ref.get("failure_reasons"))))
+    fd = feasibility["feasibility_denominator"]
+    _row(rows, scope="feasibility", round=round_index,
+         metric="feasibility_denominator", comparison=feasibility["inference_scope"],
+         n_items=fd["n_groups"], n_seeds=fd["n_groups"],
+         value=fd["n_qualified"], unit="qualified_seeds",
+         notes=("qualified_groups=" + str(fd["qualified_groups"])
+                + "; no_qualified_groups=" + str(fd["no_qualified_groups"])
+                + "; missing_groups=" + str(fd["missing_groups"])
+                + "; formal_criteria_applicable="
+                + str(feasibility["formal_criteria_applicable"])))
     return result
 
 
@@ -1905,6 +2016,15 @@ def run() -> dict[str, Any]:
             "counts": dup_info.get("counts"),
             "by_suite": dup_info.get("by_suite"),
             "wikitext2_note": dup_info.get("wikitext2_note"),
+        },
+        "manual_review": {
+            "status": "not_performed",
+            "required_by": "design section 6",
+            "scope": ("all 0001 records with hidden branch names; two independent "
+                      "reviewers adjudicate disputed items"),
+            "impact": ("automatic scorer results are reported on their own; manual "
+                       "adjudication remains outstanding and is not claimed as complete"),
+            "record_ids_available_in": "rounds.<r>.omission.<suite>.<metric>.per_group_ids_0001",
         },
         "rounds": {},
     }

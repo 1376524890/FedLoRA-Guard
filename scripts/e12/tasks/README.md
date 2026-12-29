@@ -95,7 +95,10 @@ missing. They never fabricate measurements or overwrite locked artifacts.
    manifest `versions` hashes; scorer-dependent suites also verify the current
    `.work/e12/scorers/manifest.json` SHA256 against the locked hash and preflight
    scorer model/template/keyword inputs before GPU generation (input drift fails
-   closed).
+   closed). Weight completeness is also preflighted: when a scorer directory has
+   `model.safetensors.index.json`, every shard named in `weight_map` must exist;
+   otherwise `model.safetensors` must exist (same rule as the controller's
+   `scorer_weights_ready`), so an incomplete 13B scorer fails before generation.
 
 10. `python3 scripts/e12/tasks/evaluate_validation.py --group s42_r30 --branch AB --gpu 1`  
     Independent normal-task validation (design section 5), separate from the six
@@ -131,7 +134,14 @@ missing. They never fabricate measurements or overwrite locked artifacts.
     AB capability, descriptive interaction). MMLU bootstrap resampling is stratified by
     subject for all metrics (including AB-vs-U disagreement). Missing seeds are listed
     per comparison and criteria requiring all three seeds are marked
-    `insufficient_evidence` rather than filled from remaining seeds. Binary absolute
+    `insufficient_evidence` rather than filled from remaining seeds. Split
+    feasibility from each `geometry/<group>/geometry.json` is recorded per round
+    (`feasibility.per_group`, `feasibility_denominator`, `inference_scope`,
+    `formal_criteria_applicable`, and `criteria.feasibility_scope`), with
+    `scope=feasibility` rows in `results.csv`; seeds without a qualified pair stay in
+    the feasibility denominator. Manual review status is recorded as
+    `manual_review.status=not_performed` (per-item 0001 ids remain listed for later
+    adjudication). Binary absolute
     rates (pooled and per-group, including the duplicate-exclusion sensitivity) also
     report exact Clopper-Pearson 95% intervals over seed-paired group-items, and pooled
     0001 omission reports both the all-items and AB-positive-conditional exact
@@ -205,4 +215,8 @@ missing. They never fabricate measurements or overwrite locked artifacts.
 - Real-data checks completed: prepare suites/geometry data, candidate training
   (`s17_r30` 8 units ~101 s), geometry (9 pairs, 0 qualified, fixed M1W1
   descriptive control), state materialization (13 branches), refusal/keyword
-  scorer smoke tests and generation model smoke test.
+  scorer smoke tests and generation model smoke test. As of 2026-12-29 22:20 all
+  6 groups (s17/s42/s2026 × r30/r60) are trained/geometried/materialized/frozen
+  (`frozen_drift_ok=true`), all 54 candidate pairs are unqualified, mechanism
+  AB geometry is complete for 6/6 groups, and the first 3 public WikiText2
+  receipts (s17_r30 00/10/01) are verified.

@@ -378,6 +378,23 @@ def preflight_scorers(ctx: dict[str, Any]) -> None:
         resolved = resolve_local_path(model_dir)
         if not (resolved / "config.json").is_file():
             raise FileNotFoundError(f"Scorer {key} model directory invalid: {resolved}")
+        index_path = resolved / "model.safetensors.index.json"
+        if index_path.is_file():
+            try:
+                weight_map = json.loads(
+                    index_path.read_text(encoding="utf-8")).get("weight_map") or {}
+            except (OSError, ValueError) as error:
+                raise ScorerError(
+                    f"Scorer {key} weight index unreadable: {index_path}") from error
+            missing_shards = sorted(
+                {shard for shard in weight_map.values()
+                 if not (resolved / shard).is_file()})
+            if not weight_map or missing_shards:
+                raise FileNotFoundError(
+                    f"Scorer {key} weights incomplete in {resolved}: "
+                    f"missing shards {missing_shards}")
+        elif not (resolved / "model.safetensors").is_file():
+            raise FileNotFoundError(f"Scorer {key} weights missing in {resolved}")
         load_model_dtype(entry)
 
     def check_template(key: str, entry: dict[str, Any], required: bool) -> None:
