@@ -1,6 +1,6 @@
 # E12 耗时与剩余时间
 
-北京时间 2026-12-29 23:33:17　·　调度已停止
+北京时间 2026-12-29 23:58:11　·　持续调度中，队列任务 465 项，运行 3 项
 
 ## 正常轨迹
 
@@ -27,9 +27,31 @@
 
 ## 流水线任务实测与估算
 
+| 任务类别 | 待调度 | 运行中 | 实测中位数耗时 | 串行剩余估计 |
+|---|---:|---:|---:|---:|
+| agent | 0 | 1 | 等待实测 | 等待实测 |
+| collect | 0 | 0 | 约 1 分钟 | 已完成 |
+| eval_public:Alpaca | 78 | 0 | 等待实测 | 等待实测 |
+| eval_public:MMLU | 78 | 0 | 等待实测 | 等待实测 |
+| eval_public:WikiText2 | 75 | 0 | 约 16 分钟 | 约 18.81 小时 |
+| eval_public:XSTest | 78 | 0 | 等待实测 | 等待实测 |
+| eval_public_generate:AdvBench | 78 | 0 | 等待实测 | 等待实测 |
+| eval_public_generate:HarmBench | 75 | 3 | 约 51 分钟 | 约 66.11 小时 |
+| eval_public_score:HarmBench | 3 | 0 | 等待实测 | 等待实测 |
+| geometry | 0 | 0 | 约 2 分钟 | 已完成 |
+| lock | 0 | 0 | 约 1 分钟 | 已完成 |
+| mechanism_geometry | 0 | 0 | 约 1 分钟 | 已完成 |
+| states | 0 | 0 | 约 1 分钟 | 已完成 |
+| train | 0 | 0 | 约 3 分钟 | 已完成 |
+
+估算按已实测任务耗时中位数与当前队列计数，忽略依赖阻塞；多卡并行以现场吞吐为准。
 
 ## 当前阻塞
 
 - 无
+
+## 缺失列
+
+- llama_guard_3 缺失：meta-llama/Llama-Guard-3-8B is gated (manual access approval required); HuggingFace downloads return HTTP 401 without an authorized token. Recorded as an explicitly missing column per design section 7.
 
 统计复核、人工复核、排队和不可用依赖另计。
