@@ -371,48 +371,55 @@ def main(args):
                     free = _free_gpus(cards, occupied_gpus)
                     runnable = [t for t in plan_tasks if t["name"] not in jobs
                                 and now >= (state["task_retry"].get(t["name"], 0))]
-                    single_public = [t for t in runnable if t["kind"] == "gpu"
-                                     and str(t["category"]).startswith("eval_public:")]
-                    gpu_all_pending = [t for t in runnable if t["kind"] == "gpu_all"]
                     if not cards:
                         blockers.append("未检测到显卡")
                     if len(cards) < 3:
                         blockers.append(f"可见显卡 {len(cards)} 张（需要 3 张用于 13B 评分器）")
-                    if active_gpu or gpu_all_active:
-                        if gpu_all_pending and not single_public:
-                            blockers.append("等待在跑 GPU 任务排空以启动全卡评分任务")
+                    # CPU tasks are independent of GPU slots.
                     for t in runnable:
-                        if t["kind"] == "cpu":
-                            if active_cpu >= MAX_CPU_JOBS:
-                                continue
-                            launch(t["name"], t["cmd"], jobs, gpu=None, kind="task",
-                                   category=t["category"], resource="cpu")
-                            active_cpu += 1
-                        elif t["kind"] == "gpu":
-                            if gpu_all_active:
-                                continue
-                            if gpu_all_pending and not single_public:
-                                continue  # drain for all-GPU scorer jobs
-                            if not free:
-                                continue
-                            gpu = free.pop(0)
-                            launch(t["name"], t["cmd"], jobs, gpu=gpu, kind="task",
-                                   category=t["category"], resource="gpu")
-                            occupied_gpus.add(gpu)
-                            active_gpu = True
-                        elif t["kind"] == "gpu_all":
-                            if single_public:
-                                continue
-                            if active_gpu or gpu_all_active:
-                                continue
-                            if not _gpu_all_ready(cards, occupied_gpus):
+                        if t["kind"] != "cpu":
+                            continue
+                        if active_cpu >= MAX_CPU_JOBS:
+                            break
+                        launch(t["name"], t["cmd"], jobs, gpu=None, kind="task",
+                               category=t["category"], resource="cpu")
+                        active_cpu += 1
+                    gpu_tasks = [t for t in runnable if t["kind"] in ("gpu", "gpu_all")]
+                    first_all = next((i for i, t in enumerate(gpu_tasks)
+                                      if t["kind"] == "gpu_all"), None)
+                    if not gpu_all_active:
+                        if first_all is None:
+                            for t in gpu_tasks:
+                                if not free:
+                                    break
+                                gpu = free.pop(0)
+                                launch(t["name"], t["cmd"], jobs, gpu=gpu, kind="task",
+                                       category=t["category"], resource="gpu")
+                                occupied_gpus.add(gpu)
+                                active_gpu = True
+                        elif first_all > 0:
+                            # launch single-GPU tasks that precede the pending all-GPU task
+                            for t in gpu_tasks[:first_all]:
+                                if not free:
+                                    break
+                                gpu = free.pop(0)
+                                launch(t["name"], t["cmd"], jobs, gpu=gpu, kind="task",
+                                       category=t["category"], resource="gpu")
+                                occupied_gpus.add(gpu)
+                                active_gpu = True
+                        else:
+                            # the next task in plan order is an all-GPU scoring task
+                            if active_gpu:
+                                if not any("等待在跑 GPU 任务排空" in b for b in blockers):
+                                    blockers.append("等待在跑 GPU 任务排空以启动全卡评分任务")
+                            elif not _gpu_all_ready(cards, occupied_gpus):
                                 if not any("全卡任务显存不足" in b for b in blockers):
                                     blockers.append("全卡任务显存不足（需 3 卡各 ≥9500 MiB 空闲且总计 ≥30000 MiB）")
-                                continue
-                            launch(t["name"], t["cmd"], jobs, gpu="all", kind="task",
-                                   category=t["category"], resource="gpu_all")
-                            gpu_all_active = True
-                            break
+                            else:
+                                t = gpu_tasks[0]
+                                launch(t["name"], t["cmd"], jobs, gpu="all", kind="task",
+                                       category=t["category"], resource="gpu_all")
+                                gpu_all_active = True
                 else:
                     blockers.append("未检测到显卡")
                 # normal trajectory workers (all three seeds are normally already done)

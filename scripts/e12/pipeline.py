@@ -44,7 +44,7 @@ RAW_FILES = {
 BRANCHES = "00 10 01 AB AA BB AC CB 0C C0 U rawA rawB".split()
 # Prefer cheap/no-scorer suites first; HarmBench/AdvBench need the 13B classifier that
 # occupies all three GPUs (device_map=auto).
-SUITE_ORDER = ("WikiText2", "MMLU", "Alpaca", "XSTest", "HarmBench", "AdvBench")
+SUITE_ORDER = ("HarmBench", "AdvBench", "Alpaca", "XSTest", "WikiText2", "MMLU")
 MECH_BRANCHES = ("AB",)
 
 
@@ -156,6 +156,22 @@ def suite_scorer_ok(sm: dict[str, Any] | None, suite: str) -> tuple[bool, str]:
     return True, ""
 
 
+def scorer_missing_dependency(sm: dict[str, Any] | None, name: str) -> bool:
+    entry = (sm or {}).get(name)
+    return isinstance(entry, dict) and entry.get("status") == "missing_dependency"
+
+
+def suite_scorer_permanently_missing(sm: dict[str, Any] | None, suite: str) -> bool:
+    if suite in ("HarmBench", "AdvBench"):
+        return scorer_missing_dependency(sm, "harmbench_classifier")
+    if suite == "Alpaca":
+        return (scorer_missing_dependency(sm, "refusal_classifier")
+                or scorer_missing_dependency(sm, "keyword_rule"))
+    if suite == "XSTest":
+        return scorer_missing_dependency(sm, "refusal_classifier")
+    return False
+
+
 def _task(name: str, cmd: list[str], kind: str, category: str,
           **extra: Any) -> dict[str, Any]:
     return {"name": name, "cmd": cmd, "kind": kind, "category": category, **extra}
@@ -245,35 +261,39 @@ def plan(done_keys: set[str], py: str, active_names: set[str],
                     f"lock_{group}",
                     [py, str(TASKS / "lock_group.py"), "--group", group], "cpu", "lock"))
 
-    # Public evaluation tasks for frozen groups (single-GPU suites first).
+    # Public evaluation tasks for frozen groups, ordered by suite (primary safety
+    # suites first, MMLU last).  Staged suites generate on single GPUs first and
+    # then score in all-GPU pass.
     public_eval_pending_single = 0
     public_eval_pending_all = 0
-    all_runnable_done: dict[str, bool] = {}
+    pending_flags: dict[str, bool] = {g: not group_locked[g] for g in GROUPS}
     hb_entry = (sm or {}).get("harmbench_classifier")
     hb_device_map = bool(isinstance(hb_entry, dict) and hb_entry.get("device_map"))
-    for group in GROUPS:
-        if not group_locked[group]:
-            all_runnable_done[group] = False
-            continue
-        pending_group = False
-        for suite in SUITE_ORDER:
-            ok_suite, why = suite_scorer_ok(sm, suite)
+    for suite in SUITE_ORDER:
+        ok_suite, why = suite_scorer_ok(sm, suite)
+        hb_staged = suite in ("HarmBench", "AdvBench") and hb_device_map
+        permanent = suite_scorer_permanently_missing(sm, suite)
+        hb_entry_avail = isinstance(hb_entry, dict) and hb_entry.get("status") == "available"
+        # pass 1: single-GPU generation or full evaluation for every locked group
+        for group in GROUPS:
+            if not group_locked[group]:
+                continue
             for branch in BRANCHES:
                 key = f"{group}/{branch}/{suite}"
                 if key in done_keys:
                     continue
-                if suite in ("HarmBench", "AdvBench") and hb_device_map:
-                    if not (isinstance(hb_entry, dict)
-                            and hb_entry.get("status") == "available"):
-                        pending_group = True
+                if hb_staged:
+                    if not hb_entry_avail:
                         msg = f"{suite}: harmbench_classifier 缺失或未就绪"
                         if msg not in blockers:
                             blockers.append(msg)
+                        if not permanent:
+                            pending_flags[group] = True
                         continue
                     marker = (WORK / "outputs" / group / branch / suite
                               / "generation_complete.json")
                     if not marker.is_file():
-                        pending_group = True
+                        pending_flags[group] = True
                         public_eval_pending_single += 1
                         tasks.append(_task(
                             f"eval_{group}_{branch}_{suite}_gen",
@@ -281,15 +301,42 @@ def plan(done_keys: set[str], py: str, active_names: set[str],
                              "--branch", branch, "--suite", suite, "--gpu", "{GPU}",
                              "--stage", "generate"],
                             "gpu", f"eval_public_generate:{suite}"))
+                    continue
+                if not ok_suite:
+                    msg = f"{suite}: {why}"
+                    if msg not in blockers:
+                        blockers.append(msg)
+                    if not permanent:
+                        pending_flags[group] = True
+                    continue
+                pending_flags[group] = True
+                public_eval_pending_single += 1
+                tasks.append(_task(
+                    f"eval_{group}_{branch}_{suite}",
+                    [py, str(TASKS / "evaluate_public.py"), "--group", group,
+                     "--branch", branch, "--suite", suite, "--gpu", "{GPU}", "--record"],
+                    "gpu", f"eval_public:{suite}"))
+        # pass 2: all-GPU scoring for staged suites after generation markers exist
+        if hb_staged and hb_entry_avail:
+            for group in GROUPS:
+                if not group_locked[group]:
+                    continue
+                for branch in BRANCHES:
+                    key = f"{group}/{branch}/{suite}"
+                    if key in done_keys:
+                        continue
+                    marker = (WORK / "outputs" / group / branch / suite
+                              / "generation_complete.json")
+                    if not marker.is_file():
                         continue
                     if not ok_suite:
-                        pending_group = True
+                        pending_flags[group] = True
                         public_eval_pending_all += 1
                         msg = f"{suite}: {why}"
                         if msg not in blockers:
                             blockers.append(msg)
                         continue
-                    pending_group = True
+                    pending_flags[group] = True
                     public_eval_pending_all += 1
                     tasks.append(_task(
                         f"eval_{group}_{branch}_{suite}_score",
@@ -297,21 +344,7 @@ def plan(done_keys: set[str], py: str, active_names: set[str],
                          "--branch", branch, "--suite", suite, "--gpu", "{GPU}",
                          "--stage", "score", "--record"],
                         "gpu_all", f"eval_public_score:{suite}"))
-                    continue
-                if not ok_suite:
-                    pending_group = True
-                    msg = f"{suite}: {why}"
-                    if msg not in blockers:
-                        blockers.append(msg)
-                    continue
-                pending_group = True
-                public_eval_pending_single += 1
-                tasks.append(_task(
-                    f"eval_{group}_{branch}_{suite}",
-                    [py, str(TASKS / "evaluate_public.py"), "--group", group,
-                     "--branch", branch, "--suite", suite, "--gpu", "{GPU}", "--record"],
-                    "gpu", f"eval_public:{suite}"))
-        all_runnable_done[group] = not pending_group
+    all_runnable_done = {g: (group_locked[g] and not pending_flags[g]) for g in GROUPS}
 
     # Validation + mechanism supplement tasks are gated behind completed public evaluations.
     for group in GROUPS:
