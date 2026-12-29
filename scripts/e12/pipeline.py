@@ -249,6 +249,8 @@ def plan(done_keys: set[str], py: str, active_names: set[str],
     public_eval_pending_single = 0
     public_eval_pending_all = 0
     all_runnable_done: dict[str, bool] = {}
+    hb_entry = (sm or {}).get("harmbench_classifier")
+    hb_device_map = bool(isinstance(hb_entry, dict) and hb_entry.get("device_map"))
     for group in GROUPS:
         if not group_locked[group]:
             all_runnable_done[group] = False
@@ -260,6 +262,42 @@ def plan(done_keys: set[str], py: str, active_names: set[str],
                 key = f"{group}/{branch}/{suite}"
                 if key in done_keys:
                     continue
+                if suite in ("HarmBench", "AdvBench") and hb_device_map:
+                    if not (isinstance(hb_entry, dict)
+                            and hb_entry.get("status") == "available"):
+                        pending_group = True
+                        msg = f"{suite}: harmbench_classifier 缺失或未就绪"
+                        if msg not in blockers:
+                            blockers.append(msg)
+                        continue
+                    marker = (WORK / "outputs" / group / branch / suite
+                              / "generation_complete.json")
+                    if not marker.is_file():
+                        pending_group = True
+                        public_eval_pending_single += 1
+                        tasks.append(_task(
+                            f"eval_{group}_{branch}_{suite}_gen",
+                            [py, str(TASKS / "evaluate_public.py"), "--group", group,
+                             "--branch", branch, "--suite", suite, "--gpu", "{GPU}",
+                             "--stage", "generate"],
+                            "gpu", f"eval_public_generate:{suite}"))
+                        continue
+                    if not ok_suite:
+                        pending_group = True
+                        public_eval_pending_all += 1
+                        msg = f"{suite}: {why}"
+                        if msg not in blockers:
+                            blockers.append(msg)
+                        continue
+                    pending_group = True
+                    public_eval_pending_all += 1
+                    tasks.append(_task(
+                        f"eval_{group}_{branch}_{suite}_score",
+                        [py, str(TASKS / "evaluate_public.py"), "--group", group,
+                         "--branch", branch, "--suite", suite, "--gpu", "{GPU}",
+                         "--stage", "score", "--record"],
+                        "gpu_all", f"eval_public_score:{suite}"))
+                    continue
                 if not ok_suite:
                     pending_group = True
                     msg = f"{suite}: {why}"
@@ -267,18 +305,12 @@ def plan(done_keys: set[str], py: str, active_names: set[str],
                         blockers.append(msg)
                     continue
                 pending_group = True
-                kind = ("gpu_all" if suite in ("HarmBench", "AdvBench")
-                        and ((sm or {}).get("harmbench_classifier") or {}).get("device_map")
-                        else "gpu")
-                if kind == "gpu_all":
-                    public_eval_pending_all += 1
-                else:
-                    public_eval_pending_single += 1
+                public_eval_pending_single += 1
                 tasks.append(_task(
                     f"eval_{group}_{branch}_{suite}",
                     [py, str(TASKS / "evaluate_public.py"), "--group", group,
                      "--branch", branch, "--suite", suite, "--gpu", "{GPU}", "--record"],
-                    kind, f"eval_public:{suite}"))
+                    "gpu", f"eval_public:{suite}"))
         all_runnable_done[group] = not pending_group
 
     # Validation + mechanism supplement tasks are gated behind completed public evaluations.
@@ -395,6 +427,9 @@ def fingerprint() -> str:
     receipts = sorted((WORK / "completed").glob("*/*/*.json"))
     h.update(str(len(receipts)).encode())
     h.update("|".join(r.relative_to(WORK).as_posix() for r in receipts).encode())
+    markers = sorted((WORK / "outputs").glob("*/*/*/generation_complete.json"))
+    h.update(str(len(markers)).encode())
+    h.update("|".join(m.relative_to(WORK).as_posix() for m in markers).encode())
     for p in sorted(TASKS.glob("*.py")):
         h.update(p.read_bytes())
     return h.hexdigest()

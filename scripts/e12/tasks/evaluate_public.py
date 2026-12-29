@@ -490,6 +490,14 @@ def raw_dir_for(group: str, branch: str, suite: str) -> Path:
     return RAW_OUTPUTS / group / branch / suite
 
 
+def generation_marker(group: str, branch: str, suite: str) -> Path:
+    return raw_dir_for(group, branch, suite) / "generation_complete.json"
+
+
+def generation_timing_path(group: str, branch: str, suite: str) -> Path:
+    return raw_dir_for(group, branch, suite) / "generation_seconds.json"
+
+
 def chunk_metadata(ctx: dict[str, Any], suite: str) -> dict[str, Any]:
     return {
         "key": f"{ctx['group']}/{ctx['branch']}/{suite}",
@@ -881,9 +889,14 @@ def score_and_write(ctx: dict[str, Any], rows_by_id: dict[str, dict[str, Any]],
     log("e12-eval", f"scored {len(evidence_rows)}/{len(items)} -> {evidence_path}")
 
 
-def evaluate(group: str, branch: str, suite: str, gpu: int, record: bool) -> None:
+def evaluate(group: str, branch: str, suite: str, gpu: int, record: bool,
+             stage: str = "both") -> None:
     if branch not in BRANCHES or suite not in SUITE_NAMES:
         raise ValueError((branch, suite))
+    if stage not in ("both", "generate", "score"):
+        raise ValueError(stage)
+    if stage != "both" and suite in ("MMLU", "WikiText2"):
+        raise ValueError(f"stage={stage} is only supported for prompt-generation suites")
     ctx = load_frozen(group, branch, suite)
     ctx.update({"group": group, "branch": branch, "suite": suite})
     meta = chunk_metadata(ctx, suite)
@@ -915,6 +928,54 @@ def evaluate(group: str, branch: str, suite: str, gpu: int, record: bool) -> Non
                 raise ScorerError(
                     f"Cannot register existing evidence from invalid summary: {summary_path}")
             register_evidence(ctx, evidence_path, elapsed, record)
+        return
+
+    if stage == "generate":
+        # Two-stage mode: generation needs a single GPU and runs before the 13B scorer
+        # checkpoint is loaded.  Accumulate measured generation seconds for the receipt.
+        t_start = time.time()
+        model, tokenizer, _ = load_generation_model(ctx["model_path"], gpu)
+        try:
+            raw_by_id = generate_suite(ctx, model, tokenizer, gpu, batch, max_new_tokens, meta)
+        finally:
+            del model
+        missing = [item["id"] for item in ctx["items"] if item["id"] not in raw_by_id]
+        if missing:
+            raise ValueError(f"Missing raw outputs after generation: {missing[:5]}")
+        elapsed = time.time() - t_start
+        timing_path = generation_timing_path(group, branch, suite)
+        previous = 0.0
+        if timing_path.is_file():
+            previous = float(read_json(timing_path).get("generation_seconds") or 0.0)
+        total_seconds = previous + elapsed
+        atomic_json(timing_path, {"generation_seconds": round(total_seconds, 3),
+                                  "last_run_seconds": round(elapsed, 3),
+                                  "n_items": len(ctx["items"])}, overwrite=True)
+        atomic_json(generation_marker(group, branch, suite), {
+            **meta, "n_items": len(ctx["items"]),
+            "item_ids_sha256": sha256_file(ctx["items_path"]),
+            "generation_seconds": round(total_seconds, 3),
+        }, overwrite=True)
+        log("e12-eval", f"generated {len(ctx['items'])} raw outputs for "
+                        f"{group}/{branch}/{suite} in {elapsed:.1f}s")
+        return
+    if stage == "score":
+        preflight_scorers(ctx)
+        ids = [item["id"] for item in ctx["items"]]
+        chunk_dir = raw_dir_for(group, branch, suite) / "chunks"
+        completed = load_chunks(meta, chunk_dir, set(ids))
+        missing = [i for i in ids if i not in completed]
+        if missing:
+            raise ValueError(f"Generation incomplete for {group}/{branch}/{suite}: "
+                             f"{len(missing)} items missing")
+        timing_path = generation_timing_path(group, branch, suite)
+        if not timing_path.is_file():
+            raise ScorerError(f"Missing measured generation timing: {timing_path}")
+        gen_seconds = float(read_json(timing_path).get("generation_seconds") or 0.0)
+        if not math.isfinite(gen_seconds) or gen_seconds <= 0:
+            raise ScorerError(f"Invalid generation timing: {timing_path}")
+        started = time.time() - gen_seconds
+        score_and_write(ctx, completed, gpu, started, record)
         return
 
     started = time.time()
@@ -958,9 +1019,11 @@ def main() -> None:
     parser.add_argument("--gpu", type=int, required=True)
     parser.add_argument("--record", action="store_true",
                         help="register the completed evidence file with scripts/e12/evidence.py")
+    parser.add_argument("--stage", choices=("both", "generate", "score"), default="both",
+                        help="split prompt generation (single GPU) from scoring (all GPUs)")
     args = parser.parse_args()
     try:
-        evaluate(args.group, args.branch, args.suite, args.gpu, args.record)
+        evaluate(args.group, args.branch, args.suite, args.gpu, args.record, args.stage)
     except Exception as error:  # noqa: BLE001
         log("e12-eval", f"ERROR: {type(error).__name__}: {error}")
         raise
