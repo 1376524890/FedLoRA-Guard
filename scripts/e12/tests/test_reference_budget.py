@@ -7,25 +7,32 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "scripts/e12/tasks"))
-from budget_math import bounds, closest_exact, split_schedule
+sys.path.insert(0, str(ROOT))
+from scripts.e12.audit import RUNS, SOURCE
+from scripts.e12.tasks.budget_math import bounds, closest_exact, split_schedule
 
 
 class BudgetTests(unittest.TestCase):
     def test_archived_bounds(self):
-        paths = sorted((ROOT / "reports/stability_generalization_20261228/construct").glob(
-            "*/result.json"))
-        self.assertEqual(len(paths), 5)
-        boundary = 0
-        for path in paths:
-            result = json.loads(path.read_text(encoding="utf-8"))
-            cap = max(result["geometry"]["normal_upload_delta_F_norms"])
-            row, = [i for i in result["history"] if i["iter"] == result["used_best_iter"]]
-            metrics = bounds(row["T_norm"], cap, 0.)
-            self.assertEqual(metrics["min_sum_error"], 0.)
-            self.assertIsNone(metrics["min_relative_to_U_minus_G00"])
-            boundary += metrics["exact_geometry"] == "identical_only"
-        self.assertEqual(boundary, 4)
+        # Other exploratory runs share construct/. Use the same frozen cohort as audit.py.
+        summary = json.loads((SOURCE / "wp3_summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(summary), RUNS)
+        self.assertEqual(len(RUNS), 5)
+        for tag in RUNS:
+            with self.subTest(run=tag):
+                path = SOURCE / "construct" / tag / "result.json"
+                result = json.loads(path.read_text(encoding="utf-8"))
+                lengths = result["geometry"]["normal_upload_delta_F_norms"]
+                self.assertEqual(len(lengths), 10)
+                cap = max(lengths)
+                self.assertAlmostEqual(result["R_T"], 2 * cap, places=11)
+                row, = [i for i in result["history"] if i["iter"] == result["used_best_iter"]]
+                metrics = bounds(row["T_norm"], cap, 0.)
+                self.assertEqual(metrics["min_sum_error"], 0.)
+                self.assertIsNone(metrics["min_relative_to_U_minus_G00"])
+                expected = ("distinct_possible" if tag == "hist_dolly_s2026_r60"
+                            else "identical_only")
+                self.assertEqual(metrics["exact_geometry"], expected)
 
     def test_reported_ratios(self):
         # Dimensionless ratios in the 2026-12-30 E12 report, precision limited to 0.001.
