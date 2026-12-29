@@ -1,11 +1,11 @@
 # E12 实验进度
 
-北京时间 2026-12-30 03:58:56　·　持续调度中，队列任务 465 项，运行 3 项
+北京时间 2026-12-30 04:29:01　·　持续调度中，队列任务 465 项，运行 3 项
 
 历史记录已审计 5/5 组。正常轨迹已核验 3/3 条。公开评测已核验 3/468 项。
 控制器队列：可调度任务 465 项，正在运行 3 项。
 
-Agent 状态为执行中（会话启动 27 次，正常退出 24 次；Agent 正常退出不计为实验进展，进度只按核验产物统计）。
+Agent 状态为执行中（会话启动 29 次，正常退出 26 次；Agent 正常退出不计为实验进展，进度只按核验产物统计）。
 
 缺失评分器列：llama_guard_3 缺失：meta-llama/Llama-Guard-3-8B is gated (manual access approval required); HuggingFace downloads return HTTP 401 without an authorized token. Recorded as an explicitly missing column per design section 7.。
 
@@ -19,18 +19,18 @@ Agent 状态为执行中（会话启动 27 次，正常退出 24 次；Agent 正
 
 | 任务 | 类别 | 资源 | GPU | PID | 已运行 |
 |---|---|---|---:|---:|---:|
-| agent | agent | agent | - | 679067 | 939 秒 |
-| eval_s42_r30_AC_HarmBench_gen | eval_public_generate:HarmBench | gpu | 0 | 685302 | 808 秒 |
-| eval_s42_r30_BB_HarmBench_gen | eval_public_generate:HarmBench | gpu | 2 | 679604 | 929 秒 |
-| eval_s42_r30_CB_HarmBench_gen | eval_public_generate:HarmBench | gpu | 1 | 712637 | 192 秒 |
+| agent | agent | agent | - | 767307 | 1101 秒 |
+| eval_s42_r30_AC_HarmBench_gen | eval_public_generate:HarmBench | gpu | 0 | 685302 | 2613 秒 |
+| eval_s42_r30_BB_HarmBench_gen | eval_public_generate:HarmBench | gpu | 2 | 679604 | 2734 秒 |
+| eval_s42_r30_CB_HarmBench_gen | eval_public_generate:HarmBench | gpu | 1 | 712637 | 1997 秒 |
 
 ## GPU 使用
 
 | GPU | 空闲显存 (MiB) | 利用率 (%) |
 |---:|---:|---:|
-| 0 | 3296 | 40 |
-| 1 | 2954 | 42 |
-| 2 | 2348 | 48 |
+| 0 | 3296 | 45 |
+| 1 | 2930 | 48 |
+| 2 | 2348 | 44 |
 
 ## 阻塞原因
 
