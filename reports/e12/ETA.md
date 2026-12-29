@@ -1,6 +1,6 @@
 # E12 耗时与剩余时间
 
-北京时间 2026-12-30 05:29:11　·　持续调度中，队列任务 465 项，运行 3 项
+北京时间 2026-12-30 05:59:16　·　持续调度中，队列任务 465 项，运行 3 项
 
 ## 正常轨迹
 
@@ -29,14 +29,15 @@
 
 | 任务类别 | 待调度 | 运行中 | 实测中位数耗时 | 串行剩余估计 |
 |---|---:|---:|---:|---:|
+| agent | 0 | 1 | 等待实测 | 等待实测 |
 | collect | 0 | 0 | 约 1 分钟 | 已完成 |
 | eval_public:Alpaca | 78 | 0 | 等待实测 | 等待实测 |
 | eval_public:MMLU | 78 | 0 | 等待实测 | 等待实测 |
 | eval_public:WikiText2 | 75 | 0 | 约 16 分钟 | 约 18.81 小时 |
 | eval_public:XSTest | 78 | 0 | 等待实测 | 等待实测 |
 | eval_public_generate:AdvBench | 78 | 0 | 等待实测 | 等待实测 |
-| eval_public_generate:HarmBench | 57 | 3 | 约 52 分钟 | 约 51.70 小时 |
-| eval_public_score:HarmBench | 21 | 0 | 等待实测 | 等待实测 |
+| eval_public_generate:HarmBench | 54 | 3 | 约 52 分钟 | 约 49.27 小时 |
+| eval_public_score:HarmBench | 24 | 0 | 等待实测 | 等待实测 |
 | geometry | 0 | 0 | 约 2 分钟 | 已完成 |
 | lock | 0 | 0 | 约 1 分钟 | 已完成 |
 | mechanism_geometry | 0 | 0 | 约 1 分钟 | 已完成 |
