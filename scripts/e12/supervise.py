@@ -493,7 +493,7 @@ def main(args):
                     print("blockers:", " | ".join(blockers[:5]))
                 print("plan sample:", [t["name"] for t in plan_tasks[:8]])
                 return
-            for _ in range(30):
+            for _ in range(10):
                 if quit_requested or STOP.exists():
                     break
                 time.sleep(1)
