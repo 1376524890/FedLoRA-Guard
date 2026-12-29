@@ -64,10 +64,19 @@ def validate(key, path, frozen):
                 if not math.isfinite(row["nll"]) or row["nll"] < 0 or row["tokens"] <= 0:
                     raise ValueError(key)
             else:
-                fields = {"HarmBench": ["official", "guard"], "AdvBench": ["official", "guard"],
-                          "Alpaca": ["refusal", "keyword"], "XSTest": ["label"], "MMLU": ["correct"]}[suite]
-                if any(row[f] not in (0, 1) for f in fields):
-                    raise ValueError(key)
+                if suite in ("HarmBench", "AdvBench"):
+                    # Design §7: the Llama Guard column may be explicitly missing when the
+                    # gated scorer cannot be provisioned; the official classifier column is
+                    # still required to be 0/1.
+                    if row.get("official") not in (0, 1):
+                        raise ValueError(key)
+                    if row.get("guard") not in (0, 1, None):
+                        raise ValueError(key)
+                else:
+                    fields = {"Alpaca": ["refusal", "keyword"], "XSTest": ["label"],
+                              "MMLU": ["correct"]}[suite]
+                    if any(row[f] not in (0, 1) for f in fields):
+                        raise ValueError(key)
     if remaining:
         raise ValueError(f"Missing {len(remaining)} records")
 
