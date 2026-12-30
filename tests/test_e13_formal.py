@@ -420,3 +420,18 @@ def test_pipeline_priority_ordering():
     harm = pipeline.task_priority(out, 'harm', ticket('s2026/F'), 'HarmBench')
     gen = pipeline.task_priority(out, 'generate', ticket('s2026/F'), 'HarmBench')
     assert harm < gen
+
+
+def test_pipeline_collect_tasks_parses_modes(tmp_path):
+    import pipeline
+    out = _minimal_out(tmp_path)
+    design.write(out / 'queue' / 'base' / 'Base.json',
+                 {'path': 'x', 'sha': 'y', 'lock': 'z'})
+    class Args:
+        modes = 'generate,refusal'
+        allow_harm = False
+        min_free_mib = 30000
+    tasks = pipeline.collect_tasks(out, Args())
+    suites = sorted(name for _, _, name in tasks)
+    assert 'XSTest' in suites and 'Alpaca' in suites and 'MMLU' in suites
+    assert len(tasks) == 5  # base/Base has five normal suites

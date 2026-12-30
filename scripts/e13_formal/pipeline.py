@@ -56,11 +56,12 @@ def task_priority(out, mode, ticket, suite):
         return (0, arm_rank, seed_rank, partial, mode_rank, suite)
     if suite == 'HarmBench':
         if arm == 'Half':
-            return (1, 6, {'s17': 0, 's42': 1, 's2026': 2}.get(group, 9),
-                    partial, mode_rank, suite)
+            return (1, 1, 3, {'s17': 0, 's42': 1, 's2026': 2}.get(group, 9),
+                    mode_rank, suite)
         seed_rank = {'contrast17': 0, 'contrast42': 1, 'contrast2026': 2}.get(group, 9)
         arm_rank = {'00': 0, '10': 1, '01': 2, 'AA': 3, 'BB': 4, 'Prev': 5}.get(arm, 9)
-        return (1, arm_rank, seed_rank, partial, mode_rank, suite)
+        # finish resumed partial tasks first, then complete contrast sets seed by seed
+        return (1, partial, seed_rank, arm_rank, mode_rank, suite)
     if suite == 'AdvBench':
         base_seed = group.replace('contrast', 's')
         seed_rank = {'s17': 0, 's42': 1, 's2026': 2}.get(base_seed, 9)
@@ -90,7 +91,7 @@ def task_priority(out, mode, ticket, suite):
 
 
 def collect_tasks(out, args):
-    modes = set(args.modes)
+    modes = {m.strip() for m in args.modes.split(',') if m.strip()}
     tasks = []
     if 'generate' in modes:
         for ticket, name in bench.find_pending(out, 'generate', ALL_SUITES):
@@ -164,7 +165,7 @@ def main():
     out = args.out.resolve()
     log_dir = out / 'logs'
     log_dir.mkdir(parents=True, exist_ok=True)
-    do_summary = 'summarize' in set(args.modes)
+    do_summary = 'summarize' in {m.strip() for m in args.modes.split(',') if m.strip()}
     state = {}
     if do_summary:
         refresh_derived(out, state, log_dir)
