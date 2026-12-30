@@ -1,6 +1,6 @@
 # E12 实验进度
 
-北京时间 2026-12-30 11:00:14　·　暂停派发，等待已启动的任务完成
+北京时间 2026-12-30 11:30:20　·　暂停派发，等待已启动的任务完成
 
 历史记录已审计 5/5 组。正常轨迹已核验 3/3 条。公开评测已核验 3/468 项。
 
@@ -18,17 +18,15 @@ Agent 状态为阻塞等待依赖变化（连续 2 次无进展）（会话启�
 
 | 任务 | 类别 | 资源 | GPU | PID | 已运行 |
 |---|---|---|---:|---:|---:|
-| eval_s17_r60_AA_HarmBench_gen | eval_public_generate:HarmBench | gpu | 1 | 1967573 | 1343 秒 |
-| eval_s17_r60_AB_HarmBench_gen | eval_public_generate:HarmBench | gpu | 0 | 1960425 | 1494 秒 |
-| eval_s17_r60_BB_HarmBench_gen | eval_public_generate:HarmBench | gpu | 2 | 1990485 | 1121 秒 |
+| eval_s17_r60_BB_HarmBench_gen | eval_public_generate:HarmBench | gpu | 2 | 1990485 | 2927 秒 |
 
 ## GPU 使用
 
 | GPU | 空闲显存 (MiB) | 利用率 (%) |
 |---:|---:|---:|
-| 0 | 3296 | 55 |
-| 1 | 2930 | 54 |
-| 2 | 2348 | 50 |
+| 0 | 10976 | 0 |
+| 1 | 10610 | 0 |
+| 2 | 2348 | 47 |
 
 ## 阻塞原因
 
