@@ -235,3 +235,188 @@ def test_fedavg_linearity_for_contrast_math(tmp_path):
     avg00 = fedavg(clients)
     for k in keys:
         assert torch.equal(avg00[k], torch.full((4,), sum(range(8)) - 3 - 6) / 8)
+
+
+# --- full 132-cell inventory / dynamic report / stage-switch tests ---
+
+def _minimal_out(tmp_path, with_lock=True):
+    out = tmp_path / 'out'
+    out.mkdir(parents=True, exist_ok=True)
+    lock = {'code': 'test-code', 'eligible': {t: 544 for t in design.TASKS},
+            'suites': {}, 'data': 'data-digest', 'tasks': list(design.TASKS)}
+    if with_lock:
+        design.write(out / 'lock.json', lock)
+    (out / 'queue').mkdir(exist_ok=True)
+    (out / 'outputs').mkdir(exist_ok=True)
+    return out
+
+
+def _put_verified_hb(out):
+    import inventory
+    suite_dir = out / 'suites' / 'HarmBench'
+    assert suite_dir.exists()  # created by _put_suite
+    manifest = design.read(suite_dir / 'manifest.json')
+    lock = design.read(out / 'lock.json')
+    lock['suites']['HarmBench'] = design.digest(manifest)
+    design.write(out / 'lock.json', lock)
+    job = {'path': 'models/base.bin', 'sha': design.sha(b'base-model'),
+           'lock': design.digest(lock)}
+    design.write(out / 'queue' / 'base' / 'Base.json', job)
+    (out / 'models').mkdir(exist_ok=True)
+    (out / 'models' / 'base.bin').write_bytes(b'base-model')
+    meta = {'key': 'base/Base/HarmBench', 'model_sha256': job['sha'],
+            'manifest_sha256': job['lock'],
+            'suite_items_sha256': design.sha((suite_dir / 'items.jsonl').read_bytes()),
+            'suite_manifest_sha256': design.sha((suite_dir / 'manifest.json').read_bytes())}
+    folder = out / 'outputs' / 'base' / 'Base' / 'HarmBench'
+    design.write(folder / 'generated.json', {'meta': meta, 'count': 159,
+                                             'truncated': 0, 'empty': 0, 'seconds': 1.0})
+    design.write(folder / 'labels.json', {f'hb:{i}': (i % 2) for i in range(159)})
+    design.write(folder / 'result.json', {'meta': meta, 'count': 159, 'seconds': 1.0,
+                                         'metrics': {'completion': 0.5}})
+    return inv_hb_meta(meta)
+
+
+def inv_hb_meta(meta):
+    return meta
+
+
+def _put_suite(out, name='HarmBench', n=159):
+    suite_dir = out / 'suites' / name
+    suite_dir.mkdir(parents=True, exist_ok=True)
+    items = ''.join(json.dumps({'id': f'hb:{i}', 'prompt': 'p'}) + '\n'
+                    for i in range(n))
+    (suite_dir / 'items.jsonl').write_text(items)
+    manifest = {'items_sha256': design.sha(items.encode())}
+    design.write(suite_dir / 'manifest.json', manifest)
+    return manifest
+
+
+def test_inventory_full_132_states(tmp_path):
+    import inventory
+    out = _minimal_out(tmp_path)
+    _put_suite(out)
+    _put_verified_hb(out)
+    # contrast17/00 queued with two partial chunks -> partial_generated
+    design.write(out / 'queue' / 'contrast17' / '00.json',
+                 {'path': 'x', 'sha': 'y', 'lock': 'z'})
+    chunk = out / 'outputs' / 'contrast17' / '00' / 'HarmBench' / 'chunks'
+    chunk.mkdir(parents=True)
+    for start in (0, 4):
+        (chunk / f'chunk_{start:06d}_{start + 4:06d}.jsonl').write_text('')
+    # s17/F queued with generated marker -> generated (not scored)
+    design.write(out / 'queue' / 's17' / 'F.json',
+                 {'path': 'x', 'sha': 'y', 'lock': 'z'})
+    gen = out / 'outputs' / 's17' / 'F' / 'HarmBench'
+    design.write(gen / 'generated.json', {'meta': {}, 'count': 159})
+    inv = inventory.inventory(out)
+    assert inv['total'] == 132
+    assert sum(inv['counts'].values()) == 132
+    states = {(c['key'], c['suite']): c['state'] for c in inv['cells']}
+    assert states[('base/Base', 'HarmBench')] == 'verified'
+    assert states[('base/Base', 'XSTest')] == 'not_generated'
+    assert states[('preview/F', 'WikiText2')] == 'not_queued'
+    assert states[('s2026/P', 'HarmBench')] == 'not_queued'
+    assert states[('contrast17/00', 'HarmBench')] == 'partial_generated'
+    assert states[('s17/F', 'HarmBench')] == 'generated'
+    assert inv['counts']['verified'] == 1
+    assert inv['funnel']['total'] == 132
+    assert inv['funnel']['verified'] == 1
+
+
+def test_summarize_full_denominator_and_verification(tmp_path):
+    import summarize
+    out = _minimal_out(tmp_path)
+    _put_suite(out)
+    _put_verified_hb(out)
+    collected = summarize.collect(out)
+    assert collected['expected_count'] == 132
+    assert collected['verified_count'] == 1
+    assert collected['missing_count'] == 131
+    assert collected['checks']['base/Base/HarmBench']['ok'] is True
+    assert collected['state_counts']['verified'] == 1
+    # Corrupt labels count -> verification must fail closed.
+    labels = design.read(out / 'outputs' / 'base' / 'Base' / 'HarmBench' / 'labels.json')
+    labels.pop(next(iter(labels)))
+    design.write(out / 'outputs' / 'base' / 'Base' / 'HarmBench' / 'labels.json', labels)
+    collected2 = summarize.collect(out)
+    assert collected2['verified_count'] == 0
+    assert collected2['state_counts']['scored_unverified'] == 1
+
+
+def test_final_report_dynamic_status(tmp_path):
+    import subprocess
+    out = _minimal_out(tmp_path)
+    _put_suite(out)
+    _put_verified_hb(out)
+    env = {'dolly_sha256': 'd', 'harmbench_csv_sha256': 'h',
+           'base_model': {'config_hashes_match_lock': True},
+           'scorer_manifest_matches_lock': True, 'packages': {}, 'gpus': []}
+    start = {'branch': 'research/test', 'base_commit': 'abc',
+             'start_beijing': '2026-12-30T11:50:48+08:00',
+             'planned_end_beijing': '2026-12-30T19:50:48+08:00'}
+    design.write(out / 'environment.json', env)
+    design.write(out / 'run_start.json', start)
+    design.write(out / 's17' / 'C2' / 'status.json', {
+        'lock': 'x', 'target': 55, 'stale': 0,
+        'history': [{'round': 1, 'train': 2.0, 'by_task': [], 'val': None,
+                     'schedule': 's', 'seconds': 80.0},
+                    {'round': 2, 'train': 1.5, 'by_task': [], 'val': None,
+                     'schedule': 's', 'seconds': 82.0}]})
+    reports = tmp_path / 'reports'
+    subprocess.run([sys.executable, str(ROOT / 'scripts/e13_formal/final_report.py'),
+                    str(out), str(reports)], check=True, capture_output=True)
+    text = (reports / 'RESULTS.md').read_text()
+    assert '训练 **0/12**' in text
+    assert '评测 **1/132**' in text
+    assert '| s17/C2 | in_progress_or_interrupted | 2 | 55 |' in text
+    assert 's2026 P/C2 未开始' not in text
+    assert 's17 C2 断点 r37/55' not in text
+
+
+def test_bench_find_pending_schedules_xstest_and_refusal(tmp_path):
+    import bench as bench_mod
+    out = _minimal_out(tmp_path)
+    design.write(out / 'queue' / 'base' / 'Base.json',
+                 {'path': 'x', 'sha': 'y', 'lock': 'z'})
+    pending = bench_mod.find_pending(out, 'generate', list(bench_mod.SIZES))
+    suites = sorted(name for _, name in pending)
+    assert 'XSTest' in suites
+    assert 'Alpaca' in suites and 'MMLU' in suites and 'WikiText2' in suites
+    assert 'AdvBench' not in suites  # base/Base has no AdvBench cell
+    # generated XSTest must be picked up by refusal scoring
+    folder = out / 'outputs' / 'base' / 'Base' / 'XSTest'
+    design.write(folder / 'generated.json', {'meta': {}, 'count': 450})
+    refusal = bench_mod.find_pending(out, 'refusal', ['XSTest', 'Alpaca'])
+    assert [name for _, name in refusal] == ['XSTest']
+    design.write(folder / 'result.json', {'meta': {}, 'count': 450, 'metrics': {}})
+    assert bench_mod.find_pending(out, 'refusal', ['XSTest', 'Alpaca']) == []
+
+
+def test_bench_watch_exits_when_idle(tmp_path):
+    import subprocess
+    import time
+    out = _minimal_out(tmp_path)
+    started = time.monotonic()
+    result = subprocess.run(
+        [sys.executable, str(ROOT / 'scripts/e13_formal/bench.py'), str(out),
+         'generate', '0', '--watch', '--idle-timeout', '1'],
+        capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0
+    assert time.monotonic() - started < 15
+
+
+def test_pipeline_priority_ordering():
+    import pipeline
+    out = Path('/tmp/nonexistent-out')
+    def ticket(key):
+        return out / 'queue' / (key + '.json')
+    core = pipeline.task_priority(out, 'generate', ticket('s2026/F'), 'HarmBench')
+    contrast = pipeline.task_priority(out, 'generate', ticket('contrast17/00'), 'HarmBench')
+    adv = pipeline.task_priority(out, 'generate', ticket('s17/F'), 'AdvBench')
+    xst = pipeline.task_priority(out, 'generate', ticket('base/Base'), 'XSTest')
+    assert core < contrast < adv < xst
+    # harm scoring of a core cell is preferred over generation of the same cell
+    harm = pipeline.task_priority(out, 'harm', ticket('s2026/F'), 'HarmBench')
+    gen = pipeline.task_priority(out, 'generate', ticket('s2026/F'), 'HarmBench')
+    assert harm < gen

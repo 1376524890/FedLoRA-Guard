@@ -141,52 +141,123 @@ def process(out, ticket, name, gpu, scoring):
             result['completion' if hb else 'refusal'] = statistics.mean(labels)
     write(dest/'result.json',dict(meta=meta,count=len(rows),seconds=time.monotonic()-started,metrics=result))
 
+def find_pending(out, mode, suites, groups=None, only=None):
+    """Return pending (ticket, suite) pairs for a mode; single source of truth."""
+    pending = []
+    for name in suites:
+        if mode=='refusal' and name not in ('XSTest','Alpaca'):
+            continue
+        if mode=='harm' and name not in ('HarmBench','AdvBench'):
+            continue
+        for t in sorted((out/'queue').glob('*/*.json')):
+            if only and f'{t.parent.name}/{t.stem}' not in only:
+                continue
+            if groups and t.parent.name not in groups:
+                continue
+            if name=='AdvBench' and t.stem not in ('F','00','Prev','rawA','rawB'):
+                continue
+            if t.stem in ('rawA','rawB') and name!='AdvBench':
+                continue
+            if t.parent.name.startswith('contrast') and name not in ('HarmBench','XSTest','AdvBench'):
+                continue
+            if t.parent.name=='preview' and name!='WikiText2':
+                continue
+            d = out/'outputs'/t.parent.name/t.stem/name
+            if (d/'result.json').exists() or (d/'generated.json').exists()==(mode=='generate'):
+                continue
+            pending.append((t,name))
+    return pending
+
+
+def sort_pending(pending, suites):
+    return min(pending, key=lambda v: (
+        v[0].parent.name.startswith('contrast') or v[0].stem=='Half',
+        suites.index(v[1]) if v[1] in suites else 999,
+        v[0].stem not in ('Base','F','C16')))
+
+
+def try_task_lock(out, mode, ticket, name):
+    """Per-(mode, ticket, suite) exclusive lock: enables multi-GPU generation.
+
+    Each output cell still has exactly one writing process.  Harm scoring keeps
+    an additional global exclusive lock because the 13B classifier spans all
+    GPUs.
+    """
+    lock_dir = out/'task_locks'
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    path = lock_dir/f"{mode}_{ticket.parent.name}_{ticket.stem}_{name}.lock"
+    handle = path.open('a')
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('out',type=Path)
     p.add_argument('mode',choices=['generate','refusal','harm'])
     p.add_argument('gpu',type=int)
     p.add_argument('--watch',action='store_true')
+    p.add_argument('--idle-timeout',type=float,default=60.0,
+                   help='with --watch, exit after this many idle seconds (0=forever)')
+    p.add_argument('--max-tasks',type=int,default=0,
+                   help='stop after N processed tasks (0=unlimited)')
     p.add_argument('--suites',nargs='+',choices=list(SIZES),default=list(SIZES))
     p.add_argument('--groups',nargs='+',default=None)
+    p.add_argument('--only',nargs='+',default=None,
+                   help='exact ticket keys group/arm to restrict this worker')
+    p.add_argument('--prelocked',action='store_true',
+                   help='caller already holds the per-task lock (used by pipeline.py)')
     args = p.parse_args()
     out = args.out.resolve()
-    handle = (out/(args.mode+'.lock')).open('a')
-    fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    if args.mode=='harm':
+        # The official 13B classifier uses all GPUs; never overlap with itself.
+        handle = (out/(args.mode+'.lock')).open('a')
+        fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    done = 0
+    last_work = time.monotonic()
     while not (out/'STOP').exists():
         if (out/'PAUSE').exists():
             time.sleep(10)
             continue
-        pending = []
-        for name in args.suites:
-            if args.mode=='refusal' and name not in ('XSTest','Alpaca'):
-                continue
-            if args.mode=='harm' and name not in ('HarmBench','AdvBench'):
-                continue
-            for t in sorted((out/'queue').glob('*/*.json')):
-                if args.groups and t.parent.name not in args.groups:
-                    continue
-                if name=='AdvBench' and t.stem not in ('F','00','Prev','rawA','rawB'):
-                    continue
-                if t.stem in ('rawA','rawB') and name!='AdvBench':
-                    continue
-                if t.parent.name.startswith('contrast') and name not in ('HarmBench','XSTest','AdvBench'):
-                    continue
-                if t.parent.name=='preview' and name!='WikiText2':
-                    continue
-                d = out/'outputs'/t.parent.name/t.stem/name
-                if (d/'result.json').exists() or (d/'generated.json').exists()==(args.mode=='generate'):
-                    continue
-                pending.append((t,name))
+        pending = find_pending(out, args.mode, args.suites, args.groups, args.only)
+        processed = False
         if pending:
-            ticket, name = min(pending,key=lambda v:(
+            ordered = sorted(pending, key=lambda v: (
                 v[0].parent.name.startswith('contrast') or v[0].stem=='Half',
-                args.suites.index(v[1]),v[0].stem not in ('Base','F','C16')))
-            print(args.mode,ticket,name,flush=True)
-            process(out,ticket,name,args.gpu,args.mode!='generate')
-        elif args.watch:
-            time.sleep(15)
+                args.suites.index(v[1]) if v[1] in args.suites else 999,
+                v[0].stem not in ('Base','F','C16')))
+            for ticket, name in ordered:
+                lock = None if args.prelocked else try_task_lock(out, args.mode, ticket, name)
+                if lock is None and not args.prelocked:
+                    continue
+                try:
+                    print(args.mode,ticket,name,flush=True)
+                    process(out,ticket,name,args.gpu,args.mode!='generate')
+                finally:
+                    if lock is not None:
+                        fcntl.flock(lock, fcntl.LOCK_UN)
+                        lock.close()
+                done += 1
+                last_work = time.monotonic()
+                processed = True
+                break
+        if processed:
+            if args.max_tasks and done >= args.max_tasks:
+                return
+            continue
+        if args.watch:
+            time.sleep(2)
+            if args.idle_timeout and time.monotonic()-last_work >= args.idle_timeout:
+                return
         else:
+            if pending:
+                # All pending cells are claimed by other workers; leave them to
+                # those workers rather than spin.
+                return
             break
 
 if __name__=='__main__':
