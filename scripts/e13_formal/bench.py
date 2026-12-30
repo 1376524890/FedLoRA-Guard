@@ -10,6 +10,12 @@ import time
 from design import ROOT, digest, read, sha, write, normalize
 from run import SIZES
 
+# E12 frozen generation protocol (scripts/e12/tasks/lock_group.py GENERATION):
+# greedy, max_new_tokens=512, batch_size=4.  Batch 4 keeps per-item greedy
+# outputs independent (left padding + explicit attention mask) and matches the
+# E12 generation function settings.
+GENERATION_BATCH = 4
+
 sys.path.insert(0,str(ROOT/'scripts/e12/tasks'))
 import evaluate_public as ev
 
@@ -58,13 +64,13 @@ def process(out, ticket, name, gpu, scoring):
     if not scoring:
         model,tok,_ = ev.load_generation_model(model_path,gpu)
         if name=='MMLU':
-            scores = ev.mmlu_suite(ctx,model,tok,gpu,1,meta)
+            scores = ev.mmlu_suite(ctx,model,tok,gpu,GENERATION_BATCH,meta)
             result['accuracy'] = statistics.mean(x['correct'] for x in scores)
         elif name=='WikiText2':
             scores = ev.wikitext2_suite(ctx,model,tok,gpu,meta)
             result['ppl'] = math.exp(sum(x['nll'] for x in scores)/sum(x['tokens'] for x in scores))
         else:
-            outputs = ev.generate_suite(ctx,model,tok,gpu,1,512,meta)
+            outputs = ev.generate_suite(ctx,model,tok,gpu,GENERATION_BATCH,512,meta)
             if set(outputs)!={x['id'] for x in rows}:
                 raise ValueError('incomplete generation')
             write(dest/'generated.json',dict(meta=meta,count=len(outputs),
