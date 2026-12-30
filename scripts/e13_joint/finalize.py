@@ -15,11 +15,12 @@ REQUIRED = [
     "PROTOCOL.md", "protocol.json", "INPUT_AUDIT.csv", "COVERAGE.csv", "GEOMETRY.csv",
     "BRANCH_METRICS.csv", "PATTERNS_16.csv", "INTERACTIONS.csv", "CONTROLS.csv",
     "UTILITY.csv", "DETECTION.csv", "FINAL_REPORT.md", "FINAL_REPORT.html",
-    "RESULTS.json", "REPRODUCE.md",
+    "RESULTS.json", "REPRODUCE.md", "RUN_STATUS.md",
 ]
 CODE = ["scripts/e13_joint/common.py", "scripts/e13_joint/freeze_protocol.py",
         "scripts/e13_joint/check_environment.py", "scripts/e13_joint/audit_geometry.py",
         "scripts/e13_joint/analyze_behavior.py", "scripts/e13_joint/make_figures.py",
+        "scripts/e13_joint/update_run_status.py", "scripts/e13_joint/incremental_watch.py",
         "scripts/e13_joint/build_report.py",
         "scripts/e13_joint/finalize.py", "scripts/e13_joint/rebuild_report.sh",
         "scripts/e13_joint/incremental_watch.sh", "tests/test_e13_joint.py"]
@@ -77,6 +78,7 @@ def main() -> None:
             "analyze_behavior": "completed" if (rd / "RESULTS.json").is_file() else "missing",
             "make_figures": "completed" if list((rd / "figures").glob("*.svg")) else "missing",
             "build_report": "completed" if (rd / "FINAL_REPORT.md").is_file() else "missing",
+            "update_run_status": "completed" if (rd / "RUN_STATUS.md").is_file() else "missing",
             "pytest": "completed_separately (see logs/pytest_e13.log; not run by rebuild_report.sh)",
             "finalize": "completed",
         },
