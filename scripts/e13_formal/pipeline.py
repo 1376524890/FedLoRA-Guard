@@ -164,8 +164,10 @@ def main():
     out = args.out.resolve()
     log_dir = out / 'logs'
     log_dir.mkdir(parents=True, exist_ok=True)
+    do_summary = 'summarize' in set(args.modes)
     state = {}
-    refresh_derived(out, state, log_dir)
+    if do_summary:
+        refresh_derived(out, state, log_dir)
     done = 0
     failures = 0
     last_work = time.monotonic()
@@ -186,7 +188,8 @@ def main():
             picked = (mode, ticket, name, lock)
             break
         if picked is None:
-            refresh_derived(out, state, log_dir)
+            if do_summary:
+                refresh_derived(out, state, log_dir)
             if args.once:
                 break
             idle = time.monotonic() - last_work
@@ -225,10 +228,12 @@ def main():
         done += 1
         last_work = time.monotonic()
         log(f"done {mode} {key} {name} (total={done})")
-        refresh_derived(out, state, log_dir)
+        if do_summary:
+            refresh_derived(out, state, log_dir)
         if args.once or (args.max_tasks and done >= args.max_tasks):
             break
-    refresh_derived(out, state, log_dir)
+    if do_summary:
+        refresh_derived(out, state, log_dir)
     log(f'pipeline exit after {done} tasks')
 
 

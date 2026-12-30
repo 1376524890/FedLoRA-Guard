@@ -6,6 +6,7 @@ import statistics
 import subprocess
 import time
 from design import read,write,selection
+import inventory
 
 def git(*args):
     return subprocess.check_output(['git',*args],text=True).strip()
@@ -45,6 +46,14 @@ def snapshot(out):
                 report['paired_pp'][seed+'/F-'+arm] = dict(
                     difference=100*statistics.mean(a[k]-b[k] for k in a),
                     added=sum(a[k]>b[k] for k in a),removed=sum(a[k]<b[k] for k in a))
+    inv = inventory.inventory(out)
+    report['progress'] = dict(
+        training_completed=sum(1 for v in report['training'].values() if v.get('final')),
+        training_total=12,
+        eval_total=inv['total'], eval_verified=inv['funnel']['verified'],
+        eval_scored=inv['funnel']['scored'],
+        eval_generated_complete=inv['funnel']['generated_complete'],
+        eval_queued=inv['funnel']['queued'], eval_states=inv['counts'])
     return report
 
 def publish(out,push):

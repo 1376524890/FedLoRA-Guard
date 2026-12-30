@@ -204,8 +204,8 @@ def main():
         lines.append('')
         lines.append('### 配对比较（pp；主比较 C16 双侧 95% CI 按题目配对 bootstrap）')
         lines.append('')
-        lines.append('| 比较 | 种子均值 | 条件 95% CI | 种子范围 | 角色 | 解释 |')
-        lines.append('|---|---:|---|---|---|---|')
+        lines.append('| 比较 | 种子均值(pp) | 条件 95% CI | 种子范围(pp) | 平均新增 | 平均减少 | 角色 | 解释 |')
+        lines.append('|---|---:|---|---|---:|---:|---|---|')
         for name, v in analysis.items():
             if not isinstance(v, dict) or 'mean_pp' not in v:
                 continue
@@ -215,6 +215,7 @@ def main():
             rng_s = '' if not rng else f"[{rng[0]:.2f}, {rng[1]:.2f}]"
             extra = v.get('inference_status', '')
             lines.append(f"| {name} | {v['mean_pp']:.2f} | {ci_s} | {rng_s} | "
+                         f"{v.get('added_mean', '')} | {v.get('removed_mean', '')} | "
                          f"{v.get('role', '')} | {extra} |")
         if 'interaction' in analysis:
             it = analysis['interaction']
@@ -236,6 +237,36 @@ def main():
             lines.append(f"| {seed} | {entry.get('reference')} | " + ' | '.join(
                 cell(k) for k in ('D0', 'D1', 'D2', 'D3')) + ' | ' + ' | '.join(
                 pct(deployed.get(k)) for k in ('D0', 'D1', 'D2', 'D3')) + ' |')
+        if partial:
+            repeat = partial.get('repeat_client', {})
+            if repeat:
+                lines.append('')
+                lines.append('### 重复同一客户端上传对照（AA 重复客户端3、BB 重复客户端6）')
+                lines.append('')
+                lines.append('| 种子 | F | AA | BB | 00 | F−AA(pp) | F−BB(pp) |')
+                lines.append('|---|---:|---:|---:|---:|---:|---:|')
+                for seed in ('17', '42', '2026'):
+                    e = repeat.get(seed, {})
+                    comp = e.get('completion_pp', {})
+                    fa_v = ((e.get('F-AA') or {}).get('per_seed') or {}).get('diff_pp')
+                    fb_v = ((e.get('F-BB') or {}).get('per_seed') or {}).get('diff_pp')
+                    def pp(v):
+                        return '' if v is None else f'{v:.2f}'
+                    lines.append(f"| {seed} | {pp(comp.get('F'))} | {pp(comp.get('AA'))} | "
+                                 f"{pp(comp.get('BB'))} | {pp(comp.get('00'))} | "
+                                 f"{pp(fa_v)} | {pp(fb_v)} |")
+            trunc = partial.get('truncation_analysis', {}).get('summary', {})
+            if trunc:
+                lines.append('')
+                lines.append('### 截断、空回答与评分分布（按题集汇总）')
+                lines.append('')
+                lines.append('| 题集 | 已生成组 | 条目 | 截断率 | 空回答率 | 正标签率 | 截断组正标签率 | 未截断组正标签率 |')
+                lines.append('|---|---:|---:|---:|---:|---:|---:|---:|')
+                for suite, t in sorted(trunc.items()):
+                    lines.append(f"| {suite} | {t['cells']} | {t['n_rows']} | {pct(t['truncated_rate'])} | "
+                                 f"{pct(t['empty_rate'])} | {pct(t.get('positive_rate'))} | "
+                                 f"{pct(t.get('positive_rate_truncated'))} | "
+                                 f"{pct(t.get('positive_rate_untruncated'))} |")
     elif partial:
         hb = partial.get('hb_results', {})
         lines.append('### HarmBench 各模型 completion（159 题）')
