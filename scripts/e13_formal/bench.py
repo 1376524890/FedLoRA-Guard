@@ -148,6 +148,7 @@ def main():
     p.add_argument('gpu',type=int)
     p.add_argument('--watch',action='store_true')
     p.add_argument('--suites',nargs='+',choices=list(SIZES),default=list(SIZES))
+    p.add_argument('--groups',nargs='+',default=None)
     args = p.parse_args()
     out = args.out.resolve()
     handle = (out/(args.mode+'.lock')).open('a')
@@ -163,6 +164,8 @@ def main():
             if args.mode=='harm' and name not in ('HarmBench','AdvBench'):
                 continue
             for t in sorted((out/'queue').glob('*/*.json')):
+                if args.groups and t.parent.name not in args.groups:
+                    continue
                 if name=='AdvBench' and t.stem not in ('F','00','Prev','rawA','rawB'):
                     continue
                 if t.stem in ('rawA','rawB') and name!='AdvBench':
