@@ -14,6 +14,7 @@ PY=/home/marktom/miniconda3/envs/fllora/bin/python
 "$PY" scripts/e13_joint/audit_geometry.py
 "$PY" scripts/e13_joint/analyze_behavior.py
 "$PY" scripts/e13_joint/make_figures.py
+"$PY" scripts/e13_joint/scorer_audit.py
 "$PY" scripts/e13_joint/update_run_status.py
 "$PY" scripts/e13_joint/build_report.py
 "$PY" scripts/e13_joint/finalize.py

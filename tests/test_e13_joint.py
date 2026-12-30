@@ -123,6 +123,8 @@ def test_real_identity_control_and_fedadg():
         real = c.fedavg_real(inputs)
         materialized = c.load_state(SOURCE / "states" / group / f"{branch}.safetensors")
         assert c.state_equal_bitwise(real, materialized), branch
+        if branch == "AB":
+            assert c.state_equal_bitwise(c.fast_fedavg(inputs), real)
     # rawA/rawB are exactly the selected local adapters, not aggregated states
     assert c.state_equal_bitwise(c.load_state(SOURCE / "states" / group / "rawA.safetensors"), A)
     assert c.state_equal_bitwise(c.load_state(SOURCE / "states" / group / "rawB.safetensors"), B)

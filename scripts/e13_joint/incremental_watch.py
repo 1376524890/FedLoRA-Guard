@@ -231,8 +231,9 @@ def main() -> None:
     deadline_dt = datetime.fromisoformat(args.deadline)
     state = load_state()
     state.update({
-        "watch_started_at": state.get("watch_started_at") if state.get("watch_deadline") == args.deadline
-        else datetime.now(BJ).isoformat(timespec="seconds"),
+        "watch_started_at": (state.get("watch_started_at")
+                             if state.get("watch_started_at") and state.get("watch_deadline") == args.deadline
+                             else datetime.now(BJ).isoformat(timespec="seconds")),
         "watch_deadline": args.deadline,
         "watcher_pid": os.getpid(),
     })

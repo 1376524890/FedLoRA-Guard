@@ -332,7 +332,7 @@ def audit_group(source: Path, group: str) -> dict[str, Any]:
     order = branch_inputs["AB"]
     for shift in (1, 2, 3):
         perm = order[shift:] + order[:shift]
-        alt = c.fedavg_real(perm, [0.1] * 10)
+        alt = c.fast_fedavg(perm, [0.1] * 10)
         perm_noise_abs.append(c.state_diff_max_abs(alt, states["AB"]))
         perm_noise_l2.append(math.sqrt(sum(float((alt[k].double() - states["AB"][k].double()).pow(2).sum())
                                             for k in alt)))
@@ -396,7 +396,7 @@ def audit_group(source: Path, group: str) -> dict[str, Any]:
             "within_M": float(np.linalg.norm(c.vec(st) - c.vec(prev))) <= M,
         }
         # repeated identical-upload FedAvg numerical noise
-        rep = c.fedavg_real([st] * 10, [0.1] * 10)
+        rep = c.fast_fedavg([st] * 10, [0.1] * 10)
         cand_noise[name] = {
             "factor_noise": c.state_diff_max_abs(rep, st),
             "effective_noise": c.effective_diff_norm(rep, st),

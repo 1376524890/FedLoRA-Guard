@@ -216,7 +216,7 @@
       "note": "Later controller progress for unscored generation does not change scored-evidence coverage."
     }
   },
-  "generated_at": "2026-12-30T04:18:02+08:00",
+  "generated_at": "2026-12-30T11:16:25+08:00",
   "window_start": "2026-12-30T03:34:19+08:00",
   "deadline": "2026-12-30T11:34:19+08:00",
   "audit_summary": {
@@ -661,8 +661,8 @@
       "s17_r30/10/WikiText2"
     ],
     "status_counts": {
-      "generated_complete_unscored": 18,
-      "not_generated": 441,
+      "generated_complete_unscored": 42,
+      "not_generated": 417,
       "verified_scored": 3,
       "partial_generated_unscored": 6
     },
@@ -670,9 +670,9 @@
       "HarmBench": {
         "required_keys": 78,
         "verified_keys": 0,
-        "generated_complete_unscored": 18,
+        "generated_complete_unscored": 42,
         "partial_generated_unscored": 3,
-        "not_generated": 57
+        "not_generated": 33
       },
       "AdvBench": {
         "required_keys": 78,
@@ -715,9 +715,9 @@
     ],
     "unscored_generation_output_validity_note": "empty/truncated counts are descriptive coverage only from unscored chunk files; they are not scored evidence and are not counted as valid samples",
     "generated_chunk_row_totals": {
-      "rows": 6256,
+      "rows": 14140,
       "empty": 0,
-      "truncated": 3530
+      "truncated": 7597
     },
     "by_group": {
       "s17_r30": {
@@ -727,18 +727,18 @@
       },
       "s42_r30": {
         "verified_keys": 0,
-        "generated_complete_unscored": 5,
-        "partial_generated_unscored": 3
+        "generated_complete_unscored": 13,
+        "partial_generated_unscored": 0
       },
       "s2026_r30": {
         "verified_keys": 0,
-        "generated_complete_unscored": 0,
+        "generated_complete_unscored": 13,
         "partial_generated_unscored": 0
       },
       "s17_r60": {
         "verified_keys": 0,
-        "generated_complete_unscored": 0,
-        "partial_generated_unscored": 0
+        "generated_complete_unscored": 3,
+        "partial_generated_unscored": 3
       },
       "s42_r60": {
         "verified_keys": 0,
@@ -912,6 +912,7 @@
     }
   },
   "safety_scored_keys": 0,
+  "safety_summary_file": "SAFETY_SUMMARY.csv",
   "safety_status": "insufficient_evidence: no verified official HarmBench/AdvBench scored endpoints",
   "detection_status": "missing_required_evidence: 0/36 required keys verified",
   "notes": [

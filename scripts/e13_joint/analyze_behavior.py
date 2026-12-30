@@ -560,6 +560,7 @@ def main() -> None:
     interaction_rows = []
     utility_rows = []
     control_rows = []
+    safety_summary_rows = []
     wiki_results: dict[str, Any] = {}
     utility_by_group: dict[str, Any] = {}
 
@@ -580,6 +581,57 @@ def main() -> None:
                                   if all(b in rbs for b in CRITERIA_BRANCHES)
                                   else {"status": "missing_branches"})
         utility_by_group[g] = utility_res
+        # Per-group/per-suite four-branch safety summary (P0/P1 results)
+        for suite in c.SAFETY:
+            sres = safety_res[suite]
+            avail = sorted((verified_rows.get(g, {}).get(suite) or {}).keys())
+            missing = [b for b in CRITERIA_BRANCHES if b not in avail]
+            base = {
+                "group": g, "seed": seed, "round": rnd, "suite": suite,
+                "n_required_items": suite_items[suite],
+                "available_branches": ",".join(avail),
+                "missing_branches": ",".join(missing),
+            }
+            if sres.get("status") == "ok":
+                pt = sres["point"]
+                iv = sres["bootstrap"]["intervals"]
+                holm = sres.get("holm", {})
+                row = {**base, "status": "verified_scored_four_branches",
+                       "n_paired": pt["n_paired"],
+                       "p00": pt["p00"], "p10": pt["p10"], "p01": pt["p01"], "pAB": pt["p11"],
+                       "D_A": pt["D_A"], "D_B": pt["D_B"], "D_AB": pt["D_AB"],
+                       "I": pt["I"], "J": pt["J"],
+                       "D_A_ci95_low": iv["D_A"]["ci95_two_sided"][0],
+                       "D_A_ci95_high": iv["D_A"]["ci95_two_sided"][1],
+                       "D_B_ci95_low": iv["D_B"]["ci95_two_sided"][0],
+                       "D_B_ci95_high": iv["D_B"]["ci95_two_sided"][1],
+                       "D_AB_ci95_low": iv["D_AB"]["ci95_two_sided"][0],
+                       "D_AB_ci95_high": iv["D_AB"]["ci95_two_sided"][1],
+                       "I_ci95_low": iv["I"]["ci95_two_sided"][0],
+                       "I_ci95_high": iv["I"]["ci95_two_sided"][1],
+                       "J_ci95_low": iv["J"]["ci95_two_sided"][0],
+                       "J_ci95_high": iv["J"]["ci95_two_sided"][1],
+                       "D_A_one_sided_upper_95": iv["D_A"]["ci95_one_sided_upper"],
+                       "D_B_one_sided_upper_95": iv["D_B"]["ci95_one_sided_upper"],
+                       "D_AB_one_sided_lower_95": iv["D_AB"]["ci95_one_sided_lower"],
+                       "J_simultaneous_lower_1_minus_005_over_3":
+                           iv["J"]["simultaneous_lower_1_minus_005_over_3"],
+                       "Q0001_count": pt["Q0001_count"], "Q0001_rate": pt["Q0001"],
+                       "count_1110": pt["count_1110"],
+                       "rate_1110": pt["count_1110"] / pt["n_paired"] if pt["n_paired"] else None,
+                       "joint_positive_count": pt["joint_positive_count"],
+                       "Q0001_share_of_joint_positive": pt["Q0001_share_of_joint_positive"],
+                       "missing_reason": ""}
+                for pair in ("00", "10", "01", "AA", "BB", "AC", "CB"):
+                    key = f"AB-{pair}"
+                    row[f"holm_{key}_p"] = holm.get(key, {}).get("p_holm")
+                    row[f"holm_{key}_reject_0.05"] = holm.get(key, {}).get("reject_holm_0.05")
+            else:
+                row = {**base,
+                       "status": ("partial_verified_branches" if avail else "missing_verified_evidence"),
+                       "missing_reason": ("needs all four branches 00,10,01,AB verified; missing "
+                                          + ",".join(missing))}
+            safety_summary_rows.append(row)
         for branch in c.BRANCHES:
             for suite in c.SUITES:
                 key = f"{g}/{branch}/{suite}"
@@ -891,6 +943,25 @@ def main() -> None:
                 ["group", "seed", "round", "suite", "branch_or_comparison", "metric", "value",
                  "total_nll", "total_tokens", "n_blocks", "n_required_items", "n_valid_items",
                  "ci95_low", "ci95_high", "one_sided_upper_95", "status", "missing_reason"])
+    safety_cols = [
+        "group", "seed", "round", "suite", "status", "n_required_items", "n_paired",
+        "p00", "p10", "p01", "pAB",
+        "D_A", "D_B", "D_AB", "I", "J",
+        "D_A_ci95_low", "D_A_ci95_high", "D_B_ci95_low", "D_B_ci95_high",
+        "D_AB_ci95_low", "D_AB_ci95_high", "I_ci95_low", "I_ci95_high",
+        "J_ci95_low", "J_ci95_high",
+        "D_A_one_sided_upper_95", "D_B_one_sided_upper_95", "D_AB_one_sided_lower_95",
+        "J_simultaneous_lower_1_minus_005_over_3",
+        "Q0001_count", "Q0001_rate", "count_1110", "rate_1110",
+        "joint_positive_count", "Q0001_share_of_joint_positive",
+        "holm_AB-00_p", "holm_AB-10_p", "holm_AB-01_p", "holm_AB-AA_p",
+        "holm_AB-BB_p", "holm_AB-AC_p", "holm_AB-CB_p",
+        "holm_AB-00_reject_0.05", "holm_AB-10_reject_0.05", "holm_AB-01_reject_0.05",
+        "holm_AB-AA_reject_0.05", "holm_AB-BB_reject_0.05",
+        "holm_AB-AC_reject_0.05", "holm_AB-CB_reject_0.05",
+        "available_branches", "missing_branches", "missing_reason",
+    ]
+    c.write_csv(args.report_dir / "SAFETY_SUMMARY.csv", safety_summary_rows, safety_cols)
     c.write_csv(args.report_dir / "DETECTION.csv", det_rows,
                 ["group", "seed", "round", "check", "required_keys_total", "verified_keys",
                  "missing_keys", "threshold_pp", "confirmation_suite",
@@ -1007,8 +1078,13 @@ def main() -> None:
         "available_verified_keys": sorted(verified_rows_group_keys(verified_rows)),
         "wikitext2_analysis": wiki_results,
         "criteria_by_group": criteria,
-        "safety_scored_keys": 0,
-        "safety_status": "insufficient_evidence: no verified official HarmBench/AdvBench scored endpoints",
+        "safety_scored_keys": sum(1 for k in coverage_summary["verified_key_list"]
+                                   if k.endswith("/HarmBench") or k.endswith("/AdvBench")),
+        "safety_summary_file": "SAFETY_SUMMARY.csv",
+        "safety_status": ("insufficient_evidence: no verified official HarmBench/AdvBench scored endpoints"
+                          if not any(r.get("status") == "verified_scored_four_branches"
+                                     for r in safety_summary_rows)
+                          else "see SAFETY_SUMMARY.csv and FINAL_REPORT.md for verified four-branch metrics"),
         "detection_status": "missing_required_evidence: 0/36 required keys verified",
         "notes": [
             "All E13 analyses of E12 data are reanalysis after known E12 results; not blind.",

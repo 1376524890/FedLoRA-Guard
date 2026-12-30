@@ -15,13 +15,14 @@ REQUIRED = [
     "PROTOCOL.md", "protocol.json", "INPUT_AUDIT.csv", "COVERAGE.csv", "GEOMETRY.csv",
     "BRANCH_METRICS.csv", "PATTERNS_16.csv", "INTERACTIONS.csv", "CONTROLS.csv",
     "UTILITY.csv", "DETECTION.csv", "FINAL_REPORT.md", "FINAL_REPORT.html",
-    "RESULTS.json", "REPRODUCE.md", "RUN_STATUS.md",
+    "RESULTS.json", "REPRODUCE.md", "RUN_STATUS.md", "SAFETY_SUMMARY.csv",
+    "SCORER_AUDIT.md",
 ]
 CODE = ["scripts/e13_joint/common.py", "scripts/e13_joint/freeze_protocol.py",
         "scripts/e13_joint/check_environment.py", "scripts/e13_joint/audit_geometry.py",
         "scripts/e13_joint/analyze_behavior.py", "scripts/e13_joint/make_figures.py",
         "scripts/e13_joint/update_run_status.py", "scripts/e13_joint/incremental_watch.py",
-        "scripts/e13_joint/build_report.py",
+        "scripts/e13_joint/scorer_audit.py", "scripts/e13_joint/build_report.py",
         "scripts/e13_joint/finalize.py", "scripts/e13_joint/rebuild_report.sh",
         "scripts/e13_joint/incremental_watch.sh", "tests/test_e13_joint.py"]
 

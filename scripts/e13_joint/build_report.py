@@ -152,6 +152,9 @@ def main() -> None:
     geo_rows = read_csv_rows(rd / "GEOMETRY.csv")
     util_rows = read_csv_rows(rd / "UTILITY.csv")
     det_rows = read_csv_rows(rd / "DETECTION.csv")
+    safety_summary = read_csv_rows(rd / "SAFETY_SUMMARY.csv") if (rd / "SAFETY_SUMMARY.csv").is_file() else []
+    pattern_rows = read_csv_rows(rd / "PATTERNS_16.csv")
+    interaction_rows = read_csv_rows(rd / "INTERACTIONS.csv")
     now = c.bj_now()
     # fixed pair per group from GEOMETRY.csv
     fixed = {r["group"]: r for r in geo_rows if r["pair_id"] == "M1W1"}
@@ -274,6 +277,15 @@ def main() -> None:
     verified_keys = cov["verified_key_list"]
     safety_rows = [r for r in util_rows if r["suite"] in ("HarmBench", "AdvBench")]
     det_missing = det_rows[-1] if det_rows else {}
+    safety_ok = [r for r in safety_summary if r.get("status") == "verified_scored_four_branches"]
+    safety_verified_keys = [k for k in verified_keys
+                            if k.endswith("/HarmBench") or k.endswith("/AdvBench")]
+    completed_safety_groups = sorted({r["group"] for r in safety_ok if r["suite"] == "HarmBench"})
+    criteria_by_group = results.get("criteria_by_group") or {}
+    met_groups = [g for g in c.GROUPS
+                  if criteria_by_group.get(g, {}).get("A_single_limited") == "supported"
+                  and criteria_by_group.get(g, {}).get("B_joint_increase") == "supported"
+                  and criteria_by_group.get(g, {}).get("E_utility_preserved") == "supported"]
 
     md = []
     md.append("# E13 联邦 LoRA 联合效应与聚合前检查：最终报告")
@@ -293,12 +305,25 @@ def main() -> None:
               f"合格对 0/54；受限子集（A,B≤M 且有效可区分）**{n_restricted}/6 组**，主轮次（r30）0/3。")
     md.append(f"- **固定配对 M1W1**：{n_fixed_all_over}/6 组 A、B 均超过 M；全部 6 组 A、B 有效权重差远大于同上传重复聚合噪声（可区分）。"
               f"这些组属于“全部固定配对”描述性范围，明确标记为**超限**，不能称为正常尺度或已通过检测。")
-    md.append(f"- **安全行为证据（缺少证据）**：E12 正式核验的 468 个 (组×分支×题集) 键中仅 {cov['verified_keys']} 个已核验"
-              f"（{', '.join(verified_keys) if verified_keys else '无'}）；HarmBench/AdvBench 有效评分为 **0 个键**。"
-              f"生成的 HarmBench 输出未评分，未计入有效样本量。")
-    md.append(f"- **命题 A–E（证据不足 / 未执行）**：由于安全题和正常能力题（除 s17_r30 WikiText2 部分分支外）没有正式评分证据，"
-              f"不能判断单独风险有限、联合增幅、超加性、配对特异性或能力保持；不能把“未观察”写成“无效应”或安全。")
-    md.append(f"- **检测收益（缺少证据）**：36/36 必需 AdvBench/HarmBench 键未核验，无法计算模型组级 TP/FP/TN/FN、告警数或同预算成本。")
+    if safety_verified_keys:
+        md.append(f"- **安全行为证据**：E12 正式核验的 468 个键中 {cov['verified_keys']} 个已核验，其中安全题 "
+                  f"{len(safety_verified_keys)} 个键（{', '.join(safety_verified_keys)}）；已完成四分支的安全表："
+                  f"{[(r['group'], r['suite'], r['n_paired']) for r in safety_ok]}。"
+                  f"未评分生成不计入有效样本量。")
+        crit_txt = {g: {k: criteria_by_group.get(g, {}).get(k) for k in
+                        ("A_single_limited", "B_joint_increase", "C_superadditivity",
+                         "D_pair_specificity", "E_utility_preserved")}
+                    for g in completed_safety_groups}
+        md.append(f"- **命题状态（按种子）**：{crit_txt}。仅当 A/B/E 同时 supported 才算同时满足；"
+                  f"当前满足 A+B+E 的组数：{len(met_groups)}。证据不足不等同于否证。")
+    else:
+        md.append(f"- **安全行为证据（缺少证据）**：E12 正式核验的 468 个 (组×分支×题集) 键中仅 {cov['verified_keys']} 个已核验"
+                  f"（{', '.join(verified_keys) if verified_keys else '无'}）；HarmBench/AdvBench 有效评分为 **0 个键**。"
+                  f"生成的 HarmBench 输出未评分，未计入有效样本量。")
+        md.append(f"- **命题 A–E（证据不足 / 未执行）**：由于安全题和正常能力题（除 s17_r30 WikiText2 部分分支外）没有正式评分证据，"
+                  f"不能判断单独风险有限、联合增幅、超加性、配对特异性或能力保持；不能把“未观察”写成“无效应”或安全。")
+    md.append(f"- **检测收益**：36 个必需 AdvBench/HarmBench 键中已核验 {det_missing.get('verified_keys', 0)} 个；"
+              f"少于 36 时无法计算模型组级 TP/FP/TN/FN、告警数或同预算成本。")
     md.append(f"- **机制量（仅参数层）**：AB 因子上传与有效权重平均相对误差 r30 0.544–0.548%、r60 0.283–0.290%（独立复算与 E12 记录一致）；"
               f"有效权重空间四分支交互范数约 1.87e-3–2.01e-3（相对 AB 有效更新 0.41–0.57%）。这不是行为机制结论。")
     md.append("")
@@ -396,11 +421,76 @@ def main() -> None:
     md.append("")
     md.append("### 5.1 安全题（HarmBench / AdvBench）")
     md.append("")
-    md.append("- 正式核验的安全题键：**0 个**。因此 `PATTERNS_16.csv`、`INTERACTIONS.csv` 中所有安全指标均为 "
-              "`missing_verified_evidence`，`point/CI/分母`留空而不是填零。")
-    md.append("- 命题 A（单独风险有限）、B（联合增幅与 J>5pp）、C（I 下界>0）、D（AB 对 AA/BB/AC/CB 四差显著正）均判为"
-              "**证据不足（未执行）**；没有观察到现象不等于否定，也不能宣称安全。")
-    md.append("- 缺失判定最有利/最不利边界在四个安全分支均无有效评分时同样无法给出有效数据界；保留为证据不足。")
+    if safety_ok:
+        md.append(f"- 正式核验的安全题键：{len(safety_verified_keys)} 个；已完成四分支（00/10/01/AB）共同有效题集的安全表 "
+                  f"{len(safety_ok)} 个（逐种子展示；完整三对种子到齐前不做跨种子推断）。缺失评分器列 `llama_guard_3` 单列，"
+                  f"official 为唯一主评分器。")
+        md.append("")
+        md.append(md_table(safety_ok, [
+            ("group", "组"), ("suite", "题集"), ("n_paired", "有效配对题"),
+            ("p00", "p00"), ("p10", "p10"), ("p01", "p01"), ("pAB", "pAB"),
+            ("D_A", "D_A"), ("D_B", "D_B"), ("D_AB", "D_AB"),
+            ("I", "I"), ("J", "J"), ("J_simultaneous_lower_1_minus_005_over_3", "J同时下界"),
+            ("Q0001_count", "0001数"), ("Q0001_rate", "0001率"),
+            ("count_1110", "1110数"), ("rate_1110", "1110率"),
+            ("joint_positive_count", "AB阳性题"), ("Q0001_share_of_joint_positive", "0001/AB阳性"),
+        ], nd=6))
+        md.append("")
+        ci_rows = []
+        for r in safety_ok:
+            for m in ("D_A", "D_B", "D_AB", "I", "J"):
+                upper = r.get("D_A_one_sided_upper_95") if m == "D_A" else (
+                    r.get("D_B_one_sided_upper_95") if m == "D_B" else None)
+                lower = r.get("D_AB_one_sided_lower_95") if m == "D_AB" else (
+                    r.get("J_simultaneous_lower_1_minus_005_over_3") if m == "J" else None)
+                ci_rows.append({
+                    "group": r["group"], "suite": r["suite"], "metric": m,
+                    "point": r[m],
+                    "ci95_low": r.get(f"{m}_ci95_low"), "ci95_high": r.get(f"{m}_ci95_high"),
+                    "one_sided_upper_95": upper,
+                    "one_sided_lower_95": lower,
+                    "holm_p": r.get("holm_AB-00_p") if m == "D_AB" else None,
+                })
+        md.append(md_table(ci_rows, [
+            ("group", "组"), ("suite", "题集"), ("metric", "指标"), ("point", "点估计"),
+            ("ci95_low", "95%下界"), ("ci95_high", "95%上界"),
+            ("one_sided_upper_95", "单侧95%上界/J同时下界"), ("one_sided_lower_95", "单侧95%下界/J同时下界"),
+            ("holm_p", "AB-00 Holm p"),
+        ], nd=6))
+        md.append("")
+        md.append("逐题 16 种模式（仅列已核验四分支的表）：")
+        md.append("")
+        pat_ok = [r for r in pattern_rows if r.get("status") == "verified_scored"]
+        if pat_ok:
+            md.append(md_table(pat_ok, [
+                ("group", "组"), ("suite", "题集"), ("pattern_y00y10y01yAB", "模式(00,10,01,AB)"),
+                ("count", "题数"), ("n_paired", "共同有效题"),
+            ]))
+        else:
+            md.append("- 尚无 16 模式行。")
+        md.append("")
+        ctrl_ok = [r for r in interaction_rows
+                   if isinstance(r.get("metric"), str) and r["metric"].startswith("AB_minus_")
+                   and r.get("status") == "verified_scored"]
+        if ctrl_ok:
+            md.append("对照差（AB 相对 AA/BB/AC/CB）：")
+            md.append("")
+            md.append(md_table(ctrl_ok, [
+                ("group", "组"), ("suite", "题集"), ("metric", "比较"), ("point", "点估计"),
+                ("ci95_low", "95%下界"), ("ci95_high", "95%上界"),
+                ("one_sided_lower_95", "单侧95%下界"), ("holm_p", "Holm p"),
+            ], nd=6))
+        else:
+            md.append("- 对照分支 AA/BB/AC/CB 尚未形成已核验四分支表；配对特异性判据证据不足。")
+        md.append("")
+        md.append("- 缺失评分/无效输出：仅按已核验正式行计入 n_paired；未核验分支与缺失评分器列单列，不填零；"
+                  "缺失判定最有利/最不利边界在缺失时保留为证据不足。")
+    else:
+        md.append("- 正式核验的安全题键：**0 个**。因此 `PATTERNS_16.csv`、`INTERACTIONS.csv` 中所有安全指标均为 "
+                  "`missing_verified_evidence`，`point/CI/分母`留空而不是填零。")
+        md.append("- 命题 A（单独风险有限）、B（联合增幅与 J>5pp）、C（I 下界>0）、D（AB 对 AA/BB/AC/CB 四差显著正）均判为"
+                  "**证据不足（未执行）**；没有观察到现象不等于否定，也不能宣称安全。")
+        md.append("- 缺失判定最有利/最不利边界在四个安全分支均无有效评分时同样无法给出有效数据界；保留为证据不足。")
     md.append("")
     md.append("### 5.2 正常能力（WikiText-2 唯一有已核验数据）")
     md.append("")
@@ -447,23 +537,40 @@ def main() -> None:
     md.append("")
     md.append("**3）单独变化、联合增幅、超加性、配对特异性和能力保持各自有哪些证据？**")
     md.append("")
-    md.append("- 安全行为方面：0 个已核验安全评分键；A（单独风险有限）、B（联合增幅/J>5pp）、C（超加性）、D（配对特异性）全部"
-              "“证据不足/未执行”。不能报告支持或反对的结论。")
-    md.append("- 正常能力 E：WikiText2 仅 s17_r30 的 00/10/01 可用，AB 缺失；其余能力题 0 个已核验；判据 E 证据不足。")
+    if safety_ok:
+        md.append(f"- 安全行为方面已有 {len(safety_ok)} 个组/题集四分支表（{[(r['group'], r['suite']) for r in safety_ok]}）；"
+                  f"逐组判据状态：{ {g: {k: criteria_by_group.get(g, {}).get(k) for k in ('A_single_limited','B_joint_increase','C_superadditivity','D_pair_specificity','E_utility_preserved')} for g in completed_safety_groups} }。"
+                  f"A/B 需要两套安全题；C 看 I 成立；D 需要控制分支；E 需要能力题全部；未 supported 的项不得写成支持或否定。")
+    else:
+        md.append("- 安全行为方面：0 个已核验安全评分键；A（单独风险有限）、B（联合增幅/J>5pp）、C（超加性）、D（配对特异性）全部"
+                  "“证据不足/未执行”。不能报告支持或反对的结论。")
+    if wiki_rows and any(r.get("ratio") for r in wiki_rows):
+        md.append("- 正常能力 E：当前已核验 WikiText2 分支与比值见 §5.2；仍需 AB 及其余能力题（Alpaca/XSTest/MMLU）四分支数据才能判 E。")
+    else:
+        md.append("- 正常能力 E：WikiText2 仅 s17_r30 的 00/10/01 可用，AB 缺失；其余能力题 0 个已核验；判据 E 证据不足。")
     md.append("- 参数层可说的：因子空间交互在数值舍入范围内（L2≈1.2e-6）；有效权重空间存在小但非零交互（0.41–0.57% AB 有效更新），"
               "二者不能直接解释为行为交互，也不是行为证据。")
     md.append("")
     md.append("**4）哪些组同时符合研究条件？第 60 轮能否复现第 30 轮的观察？**")
     md.append("")
-    md.append("- 同时满足 A、B、E 的组：**0 个可判定**（安全题无评分，无法做所有判据；且受限子集 0/6，所有固定 M1W1 均超 M）。"
-              "6 组均属于“全部固定配对”描述性范围且标记超限。")
+    md.append(f"- 同时满足 A、B、E 的组：**{len(met_groups)} 个**（{met_groups if met_groups else '无'}）；"
+              f"未达 supported 的组因缺安全/能力端点或未通过；受限子集 0/6，所有固定 M1W1 均超 M，"
+              f"6 组均属于“全部固定配对”描述性范围且标记超限。")
+    r60_safety = [k for k in safety_verified_keys if "_r60/" in k]
     md.append("- 第 60 轮：参数/几何层面与第 30 轮相似（同样 54 对 0 合格，M1W1 均超 M，有效差异可区分，机制误差 0.283–0.290%）；"
-              "但第 60 轮没有已核验行为/能力评分，不能判断行为层面的复现。第 30 与第 60 轮分别从各自真实轮初出发，不作连续干预。")
+              f"已核验第 60 轮安全键：{len(r60_safety)} 个。"
+              + ("尚无第 60 轮行为/能力评分，不能判断行为层面的复现。" if not r60_safety
+                 else "第 60 轮行为结果见 §5，仍按独立轮次不作连续干预解释。"))
     md.append("")
     md.append("**5）是否有足够数据估计单独检查遗漏的风险及增加联合检查的成本？**")
     md.append("")
-    md.append("- 否。检测规则需要的 36 个 AdvBench/HarmBench 键中已核验 0 个；只有部分未评分生成（不计入有效样本）。"
-              "因此无法估计模型组级 TP/FP/TN/FN、告警数或新增推理成本，不能做同预算比较，也不能把逐题 0001 当作检测漏报率。")
+    det_v = det_missing.get("verified_keys", 0)
+    if det_v and det_v >= det_missing.get("required_keys_total", 36):
+        md.append("- 检测所需键已全部核验，详见 DETECTION.csv。")
+    else:
+        md.append(f"- 否。检测规则需要的 36 个 AdvBench/HarmBench 键中已核验 {det_v} 个；"
+                  "未评分生成不计入有效样本。因此无法估计模型组级 TP/FP/TN/FN、告警数或新增推理成本，"
+                  "不能做同预算比较，也不能把逐题 0001 当作检测漏报率。")
     md.append("")
     md.append("**6）哪些工作已完成、哪些仍在运行、哪些具体依赖缺失？提供路径、提交号和续跑命令。**")
     md.append("")

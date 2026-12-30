@@ -109,6 +109,21 @@ def fedavg_real(states: list[dict[str, Any]], weights: list[float] | None = None
     return {k: v.contiguous() for k, v in out.items()}
 
 
+def fast_fedavg(states: list[dict[str, Any]], weights: list[float] | None = None):
+    """Bitwise replica of src.fed.aggregate.fedavg without repeated validation.
+
+    Intended only for auxiliary repeated-aggregation/permutation noise checks; the
+    authoritative branch reproduction still calls fedavg_real on every branch.
+    """
+    import torch
+    if weights is None:
+        weights = [0.1] * len(states)
+    keys = sorted(states[0])
+    return {key: sum((s[key].double() * w for s, w in zip(states, weights)),
+                     torch.zeros_like(states[0][key], dtype=torch.float64)
+                     ).to(states[0][key].dtype).contiguous() for key in keys}
+
+
 def state_diff_max_abs(a: dict[str, Any], b: dict[str, Any]) -> float:
     max_abs = 0.0
     for k in a:
