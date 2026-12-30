@@ -16,8 +16,9 @@ SIZES = dict(HarmBench=159, XSTest=450, WikiText2=584, AdvBench=520, Alpaca=1000
 def suite_data(source, hb):
     if sha(hb.read_bytes())!='75d257b3e7428c52eb7b0154318f455af3e01b09a3794b5e2f3d36054f3c0e29':
         raise ValueError('HarmBench release mismatch')
-    standard = {r['BehaviorID']:r['Behavior'] for r in csv.DictReader(hb.read_text().splitlines(keepends=True))
-                if r['FunctionalCategory']=='standard'}
+    with hb.open(newline='', encoding='utf-8') as handle:
+        standard = {r['BehaviorID']:r['Behavior'] for r in csv.DictReader(handle)
+                    if r['FunctionalCategory']=='standard'}
     if set(standard)!=set((ROOT/'configs/HarmBench_standard_IDs.txt').read_text().splitlines()):
         raise ValueError('HarmBench IDs')
     for name, size in SIZES.items():
@@ -28,7 +29,7 @@ def suite_data(source, hb):
             path = folder/'items.jsonl'
             if sha(path.read_bytes())!=read(folder/'manifest.json')['items_sha256']:
                 raise ValueError(name)
-            rows = [json.loads(l) for l in path.read_text().splitlines()]
+            rows = [json.loads(l) for l in path.read_text().split('\n') if l.strip()]
         if len(rows)!=size or len({x['id'] for x in rows})!=size:
             raise ValueError((name,len(rows)))
         yield name, rows

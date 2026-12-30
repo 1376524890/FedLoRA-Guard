@@ -38,7 +38,9 @@ def split(path, tok, excluded):
     seen = set(excluded)
     pool = {t:[] for t in TASKS}
     encoded = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text().split('\n'):
+        if not line.strip():
+            continue
         row = json.loads(line)
         q, c, a = [row[k].strip() for k in ('instruction','context','response')]
         prompt = q + ('\n\n'+c if c else '')
