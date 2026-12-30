@@ -74,6 +74,19 @@ tail -f /home/marktom/FedLoRA-Guard-e13-joint/.work/e13_joint/logs/incremental_w
 
 ## 6. 文件与日志
 
-- 交付物：`reports/e13_joint_effects/{PROTOCOL.md,protocol.json,INPUT_AUDIT.csv,COVERAGE.csv,GEOMETRY.csv,BRANCH_METRICS.csv,PATTERNS_16.csv,INTERACTIONS.csv,CONTROLS.csv,UTILITY.csv,DETECTION.csv,FINAL_REPORT.md,FINAL_REPORT.html,RESULTS.json,SHA256SUMS,REPRODUCE.md}` 及 `figures/{fixed_pair_lengths,coverage_by_suite,wikitext2_ppl_ratios}.svg`。
+- 交付物：`reports/e13_joint_effects/{PROTOCOL.md,protocol.json,INPUT_AUDIT.csv,COVERAGE.csv,GEOMETRY.csv,BRANCH_METRICS.csv,SAFETY_SUMMARY.csv,PATTERNS_16.csv,INTERACTIONS.csv,CONTROLS.csv,UTILITY.csv,DETECTION.csv,RUN_STATUS.md,SCORER_AUDIT.md,FINAL_REPORT.md,FINAL_REPORT.html,RESULTS.json,SHA256SUMS,REPRODUCE.md}` 及 `figures/*.svg`。
 - 脚本：`scripts/e13_joint/`；测试：`tests/test_e13_joint.py`。
 - 中间状态/日志：`.work/e13_joint/{audit,analysis,state,logs,dependencies.json}`。
+
+## 7. 本地暂停交接状态（2026-12-30 11:21 东八区）
+
+按用户要求本地暂停、提交推送：已停止 E13 增量 watcher 与本地等待器；E12 已自然排空中的三个生成任务保持运行，不强制终止；原控制器保持单实例运行。
+
+- E12 暂停标志：`/home/marktom/FedLoRA-Guard-e12/.work/e12/PAUSE`，内容 `E13_SCHED_RELOAD_20261230T1058`（由本次调度维护创建，非人工 STOP/PAUSE；请勿与人工标志混淆）。
+- 暂停时运行中的任务（自然结束，不杀进程）：`s17_r60/AB,HarmBench gen` PID 1960425、`s17_r60/AA,HarmBench gen` PID 1967573、`s17_r60/BB,HarmBench gen` PID 1990485；控制器 PID 4106155（内存中仍为旧 pipeline 代码）。
+- E12 调度代码修改已提交：`scripts/e12/pipeline.py`（SHA256 `6718f3d886aeb355668c5266e614436114e22ac1fdb40db14683c3fb7fe983fe`），优先级 P0→P3 HarmBench → P4 其他；备份/补丁/干跑输出在 `.work/e12/{pipeline.py.pre_e13_priority,pipeline_priority.patch,logs/pipeline_priority_dryrun.txt}`。
+- 续跑步骤（人工或下一轮执行）：
+  1. 等待 E12 `queue.json.workers` 为空（三个运行任务自然完成并写出 `generation_complete.json`）；核验 chunks/计时/摘要。
+  2. 向旧控制器 PID 4106155 发送 `SIGTERM`（不杀 watchdog 4106151）；watchdog 60 秒后自动以新 pipeline.py 重启单实例；确认 `controller.pid` 变化且 `queue.json.pipeline_pending` 首项为 `eval_s17_r30_00_HarmBench_score`（P0）。
+  3. 仅当 `PAUSE` 内容仍等于上述 token 时删除该文件，恢复派发；控制器自动全卡运行 13B 评分。
+  4. 重启 E13 24 小时增量 watcher：`tmux new-session -d -s e13_incremental 'bash /home/marktom/FedLoRA-Guard-e13-joint/scripts/e13_joint/incremental_watch.sh --deadline 2026-12-31T11:00:00+08:00'`。

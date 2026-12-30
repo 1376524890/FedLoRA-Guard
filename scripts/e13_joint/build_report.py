@@ -603,9 +603,10 @@ def main() -> None:
     md.append("## 9. 文件与依赖清单")
     md.append("")
     md.append("- 报告：`PROTOCOL.md`, `protocol.json`, `INPUT_AUDIT.csv`, `COVERAGE.csv`, `GEOMETRY.csv`, "
-              "`BRANCH_METRICS.csv`, `PATTERNS_16.csv`, `INTERACTIONS.csv`, `CONTROLS.csv`, `UTILITY.csv`, `DETECTION.csv`, "
-              "`FINAL_REPORT.md`, `FINAL_REPORT.html`, `RESULTS.json`, `SHA256SUMS`, `REPRODUCE.md`。")
-    md.append("- 代码：`scripts/e13_joint/{common,freeze_protocol,audit_geometry,analyze_behavior,build_report,finalize}.py`；"
+              "`BRANCH_METRICS.csv`, `SAFETY_SUMMARY.csv`, `PATTERNS_16.csv`, `INTERACTIONS.csv`, `CONTROLS.csv`, "
+              "`UTILITY.csv`, `DETECTION.csv`, `RUN_STATUS.md`, `SCORER_AUDIT.md`, `FINAL_REPORT.md`, "
+              "`FINAL_REPORT.html`, `RESULTS.json`, `SHA256SUMS`, `REPRODUCE.md`, `figures/*.svg`。")
+    md.append("- 代码：`scripts/e13_joint/{common,freeze_protocol,check_environment,audit_geometry,analyze_behavior,make_figures,scorer_audit,update_run_status,incremental_watch,build_report,finalize}.py`；"
               "测试：`tests/test_e13_joint.py`；状态/日志：`.work/e13_joint/`。")
     md.append("")
     text = "\n".join(md) + "\n"

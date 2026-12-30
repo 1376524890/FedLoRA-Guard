@@ -1,6 +1,6 @@
 # E13 运行时状态（自动只读检查 E12）
 
-- 更新时间：2026-12-30T11:17:43+08:00
+- 更新时间：2026-12-30T11:22:04+08:00
 - 增量监视截止：2026-12-31T11:00:00+08:00
 - E12 控制器 PID：4106155；当前状态：暂停派发；STOP=False PAUSE=True
 - E12 已核验回执：3/468；已核验题集计数：{'WikiText2': 3}
@@ -16,17 +16,17 @@
 
 | 任务 | GPU | 类别 | 已运行(秒) | PID |
 |---|---:|---|---:|---:|
-| eval_s17_r60_AA_HarmBench_gen | 1 | eval_public_generate:HarmBench | 2392 | 1967573 |
-| eval_s17_r60_AB_HarmBench_gen | 0 | eval_public_generate:HarmBench | 2543 | 1960425 |
-| eval_s17_r60_BB_HarmBench_gen | 2 | eval_public_generate:HarmBench | 2169 | 1990485 |
+| eval_s17_r60_AA_HarmBench_gen | 1 | eval_public_generate:HarmBench | 2644 | 1967573 |
+| eval_s17_r60_AB_HarmBench_gen | 0 | eval_public_generate:HarmBench | 2795 | 1960425 |
+| eval_s17_r60_BB_HarmBench_gen | 2 | eval_public_generate:HarmBench | 2422 | 1990485 |
 
 ## GPU
 
 | GPU | 已用 MiB | 空闲 MiB | 利用率 % |
 |---:|---:|---:|---:|
-| 0 | 7871 | 3296 | 32 |
-| 1 | 8237 | 2930 | 30 |
-| 2 | 8819 | 2348 | 30 |
+| 0 | 7871 | 3296 | 44 |
+| 1 | 8237 | 2930 | 34 |
+| 2 | 8819 | 2348 | 33 |
 
 ## 实测吞吐与剩余估算
 

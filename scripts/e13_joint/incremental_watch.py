@@ -294,12 +294,17 @@ def main() -> None:
                 log(f"verified receipt signature changed: {len(current_keys)} keys")
                 save_state(state)
                 run_rebuild(state, args.deadline)
-                # keep the triggering signature: if newer receipts arrived during the
-                # rebuild, the next loop iteration will detect and rebuild again.
-                state["receipt_signature"] = new_r
+                current_keys = receipt_keys(w)
+                reported = (state.get("last_verify") or {}).get("reported_verified_keys", [])
+                if (state.get("last_rebuild_rc") == 0 and state.get("last_verify_ok")
+                        and sorted(reported) == current_keys):
+                    state["receipt_signature"] = sig_of(receipts_now(w))
+                else:
+                    # keep triggering signature so a stale/failed rebuild is retried
+                    state["receipt_signature"] = new_r
                 state["generation_signature"] = sig_of(markers_now(w))
                 state["failure_signature"] = failure_sig(w)
-                state["last_rebuilt_receipt_keys"] = receipt_keys(w)
+                state["last_rebuilt_receipt_keys"] = current_keys
                 save_state(state)
                 last_status = time.time()
                 changed = False
