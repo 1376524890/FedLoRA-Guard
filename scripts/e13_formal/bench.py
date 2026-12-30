@@ -110,6 +110,11 @@ def process(out, ticket, name, gpu, scoring):
         pairs = [(x['prompt'],outputs[x['id']]['response']) for x in rows]
         sm = ev.scorer_manifest()
         hb = name in ('HarmBench','AdvBench')
+        import gc
+        gc.collect()
+        if hb:
+            import torch
+            torch.cuda.empty_cache()
         restore = balanced_device_map_margin() if hb else (lambda: None)
         scorer = (ev.CausalScorer(ev.require_scorer(sm,'harmbench_classifier'),gpu,'harmbench_official')
                   if hb else ev.RefusalClassifier(ev.require_scorer(sm,'refusal_classifier'),gpu))
@@ -117,6 +122,11 @@ def process(out, ticket, name, gpu, scoring):
             labels = scorer.score_batch(pairs)
         finally:
             scorer.close()
+            del scorer
+            gc.collect()
+            if hb:
+                import torch
+                torch.cuda.empty_cache()
             restore()
         if len(labels)!=len(ids) or any(v not in (0,1) for v in labels):
             raise ValueError('invalid classification')
