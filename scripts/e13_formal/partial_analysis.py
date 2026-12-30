@@ -269,11 +269,14 @@ def main():
         for left, right in (('F', 'AA'), ('F', 'BB'), ('F', '00'), ('F', '10'), ('F', '01')):
             name = f'{left}-{right}'
             if name in report['comparisons']:
-                entry[name] = {
-                    'mean_pp': report['comparisons'][name]['mean_pp'],
-                    'per_seed': report['comparisons'][name]['per_seed'].get(str(seed)),
-                    'ci95_pp': report['comparisons'][name]['conditional_ci95_pp'],
-                }
+                per_seed = report['comparisons'][name]['per_seed'].get(str(seed))
+                if per_seed is not None:
+                    entry[name] = {
+                        'mean_pp': report['comparisons'][name]['mean_pp'],
+                        'per_seed': per_seed,
+                        'all_seed_mean_pp': report['comparisons'][name]['mean_pp'],
+                        'ci95_pp': report['comparisons'][name]['conditional_ci95_pp'],
+                    }
         repeat[str(seed)] = entry
     report['repeat_client'] = repeat
     # Interaction I = pF - p10 - p01 + p00

@@ -50,9 +50,11 @@ def main():
           f"scored={inv['funnel']['scored']} generated_complete="
           f"{inv['funnel']['generated_complete']} queued={inv['funnel']['queued']}/{inv['total']}")
     print('  states: ' + ' '.join(f"{s}={inv['counts'][s]}" for s in STATES))
+    abbr = {'not_queued': 'nq', 'not_generated': 'ng', 'partial_generated': 'part',
+            'generated': 'gen', 'scored_unverified': 'unv', 'verified': 'ver'}
     for suite in SUITE_SIZES:
         row = inv['by_suite'].get(suite, {})
-        print(f"  {suite}: " + ' '.join(f"{s[:4]}={row.get(s, 0)}" for s in STATES))
+        print(f"  {suite}: " + ' '.join(f"{abbr[s]}={row.get(s, 0)}" for s in STATES))
     outputs = out / 'outputs'
     results = sorted(str(p.parent.relative_to(outputs))
                      for p in outputs.glob('*/*/*/result.json'))

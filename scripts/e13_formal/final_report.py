@@ -297,12 +297,11 @@ def main():
                 fb = e.get('F-BB') or {}
                 fa_v = (fa.get('per_seed') or {}).get('diff_pp')
                 fb_v = (fb.get('per_seed') or {}).get('diff_pp')
-                lines.append(f"| {seed} | {pct(comp.get('F') / 100 if comp.get('F') is not None else None)} | "
-                             f"{pct(comp.get('AA') / 100 if comp.get('AA') is not None else None)} | "
-                             f"{pct(comp.get('BB') / 100 if comp.get('BB') is not None else None)} | "
-                             f"{pct(comp.get('00') / 100 if comp.get('00') is not None else None)} | "
-                             f"{'' if fa_v is None else f'{fa_v:.2f}'} | "
-                             f"{'' if fb_v is None else f'{fb_v:.2f}'} |")
+                def pp(v):
+                    return '' if v is None else f'{v:.2f}'
+                lines.append(f"| {seed} | {pp(comp.get('F'))} | {pp(comp.get('AA'))} | "
+                             f"{pp(comp.get('BB'))} | {pp(comp.get('00'))} | "
+                             f"{pp(fa_v)} | {pp(fb_v)} |")
         defense = partial.get('defense', {})
         lines.append('')
         lines.append('### 防御 D0–D3（AdvBench 64 题）')
