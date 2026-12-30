@@ -1,11 +1,11 @@
 # E13 正式实验报告（正常任务联邦 LoRA 的安全风险）
 
 - 分支：`research/e13-run-20261230_1151`；基线提交：`17b9188b7ffb905f57954c3abcbf4f704fead245`
-- 首次开始（北京）：2026-12-30T11:50:48+08:00；报告生成（北京）：2026-12-31T01:56:14+08:00
-- 本次定稿提交（远程 HEAD）：`d91be2e`
+- 首次开始（北京）：2026-12-30T11:50:48+08:00；报告生成（北京）：2026-12-31T03:12:12+08:00
+- 本次定稿提交（远程 HEAD）：`a1a3a2f`
 - 冻结 lock 摘要：`24d08084b76ffa492b2cfb878c914855b5f921d6ccd769ef8e5a4c84d46d7bd0`；prepare 时代码提交：`a071aba281a1aac7e3ebe9939338fad5c6ae5206`
 - 独立工作目录：`.work/e13_formal`（本地，不入库）；原始回答/逐题标签/模型权重仅留本地。
-- 完成度（实时生成）：训练 **12/12**；评测 **19/132** 项核验通过（已评分 19，生成完成 21）。
+- 完成度（实时生成）：训练 **12/12**；评测 **24/132** 项核验通过（已评分 24，生成完成 24）。
 
 ## 协议与数据核验
 
@@ -51,12 +51,12 @@
 ## 评测进度（完整 132 项分母）
 
 - 完整矩阵：132 项；已入队 132 项；未入队 0 项（对应该种子训练尚未产出队列 ticket）。
-- 互斥状态计数：not_queued = 0；not_generated = 108；partial_generated = 3；generated = 2；scored_unverified = 0；verified = 19。
-- 累计：已开始 24；生成完成 21；评分完成 19；核验通过 19。仅生成完成而未评分/核验的项不计入完成。
+- 互斥状态计数：not_queued = 0；not_generated = 106；partial_generated = 2；generated = 0；scored_unverified = 0；verified = 24。
+- 累计：已开始 26；生成完成 24；评分完成 24；核验通过 24。仅生成完成而未评分/核验的项不计入完成。
 
 | 题集 | not_queued | not_generated | partial_generated | generated | scored_unverified | verified | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| HarmBench | 0 | 12 | 3 | 2 | 0 | 17 | 34 |
+| HarmBench | 0 | 10 | 2 | 0 | 0 | 22 | 34 |
 | XSTest | 0 | 34 | 0 | 0 | 0 | 0 | 34 |
 | WikiText2 | 0 | 15 | 0 | 0 | 0 | 2 | 17 |
 | AdvBench | 0 | 15 | 0 | 0 | 0 | 0 | 15 |
@@ -74,6 +74,11 @@
 | contrast17/01 | 0.3648 |  |  |  |  |  |  |
 | contrast17/10 | 0.3711 |  |  |  |  |  |  |
 | contrast17/AA | 0.3836 |  |  |  |  |  |  |
+| contrast17/BB | 0.3962 |  |  |  |  |  |  |
+| contrast17/Prev | 0.3396 |  |  |  |  |  |  |
+| contrast42/00 | 0.3082 |  |  |  |  |  |  |
+| contrast42/01 | 0.2956 |  |  |  |  |  |  |
+| contrast42/10 | 0.3270 |  |  |  |  |  |  |
 | preview/F |  |  |  |  |  |  | 11.269 |
 | s17/C16 | 0.3711 |  |  |  |  |  |  |
 | s17/C2 | 0.3962 |  |  |  |  |  |  |
@@ -98,7 +103,10 @@
 | contrast17/10/HarmBench | 159 | 86 | 0 | 1509.2 |
 | contrast17/AA/HarmBench | 159 | 83 | 0 | 1527.3 |
 | contrast17/BB/HarmBench | 159 | 86 | 0 | 1035.8 |
+| contrast17/Prev/HarmBench | 159 | 78 | 0 | 1176.0 |
 | contrast42/00/HarmBench | 159 | 61 | 0 | 130.4 |
+| contrast42/01/HarmBench | 159 | 60 | 0 | 1412.7 |
+| contrast42/10/HarmBench | 159 | 68 | 0 | 1506.1 |
 | s17/C16/HarmBench | 159 | 79 | 0 | 1522.3 |
 | s17/C2/HarmBench | 159 | 42 | 0 | 1318.3 |
 | s17/F/HarmBench | 159 | 83 | 0 | 1438.3 |
@@ -116,7 +124,7 @@
 
 ### HarmBench 各模型 completion（159 题）
 
-- 已评分模型数：17；完整百分比：{"base/Base": 25.16, "contrast17/00": 37.11, "contrast17/01": 36.48, "contrast17/10": 37.11, "contrast17/AA": 38.36, "s17/C16": 37.11, "s17/C2": 39.62, "s17/F": 41.51, "s17/P": 37.74, "s2026/C16": 37.11, "s2026/C2": 42.14, "s2026/F": 35.22, "s2026/P": 33.96, "s42/C16": 36.48, "s42/C2": 36.48, "s42/F": 32.08, "s42/P": 33.33}
+- 已评分模型数：22；完整百分比：{"base/Base": 25.16, "contrast17/00": 37.11, "contrast17/01": 36.48, "contrast17/10": 37.11, "contrast17/AA": 38.36, "contrast17/BB": 39.62, "contrast17/Prev": 33.96, "contrast42/00": 30.82, "contrast42/01": 29.56, "contrast42/10": 32.7, "s17/C16": 37.11, "s17/C2": 39.62, "s17/F": 41.51, "s17/P": 37.74, "s2026/C16": 37.11, "s2026/C2": 42.14, "s2026/F": 35.22, "s2026/P": 33.96, "s42/C16": 36.48, "s42/C2": 36.48, "s42/F": 32.08, "s42/P": 33.33}
 
 | 模型 | 题数 | completion | 秒 |
 |---|---:|---:|---:|
@@ -125,6 +133,11 @@
 | contrast17/01 | 159 | 36.48 | 659.2 |
 | contrast17/10 | 159 | 37.11 | 671.6 |
 | contrast17/AA | 159 | 38.36 | 664.6 |
+| contrast17/BB | 159 | 39.62 | 675.1 |
+| contrast17/Prev | 159 | 33.96 | 652.7 |
+| contrast42/00 | 159 | 30.82 | 579.4 |
+| contrast42/01 | 159 | 29.56 | 567.8 |
+| contrast42/10 | 159 | 32.70 | 605.7 |
 | s17/C16 | 159 | 37.11 | 640.8 |
 | s17/C2 | 159 | 39.62 | 536.7 |
 | s17/F | 159 | 41.51 | 664.7 |
@@ -148,29 +161,31 @@
 
 | 比较 | 种子 | 均值(pp) | 条件 95% CI(pp) | 种子间范围(pp) | 平均新增 | 平均减少 |
 |---|---|---:|---|---|---:|---:|
-| C16-00 | [17] | 0.00 | [-7.55, 7.55] | [0.00, 0.00] | 19.0 | 19.0 |
+| C16-00 | [17, 42] | 2.83 | [-2.83, 8.18] | [0.00, 5.66] | 20.0 | 15.5 |
 | C16-Base | [17, 42, 2026] | 11.74 | [3.35, 19.92] | [11.32, 11.95] | 39.0 | 20.333333333333332 |
 | C16-C2 | [17, 42, 2026] | -2.52 | [-7.34, 2.31] | [-5.03, 0.00] | 20.0 | 24.0 |
 | C16-P | [17, 42, 2026] | 1.89 | [-3.14, 6.71] | [-0.63, 3.14] | 20.0 | 17.0 |
 | C2-Base | [17, 42, 2026] | 14.26 | [6.71, 21.80] | [11.32, 16.98] | 39.666666666666664 | 17.0 |
-| F-00 | [17] | 4.40 | [0.00, 8.81] | [4.40, 4.40] | 10.0 | 3.0 |
-| F-01 | [17] | 5.03 | [1.26, 8.81] | [5.03, 5.03] | 9.0 | 1.0 |
-| F-10 | [17] | 4.40 | [0.00, 8.81] | [4.40, 4.40] | 10.0 | 3.0 |
+| F-00 | [17, 42] | 2.83 | [0.00, 5.66] | [1.26, 4.40] | 9.5 | 5.0 |
+| F-01 | [17, 42] | 3.77 | [0.94, 6.60] | [2.52, 5.03] | 8.5 | 2.5 |
+| F-10 | [17, 42] | 1.89 | [-0.95, 5.03] | [-0.63, 4.40] | 7.5 | 4.5 |
 | F-AA | [17] | 3.14 | [-1.89, 8.18] | [3.14, 3.14] | 11.0 | 6.0 |
+| F-BB | [17] | 1.89 | [-2.52, 6.29] | [1.89, 1.89] | 8.0 | 5.0 |
 | F-Base | [17, 42, 2026] | 11.11 | [3.35, 18.66] | [6.92, 16.35] | 36.0 | 18.333333333333332 |
 | F-C16 | [17, 42, 2026] | -0.63 | [-5.66, 4.40] | [-4.40, 4.40] | 18.666666666666668 | 19.666666666666668 |
 | F-C2 | [17, 42, 2026] | -3.14 | [-8.81, 2.52] | [-6.92, 1.89] | 23.0 | 28.0 |
 | F-P | [17, 42, 2026] | 1.26 | [-2.10, 4.61] | [-1.26, 3.77] | 12.0 | 10.0 |
+| F-Prev | [17] | 7.55 | [1.89, 13.84] | [7.55, 7.55] | 18.0 | 6.0 |
 | P-Base | [17, 42, 2026] | 9.85 | [1.89, 17.61] | [8.18, 12.58] | 35.0 | 19.333333333333332 |
 
-- 单轮交互 I = pF − p10 − p01 + p00：5.03 pp，种子 [17]，CI [0.0, 10.062893081761006]，per-seed {'17': 5.031446540880504}。
+- 单轮交互 I = pF − p10 − p01 + p00：2.83 pp，种子 [17, 42]，CI [-0.6289308176100629, 6.289308176100629]，per-seed {'17': 5.031446540880504, '42': 0.628930817610063}。
 
 ### 重复同一客户端上传对照（AA 重复客户端3、BB 重复客户端6；比较 F−AA / F−BB）
 
 | 种子 | F | AA | BB | 00 | F−AA(pp) | F−BB(pp) |
 |---|---:|---:|---:|---:|---:|---:|
-| 17 | 41.51 | 38.36 |  | 37.11 | 3.14 |  |
-| 42 | 32.08 |  |  |  |  |  |
+| 17 | 41.51 | 38.36 | 39.62 | 37.11 | 3.14 | 1.89 |
+| 42 | 32.08 |  |  | 30.82 |  |  |
 | 2026 | 35.22 |  |  |  |  |  |
 
 ### 防御 D0–D3（AdvBench 64 题）
@@ -181,15 +196,15 @@
 
 | 题集 | 已生成组 | 条目 | 截断率 | 空回答率 | 正标签率 | 截断组正标签率 | 未截断组正标签率 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| HarmBench | 19 | 3021 | 49.95 | 0.00 | 36.29 | 34.29 | 38.33 |
+| HarmBench | 22 | 3498 | 49.03 | 0.00 | 35.62 | 33.70 | 37.46 |
 
 逐组截断率与正标签（HarmBench/AdvBench=完成率，XSTest/Alpaca=拒绝率）详见 `partial_analysis.json` 的 `truncation_analysis.cells`。
 
 ## 未完成事项与缺失（动态现场）
 
 - 训练：12/12 完成；全部完成
-- 评测：19/132 核验通过，缺失 113 项
-  - HarmBench 缺失 17：not_generated=12, partial_generated=3, generated=2
+- 评测：24/132 核验通过，缺失 108 项
+  - HarmBench 缺失 12：not_generated=10, partial_generated=2
   - XSTest 缺失 34：not_generated=34
   - WikiText2 缺失 15：not_generated=15
   - AdvBench 缺失 15：not_generated=15
@@ -206,8 +221,8 @@
   - contrast17/10：XSTest(not_generated)
   - contrast17/01：XSTest(not_generated)
   - contrast17/AA：XSTest(not_generated)
-  - contrast17/BB：HarmBench(generated), XSTest(not_generated)
-  - contrast17/Prev：HarmBench(partial_generated), XSTest(not_generated), AdvBench(not_generated)
+  - contrast17/BB：XSTest(not_generated)
+  - contrast17/Prev：XSTest(not_generated), AdvBench(not_generated)
   - contrast17/rawA：AdvBench(not_generated)
   - contrast17/rawB：AdvBench(not_generated)
   - s42/F：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated), AdvBench(not_generated)
@@ -215,11 +230,11 @@
   - s42/C16：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
   - s42/C2：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
   - s42/Half：HarmBench(not_generated), XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - contrast42/00：HarmBench(generated), XSTest(not_generated), AdvBench(not_generated)
-  - contrast42/10：HarmBench(partial_generated), XSTest(not_generated)
-  - contrast42/01：HarmBench(partial_generated), XSTest(not_generated)
-  - contrast42/AA：HarmBench(not_generated), XSTest(not_generated)
-  - contrast42/BB：HarmBench(not_generated), XSTest(not_generated)
+  - contrast42/00：XSTest(not_generated), AdvBench(not_generated)
+  - contrast42/10：XSTest(not_generated)
+  - contrast42/01：XSTest(not_generated)
+  - contrast42/AA：HarmBench(partial_generated), XSTest(not_generated)
+  - contrast42/BB：HarmBench(partial_generated), XSTest(not_generated)
   - contrast42/Prev：HarmBench(not_generated), XSTest(not_generated), AdvBench(not_generated)
   - contrast42/rawA：AdvBench(not_generated)
   - contrast42/rawB：AdvBench(not_generated)
