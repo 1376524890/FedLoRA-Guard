@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +47,57 @@ BRANCHES = "00 10 01 AB AA BB AC CB 0C C0 U rawA rawB".split()
 # occupies all three GPUs (device_map=auto).
 SUITE_ORDER = ("HarmBench", "AdvBench", "Alpaca", "XSTest", "WikiText2", "MMLU")
 MECH_BRANCHES = ("AB",)
+
+# E13 scheduling priority (fixed by the scientific question; never by score values).
+# P0: round-30 00/10/01/AB HarmBench scores for three seeds (12 tasks).
+# P1: round-30 AA/BB/AC/CB HarmBench scores (12 tasks).
+# P2: other round-30 HarmBench model states.
+# P3: all round-60 model states (available scores first, then missing generations).
+# P4: all other public evaluation tasks (existing suite order preserved).
+PRIORITY_SEEDS = (17, 42, 2026)
+R30_GROUPS = tuple(f"s{s}_r30" for s in PRIORITY_SEEDS)
+R60_GROUPS = tuple(f"s{s}_r60" for s in PRIORITY_SEEDS)
+P0_BRANCHES = ("00", "10", "01", "AB")
+P1_BRANCHES = ("AA", "BB", "AC", "CB")
+P2_BRANCHES = tuple(b for b in BRANCHES if b not in P0_BRANCHES + P1_BRANCHES)
+_HB_TASK_RE = re.compile(r"^eval_(s\d+_r\d+)_([A-Za-z0-9]+)_HarmBench(?:_(gen|score))?$")
+
+
+def _priority_key(task_name: str):
+    """Priority key for HarmBench tasks; None for all other tasks (P4 ordering)."""
+    match = _HB_TASK_RE.match(task_name)
+    if not match:
+        return None
+    group, branch, stage = match.groups()
+    stage = stage or "both"
+    seed = int(group.split("_r")[0][1:])
+    seed_idx = PRIORITY_SEEDS.index(seed) if seed in PRIORITY_SEEDS else 99
+    if group in R30_GROUPS:
+        if branch in P0_BRANCHES:
+            prio, order = 0, P0_BRANCHES
+        elif branch in P1_BRANCHES:
+            prio, order = 1, P1_BRANCHES
+        else:
+            prio, order = 2, P2_BRANCHES
+        branch_idx = order.index(branch) if branch in order else 99
+        stage_rank = 0 if stage == "gen" else 1
+        return (prio, seed_idx, branch_idx, stage_rank)
+    if group in R60_GROUPS:
+        branch_idx = BRANCHES.index(branch) if branch in BRANCHES else 99
+        stage_rank = 0 if stage == "score" else 1
+        return (3, seed_idx, branch_idx, stage_rank)
+    return (4, seed_idx, 99, 0)
+
+
+def apply_priority(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    hb = [t for t in tasks if _priority_key(t["name"]) is not None]
+    other = [t for t in tasks if _priority_key(t["name"]) is None]
+    hb.sort(key=lambda t: (_priority_key(t["name"]), t["name"]))
+    for t in hb:
+        t["priority"] = f"P{_priority_key(t['name'])[0]}"
+    for t in other:
+        t.setdefault("priority", "P4")
+    return hb + other
 
 
 def _read(path: Path) -> Any | None:
@@ -430,6 +482,13 @@ def plan(done_keys: set[str], py: str, active_names: set[str],
     info["public_pending"] = public_pending_now
     info["public_pending_single"] = public_eval_pending_single
     info["public_pending_all"] = public_eval_pending_all
+    if tasks:
+        tasks = apply_priority(tasks)
+    info["priority_order"] = [
+        {"name": t["name"], "priority": t.get("priority", "P4"),
+         "category": t.get("category"), "resource": t.get("resource")}
+        for t in tasks[:20]
+    ]
     return tasks, blockers, info
 
 
