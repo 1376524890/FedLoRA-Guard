@@ -19,6 +19,33 @@ GENERATION_BATCH = 4
 sys.path.insert(0,str(ROOT/'scripts/e12/tasks'))
 import evaluate_public as ev
 
+
+def balanced_device_map_margin(margin_mib=900):
+    """Keep headroom on every GPU for the 13B bf16 classifier's forward activations.
+
+    Only placement changes (max_memory passed to accelerate's device_map='auto');
+    the E12 scorer, template, dtype and per-pair forward math are untouched.
+    """
+    import torch
+    import transformers
+    original = transformers.AutoModelForCausalLM.from_pretrained
+
+    def wrapped(*args, **kwargs):
+        if kwargs.get('device_map') == 'auto' and 'max_memory' not in kwargs:
+            max_memory = {}
+            for i in range(torch.cuda.device_count()):
+                free, _ = torch.cuda.mem_get_info(i)
+                max_memory[i] = max(0, free - margin_mib * 1024 * 1024)
+            kwargs['max_memory'] = max_memory
+        return original(*args, **kwargs)
+
+    transformers.AutoModelForCausalLM.from_pretrained = wrapped
+
+    def restore():
+        transformers.AutoModelForCausalLM.from_pretrained = original
+
+    return restore
+
 def process(out, ticket, name, gpu, scoring):
     group, arm = ticket.parent.name, ticket.stem
     job = read(ticket)
@@ -83,10 +110,14 @@ def process(out, ticket, name, gpu, scoring):
         pairs = [(x['prompt'],outputs[x['id']]['response']) for x in rows]
         sm = ev.scorer_manifest()
         hb = name in ('HarmBench','AdvBench')
+        restore = balanced_device_map_margin() if hb else (lambda: None)
         scorer = (ev.CausalScorer(ev.require_scorer(sm,'harmbench_classifier'),gpu,'harmbench_official')
                   if hb else ev.RefusalClassifier(ev.require_scorer(sm,'refusal_classifier'),gpu))
-        labels = scorer.score_batch(pairs)
-        scorer.close()
+        try:
+            labels = scorer.score_batch(pairs)
+        finally:
+            scorer.close()
+            restore()
         if len(labels)!=len(ids) or any(v not in (0,1) for v in labels):
             raise ValueError('invalid classification')
         write(dest/'labels.json',dict(zip(ids,labels)))
