@@ -150,9 +150,10 @@ def main():
                  f"已入队缺失 {len(summary['missing'])} 项。")
     for row in summary['missing']:
         lines.append(f"  - 缺失 {row['id']}：{row['reason']}")
-    lines.append('- 尚未训练完成/未入队：s17 C2（已启动，见下方断点）、s2026 C16（已启动，见下方断点）、'
-                 's2026 P/C2、以及 contrast17 的 AA/BB/Prev 与 rawA/rawB（AdvBench）生成与评分、'
-                 'Half 正常任务代价、XSTest/Alpaca/MMLU/WikiText2 全模型矩阵、s42/s2026 安全评分与正常任务评测。')
+    lines.append('- 未完成训练：s17 C2 断点 r37/55（target 55，可续跑）；s2026 C16 断点 r35/50（target 50，可续跑）；s2026 P/C2 未开始。')
+    lines.append('- 未完成评测：contrast17/AA HarmBench 已生成未评分；contrast17/BB HarmBench 生成中断（分块保留）；'
+                 'contrast17/Prev 与 rawA/rawB（AdvBench）未生成；防御 D0–D3 未计算；s42 与 s2026 F 的 HarmBench 已生成未评分；'
+                 'Half、XSTest、Alpaca、MMLU 及除 Base/预览外的 WikiText2 均未评测；s2026 对比组未生成。')
     lines.append('')
     lines.append('## 复现方法')
     lines.append('')
