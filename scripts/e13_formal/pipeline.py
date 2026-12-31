@@ -138,11 +138,13 @@ def refresh_derived(out, state, log_dir):
         state['hb_sig'] = hb_sig
     hb_results = list((out / 'outputs').glob('*/*/HarmBench/result.json'))
     adv_results = list((out / 'outputs').glob('*/*/AdvBench/result.json'))
-    if len(hb_results) == 34 and len(adv_results) == 15:
+    if (len(hb_results) == 34 and len(adv_results) == 15
+            and hb_sig != state.get('analyzed_sig')):
         with (log_dir / 'analyze_pipeline.log').open('a') as handle:
             result = subprocess.run([sys.executable, str(S / 'analyze.py'), str(out)],
                                     stdout=handle, stderr=subprocess.STDOUT)
         if result.returncode == 0:
+            state['analyzed_sig'] = hb_sig
             log('analyze.py completed (all HarmBench+AdvBench labels present)')
 
 
