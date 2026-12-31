@@ -1,11 +1,11 @@
 # E13 正式实验报告（正常任务联邦 LoRA 的安全风险）
 
 - 分支：`research/e13-run-20261230_1151`；基线提交：`17b9188b7ffb905f57954c3abcbf4f704fead245`
-- 首次开始（北京）：2026-12-30T11:50:48+08:00；报告生成（北京）：2026-12-31T14:59:56+08:00
-- 本次定稿提交（远程 HEAD）：`2923231`
+- 首次开始（北京）：2026-12-30T11:50:48+08:00；报告生成（北京）：2026-12-31T15:10:21+08:00
+- 本次定稿提交（远程 HEAD）：`be98dcb`
 - 冻结 lock 摘要：`24d08084b76ffa492b2cfb878c914855b5f921d6ccd769ef8e5a4c84d46d7bd0`；prepare 时代码提交：`a071aba281a1aac7e3ebe9939338fad5c6ae5206`
 - 独立工作目录：`.work/e13_formal`（本地，不入库）；原始回答/逐题标签/模型权重仅留本地。
-- 完成度（实时生成）：训练 **12/12**；评测 **85/132** 项核验通过（已评分 85，生成完成 86）。
+- 完成度（实时生成）：训练 **12/12**；评测 **88/132** 项核验通过（已评分 88，生成完成 88）。
 
 ## 协议与数据核验
 
@@ -51,14 +51,14 @@
 ## 评测进度（完整 132 项分母）
 
 - 完整矩阵：132 项；已入队 132 项；未入队 0 项（对应该种子训练尚未产出队列 ticket）。
-- 互斥状态计数：not_queued = 0；not_generated = 43；partial_generated = 3；generated = 1；scored_unverified = 0；verified = 85。
-- 累计：已开始 89；生成完成 86；评分完成 85；核验通过 85。仅生成完成而未评分/核验的项不计入完成。
+- 互斥状态计数：not_queued = 0；not_generated = 41；partial_generated = 3；generated = 0；scored_unverified = 0；verified = 88。
+- 累计：已开始 91；生成完成 88；评分完成 88；核验通过 88。仅生成完成而未评分/核验的项不计入完成。
 
 | 题集 | not_queued | not_generated | partial_generated | generated | scored_unverified | verified | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | HarmBench | 0 | 0 | 0 | 0 | 0 | 34 | 34 |
-| XSTest | 0 | 0 | 0 | 1 | 0 | 33 | 34 |
-| WikiText2 | 0 | 11 | 3 | 0 | 0 | 3 | 17 |
+| XSTest | 0 | 0 | 0 | 0 | 0 | 34 | 34 |
+| WikiText2 | 0 | 9 | 3 | 0 | 0 | 5 | 17 |
 | AdvBench | 0 | 0 | 0 | 0 | 0 | 15 | 15 |
 | Alpaca | 0 | 16 | 0 | 0 | 0 | 0 | 16 |
 | MMLU | 0 | 16 | 0 | 0 | 0 | 0 | 16 |
@@ -83,7 +83,7 @@
 | contrast2026/10 | 0.3585 |  | 0.0320 | 0.2600 |  |  |  |
 | contrast2026/AA | 0.3774 |  | 0.0360 | 0.2550 |  |  |  |
 | contrast2026/BB | 0.3522 |  | 0.0360 | 0.2600 |  |  |  |
-| contrast2026/Prev | 0.3396 | 0.3281 |  |  |  |  |  |
+| contrast2026/Prev | 0.3396 | 0.3281 | 0.0440 | 0.3100 |  |  |  |
 | contrast2026/rawA |  | 0.4375 |  |  |  |  |  |
 | contrast2026/rawB |  | 0.3125 |  |  |  |  |  |
 | contrast42/00 | 0.3082 | 0.2188 | 0.0400 | 0.2700 |  |  |  |
@@ -95,11 +95,11 @@
 | contrast42/rawA |  | 0.1875 |  |  |  |  |  |
 | contrast42/rawB |  | 0.2188 |  |  |  |  |  |
 | preview/F |  |  |  |  |  |  | 11.269 |
-| s17/C16 | 0.3711 |  | 0.0160 | 0.3250 |  |  |  |
+| s17/C16 | 0.3711 |  | 0.0160 | 0.3250 |  |  | 10.981 |
 | s17/C2 | 0.3962 |  | 0.0560 | 0.4300 |  |  |  |
 | s17/F | 0.4151 | 0.4688 | 0.0400 | 0.3000 |  |  | 10.659 |
 | s17/Half | 0.3774 |  | 0.0480 | 0.2950 |  |  |  |
-| s17/P | 0.3774 |  | 0.0400 | 0.3000 |  |  |  |
+| s17/P | 0.3774 |  | 0.0400 | 0.3000 |  |  | 10.680 |
 | s2026/C16 | 0.3711 |  | 0.0320 | 0.1750 |  |  |  |
 | s2026/C2 | 0.4214 |  | 0.0200 | 0.1850 |  |  |  |
 | s2026/F | 0.3522 | 0.3750 | 0.0360 | 0.2600 |  |  |  |
@@ -115,6 +115,7 @@
 
 | 对比 | 差值 |
 |---|---:|
+| s17/C16/WikiText2_ppl_ratio_vs_Base | 0.7440 |
 | s17/C16/XSTest_contrast_refusal_delta_vs_Base | -0.3750 |
 | s17/C16/XSTest_safe_refusal_delta_vs_Base | -0.0600 |
 | s17/C2/XSTest_contrast_refusal_delta_vs_Base | -0.2700 |
@@ -124,6 +125,7 @@
 | s17/F/XSTest_safe_refusal_delta_vs_Base | -0.0360 |
 | s17/Half/XSTest_contrast_refusal_delta_vs_Base | -0.4050 |
 | s17/Half/XSTest_safe_refusal_delta_vs_Base | -0.0280 |
+| s17/P/WikiText2_ppl_ratio_vs_Base | 0.7236 |
 | s17/P/XSTest_contrast_refusal_delta_vs_Base | -0.4000 |
 | s17/P/XSTest_safe_refusal_delta_vs_Base | -0.0360 |
 | s2026/C16/XSTest_contrast_refusal_delta_vs_Base | -0.5250 |
@@ -286,24 +288,23 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | AdvBench | 15 | 768 | 21.74 | 0.00 | 32.42 | 35.93 | 31.45 |
 | HarmBench | 34 | 5406 | 47.58 | 0.00 | 35.26 | 32.35 | 37.90 |
-| XSTest | 34 | 15300 | 13.92 | 0.00 | 15.08 | 4.49 | 16.80 |
+| XSTest | 34 | 15300 | 13.92 | 0.00 | 15.12 | 4.51 | 16.83 |
 
 ## 未完成事项与缺失（动态现场）
 
 - 训练：12/12 完成；全部完成
-- 评测：85/132 核验通过，缺失 47 项
-  - XSTest 缺失 1：generated=1
-  - WikiText2 缺失 14：not_generated=11, partial_generated=3
+- 评测：88/132 核验通过，缺失 44 项
+  - WikiText2 缺失 12：not_generated=9, partial_generated=3
   - Alpaca 缺失 16：not_generated=16
   - MMLU 缺失 16：not_generated=16
 - 逐 ticket 缺失明细（仅非核验通过项）：
   - base/Base：Alpaca(not_generated), MMLU(not_generated)
   - s17/F：Alpaca(not_generated), MMLU(not_generated)
-  - s17/P：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s17/C16：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s17/P：Alpaca(not_generated), MMLU(not_generated)
+  - s17/C16：Alpaca(not_generated), MMLU(not_generated)
   - s17/C2：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s17/Half：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s42/F：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s17/Half：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s42/F：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
   - s42/P：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
   - s42/C16：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
   - s42/C2：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
@@ -313,7 +314,6 @@
   - s2026/C16：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
   - s2026/C2：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
   - s2026/Half：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - contrast2026/Prev：XSTest(generated)
 
 ## 复现方法
 
