@@ -32,6 +32,8 @@ from inventory import full_matrix  # noqa: E402
 SUITES = ("HarmBench", "AdvBench", "XSTest", "WikiText2", "Alpaca", "MMLU")
 TRAIN_RUNS = [(seed, arm) for seed in (17, 42, 2026)
               for arm in ("F", "P", "C16", "C2")]
+EXPECTED = {(f"{r['group']}/{r['arm']}", r["suite"]): r["expected"]
+            for r in full_matrix()}
 DISK_MIN = 16 * 1024**3
 
 
@@ -153,6 +155,7 @@ def active_info():
     else:
         workers = min(3, n_bench)
     tasks = []
+    task_info = []
     for g in (0, 1, 2):
         log = OUT / "logs" / f"gen_g{g}.log"
         try:
@@ -160,14 +163,74 @@ def active_info():
         except OSError:
             continue
         lines = [ln for ln in text.splitlines() if "] run " in ln]
-        if lines:
-            line = lines[-1].split("] run ", 1)[1].split(" gpu=")[0]
-            tasks.append(f"GPU{g} {line}")
+        if not lines:
+            continue
+        payload = lines[-1].split("] run ", 1)[1].split(" gpu=")[0].strip()
+        parts = payload.split()
+        if len(parts) >= 3:
+            mode, key, suite = parts[0], parts[1], parts[2]
+        elif len(parts) == 2:
+            mode, key, suite = parts[0], parts[1], ""
+        else:
+            mode, key, suite = payload, "", ""
+        tasks.append(f"GPU{g} {payload}")
+        task_info.append({"gpu": g, "mode": mode, "key": key, "suite": suite})
     return {
         "sessions": names, "gen_sessions": gen_sessions,
         "score_sessions": score_sessions, "train_sessions": train_sessions,
-        "n_bench": n_bench, "n_train": n_train, "workers": workers, "tasks": tasks,
+        "n_bench": n_bench, "n_train": n_train, "workers": workers,
+        "tasks": tasks, "task_info": task_info,
     }
+
+
+def current_task_eta(task, averages):
+    """Estimate remaining seconds for one active GPU task from chunk timestamps."""
+    mode, key, suite = task["mode"], task["key"], task["suite"]
+    if mode != "generate":
+        return 15.0
+    if "/" not in key or suite not in SUITES:
+        return None
+    expected = EXPECTED.get((key, suite))
+    if not expected:
+        return None
+    group, arm = key.split("/", 1)
+    folder = OUT / "outputs" / group / arm / suite
+    if (folder / "result.json").exists():
+        return 0.0
+    if (folder / "generated.json").exists():
+        return 15.0
+    chunks = folder / "chunks"
+    if not chunks.is_dir():
+        return None
+    files = sorted(chunks.glob("chunk_*.jsonl"))
+    n = len(files)
+    step = 50 if suite == "MMLU" else (1 if suite == "WikiText2" else 4)
+    total_chunks = max(1, -(-expected // step))
+    remaining_chunks = max(0, total_chunks - n)
+    if remaining_chunks == 0:
+        return 15.0
+    times = []
+    for path in files[-11:]:
+        try:
+            times.append(path.stat().st_mtime)
+        except OSError:
+            pass
+    diffs = [b - a for a, b in zip(times, times[1:]) if b - a > 0]
+    if diffs:
+        chunk_sec = statistics.median(diffs)
+    else:
+        chunk_sec = averages.get(suite, 1800.0) / total_chunks
+    return remaining_chunks * chunk_sec
+
+
+def fmt_short(seconds):
+    if seconds is None:
+        return "?"
+    if seconds < 90:
+        return f"{seconds:.0f}s"
+    if seconds < 3600:
+        return f"{seconds / 60:.0f}m"
+    return f"{seconds / 3600:.1f}h"
 
 
 def fmt_eta(seconds):
@@ -230,9 +293,19 @@ def main():
               f"Wiki {b['WikiText2']['done']}/{b['WikiText2']['total']} "
               f"Alp {b['Alpaca']['done']}/{b['Alpaca']['total']} "
               f"MMLU {b['MMLU']['done']}/{b['MMLU']['total']}")
+    current_parts = []
+    for task in info.get("task_info", []):
+        task_sec = current_task_eta(task, scan["averages"])
+        if task["mode"] == "generate":
+            current_parts.append(
+                f"G{task['gpu']} {task['key']}~{fmt_short(task_sec)}")
+        else:
+            current_parts.append(
+                f"G{task['gpu']} {task['mode']} {task['key']}~{fmt_short(task_sec)}")
+    current_note = (" · 当前 " + " ".join(current_parts)) if current_parts else ""
     status = (f"[E13] {state} · 训练 {train_done}/{len(TRAIN_RUNS)} · "
-              f"评测 {done}/{total} · {counts} · 剩余 {remaining} 项 · "
-              f"ETA {eta}" + (f"({workers}卡)" if workers else ""))
+              f"评测 {done}/{total} · {counts} · 剩余 {remaining} 项"
+              f"{current_note} · ETA {eta}" + (f"({workers}卡)" if workers else ""))
 
     if stop:
         alerts.append("STOP 标志存在：实验将停止调度新任务")
