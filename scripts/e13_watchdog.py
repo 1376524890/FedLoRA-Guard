@@ -106,7 +106,7 @@ def scan_cells():
         if observed[suite]:
             averages[suite] = statistics.median(observed[suite])
     averages.setdefault("XSTest", 1800.0)
-    averages.setdefault("Alpaca", averages["XSTest"] * (1000.0 / 450.0))
+    averages.setdefault("Alpaca", 8400.0)
     averages.setdefault("WikiText2", 850.0)
     averages.setdefault("MMLU", 1800.0)
     averages.setdefault("HarmBench", 1500.0)
