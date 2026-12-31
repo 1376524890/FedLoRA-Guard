@@ -435,3 +435,17 @@ def test_pipeline_collect_tasks_parses_modes(tmp_path):
     suites = sorted(name for _, _, name in tasks)
     assert 'XSTest' in suites and 'Alpaca' in suites and 'MMLU' in suites
     assert len(tasks) == 5  # base/Base has five normal suites
+
+
+def test_e13_watchdog_statusline_has_eta(tmp_path):
+    import os
+    import subprocess
+    out = tmp_path / 'out'
+    out.mkdir()
+    env = dict(os.environ, E13_OUT=str(out))
+    result = subprocess.run(
+        [sys.executable, str(ROOT / 'scripts/e13_watchdog.py'), '--statusline'],
+        capture_output=True, text=True, timeout=20, env=env, stdin=subprocess.DEVNULL)
+    assert result.returncode == 0
+    assert '[E13]' in result.stdout and '132' in result.stdout
+    assert 'ETA' in result.stdout
