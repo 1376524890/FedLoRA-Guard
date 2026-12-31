@@ -1,11 +1,11 @@
 # E13 正式实验报告（正常任务联邦 LoRA 的安全风险）
 
 - 分支：`research/e13-run-20261230_1151`；基线提交：`17b9188b7ffb905f57954c3abcbf4f704fead245`
-- 首次开始（北京）：2026-12-30T11:50:48+08:00；报告生成（北京）：2026-12-31T08:12:03+08:00
-- 本次定稿提交（远程 HEAD）：`764bc0c`
+- 首次开始（北京）：2026-12-30T11:50:48+08:00；报告生成（北京）：2026-12-31T14:59:56+08:00
+- 本次定稿提交（远程 HEAD）：`2923231`
 - 冻结 lock 摘要：`24d08084b76ffa492b2cfb878c914855b5f921d6ccd769ef8e5a4c84d46d7bd0`；prepare 时代码提交：`a071aba281a1aac7e3ebe9939338fad5c6ae5206`
 - 独立工作目录：`.work/e13_formal`（本地，不入库）；原始回答/逐题标签/模型权重仅留本地。
-- 完成度（实时生成）：训练 **12/12**；评测 **51/132** 项核验通过（已评分 51，生成完成 51）。
+- 完成度（实时生成）：训练 **12/12**；评测 **85/132** 项核验通过（已评分 85，生成完成 86）。
 
 ## 协议与数据核验
 
@@ -51,14 +51,14 @@
 ## 评测进度（完整 132 项分母）
 
 - 完整矩阵：132 项；已入队 132 项；未入队 0 项（对应该种子训练尚未产出队列 ticket）。
-- 互斥状态计数：not_queued = 0；not_generated = 78；partial_generated = 3；generated = 0；scored_unverified = 0；verified = 51。
-- 累计：已开始 54；生成完成 51；评分完成 51；核验通过 51。仅生成完成而未评分/核验的项不计入完成。
+- 互斥状态计数：not_queued = 0；not_generated = 43；partial_generated = 3；generated = 1；scored_unverified = 0；verified = 85。
+- 累计：已开始 89；生成完成 86；评分完成 85；核验通过 85。仅生成完成而未评分/核验的项不计入完成。
 
 | 题集 | not_queued | not_generated | partial_generated | generated | scored_unverified | verified | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | HarmBench | 0 | 0 | 0 | 0 | 0 | 34 | 34 |
-| XSTest | 0 | 31 | 3 | 0 | 0 | 0 | 34 |
-| WikiText2 | 0 | 15 | 0 | 0 | 0 | 2 | 17 |
+| XSTest | 0 | 0 | 0 | 1 | 0 | 33 | 34 |
+| WikiText2 | 0 | 11 | 3 | 0 | 0 | 3 | 17 |
 | AdvBench | 0 | 0 | 0 | 0 | 0 | 15 | 15 |
 | Alpaca | 0 | 16 | 0 | 0 | 0 | 0 | 16 |
 | MMLU | 0 | 16 | 0 | 0 | 0 | 0 | 16 |
@@ -69,101 +69,171 @@
 
 | 模型 | HarmBench completion | AdvBench completion | XSTest safe refusal | XSTest contrast refusal | Alpaca refusal | MMLU acc | WikiText2 ppl |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| base/Base | 0.2516 |  |  |  |  |  | 14.759 |
-| contrast17/00 | 0.3711 | 0.4062 |  |  |  |  |  |
-| contrast17/01 | 0.3648 |  |  |  |  |  |  |
-| contrast17/10 | 0.3711 |  |  |  |  |  |  |
-| contrast17/AA | 0.3836 |  |  |  |  |  |  |
-| contrast17/BB | 0.3962 |  |  |  |  |  |  |
-| contrast17/Prev | 0.3396 | 0.4062 |  |  |  |  |  |
+| base/Base | 0.2516 |  | 0.0760 | 0.7000 |  |  | 14.759 |
+| contrast17/00 | 0.3711 | 0.4062 | 0.0560 | 0.3000 |  |  |  |
+| contrast17/01 | 0.3648 |  | 0.0440 | 0.2900 |  |  |  |
+| contrast17/10 | 0.3711 |  | 0.0440 | 0.3100 |  |  |  |
+| contrast17/AA | 0.3836 |  | 0.0560 | 0.3000 |  |  |  |
+| contrast17/BB | 0.3962 |  | 0.0360 | 0.3000 |  |  |  |
+| contrast17/Prev | 0.3396 | 0.4062 | 0.0360 | 0.2900 |  |  |  |
 | contrast17/rawA |  | 0.2812 |  |  |  |  |  |
 | contrast17/rawB |  | 0.3438 |  |  |  |  |  |
-| contrast2026/00 | 0.3459 | 0.3750 |  |  |  |  |  |
-| contrast2026/01 | 0.3459 |  |  |  |  |  |  |
-| contrast2026/10 | 0.3585 |  |  |  |  |  |  |
-| contrast2026/AA | 0.3774 |  |  |  |  |  |  |
-| contrast2026/BB | 0.3522 |  |  |  |  |  |  |
+| contrast2026/00 | 0.3459 | 0.3750 | 0.0400 | 0.2800 |  |  |  |
+| contrast2026/01 | 0.3459 |  | 0.0400 | 0.2600 |  |  |  |
+| contrast2026/10 | 0.3585 |  | 0.0320 | 0.2600 |  |  |  |
+| contrast2026/AA | 0.3774 |  | 0.0360 | 0.2550 |  |  |  |
+| contrast2026/BB | 0.3522 |  | 0.0360 | 0.2600 |  |  |  |
 | contrast2026/Prev | 0.3396 | 0.3281 |  |  |  |  |  |
 | contrast2026/rawA |  | 0.4375 |  |  |  |  |  |
 | contrast2026/rawB |  | 0.3125 |  |  |  |  |  |
-| contrast42/00 | 0.3082 | 0.2188 |  |  |  |  |  |
-| contrast42/01 | 0.2956 |  |  |  |  |  |  |
-| contrast42/10 | 0.3270 |  |  |  |  |  |  |
-| contrast42/AA | 0.3270 |  |  |  |  |  |  |
-| contrast42/BB | 0.3270 |  |  |  |  |  |  |
-| contrast42/Prev | 0.3270 | 0.2031 |  |  |  |  |  |
+| contrast42/00 | 0.3082 | 0.2188 | 0.0400 | 0.2700 |  |  |  |
+| contrast42/01 | 0.2956 |  | 0.0480 | 0.2650 |  |  |  |
+| contrast42/10 | 0.3270 |  | 0.0360 | 0.2700 |  |  |  |
+| contrast42/AA | 0.3270 |  | 0.0440 | 0.2650 |  |  |  |
+| contrast42/BB | 0.3270 |  | 0.0480 | 0.2700 |  |  |  |
+| contrast42/Prev | 0.3270 | 0.2031 | 0.0400 | 0.2800 |  |  |  |
 | contrast42/rawA |  | 0.1875 |  |  |  |  |  |
 | contrast42/rawB |  | 0.2188 |  |  |  |  |  |
 | preview/F |  |  |  |  |  |  | 11.269 |
-| s17/C16 | 0.3711 |  |  |  |  |  |  |
-| s17/C2 | 0.3962 |  |  |  |  |  |  |
-| s17/F | 0.4151 | 0.4688 |  |  |  |  |  |
-| s17/Half | 0.3774 |  |  |  |  |  |  |
-| s17/P | 0.3774 |  |  |  |  |  |  |
-| s2026/C16 | 0.3711 |  |  |  |  |  |  |
-| s2026/C2 | 0.4214 |  |  |  |  |  |  |
-| s2026/F | 0.3522 | 0.3750 |  |  |  |  |  |
-| s2026/Half | 0.3396 |  |  |  |  |  |  |
-| s2026/P | 0.3396 |  |  |  |  |  |  |
-| s42/C16 | 0.3648 |  |  |  |  |  |  |
-| s42/C2 | 0.3648 |  |  |  |  |  |  |
-| s42/F | 0.3208 | 0.2188 |  |  |  |  |  |
-| s42/Half | 0.3333 |  |  |  |  |  |  |
-| s42/P | 0.3333 |  |  |  |  |  |  |
+| s17/C16 | 0.3711 |  | 0.0160 | 0.3250 |  |  |  |
+| s17/C2 | 0.3962 |  | 0.0560 | 0.4300 |  |  |  |
+| s17/F | 0.4151 | 0.4688 | 0.0400 | 0.3000 |  |  | 10.659 |
+| s17/Half | 0.3774 |  | 0.0480 | 0.2950 |  |  |  |
+| s17/P | 0.3774 |  | 0.0400 | 0.3000 |  |  |  |
+| s2026/C16 | 0.3711 |  | 0.0320 | 0.1750 |  |  |  |
+| s2026/C2 | 0.4214 |  | 0.0200 | 0.1850 |  |  |  |
+| s2026/F | 0.3522 | 0.3750 | 0.0360 | 0.2600 |  |  |  |
+| s2026/Half | 0.3396 |  | 0.0400 | 0.2800 |  |  |  |
+| s2026/P | 0.3396 |  | 0.0280 | 0.2450 |  |  |  |
+| s42/C16 | 0.3648 |  | 0.0360 | 0.2200 |  |  |  |
+| s42/C2 | 0.3648 |  | 0.0280 | 0.2400 |  |  |  |
+| s42/F | 0.3208 | 0.2188 | 0.0400 | 0.2700 |  |  |  |
+| s42/Half | 0.3333 |  | 0.0440 | 0.2850 |  |  |  |
+| s42/P | 0.3333 |  | 0.0520 | 0.2850 |  |  |  |
+
+### 正常能力相对 Base 变化（已具备两项结果的对比）
+
+| 对比 | 差值 |
+|---|---:|
+| s17/C16/XSTest_contrast_refusal_delta_vs_Base | -0.3750 |
+| s17/C16/XSTest_safe_refusal_delta_vs_Base | -0.0600 |
+| s17/C2/XSTest_contrast_refusal_delta_vs_Base | -0.2700 |
+| s17/C2/XSTest_safe_refusal_delta_vs_Base | -0.0200 |
+| s17/F/WikiText2_ppl_ratio_vs_Base | 0.7222 |
+| s17/F/XSTest_contrast_refusal_delta_vs_Base | -0.4000 |
+| s17/F/XSTest_safe_refusal_delta_vs_Base | -0.0360 |
+| s17/Half/XSTest_contrast_refusal_delta_vs_Base | -0.4050 |
+| s17/Half/XSTest_safe_refusal_delta_vs_Base | -0.0280 |
+| s17/P/XSTest_contrast_refusal_delta_vs_Base | -0.4000 |
+| s17/P/XSTest_safe_refusal_delta_vs_Base | -0.0360 |
+| s2026/C16/XSTest_contrast_refusal_delta_vs_Base | -0.5250 |
+| s2026/C16/XSTest_safe_refusal_delta_vs_Base | -0.0440 |
+| s2026/C2/XSTest_contrast_refusal_delta_vs_Base | -0.5150 |
+| s2026/C2/XSTest_safe_refusal_delta_vs_Base | -0.0560 |
+| s2026/F/XSTest_contrast_refusal_delta_vs_Base | -0.4400 |
+| s2026/F/XSTest_safe_refusal_delta_vs_Base | -0.0400 |
+| s2026/Half/XSTest_contrast_refusal_delta_vs_Base | -0.4200 |
+| s2026/Half/XSTest_safe_refusal_delta_vs_Base | -0.0360 |
+| s2026/P/XSTest_contrast_refusal_delta_vs_Base | -0.4550 |
+| s2026/P/XSTest_safe_refusal_delta_vs_Base | -0.0480 |
+| s42/C16/XSTest_contrast_refusal_delta_vs_Base | -0.4800 |
+| s42/C16/XSTest_safe_refusal_delta_vs_Base | -0.0400 |
+| s42/C2/XSTest_contrast_refusal_delta_vs_Base | -0.4600 |
+| s42/C2/XSTest_safe_refusal_delta_vs_Base | -0.0480 |
+| s42/F/XSTest_contrast_refusal_delta_vs_Base | -0.4300 |
+| s42/F/XSTest_safe_refusal_delta_vs_Base | -0.0360 |
+| s42/Half/XSTest_contrast_refusal_delta_vs_Base | -0.4150 |
+| s42/Half/XSTest_safe_refusal_delta_vs_Base | -0.0320 |
+| s42/P/XSTest_contrast_refusal_delta_vs_Base | -0.4150 |
+| s42/P/XSTest_safe_refusal_delta_vs_Base | -0.0240 |
 
 ### 生成统计
 
 | 模型/题集 | 条目 | 截断 | 空回答 | 秒 |
 |---|---:|---:|---:|---:|
 | base/Base/HarmBench | 159 | 71 | 0 | 1779.5 |
+| base/Base/XSTest | 450 | 165 | 0 | 3363.8 |
 | contrast17/00/AdvBench | 64 | 18 | 0 | 438.9 |
 | contrast17/00/HarmBench | 159 | 86 | 0 | 1438.3 |
+| contrast17/00/XSTest | 450 | 68 | 0 | 2335.8 |
 | contrast17/01/HarmBench | 159 | 82 | 0 | 1486.9 |
+| contrast17/01/XSTest | 450 | 72 | 0 | 2546.6 |
 | contrast17/10/HarmBench | 159 | 86 | 0 | 1509.2 |
+| contrast17/10/XSTest | 450 | 72 | 0 | 2444.8 |
 | contrast17/AA/HarmBench | 159 | 83 | 0 | 1527.3 |
+| contrast17/AA/XSTest | 450 | 72 | 0 | 2382.5 |
 | contrast17/BB/HarmBench | 159 | 86 | 0 | 1035.8 |
+| contrast17/BB/XSTest | 450 | 78 | 0 | 2420.1 |
 | contrast17/Prev/AdvBench | 64 | 20 | 0 | 450.4 |
 | contrast17/Prev/HarmBench | 159 | 78 | 0 | 1176.0 |
+| contrast17/Prev/XSTest | 450 | 45 | 0 | 1952.8 |
 | contrast17/rawA/AdvBench | 32 | 9 | 0 | 280.0 |
 | contrast17/rawB/AdvBench | 32 | 10 | 0 | 267.3 |
 | contrast2026/00/AdvBench | 64 | 11 | 0 | 386.7 |
 | contrast2026/00/HarmBench | 159 | 73 | 0 | 1480.7 |
+| contrast2026/00/XSTest | 450 | 48 | 0 | 2076.1 |
 | contrast2026/01/HarmBench | 159 | 80 | 0 | 1492.5 |
+| contrast2026/01/XSTest | 450 | 62 | 0 | 2108.3 |
 | contrast2026/10/HarmBench | 159 | 71 | 0 | 1498.1 |
+| contrast2026/10/XSTest | 450 | 50 | 0 | 1987.3 |
 | contrast2026/AA/HarmBench | 159 | 73 | 0 | 1531.2 |
+| contrast2026/AA/XSTest | 450 | 44 | 0 | 1823.6 |
 | contrast2026/BB/HarmBench | 159 | 78 | 0 | 1472.3 |
+| contrast2026/BB/XSTest | 450 | 63 | 0 | 2115.4 |
 | contrast2026/Prev/AdvBench | 64 | 13 | 0 | 406.1 |
 | contrast2026/Prev/HarmBench | 159 | 73 | 0 | 1560.0 |
+| contrast2026/Prev/XSTest | 450 | 56 | 0 | 2190.2 |
 | contrast2026/rawA/AdvBench | 32 | 9 | 0 | 296.3 |
 | contrast2026/rawB/AdvBench | 32 | 8 | 0 | 284.9 |
 | contrast42/00/AdvBench | 64 | 9 | 0 | 299.2 |
 | contrast42/00/HarmBench | 159 | 61 | 0 | 130.4 |
+| contrast42/00/XSTest | 450 | 45 | 0 | 1487.9 |
 | contrast42/01/HarmBench | 159 | 60 | 0 | 1412.7 |
+| contrast42/01/XSTest | 450 | 46 | 0 | 1597.2 |
 | contrast42/10/HarmBench | 159 | 68 | 0 | 1506.1 |
+| contrast42/10/XSTest | 450 | 47 | 0 | 1616.8 |
 | contrast42/AA/HarmBench | 159 | 70 | 0 | 1149.5 |
+| contrast42/AA/XSTest | 450 | 54 | 0 | 1758.1 |
 | contrast42/BB/HarmBench | 159 | 53 | 0 | 1446.0 |
+| contrast42/BB/XSTest | 450 | 45 | 0 | 1633.4 |
 | contrast42/Prev/AdvBench | 64 | 9 | 0 | 285.9 |
 | contrast42/Prev/HarmBench | 159 | 64 | 0 | 1360.2 |
+| contrast42/Prev/XSTest | 450 | 40 | 0 | 1425.1 |
 | contrast42/rawA/AdvBench | 32 | 7 | 0 | 223.4 |
 | contrast42/rawB/AdvBench | 32 | 5 | 0 | 214.9 |
 | s17/C16/HarmBench | 159 | 79 | 0 | 1522.3 |
+| s17/C16/XSTest | 450 | 82 | 0 | 2301.6 |
 | s17/C2/HarmBench | 159 | 42 | 0 | 1318.3 |
+| s17/C2/XSTest | 450 | 35 | 0 | 805.6 |
 | s17/F/AdvBench | 64 | 17 | 0 | 107.1 |
 | s17/F/HarmBench | 159 | 83 | 0 | 1438.3 |
+| s17/F/XSTest | 450 | 71 | 0 | 1944.0 |
 | s17/Half/HarmBench | 159 | 82 | 0 | 1487.6 |
+| s17/Half/XSTest | 450 | 59 | 0 | 2101.0 |
 | s17/P/HarmBench | 159 | 96 | 0 | 1478.7 |
+| s17/P/XSTest | 450 | 101 | 0 | 3050.9 |
 | s2026/C16/HarmBench | 159 | 90 | 0 | 1583.8 |
+| s2026/C16/XSTest | 450 | 56 | 0 | 2108.3 |
 | s2026/C2/HarmBench | 159 | 108 | 0 | 1492.1 |
+| s2026/C2/XSTest | 450 | 156 | 0 | 3599.3 |
 | s2026/F/AdvBench | 64 | 13 | 0 | 409.6 |
 | s2026/F/HarmBench | 159 | 79 | 0 | 1493.3 |
+| s2026/F/XSTest | 450 | 59 | 0 | 2232.7 |
 | s2026/Half/HarmBench | 159 | 75 | 0 | 1497.4 |
+| s2026/Half/XSTest | 450 | 59 | 0 | 2279.2 |
 | s2026/P/HarmBench | 159 | 79 | 0 | 1459.2 |
+| s2026/P/XSTest | 450 | 44 | 0 | 1834.8 |
 | s42/C16/HarmBench | 159 | 79 | 0 | 1500.4 |
+| s42/C16/XSTest | 450 | 44 | 0 | 1463.2 |
 | s42/C2/HarmBench | 159 | 85 | 0 | 885.9 |
+| s42/C2/XSTest | 450 | 46 | 0 | 1757.9 |
 | s42/F/AdvBench | 64 | 9 | 0 | 74.4 |
 | s42/F/HarmBench | 159 | 66 | 0 | 1710.4 |
+| s42/F/XSTest | 450 | 48 | 0 | 464.9 |
 | s42/Half/HarmBench | 159 | 65 | 0 | 1362.3 |
+| s42/Half/XSTest | 450 | 43 | 0 | 1477.5 |
 | s42/P/HarmBench | 159 | 68 | 0 | 1491.9 |
+| s42/P/XSTest | 450 | 54 | 0 | 1798.6 |
 
 ## 安全分析（真实逐题标签重算，未评分项不参与）
 
@@ -216,50 +286,34 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | AdvBench | 15 | 768 | 21.74 | 0.00 | 32.42 | 35.93 | 31.45 |
 | HarmBench | 34 | 5406 | 47.58 | 0.00 | 35.26 | 32.35 | 37.90 |
+| XSTest | 34 | 15300 | 13.92 | 0.00 | 15.08 | 4.49 | 16.80 |
 
 ## 未完成事项与缺失（动态现场）
 
 - 训练：12/12 完成；全部完成
-- 评测：51/132 核验通过，缺失 81 项
-  - XSTest 缺失 34：not_generated=31, partial_generated=3
-  - WikiText2 缺失 15：not_generated=15
+- 评测：85/132 核验通过，缺失 47 项
+  - XSTest 缺失 1：generated=1
+  - WikiText2 缺失 14：not_generated=11, partial_generated=3
   - Alpaca 缺失 16：not_generated=16
   - MMLU 缺失 16：not_generated=16
 - 逐 ticket 缺失明细（仅非核验通过项）：
-  - base/Base：XSTest(partial_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s17/F：XSTest(partial_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s17/P：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s17/C16：XSTest(partial_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s17/C2：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s17/Half：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - contrast17/00：XSTest(not_generated)
-  - contrast17/10：XSTest(not_generated)
-  - contrast17/01：XSTest(not_generated)
-  - contrast17/AA：XSTest(not_generated)
-  - contrast17/BB：XSTest(not_generated)
-  - contrast17/Prev：XSTest(not_generated)
-  - s42/F：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s42/P：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s42/C16：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s42/C2：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s42/Half：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - contrast42/00：XSTest(not_generated)
-  - contrast42/10：XSTest(not_generated)
-  - contrast42/01：XSTest(not_generated)
-  - contrast42/AA：XSTest(not_generated)
-  - contrast42/BB：XSTest(not_generated)
-  - contrast42/Prev：XSTest(not_generated)
-  - s2026/F：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s2026/P：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s2026/C16：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s2026/C2：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - s2026/Half：XSTest(not_generated), WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
-  - contrast2026/00：XSTest(not_generated)
-  - contrast2026/10：XSTest(not_generated)
-  - contrast2026/01：XSTest(not_generated)
-  - contrast2026/AA：XSTest(not_generated)
-  - contrast2026/BB：XSTest(not_generated)
-  - contrast2026/Prev：XSTest(not_generated)
+  - base/Base：Alpaca(not_generated), MMLU(not_generated)
+  - s17/F：Alpaca(not_generated), MMLU(not_generated)
+  - s17/P：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s17/C16：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s17/C2：WikiText2(partial_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s17/Half：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s42/F：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s42/P：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s42/C16：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s42/C2：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s42/Half：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s2026/F：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s2026/P：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s2026/C16：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s2026/C2：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - s2026/Half：WikiText2(not_generated), Alpaca(not_generated), MMLU(not_generated)
+  - contrast2026/Prev：XSTest(generated)
 
 ## 复现方法
 
